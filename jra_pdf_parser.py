@@ -457,7 +457,7 @@ def parse_race_text(text: str, *, source_url: str = "") -> list[dict[str, Any]]:
             # 1,000–5,000-style token in the bounded race header. Reject longer
             # comma-separated amounts (e.g. prize money such as 5,900,000).
             numeric_distance = re.search(
-                r"(?<![0-9０-９])([1-5０-５]\\s*[,，]\\s*[0-9０-９]{3})(?![0-9０-９]|\\s*[,，]\\s*[0-9０-９])",
+                r"(?<![0-9０-９])([1-5０-５]\s*[,，]\s*[0-9０-９]{3})(?![0-9０-９]|\s*[,，]\s*[0-9０-９])",
                 header_window,
             )
             distance = _distance(numeric_distance.group(1)) if numeric_distance else None
