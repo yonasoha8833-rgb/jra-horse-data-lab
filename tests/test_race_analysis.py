@@ -966,6 +966,20 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(result["going_sample_count"], 4)
         self.assertNotIn("relative_last3f", result["components_used"])
 
+    def test_sparse_placing_score_is_shrunk_toward_neutral_prior(self):
+        result = integrated_horse_performance_score(
+            [{"date": "2026-11-01", "finish": 1, "field_size": 10}],
+            [],
+            {},
+        )
+
+        self.assertEqual(result["baseline_score"], 100.0)
+        self.assertEqual(result["placing_score"], 58.3)
+        self.assertEqual(result["score"], 58.3)
+        self.assertEqual(result["baseline_used_sample_count"], 1)
+        self.assertEqual(result["components_used"], ["placing"])
+        self.assertEqual(result["confidence"], "低め")
+
     def test_integrated_horse_performance_score_combines_independent_components(self):
         horse_rows = []
         specifications = [
@@ -1038,7 +1052,7 @@ class RaceAnalysisTests(unittest.TestCase):
             {"placing": 0.4, "distance": 0.2, "going": 0.2, "relative_last3f": 0.2},
         )
         expected = (
-            result["baseline_score"] * 0.4
+            result["placing_score"] * 0.4
             + result["distance_score"] * 0.2
             + result["going_score"] * 0.2
             + result["relative_last3f_score"] * 0.2
@@ -1184,7 +1198,7 @@ class RaceAnalysisTests(unittest.TestCase):
             horse_name="基準馬",
         )
         self.assertFalse(result["integrated"])
-        self.assertEqual(result["score"], result["baseline_score"])
+        self.assertEqual(result["score"], result["placing_score"])
         self.assertEqual(result["component_weights"], {"placing": 1.0})
         self.assertIsNone(result["distance_score"])
         self.assertIsNone(result["going_score"])
@@ -1201,9 +1215,9 @@ class RaceAnalysisTests(unittest.TestCase):
             rows, [], {}, horse_name="少数標本馬",
         )
 
-        # Keep the existing numeric/API result, but make the weak sample explicit.
+        # The raw baseline remains available while the one- or two-start score is shrunk.
         self.assertEqual(result["baseline_used_sample_count"], 2)
-        self.assertEqual(result["score"], result["baseline_score"])
+        self.assertEqual(result["score"], result["placing_score"])
         self.assertEqual(result["confidence"], "低め")
 
     def test_integrated_horse_performance_score_validates_weights(self):
