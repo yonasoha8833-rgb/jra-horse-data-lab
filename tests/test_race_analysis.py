@@ -3,6 +3,7 @@ import unittest
 from race_analysis import analyze_race_scenario, classify_running_style, parse_corner_positions, distance_band, filter_records, parse_lap_times, performance_score, condition_adjusted_performance_score, integrated_condition_last3f_score, integrated_horse_performance_score, recent_form_summary, summarize_race_pace, summarize_conditions, summarize_distance_bands, summarize_horses, summarize_races, summarize_race_conditions, summarize_horse_condition_profiles, summarize_relative_last3f, summarize_running_style_pace_performance, summarize_forward_position
 
 
+class RaceAnalysisTests(unittest.TestCase):
     def test_summarize_forward_position_uses_complete_fields_and_registration_identity(self):
         rows = []
         for race_number in (1, 2):
@@ -38,7 +39,6 @@ from race_analysis import analyze_race_scenario, classify_running_style, parse_c
         self.assertEqual(summarize_forward_position(rows), [])
 
 
-class RaceAnalysisTests(unittest.TestCase):
     def setUp(self):
         self.rows = [
             {"horse_name": "サンプルホース", "date": "2026-11-01", "finish": 1,
