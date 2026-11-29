@@ -99,12 +99,12 @@ def _attach_ocr_header_reads(text: str, header_reads: list[str]) -> str:
             if (match := RACE_RE.search(line))
             and int(_ascii_digits(match.group(1))) == race_number
         )
-        existing = {re.sub(r"\\s+", "", line) for line in body_lines}
+        existing = {re.sub(r"\s+", "", line) for line in body_lines}
         metadata_lines = [
             line for line in metadata_lines
             if re.sub(r"\\s+", "", line) not in existing
         ]
-        return "\\n".join(
+        return "\n".join(
             body_lines[:heading_index + 1]
             + metadata_lines
             + body_lines[heading_index + 1:]
@@ -114,7 +114,7 @@ def _attach_ocr_header_reads(text: str, header_reads: list[str]) -> str:
     # header OCR itself contains exactly one directly observed race number.
     if len(header_headings) != 1:
         return text
-    return "\\n".join(lines) + "\\n" + text
+    return "\n".join(lines) + "\n" + text
 LAST3F_RE = re.compile(r"(?:上り|トり)\s*4F\s*([0-9０-９]+\s*[.．]\s*[0-9０-９]+)\s*[一―ー–—-]\s*3F\s*([0-9０-９]+\s*[.．]\s*[0-9０-９]+)")
 LAP_RE = re.compile(r"ハロンタイム\s*([0-9０-９.．\s一―ー–—-]+)")
 
