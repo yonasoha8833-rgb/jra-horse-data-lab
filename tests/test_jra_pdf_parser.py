@@ -112,6 +112,10 @@ class JraPdfParserTests(unittest.TestCase):
         self.assertIsNone(_select_consensus_horse_number([5], ["8", "8", ""]))
         self.assertIsNone(_select_consensus_horse_number([], ["8", "5", ""]))
         self.assertIsNone(_select_consensus_horse_number([8, 8], ["8", "8", ""]))
+        self.assertEqual(_select_consensus_horse_number([10], ["10", "", ""]), 10)
+        self.assertIsNone(_select_consensus_horse_number([], ["10", "", ""]))
+        self.assertIsNone(_select_consensus_horse_number([10], ["10", "8", ""]))
+        self.assertIsNone(_select_consensus_horse_number([10], ["11", ""]))
 
     def test_contrast_retry_requires_consensus_and_frame_match(self):
         self.assertEqual(_verified_horse_retry_consensus(["5", "5", ""], 8, 5, set()), 5)
