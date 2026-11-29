@@ -125,6 +125,16 @@ class JraHtmlParserTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "tables=1; table_previews"):
                 fetch_and_parse_result("https://www.jra.go.jp/JRADB/accessS.html?CNAME=test")
 
+    def test_fetch_failure_includes_bounded_page_diagnostics_without_tables(self):
+        html = (
+            "<html><head><title>アクセス案内</title></head>"
+            "<body><p>現在このページを表示できません</p>"
+            "<script>var marker = true;</script></body></html>"
+        )
+        with patch("jra_html_parser.fetch_result_html", return_value=html):
+            with self.assertRaisesRegex(ValueError, "html_chars=.*title='アクセス案内'.*text_preview=.*page_flags=.*tables=0"):
+                fetch_and_parse_result("https://www.jra.go.jp/JRADB/accessS.html?CNAME=test")
+
     def test_rejects_non_jra_or_non_result_urls(self):
         for url in (
             "http://www.jra.go.jp/JRADB/accessS.html?CNAME=test",
