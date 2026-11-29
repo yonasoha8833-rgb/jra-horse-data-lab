@@ -1052,6 +1052,7 @@ def integrated_condition_last3f_score(
     min_condition_starts: int = 3,
     prior_strength: float = 5.0,
     relative_last3f_weight: float = 0.2,
+    forward_position_weight: float = 0.1,
 ) -> dict[str, Any]:
     """Combine condition-adjusted placing with same-race relative last-3F.
 
@@ -1391,6 +1392,7 @@ def integrated_horse_performance_score(
         "distance": distance_weight,
         "going": going_weight,
         "relative_last3f": relative_last3f_weight,
+        "forward_position": forward_position_weight,
     }
     if any(
         not isinstance(weight, (int, float)) or not isfinite(weight) or weight < 0
@@ -1568,6 +1570,17 @@ def integrated_horse_performance_score(
                     "matched_condition": label,
                 }
 
+    forward_position_component = {"score": None, "raw_score": None, "sample_count": 0, "matched_condition": None}
+    if registration or profile_id or name:
+        forward_summaries = summarize_forward_position(race_records, min_starts=min_condition_starts)
+        matching_forward = [item for item in forward_summaries if _matches_horse_summary(item, registration, profile_id, name)]
+        forward_summary = matching_forward[0] if len(matching_forward) == 1 else None
+        if forward_summary is not None and forward_summary["sample_count"] >= min_condition_starts:
+            raw_score = float(forward_summary["average_forward_position_score"])
+            sample_count = int(forward_summary["sample_count"])
+            adjusted = (raw_score * sample_count + 50.0 * prior_strength) / (sample_count + prior_strength)
+            forward_position_component = {"score": round(adjusted, 1), "raw_score": round(raw_score, 1), "sample_count": sample_count, "matched_condition": "過去の3コーナー位置"}
+
     components = {
         "placing": (placing_score, placing_weight, baseline_count),
         "distance": (
@@ -1581,6 +1594,10 @@ def integrated_horse_performance_score(
         "relative_last3f": (
             relative_component["score"], relative_last3f_weight,
             relative_component["sample_count"],
+        ),
+        "forward_position": (
+            forward_position_component["score"], forward_position_weight,
+            forward_position_component["sample_count"],
         ),
     }
     available = {
@@ -1630,11 +1647,15 @@ def integrated_horse_performance_score(
         "relative_last3f_raw_score": relative_component["raw_score"],
         "relative_last3f_sample_count": relative_component["sample_count"],
         "relative_last3f_condition": relative_component["matched_condition"],
+        "forward_position_score": forward_position_component["score"],
+        "forward_position_raw_score": forward_position_component["raw_score"],
+        "forward_position_sample_count": forward_position_component["sample_count"],
+        "forward_position_condition": forward_position_component["matched_condition"],
         "component_weights": component_weights,
         "components_used": components_used,
         "component_coverage_count": len(components_used),
-        "component_coverage_total": 4,
-        "component_coverage_ratio": round(len(components_used) / 4, 2),
+        "component_coverage_total": 5,
+        "component_coverage_ratio": round(len(components_used) / 5, 2),
         "integrated": len(components_used) > 1,
         "confidence": confidence,
         "identity_basis": (
