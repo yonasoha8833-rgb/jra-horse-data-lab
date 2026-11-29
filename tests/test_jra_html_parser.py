@@ -119,6 +119,12 @@ class JraHtmlParserTests(unittest.TestCase):
     def test_returns_empty_for_unrecognized_table(self):
         self.assertEqual(parse_result_html("<html><table><tr><td>説明のみ</td></tr></table></html>"), [])
 
+    def test_fetch_failure_includes_bounded_table_diagnostics(self):
+        html = "<html><table><tr><th>説明</th><th>結果</th></tr><tr><td>案内</td><td>なし</td></tr></table></html>"
+        with patch("jra_html_parser.fetch_result_html", return_value=html):
+            with self.assertRaisesRegex(ValueError, "tables=1; table_previews"):
+                fetch_and_parse_result("https://www.jra.go.jp/JRADB/accessS.html?CNAME=test")
+
     def test_rejects_non_jra_or_non_result_urls(self):
         for url in (
             "http://www.jra.go.jp/JRADB/accessS.html?CNAME=test",
