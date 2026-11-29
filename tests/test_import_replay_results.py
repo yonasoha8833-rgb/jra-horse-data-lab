@@ -41,9 +41,41 @@ class ImportReplayResultsTests(unittest.TestCase):
             "horse_number": 9,
             "finish": 1,
             "horse_name": "テストホース",
+            "date": "2025-10-05",
+            "track": "東京",
+            "surface": "芝",
+            "distance": 1800,
+            "going": "良",
             "individual_last3f": 33.4,
         }]
         self.assertIs(validate_replay_records(rows), rows)
+
+    def test_rejects_missing_or_invalid_race_metadata(self):
+        base = {
+            "horse_number": 1, "finish": 1, "horse_name": "テスト",
+            "date": "2025-10-05", "track": "東京", "surface": "芝",
+            "distance": 1800, "going": "良",
+        }
+        for field, value in (
+            ("date", None), ("date", "2025-02-30"), ("track", "不明"),
+            ("surface", None), ("surface", "芝ダート"),
+            ("distance", None), ("distance", 0), ("distance", True),
+            ("going", "極悪"),
+        ):
+            with self.subTest(field=field, value=value):
+                row = dict(base, **{field: value})
+                with self.assertRaises(ValueError):
+                    validate_replay_records([row])
+
+    def test_rejects_inconsistent_race_metadata_within_one_pdf(self):
+        base = {
+            "horse_number": 1, "finish": 1, "horse_name": "先頭馬",
+            "date": "2025-10-05", "track": "東京", "surface": "芝",
+            "distance": 1800, "going": "良",
+        }
+        other = dict(base, horse_number=2, finish=2, horse_name="相手馬", distance=2000)
+        with self.assertRaisesRegex(ValueError, "inconsistent race metadata"):
+            validate_replay_records([base, other])
 
     def test_rejects_invalid_runner_number_and_missing_name(self):
         with self.assertRaisesRegex(ValueError, "horse number"):
