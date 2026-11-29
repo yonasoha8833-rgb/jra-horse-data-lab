@@ -593,6 +593,18 @@ class JraPdfParserTests(unittest.TestCase):
         self.assertEqual(len(rows), 2)
         self.assertEqual(rows[0]["distance"], 1400)
 
+    def test_recovers_grouped_distance_when_ocr_loses_meter_unit(self):
+        text = SAMPLE.replace("1，600ｍ", "1, 600?%")
+        rows = parse_race_text(text)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["distance"], 1600)
+
+    def test_grouped_prize_amount_is_not_used_as_distance(self):
+        text = SAMPLE.replace("1，600ｍ", "距離不明").replace("5，900，000円", "5,900,000円")
+        rows = parse_race_text(text)
+        self.assertEqual(len(rows), 2)
+        self.assertIsNone(rows[0]["distance"])
+
     def test_accepts_distance_without_thousands_separator(self):
         text = SAMPLE.replace("1，600ｍ", "1600ｍ")
         rows = parse_race_text(text)
