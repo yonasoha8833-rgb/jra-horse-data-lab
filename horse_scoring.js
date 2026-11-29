@@ -402,6 +402,8 @@
         going_score: null, going_raw_score: null, going_sample_count: 0, going_condition: null,
         relative_last3f_score: null, relative_last3f_raw_score: null,
         relative_last3f_sample_count: 0, relative_last3f_condition: null,
+        forward_position_score: null, forward_position_raw_score: null,
+        forward_position_sample_count: 0, forward_position_condition: null,
         component_weights: {}, components_used: [], component_coverage_count: 0,
         component_coverage_total: 4, component_coverage_ratio: 0,
         integrated: false, confidence: "判定材料不足"
