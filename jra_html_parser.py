@@ -444,6 +444,27 @@ def fetch_result_html(url: str) -> str:
             return body.decode("utf-8", errors="replace")
 
 
+def _runner_table_diagnostic(html: str) -> str:
+    """Summarize table structure when no supported runner table is found."""
+    parser = _TableParser()
+    parser.feed(html)
+    previews = []
+    for table_index, rows in enumerate(parser.tables[:5], start=1):
+        row_previews = []
+        for row in rows[:3]:
+            cells = [_normalize(" ".join(cell.text).strip())[:32] for cell in row[:18]]
+            row_previews.append([value for value in cells if value])
+        previews.append({"table": table_index, "rows": len(rows), "preview": row_previews})
+    return f"tables={len(parser.tables)}; table_previews={previews!r}"
+
+
 def fetch_and_parse_result(url: str) -> list[dict[str, Any]]:
     """Fetch and parse one official JRA result page."""
-    return parse_result_html(fetch_result_html(url), source_url=url)
+    html = fetch_result_html(url)
+    rows = parse_result_html(html, source_url=url)
+    if not rows:
+        raise ValueError(
+            "No official runner table recognized; "
+            + _runner_table_diagnostic(html)
+        )
+    return rows
