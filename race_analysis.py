@@ -1372,12 +1372,13 @@ def integrated_horse_performance_score(
     distance_weight: float = 0.2,
     going_weight: float = 0.2,
     relative_last3f_weight: float = 0.2,
+    forward_position_weight: float = 0.1,
 ) -> dict[str, Any]:
-    """Integrate placing, distance suitability, going suitability and relative last-3F.
+    """Integrate placing, distance, going, relative last-3F and forward position.
 
     Distance and going are evaluated independently so one supported condition
     cannot hide the other. Each condition score is shrunk toward overall form;
-    relative last-3F is shrunk toward a neutral 50. Missing components are
+    relative last-3F and forward position are shrunk toward a neutral 50. Missing components are
     omitted and the remaining weights are renormalized. This is a descriptive
     index, not a win probability.
     """
@@ -1391,6 +1392,7 @@ def integrated_horse_performance_score(
         "distance": distance_weight,
         "going": going_weight,
         "relative_last3f": relative_last3f_weight,
+        "forward_position": forward_position_weight,
     }
     if any(
         not isinstance(weight, (int, float)) or not isfinite(weight) or weight < 0
@@ -1426,10 +1428,14 @@ def integrated_horse_performance_score(
             "relative_last3f_raw_score": None,
             "relative_last3f_sample_count": 0,
             "relative_last3f_condition": None,
+            "forward_position_score": None,
+            "forward_position_raw_score": None,
+            "forward_position_sample_count": 0,
+            "forward_position_condition": None,
             "component_weights": {},
             "components_used": [],
             "component_coverage_count": 0,
-            "component_coverage_total": 4,
+            "component_coverage_total": 5,
             "component_coverage_ratio": 0.0,
             "integrated": False,
             "confidence": "判定材料不足",
@@ -1564,6 +1570,17 @@ def integrated_horse_performance_score(
                     "matched_condition": label,
                 }
 
+    forward_position_component = {"score": None, "raw_score": None, "sample_count": 0, "matched_condition": None}
+    if registration or profile_id or name:
+        forward_summaries = summarize_forward_position(race_records, min_starts=min_condition_starts)
+        matching_forward = [item for item in forward_summaries if _matches_horse_summary(item, registration, profile_id, name)]
+        forward_summary = matching_forward[0] if len(matching_forward) == 1 else None
+        if forward_summary is not None and forward_summary["sample_count"] >= min_condition_starts:
+            raw_score = float(forward_summary["average_forward_position_score"])
+            sample_count = int(forward_summary["sample_count"])
+            adjusted = (raw_score * sample_count + 50.0 * prior_strength) / (sample_count + prior_strength)
+            forward_position_component = {"score": round(adjusted, 1), "raw_score": round(raw_score, 1), "sample_count": sample_count, "matched_condition": "過去の3コーナー位置"}
+
     components = {
         "placing": (placing_score, placing_weight, baseline_count),
         "distance": (
@@ -1577,6 +1594,10 @@ def integrated_horse_performance_score(
         "relative_last3f": (
             relative_component["score"], relative_last3f_weight,
             relative_component["sample_count"],
+        ),
+        "forward_position": (
+            forward_position_component["score"], forward_position_weight,
+            forward_position_component["sample_count"],
         ),
     }
     available = {
@@ -1626,11 +1647,15 @@ def integrated_horse_performance_score(
         "relative_last3f_raw_score": relative_component["raw_score"],
         "relative_last3f_sample_count": relative_component["sample_count"],
         "relative_last3f_condition": relative_component["matched_condition"],
+        "forward_position_score": forward_position_component["score"],
+        "forward_position_raw_score": forward_position_component["raw_score"],
+        "forward_position_sample_count": forward_position_component["sample_count"],
+        "forward_position_condition": forward_position_component["matched_condition"],
         "component_weights": component_weights,
         "components_used": components_used,
         "component_coverage_count": len(components_used),
-        "component_coverage_total": 4,
-        "component_coverage_ratio": round(len(components_used) / 4, 2),
+        "component_coverage_total": 5,
+        "component_coverage_ratio": round(len(components_used) / 5, 2),
         "integrated": len(components_used) > 1,
         "confidence": confidence,
         "identity_basis": (
@@ -1640,7 +1665,7 @@ def integrated_horse_performance_score(
         ),
         "warning": (
             "着順成績は50点を基準に標本数で縮約し、距離・馬場状態・個別上がり3Fを統合した説明用指数です。"
-            "不足した要素は除外して残りの重みを再配分します。勝率や将来の着順予測ではありません。"
+            "不足した要素は除外して残りの重みを再配分します。3コーナー位置はテンの速さそのものを示しません。勝率や将来の着順予測ではありません。"
         ),
     }
 

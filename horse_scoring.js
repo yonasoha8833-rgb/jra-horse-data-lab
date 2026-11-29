@@ -374,7 +374,8 @@
       placing: settings.placingWeight === undefined ? 0.4 : settings.placingWeight,
       distance: settings.distanceWeight === undefined ? 0.2 : settings.distanceWeight,
       going: settings.goingWeight === undefined ? 0.2 : settings.goingWeight,
-      relative_last3f: settings.relativeLast3fWeight === undefined ? 0.2 : settings.relativeLast3fWeight
+      relative_last3f: settings.relativeLast3fWeight === undefined ? 0.2 : settings.relativeLast3fWeight,
+      forward_position: settings.forwardPositionWeight === undefined ? 0.1 : settings.forwardPositionWeight
     };
     if (!Number.isInteger(minConditionStarts) || minConditionStarts < 1) {
       throw new RangeError("minConditionStarts must be a positive integer");
@@ -402,8 +403,10 @@
         going_score: null, going_raw_score: null, going_sample_count: 0, going_condition: null,
         relative_last3f_score: null, relative_last3f_raw_score: null,
         relative_last3f_sample_count: 0, relative_last3f_condition: null,
+        forward_position_score: null, forward_position_raw_score: null,
+        forward_position_sample_count: 0, forward_position_condition: null,
         component_weights: {}, components_used: [], component_coverage_count: 0,
-        component_coverage_total: 4, component_coverage_ratio: 0,
+        component_coverage_total: 5, component_coverage_ratio: 0,
         integrated: false, confidence: "判定材料不足"
       };
     }
@@ -503,11 +506,25 @@
       }
     }
 
+    let forwardPositionComponent = { score: null, raw_score: null, sample_count: 0, matched_condition: null };
+    if (registration || profileId || name) {
+      const summaries = summarizeForwardPosition(raceRecords, { minStarts: minConditionStarts });
+      const matches = summaries.filter(item => matchesHorseSummary(item, registration, profileId, name));
+      const summary = matches.length === 1 ? matches[0] : null;
+      if (summary && summary.sample_count >= minConditionStarts) {
+        const rawScore = summary.average_forward_position_score;
+        const sampleCount = summary.sample_count;
+        const adjusted = (rawScore * sampleCount + 50 * priorStrength) / (sampleCount + priorStrength);
+        forwardPositionComponent = { score: Number(adjusted.toFixed(1)), raw_score: Number(rawScore.toFixed(1)), sample_count: sampleCount, matched_condition: "過去の3コーナー位置" };
+      }
+    }
+
     const components = {
       placing: { score: placingScore, weight: weights.placing, count: baselineCount },
       distance: { score: distanceComponent.score, weight: weights.distance, count: distanceComponent.sample_count },
       going: { score: goingComponent.score, weight: weights.going, count: goingComponent.sample_count },
-      relative_last3f: { score: relativeComponent.score, weight: weights.relative_last3f, count: relativeComponent.sample_count }
+      relative_last3f: { score: relativeComponent.score, weight: weights.relative_last3f, count: relativeComponent.sample_count },
+      forward_position: { score: forwardPositionComponent.score, weight: weights.forward_position, count: forwardPositionComponent.sample_count }
     };
     const available = Object.entries(components)
       .filter(([, item]) => item.score !== null && item.weight > 0);
@@ -547,11 +564,15 @@
       relative_last3f_raw_score: relativeComponent.raw_score,
       relative_last3f_sample_count: relativeComponent.sample_count,
       relative_last3f_condition: relativeComponent.matched_condition,
+      forward_position_score: forwardPositionComponent.score,
+      forward_position_raw_score: forwardPositionComponent.raw_score,
+      forward_position_sample_count: forwardPositionComponent.sample_count,
+      forward_position_condition: forwardPositionComponent.matched_condition,
       component_weights: componentWeights,
       components_used: componentsUsed,
       component_coverage_count: componentsUsed.length,
-      component_coverage_total: 4,
-      component_coverage_ratio: Number((componentsUsed.length / 4).toFixed(2)),
+      component_coverage_total: 5,
+      component_coverage_ratio: Number((componentsUsed.length / 5).toFixed(2)),
       integrated: componentsUsed.length > 1,
       confidence,
       identity_basis: registration ? "official_registration_number"

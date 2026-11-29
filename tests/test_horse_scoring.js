@@ -140,8 +140,8 @@ test("integrates placing, distance, going and relative individual last-3F", () =
   assert.equal(result.score, Number(expected.toFixed(1)));
   assert.equal(result.identity_basis, "official_registration_number");
   assert.equal(result.component_coverage_count, 4);
-  assert.equal(result.component_coverage_total, 4);
-  assert.equal(result.component_coverage_ratio, 1);
+  assert.equal(result.component_coverage_total, 5);
+  assert.equal(result.component_coverage_ratio, 0.8);
 });
 
 test("excludes same-source duplicate starts from integrated scoring", () => {
@@ -366,7 +366,7 @@ test("confidence uses the effective five-start baseline window", () => {
   assert.equal(result.distance_sample_count, 12);
   assert.equal(result.going_sample_count, 12);
   assert.equal(result.component_coverage_count, 3);
-  assert.equal(result.component_coverage_ratio, 0.75);
+  assert.equal(result.component_coverage_ratio, 0.6);
   assert.equal(result.confidence, "中程度");
 });
 
@@ -389,7 +389,7 @@ test("downgrades confidence when only one of three suitability factors is availa
   assert.equal(result.going_score, null);
   assert.equal(result.relative_last3f_score, null);
   assert.equal(result.component_coverage_count, 2);
-  assert.equal(result.component_coverage_ratio, 0.5);
+  assert.equal(result.component_coverage_ratio, 0.4);
   assert.equal(result.confidence, "低め");
 });
 
@@ -417,7 +417,7 @@ test("omits condition components when sample sizes are insufficient", () => {
   assert.equal(result.baseline_used_sample_count, 2);
   assert.equal(result.confidence, "低め");
   assert.equal(result.component_coverage_count, 1);
-  assert.equal(result.component_coverage_ratio, 0.25);
+  assert.equal(result.component_coverage_ratio, 0.2);
 });
 
 test("does not count the same runner twice across different source PDFs", () => {
@@ -732,4 +732,22 @@ test("validates the current official HTML sidecar race groups end to end", () =>
   const forwardSummaries = summarizeForwardPosition(records);
   assert.ok(forwardSummaries.length > 0);
   assert.ok(forwardSummaries.every(item => item.sample_count >= 1));
+});
+
+test("integrated scoring includes confidence-shrunk forward position from complete fields", () => {
+  const { horseRows, raceRows } = buildFourFactorFixture();
+  const completeRows = raceRows.map(row => ({
+    ...row,
+    corner_3: row.horse_number
+  }));
+  const result = integratedHorsePerformanceScore(
+    horseRows, completeRows,
+    { track: "東京", surface: "芝", distance: 1600, going: "良" },
+    { horseRegistrationNumber: "2020-12345", minConditionStarts: 3 }
+  );
+  assert.equal(result.forward_position_raw_score, 100);
+  assert.equal(result.forward_position_sample_count, 3);
+  assert.equal(result.forward_position_score, 68.8);
+  assert.ok(result.components_used.includes("forward_position"));
+  assert.equal(result.component_coverage_total, 5);
 });
