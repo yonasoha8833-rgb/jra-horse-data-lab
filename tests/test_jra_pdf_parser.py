@@ -23,6 +23,13 @@ JRA_OCR_HEADCOUNT_VERIFIED=2
 
 class JraPdfParserTests(unittest.TestCase):
 
+    def test_header_metadata_detector_accepts_distance_without_race_number(self):
+        from jra_pdf_parser import _has_race_header_metadata
+
+        self.assertTrue(_has_race_header_metadata("3歳未勝利 1，600ｍ"))
+        self.assertTrue(_has_race_header_metadata("11月 8日 晴良"))
+        self.assertFalse(_has_race_header_metadata("JES exe 5.900.000円"))
+
     def test_wide_name_crop_bounds_extend_beyond_clipped_standard_crop(self):
         self.assertEqual(_ocr_runner_name_wide_bounds(1000), (80, 265))
 

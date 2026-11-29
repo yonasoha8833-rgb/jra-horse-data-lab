@@ -42,6 +42,16 @@ HEADCOUNT_VERIFIED_RE = re.compile(r"JRA_OCR_HEADCOUNT_VERIFIED=(\d{1,2})")
 DISTANCE_RE = re.compile(r"([0-9０-９]{1,2}\s*[,，]\s*[0-9０-９]{3}|[0-9０-９]{3,4})\s*(?:ｍ|m|メートル|\x02|¢?%{1,2}|[%％]{1,2}[xｘ×]|計)")
 RESULT_STATUS_RE = re.compile(r"(競走中止|失格|中止|取消|除外)")
 GOING_RE = re.compile(r"(?:小雨|小雪|晴|曇|雨|雪)\s*(良|稍重|重|不良)")
+
+
+def _has_race_header_metadata(text: str) -> bool:
+    """Keep a header OCR pass only when it independently reads useful metadata."""
+    return bool(
+        DATE_RE.search(text)
+        or DISTANCE_RE.search(text)
+        or GOING_RE.search(text)
+        or re.search(r"(?:芝|ダート|障害)", text)
+    )
 LAST3F_RE = re.compile(r"(?:上り|トり)\s*4F\s*([0-9０-９]+\s*[.．]\s*[0-9０-９]+)\s*[一―ー–—-]\s*3F\s*([0-9０-９]+\s*[.．]\s*[0-9０-９]+)")
 LAP_RE = re.compile(r"ハロンタイム\s*([0-9０-９.．\s一―ー–—-]+)")
 
@@ -1429,7 +1439,11 @@ def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str
                 # Retry only the two bounded header bands with sparse-text
                 # OCR; preserve the original panel OCR and never infer a
                 # missing race number from neighboring races or PDF order.
-                if not RACE_RE.search(result.stdout):
+                # A readable race heading does not guarantee that OCR captured
+                # the date or distance. Retry the bounded header bands whenever
+                # either key metadata field is missing, not only when the race
+                # number itself was missed.
+                if not DATE_RE.search(result.stdout) or not DISTANCE_RE.search(result.stdout):
                     header_reads = []
                     with Image.open(crop_path) as panel_image:
                         panel_width, panel_height = panel_image.size
@@ -1455,7 +1469,7 @@ def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str
                                 check=True, timeout=30,
                                 capture_output=True, text=True,
                             )
-                            if RACE_RE.search(header_result.stdout):
+                            if _has_race_header_metadata(header_result.stdout):
                                 header_reads.append(header_result.stdout)
                     if header_reads:
                         result.stdout = (
