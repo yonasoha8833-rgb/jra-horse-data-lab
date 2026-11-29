@@ -1433,7 +1433,7 @@ def integrated_horse_performance_score(
             "component_weights": {},
             "components_used": [],
             "component_coverage_count": 0,
-            "component_coverage_total": 4,
+            "component_coverage_total": 5,
             "component_coverage_ratio": 0.0,
             "integrated": False,
             "confidence": "判定材料不足",
