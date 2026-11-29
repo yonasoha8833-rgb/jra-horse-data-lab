@@ -94,6 +94,21 @@ test("integrated scoring penalizes explicit started non-finishers without guessi
   assert.equal(result.components_used.includes("relative_last3f"), false);
 });
 
+test("shrinks sparse placing results toward a neutral prior", () => {
+  const result = integratedHorsePerformanceScore(
+    [{ date: "2026-11-01", finish: 1, field_size: 10 }],
+    [],
+    {}
+  );
+
+  assert.equal(result.baseline_score, 100);
+  assert.equal(result.placing_score, 58.3);
+  assert.equal(result.score, 58.3);
+  assert.equal(result.baseline_used_sample_count, 1);
+  assert.deepEqual(result.components_used, ["placing"]);
+  assert.equal(result.confidence, "低め");
+});
+
 test("integrates placing, distance, going and relative individual last-3F", () => {
   const { horseRows, raceRows } = buildFourFactorFixture();
   const result = integratedHorsePerformanceScore(
@@ -118,7 +133,7 @@ test("integrates placing, distance, going and relative individual last-3F", () =
     going: 0.2,
     relative_last3f: 0.2
   });
-  const expected = result.baseline_score * 0.4
+  const expected = result.placing_score * 0.4
     + result.distance_score * 0.2
     + result.going_score * 0.2
     + result.relative_last3f_score * 0.2;
@@ -394,7 +409,7 @@ test("omits condition components when sample sizes are insufficient", () => {
     { horseName: "少数馬" }
   );
   assert.equal(result.integrated, false);
-  assert.equal(result.score, result.baseline_score);
+  assert.equal(result.score, result.placing_score);
   assert.equal(result.component_weights.placing, 1);
   assert.equal(result.distance_score, null);
   assert.equal(result.going_score, null);
