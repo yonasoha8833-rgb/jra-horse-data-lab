@@ -410,14 +410,26 @@ def _consensus_ocr_finish_time(readings: list[str]) -> str | None:
         target[value] = target.get(value, 0) + 1
 
     # A crop can lose the leading minute digit and turn "1:14.2" into
-    # "14.2". When any minute-bearing evidence exists, require a repeated
-    # minute-bearing consensus; never let seconds-only fragments outvote it.
-    counts = explicit_counts if explicit_counts else seconds_only_counts
-    if not counts:
+    # "14.2". When minute-bearing evidence exists, never let a different
+    # seconds-only fragment outvote it. One explicit read may be corroborated
+    # by an identical seconds-only read (e.g. "0:57.0" and "57.0").
+    if explicit_counts:
+        ranked = sorted(explicit_counts.items(), key=lambda item: item[1], reverse=True)
+        if ranked[0][1] >= 2 and (
+            len(ranked) == 1 or ranked[0][1] > ranked[1][1]
+        ):
+            return ranked[0][0]
+        if (
+            ranked[0][1] == 1
+            and seconds_only_counts.get(ranked[0][0], 0) >= 1
+            and len(ranked) == 1
+        ):
+            return ranked[0][0]
         return None
-    ranked = sorted(counts.items(), key=lambda item: item[1], reverse=True)
-    # Require at least two matching reads. A single dissenting OCR result is
-    # common with thresholded scans; equal support remains ambiguous.
+
+    if not seconds_only_counts:
+        return None
+    ranked = sorted(seconds_only_counts.items(), key=lambda item: item[1], reverse=True)
     if ranked[0][1] < 2 or (len(ranked) > 1 and ranked[0][1] == ranked[1][1]):
         return None
     return ranked[0][0]
