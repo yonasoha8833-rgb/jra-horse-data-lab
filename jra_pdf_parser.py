@@ -2460,6 +2460,62 @@ def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str
                                         and retry_names[0] == retry_names[1]
                                     ):
                                         verified_name = retry_names[0]
+                                expanded_name_diagnostics = []
+                                if verified_name is None:
+                                    # Retry the same printed name cell with a slightly taller
+                                    # crop, still bounded strictly between adjacent row centers.
+                                    # This addresses glyph clipping at row boundaries without
+                                    # borrowing pixels from another horse's row.
+                                    expanded_name_top, expanded_name_bottom = _ocr_runner_row_bounds(
+                                        center, previous, following, scale, panel_image.height,
+                                        half_gap_ratio=0.49,
+                                    )
+                                    if (
+                                        expanded_name_top < y_top
+                                        or expanded_name_bottom > y_bottom
+                                    ):
+                                        expanded_name_crop = panel_image.crop(
+                                            (
+                                                name_left,
+                                                expanded_name_top,
+                                                name_right,
+                                                expanded_name_bottom,
+                                            )
+                                        )
+                                        expanded_name_image = ImageOps.autocontrast(
+                                            ImageOps.grayscale(expanded_name_crop)
+                                        )
+                                        expanded_name_image = expanded_name_image.resize(
+                                            (
+                                                expanded_name_image.width * 4,
+                                                expanded_name_image.height * 4,
+                                            ),
+                                            Image.Resampling.LANCZOS,
+                                        )
+                                        expanded_name_reads = []
+                                        for expanded_name_psm in ("7", "8", "13"):
+                                            expanded_name_path = temp_dir / (
+                                                f"{page.stem}-{side}-name-{row_index}-expanded-"
+                                                f"{expanded_name_psm}.png"
+                                            )
+                                            expanded_name_image.save(expanded_name_path)
+                                            expanded_name_reads.append(subprocess.run(
+                                                [
+                                                    "tesseract", str(expanded_name_path), "stdout",
+                                                    "-l", "jpn", "--psm", expanded_name_psm,
+                                                ],
+                                                check=True, timeout=15, capture_output=True, text=True,
+                                            ).stdout.strip())
+                                        expanded_verified_name = _consensus_ocr_horse_name(
+                                            expanded_name_reads
+                                        )
+                                        expanded_name_diagnostics.append(
+                                            f"expanded_y=({expanded_name_top},{expanded_name_bottom}) "
+                                            f"reads={expanded_name_reads!r} "
+                                            f"verified={expanded_verified_name!r}"
+                                        )
+                                        if expanded_verified_name is not None:
+                                            verified_name = expanded_verified_name
                                 wide_name_diagnostics = []
                                 if verified_name is None:
                                     # The standard crop can clip the final printed name glyph.
@@ -2510,6 +2566,7 @@ def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str
                                 time_diagnostics.append(
                                     f"identity_row={row_index + 1} horse={horse_value} "
                                     f"name_reads={name_readings!r} name_retry={name_retry_diagnostics!r} "
+                                    f"expanded_name_retry={expanded_name_diagnostics!r} "
                                     f"wide_name_retry={wide_name_diagnostics!r} "
                                     f"verified_name={verified_name!r} "
                                     f"demographic_reads={demographics_readings!r} "
