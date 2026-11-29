@@ -66,7 +66,7 @@ class ImportResultsTests(unittest.TestCase):
                 "records": [saved_row], "processed_sources": [url],
             }), encoding="utf-8")
             fresh_row = {**saved_row, "distance": 1600}
-            with patch.object(import_results, "CATALOG", catalog), \\
+            with patch.object(import_results, "CATALOG", catalog), \
                  patch.object(import_results, "OUTPUT", output), \\
                  patch.object(import_results, "download_and_extract", return_value=[fresh_row]) as download, \\
                  patch("sys.argv", ["import_results.py", "--limit", "1"]):
