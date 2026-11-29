@@ -3,6 +3,7 @@
   "processed_sources": [
     "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1chukyo6.pdf",
     "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kyoto5.pdf",
+    "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kyoto6.pdf",
     "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2chukyo6.pdf",
     "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf"
   ],
@@ -4607,9 +4608,9 @@
     {
       "frame": 8,
       "horse_number": 9,
-      "horse_name": "リリーシジョワ",
-      "sex": "牝",
-      "age": 3,
+      "horse_name": "リリージョワ",
+      "sex": null,
+      "age": null,
       "finish_time": "1:20.7",
       "finish_time_seconds": 80.7,
       "result_status": null,
@@ -4645,7 +4646,7 @@
     {
       "frame": 1,
       "horse_number": 1,
-      "horse_name": "⑳プリンセスモコ",
+      "horse_name": "プリンセスモコ",
       "sex": "牝",
       "age": 3,
       "finish_time": "1:21.4",
