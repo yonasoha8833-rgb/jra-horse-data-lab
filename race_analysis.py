@@ -1373,12 +1373,13 @@ def integrated_horse_performance_score(
     distance_weight: float = 0.2,
     going_weight: float = 0.2,
     relative_last3f_weight: float = 0.2,
+    forward_position_weight: float = 0.1,
 ) -> dict[str, Any]:
-    """Integrate placing, distance suitability, going suitability and relative last-3F.
+    """Integrate placing, distance, going, relative last-3F and forward position.
 
     Distance and going are evaluated independently so one supported condition
     cannot hide the other. Each condition score is shrunk toward overall form;
-    relative last-3F is shrunk toward a neutral 50. Missing components are
+    relative last-3F and forward position are shrunk toward a neutral 50. Missing components are
     omitted and the remaining weights are renormalized. This is a descriptive
     index, not a win probability.
     """
@@ -1665,7 +1666,7 @@ def integrated_horse_performance_score(
         ),
         "warning": (
             "着順成績は50点を基準に標本数で縮約し、距離・馬場状態・個別上がり3Fを統合した説明用指数です。"
-            "不足した要素は除外して残りの重みを再配分します。勝率や将来の着順予測ではありません。"
+            "不足した要素は除外して残りの重みを再配分します。3コーナー位置はテンの速さそのものを示しません。勝率や将来の着順予測ではありません。"
         ),
     }
 
