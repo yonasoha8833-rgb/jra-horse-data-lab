@@ -394,12 +394,25 @@ def _strict_ocr_finish_time(text: str) -> str | None:
     return next(iter(values)) if len(values) == 1 else None
 
 def _consensus_ocr_finish_time(readings: list[str]) -> str | None:
-    """Accept a unique repeated reading; tolerate one-off OCR noise, reject ties."""
-    counts: dict[str, int] = {}
+    """Prefer repeated minute-bearing reads over OCR that clipped the leading minute digit."""
+    explicit_counts: dict[str, int] = {}
+    seconds_only_counts: dict[str, int] = {}
+    explicit_pattern = re.compile(
+        r"(?<![0-9A-Za-z])(?:[0-9０-９]{1,2}\s*[:：]\s*[0-9０-９]{2}\s*[.．]\s*[0-9０-９]"
+        r"|[0-5０-５][0-5０-５][0-9０-９]{2}\s*[.．]\s*[0-9０-９])(?![0-9A-Za-z])"
+    )
     for reading in readings:
-        value = _strict_ocr_finish_time(str(reading or ""))
-        if value is not None:
-            counts[value] = counts.get(value, 0) + 1
+        raw = str(reading or "")
+        value = _strict_ocr_finish_time(raw)
+        if value is None:
+            continue
+        target = explicit_counts if explicit_pattern.search(raw) else seconds_only_counts
+        target[value] = target.get(value, 0) + 1
+
+    # A crop can lose the leading minute digit and turn "1:14.2" into
+    # "14.2". When any minute-bearing evidence exists, require a repeated
+    # minute-bearing consensus; never let seconds-only fragments outvote it.
+    counts = explicit_counts if explicit_counts else seconds_only_counts
     if not counts:
         return None
     ranked = sorted(counts.items(), key=lambda item: item[1], reverse=True)
