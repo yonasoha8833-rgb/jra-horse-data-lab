@@ -1015,6 +1015,45 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(result["components_used"], ["placing"])
         self.assertEqual(result["confidence"], "低め")
 
+
+    def test_integrated_horse_performance_score_includes_forward_position(self):
+        horse_rows = []
+        race_rows = []
+        for race_number in range(1, 4):
+            horse_rows.append({
+                "horse_name": "先行馬",
+                "horse_registration_number": "2020-12345",
+                "source_url": f"horse-{race_number}.pdf",
+                "date": f"2026-11-0{race_number}",
+                "track": "東京", "race_number": race_number, "horse_number": 1,
+                "surface": "芝", "distance": 1600, "going": "良",
+                "finish": race_number, "field_size": 3,
+            })
+            for number, name, registration in (
+                (1, "先行馬", "2020-12345"),
+                (2, "中団馬", "2021-12345"),
+                (3, "後方馬", "2022-12345"),
+            ):
+                race_rows.append({
+                    "date": f"2026-11-0{race_number}", "track": "東京",
+                    "race_number": race_number, "horse_number": number,
+                    "horse_name": name, "horse_registration_number": registration,
+                    "field_size": 3, "corner_3": number,
+                    "surface": "芝", "distance": 1600, "going": "良",
+                    "individual_last3f": 34 + number,
+                })
+        result = integrated_horse_performance_score(
+            horse_rows, race_rows,
+            {"track": "東京", "surface": "芝", "distance": 1600, "going": "良"},
+            horse_registration_number="2020-12345",
+            min_condition_starts=3,
+        )
+        self.assertEqual(result["forward_position_raw_score"], 100.0)
+        self.assertEqual(result["forward_position_sample_count"], 3)
+        self.assertEqual(result["forward_position_score"], 68.8)
+        self.assertIn("forward_position", result["components_used"])
+        self.assertEqual(result["component_coverage_total"], 5)
+
     def test_integrated_horse_performance_score_combines_independent_components(self):
         horse_rows = []
         specifications = [
@@ -1095,8 +1134,8 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertAlmostEqual(result["score"], round(expected, 1))
         self.assertEqual(result["identity_basis"], "official_registration_number")
         self.assertEqual(result["component_coverage_count"], 4)
-        self.assertEqual(result["component_coverage_total"], 4)
-        self.assertEqual(result["component_coverage_ratio"], 1.0)
+        self.assertEqual(result["component_coverage_total"], 5)
+        self.assertEqual(result["component_coverage_ratio"], 0.8)
 
     def test_integrated_score_confidence_uses_effective_five_start_baseline(self):
         rows = [
@@ -1125,7 +1164,7 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(result["distance_sample_count"], 12)
         self.assertEqual(result["going_sample_count"], 12)
         self.assertEqual(result["component_coverage_count"], 3)
-        self.assertEqual(result["component_coverage_ratio"], 0.75)
+        self.assertEqual(result["component_coverage_ratio"], 0.6)
         self.assertEqual(result["confidence"], "中程度")
 
     def test_integrated_score_downgrades_confidence_with_only_one_suitability_factor(self):
@@ -1150,7 +1189,7 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertIsNone(result["going_score"])
         self.assertIsNone(result["relative_last3f_score"])
         self.assertEqual(result["component_coverage_count"], 2)
-        self.assertEqual(result["component_coverage_ratio"], 0.5)
+        self.assertEqual(result["component_coverage_ratio"], 0.4)
         self.assertEqual(result["confidence"], "低め")
 
     def test_integrated_horse_performance_score_uses_distance_band_and_shrinks_small_samples(self):
@@ -1239,7 +1278,7 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertIsNone(result["going_score"])
         self.assertIsNone(result["relative_last3f_score"])
         self.assertEqual(result["component_coverage_count"], 1)
-        self.assertEqual(result["component_coverage_ratio"], 0.25)
+        self.assertEqual(result["component_coverage_ratio"], 0.2)
 
     def test_integrated_score_marks_one_or_two_overall_starts_as_low_confidence(self):
         rows = [
