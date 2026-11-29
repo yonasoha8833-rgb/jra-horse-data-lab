@@ -30,6 +30,52 @@ class JraPdfParserTests(unittest.TestCase):
         self.assertTrue(_has_race_header_metadata("11月 8日 晴良"))
         self.assertFalse(_has_race_header_metadata("JES exe 5.900.000円"))
 
+
+    def test_header_ocr_metadata_is_attached_before_runner_rows(self):
+        from jra_pdf_parser import _attach_ocr_header_reads
+
+        body = (
+            "第1競走\n"
+            "発走10時05分\n"
+            "1|1 テストホース 牡3鹿 57 騎手 1:27.0\n"
+        )
+        header = [
+            "第1競走 3月29日 晴良 (2026年中京) 第6日 3歳未勝利 1,400¢%",
+            "(ダート・左)",
+        ]
+        merged = _attach_ocr_header_reads(body, header)
+        rows = parse_race_text(
+            merged,
+            source_url="https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1chukyo6.pdf",
+        )
+
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["date"], "2026-03-29")
+        self.assertEqual(rows[0]["distance"], 1400)
+        self.assertEqual(rows[0]["surface"], "ダート")
+
+    def test_header_ocr_can_supply_only_its_directly_read_race_heading(self):
+        from jra_pdf_parser import _attach_ocr_header_reads
+
+        body = "発走10時05分\n1|1 テストホース 牡3鹿 57 騎手 1:27.0\n"
+        header = ["第2競走 3月29日 晴良 1,200ｍ", "(芝・左)"]
+        merged = _attach_ocr_header_reads(body, header)
+        rows = parse_race_text(
+            merged,
+            source_url="https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1chukyo6.pdf",
+        )
+
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["race_number"], 2)
+        self.assertEqual(rows[0]["distance"], 1200)
+
+    def test_header_ocr_does_not_attach_metadata_to_conflicting_race_heading(self):
+        from jra_pdf_parser import _attach_ocr_header_reads
+
+        body = "第1競走\n1|1 テストホース 牡3鹿 57 騎手 1:27.0\n"
+        header = ["第2競走 3月29日 晴良 1,200ｍ"]
+        self.assertEqual(_attach_ocr_header_reads(body, header), body)
+
     def test_wide_name_crop_bounds_extend_beyond_clipped_standard_crop(self):
         self.assertEqual(_ocr_runner_name_wide_bounds(1000), (80, 265))
 
@@ -651,8 +697,8 @@ class JraPdfParserTests(unittest.TestCase):
     def test_ocr_metadata_beyond_first_eight_lines_is_parsed(self):
         text = SAMPLE.replace(
             "11月 8日 晴良 （2026年5東京） 第1競走 2歳未勝利 1，600ｍ",
-            "第1競走 2歳未勝利\\n見出し補足1\\n見出し補足2\\n見出し補足3\\n"
-            "見出し補足4\\n見出し補足5\\n見出し補足6\\n"
+            "第1競走 2歳未勝利\n見出し補足1\n見出し補足2\n見出し補足3\n"
+            "見出し補足4\n見出し補足5\n見出し補足6\n"
             "11月 8日 晴良 （2026年5東京） 1，600ｍ",
         )
         rows = parse_race_text(text)
@@ -665,8 +711,8 @@ class JraPdfParserTests(unittest.TestCase):
     def test_surface_metadata_beyond_first_eight_lines_is_parsed(self):
         text = SAMPLE.replace(
             "11月 8日 晴良 （2026年5東京） 第1競走 2歳未勝利 1，600ｍ",
-            "第1競走 2歳未勝利\\n見出し補足1\\n見出し補足2\\n見出し補足3\\n"
-            "見出し補足4\\n見出し補足5\\n見出し補足6\\n"
+            "第1競走 2歳未勝利\n見出し補足1\n見出し補足2\n見出し補足3\n"
+            "見出し補足4\n見出し補足5\n見出し補足6\n"
             "11月 8日 晴良 （2026年5東京） 1，600ｍ",
         ).replace("（ダート・左）", "（芝・左）")
         rows = parse_race_text(text)
@@ -817,7 +863,7 @@ class JraPdfParserTests(unittest.TestCase):
             "6 7 ブルーサンタ 牡2青鹿56 戸崎 圭太 SNSグループ 452＋2 〃 アタマ",
         ).replace(
             "（2頭）",
-            "6 6 タイセイアドーレ 牡2青鹿56 A．プーシャン 田中 成奉氏 伊藤 圭三 498＋0 1：39．8\\n（3頭）",
+            "6 6 タイセイアドーレ 牡2青鹿56 A．プーシャン 田中 成奉氏 伊藤 圭三 498＋0 1：39．8\n（3頭）",
         )
         rows = parse_race_text(text)
         self.assertEqual(rows[0]["finish"], 1)
@@ -1028,7 +1074,7 @@ class JraPdfParserTests(unittest.TestCase):
         self.assertEqual(rows[0]["horse_number"], 12)
 
     def test_synthetic_race_header_restores_number_when_ocr_header_is_missing(self):
-        text = "第3競走\\n" + SAMPLE.replace("第1競走", "")
+        text = "第3競走\n" + SAMPLE.replace("第1競走", "")
         rows = parse_race_text(text)
         self.assertEqual(len(rows), 2)
         self.assertTrue(all(row["race_number"] == 3 for row in rows))

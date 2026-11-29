@@ -52,6 +52,69 @@ def _has_race_header_metadata(text: str) -> bool:
         or GOING_RE.search(text)
         or re.search(r"(?:芝|ダート|障害)", text)
     )
+
+
+def _attach_ocr_header_reads(text: str, header_reads: list[str]) -> str:
+    """Place independently OCRed header metadata inside its matching race block.
+
+    Header-band OCR is read from the top of the same PDF panel. Appending it to
+    the end of the panel leaves it outside parse_race_text's pre-runner header
+    window, so dates and distances are silently discarded. Attach it directly
+    after the matching race heading. If the body heading is unreadable, use a
+    single unambiguous heading read from that same panel; never infer a race
+    number from neighboring races or panel order.
+    """
+    lines = [line.strip() for reading in header_reads for line in reading.splitlines()]
+    lines = [line for line in lines if line]
+    if not lines:
+        return text
+
+    body_headings = {
+        int(_ascii_digits(match.group(1)))
+        for line in text.splitlines()
+        if (match := RACE_RE.search(line))
+    }
+    header_headings = {
+        int(_ascii_digits(match.group(1)))
+        for line in lines
+        if (match := RACE_RE.search(line))
+    }
+
+    if body_headings:
+        if len(body_headings) != 1 or (
+            header_headings and header_headings != body_headings
+        ):
+            return text
+        race_number = next(iter(body_headings))
+        metadata_lines = []
+        for line in lines:
+            cleaned = FIELD_SIZE_RE.sub("", _strip_race_heading(line)).strip()
+            if cleaned and _has_race_header_metadata(cleaned):
+                metadata_lines.append(cleaned)
+        if not metadata_lines:
+            return text
+        body_lines = text.splitlines()
+        heading_index = next(
+            index for index, line in enumerate(body_lines)
+            if (match := RACE_RE.search(line))
+            and int(_ascii_digits(match.group(1))) == race_number
+        )
+        existing = {re.sub(r"\s+", "", line) for line in body_lines}
+        metadata_lines = [
+            line for line in metadata_lines
+            if re.sub(r"\\s+", "", line) not in existing
+        ]
+        return "\n".join(
+            body_lines[:heading_index + 1]
+            + metadata_lines
+            + body_lines[heading_index + 1:]
+        )
+
+    # The panel body may have lost its race heading. Recover it only when the
+    # header OCR itself contains exactly one directly observed race number.
+    if len(header_headings) != 1:
+        return text
+    return "\n".join(lines) + "\n" + text
 LAST3F_RE = re.compile(r"(?:上り|トり)\s*4F\s*([0-9０-９]+\s*[.．]\s*[0-9０-９]+)\s*[一―ー–—-]\s*3F\s*([0-9０-９]+\s*[.．]\s*[0-9０-９]+)")
 LAP_RE = re.compile(r"ハロンタイム\s*([0-9０-９.．\s一―ー–—-]+)")
 
@@ -1472,8 +1535,8 @@ def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str
                             if _has_race_header_metadata(header_result.stdout):
                                 header_reads.append(header_result.stdout)
                     if header_reads:
-                        result.stdout = (
-                            result.stdout + "\\n" + "\\n".join(header_reads)
+                        result.stdout = _attach_ocr_header_reads(
+                            result.stdout, header_reads
                         )
                 # A single OCR line can contain both the race heading and
                 # date/track/distance metadata. Remove only the heading token;
