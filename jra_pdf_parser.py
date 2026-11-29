@@ -876,13 +876,20 @@ def _consensus_horse_number(readings: list[str]) -> int | None:
 def _select_consensus_horse_number(
     aligned_values: list[int], row_readings: list[str]
 ) -> int | None:
-    """Require row-local OCR consensus and reject conflicts with the column pass."""
-    consensus = _consensus_horse_number(row_readings)
-    if consensus is None or len(aligned_values) > 1:
+    """Require agreement between independent column and row OCR evidence."""
+    if len(aligned_values) > 1:
         return None
-    if aligned_values and aligned_values[0] != consensus:
+    row_values = [
+        value for value in (_ocr_single_horse_number(text) for text in row_readings)
+        if value is not None
+    ]
+    # A unique full-column reading and one matching row-local reading are
+    # independent evidence. This recovers clear two-digit cells such as "10"
+    # when only one row segmentation recognizes both digits, without guessing.
+    evidence = [*aligned_values, *row_values]
+    if len(evidence) < 2 or len(set(evidence)) != 1:
         return None
-    return consensus
+    return evidence[0]
 
 
 def _verified_horse_retry_consensus(
