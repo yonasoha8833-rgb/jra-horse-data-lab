@@ -445,7 +445,7 @@ def fetch_result_html(url: str) -> str:
 
 
 def _runner_table_diagnostic(html: str) -> str:
-    """Summarize table structure when no supported runner table is found."""
+    """Summarize bounded page and table structure when no runner table is found."""
     parser = _TableParser()
     parser.feed(html)
     previews = []
@@ -455,7 +455,22 @@ def _runner_table_diagnostic(html: str) -> str:
             cells = [_normalize(" ".join(cell.text).strip())[:32] for cell in row[:18]]
             row_previews.append([value for value in cells if value])
         previews.append({"table": table_index, "rows": len(rows), "preview": row_previews})
-    return f"tables={len(parser.tables)}; table_previews={previews!r}"
+
+    title_match = re.search(r"<title\\b[^>]*>(.*?)</title\\s*>", html, re.I | re.S)
+    title = re.sub(r"<[^>]+>", " ", title_match.group(1)) if title_match else ""
+    title = " ".join(title.split())[:120]
+    text_preview = " ".join(" ".join(parser.text_parts).split())[:300]
+    page_flags = {
+        "scripts": len(re.findall(r"<script\\b", html, re.I)),
+        "forms": len(re.findall(r"<form\\b", html, re.I)),
+        "iframes": len(re.findall(r"<iframe\\b", html, re.I)),
+        "body_tags": len(re.findall(r"<body\\b", html, re.I)),
+    }
+    return (
+        f"html_chars={len(html)}; title={title!r}; "
+        f"text_preview={text_preview!r}; page_flags={page_flags!r}; "
+        f"tables={len(parser.tables)}; table_previews={previews!r}"
+    )
 
 
 def fetch_and_parse_result(url: str) -> list[dict[str, Any]]:
