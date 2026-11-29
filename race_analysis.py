@@ -1052,7 +1052,6 @@ def integrated_condition_last3f_score(
     min_condition_starts: int = 3,
     prior_strength: float = 5.0,
     relative_last3f_weight: float = 0.2,
-    forward_position_weight: float = 0.1,
 ) -> dict[str, Any]:
     """Combine condition-adjusted placing with same-race relative last-3F.
 
