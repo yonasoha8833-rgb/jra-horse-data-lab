@@ -102,7 +102,7 @@ def _attach_ocr_header_reads(text: str, header_reads: list[str]) -> str:
         existing = {re.sub(r"\s+", "", line) for line in body_lines}
         metadata_lines = [
             line for line in metadata_lines
-            if re.sub(r"\\s+", "", line) not in existing
+            if re.sub(r"\s+", "", line) not in existing
         ]
         return "\n".join(
             body_lines[:heading_index + 1]
@@ -474,14 +474,14 @@ def _runner(line: str) -> dict[str, Any] | None:
     if time_match:
         # A status after the official time belongs to the result field. Do not
         # scan jockey/owner/trainer text, where the same word could be a name.
-        status_match = re.search(r"(競走中止|失格|中止|取消|除外)\\s*$", tail[time_match.end():])
+        status_match = re.search(r"(競走中止|失格|中止|取消|除外)\s*$", tail[time_match.end():])
     else:
         # In JRA result PDFs, 〃 in the time column repeats the previous
         # finisher's time. It does not mean a dead heat: the margin column
         # still determines whether the placing is shared or sequential.
-        time_repeat = bool(re.search(r"(?:^|\\s)〃(?:\\s|$)", tail))
+        time_repeat = bool(re.search(r"(?:^|\s)〃(?:\s|$)", tail))
         # Non-finishers have no time; accept a status only when terminal.
-        status_match = re.search(r"(競走中止|失格|中止|取消|除外)\\s*$", tail)
+        status_match = re.search(r"(競走中止|失格|中止|取消|除外)\s*$", tail)
     result_status = status_match.group(1) if status_match else None
     if time_match:
         minute_text, seconds_text, tenth_text = (
