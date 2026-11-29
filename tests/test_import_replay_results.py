@@ -124,7 +124,11 @@ class ImportReplayResultsTests(unittest.TestCase):
                     }])
 
     def test_validates_corner_position_count_and_range(self):
-        base = {"horse_number": 1, "finish": 1, "horse_name": "テスト"}
+        base = {
+            "horse_number": 1, "finish": 1, "horse_name": "テスト",
+            "date": "2025-10-05", "track": "東京", "surface": "芝",
+            "distance": 1800, "going": "良",
+        }
         valid = dict(base, corner_positions="3-2-2-1")
         self.assertEqual(validate_replay_records([valid]), [valid])
         for value in ("3", "3-2-1-2-4", "3-19", "3-x"):
