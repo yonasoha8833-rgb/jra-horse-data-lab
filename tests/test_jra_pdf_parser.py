@@ -232,6 +232,21 @@ class JraPdfParserTests(unittest.TestCase):
             "0:57.0",
         )
         self.assertIsNone(_consensus_ocr_finish_time(["1:27.1", ""]))
+        # A clipped crop may read "14.2" while other independent crops retain
+        # the printed minute in "1:14.2". Minute-bearing consensus must win.
+        self.assertEqual(
+            _consensus_ocr_finish_time([
+                "14.2", "14.2", "14.2", "1:14.2", "1:14.2", "114.2"
+            ]),
+            "1:14.2",
+        )
+        # One minute-bearing read is not enough to resolve repeated
+        # seconds-only fragments; keep the result missing rather than guess.
+        self.assertIsNone(
+            _consensus_ocr_finish_time([
+                "14.2", "14.2", "14.2", "14.2", "1:14.2"
+            ])
+        )
         self.assertEqual(
             _consensus_ocr_finish_time(["1:27.1", "1:27.2", "1:27.1"]),
             "1:27.1",
