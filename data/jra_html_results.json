@@ -9,12 +9,12 @@
   "import_failures": [
     {
       "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde0105202605061020261122%2F5C",
-      "attempts": 2,
-      "last_attempt_utc": "2026-11-29T11:02:37.946821+00:00",
-      "error": "ValueError: No official runner table recognized"
+      "attempts": 3,
+      "last_attempt_utc": "2026-11-29T11:46:41.294691+00:00",
+      "error": "ValueError: No official runner table recognized; tables=0; table_previews=[]"
     }
   ],
-  "last_import_attempted": 2,
+  "last_import_attempted": 1,
   "record_count": 66,
   "records": [
     {
