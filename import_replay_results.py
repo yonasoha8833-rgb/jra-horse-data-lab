@@ -38,6 +38,9 @@ def validate_replay_records(rows: list[dict]) -> list[dict]:
     if not isinstance(rows, list) or not rows:
         raise ValueError("No runner rows recognized in replay PDF")
     seen_horse_numbers = set()
+    race_identity = None
+    valid_tracks = {"札幌", "函館", "福島", "新潟", "東京", "中山", "中京", "京都", "阪神", "小倉"}
+    valid_surfaces = {"芝", "ダート", "障害"}
     for index, row in enumerate(rows, start=1):
         if not isinstance(row, dict):
             raise ValueError(f"Runner row {index} is not an object")
@@ -59,6 +62,34 @@ def validate_replay_records(rows: list[dict]) -> list[dict]:
             raise ValueError(f"Runner row {index} has placing outside 1-18")
         if not isinstance(row.get("horse_name"), str) or not row["horse_name"].strip():
             raise ValueError(f"Runner row {index} has no horse name")
+
+        # These fields are required to match replay rows to the correct race
+        # and to use them in distance/surface suitability analysis.
+        race_date = row.get("date")
+        if not isinstance(race_date, str):
+            raise ValueError(f"Runner row {index} has no valid race date")
+        try:
+            datetime.strptime(race_date, "%Y-%m-%d")
+        except ValueError:
+            raise ValueError(f"Runner row {index} has invalid race date")
+        track = row.get("track")
+        if track not in valid_tracks:
+            raise ValueError(f"Runner row {index} has invalid or missing track")
+        surface = row.get("surface")
+        if surface not in valid_surfaces:
+            raise ValueError(f"Runner row {index} has invalid or missing surface")
+        distance = row.get("distance")
+        if isinstance(distance, bool) or not isinstance(distance, int) or not 800 <= distance <= 5000:
+            raise ValueError(f"Runner row {index} has invalid or missing distance")
+        identity = (race_date, track, surface, distance, row.get("race_number"))
+        if race_identity is None:
+            race_identity = identity
+        elif identity != race_identity:
+            raise ValueError("Replay PDF contains inconsistent race metadata")
+
+        going = row.get("going")
+        if going is not None and going not in {"良", "稍重", "重", "不良"}:
+            raise ValueError(f"Runner row {index} has invalid going")
         last3f = row.get("individual_last3f")
         if last3f is not None:
             try:
