@@ -451,6 +451,16 @@ def parse_race_text(text: str, *, source_url: str = "") -> list[dict[str, Any]]:
 
         distance_match = DISTANCE_RE.search(header_window)
         distance = _distance(distance_match.group(1)) if distance_match else None
+        if distance is None:
+            # Some JRA OCR headers preserve the comma-grouped distance but lose
+            # or corrupt the printed meter glyph. Accept only a standalone
+            # 1,000–5,000-style token in the bounded race header. Reject longer
+            # comma-separated amounts (e.g. prize money such as 5,900,000).
+            numeric_distance = re.search(
+                r"(?<![0-9０-９])([1-5０-５]\\s*[,，]\\s*[0-9０-９]{3})(?![0-9０-９]|\\s*[,，]\\s*[0-9０-９])",
+                header_window,
+            )
+            distance = _distance(numeric_distance.group(1)) if numeric_distance else None
         surface = None
         for line in header_lines:
             if "芝" in line:
