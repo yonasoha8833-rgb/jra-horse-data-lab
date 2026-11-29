@@ -469,16 +469,19 @@ def _runner(line: str) -> dict[str, Any] | None:
     finish_time = None
     finish_time_seconds = None
     dead_heat = False
+    time_repeat = False
     runner_warnings: list[str] = []
     if time_match:
         # A status after the official time belongs to the result field. Do not
         # scan jockey/owner/trainer text, where the same word could be a name.
-        status_match = re.search(r"(競走中止|失格|中止|取消|除外)\s*$", tail[time_match.end():])
+        status_match = re.search(r"(競走中止|失格|中止|取消|除外)\\s*$", tail[time_match.end():])
     else:
-        # JRA prints 〃 instead of repeating the time for a dead heat.
-        dead_heat = bool(re.search(r"(?:^|\s)〃(?:\s|$)", tail))
+        # In JRA result PDFs, 〃 in the time column repeats the previous
+        # finisher's time. It does not mean a dead heat: the margin column
+        # still determines whether the placing is shared or sequential.
+        time_repeat = bool(re.search(r"(?:^|\\s)〃(?:\\s|$)", tail))
         # Non-finishers have no time; accept a status only when terminal.
-        status_match = re.search(r"(競走中止|失格|中止|取消|除外)\s*$", tail)
+        status_match = re.search(r"(競走中止|失格|中止|取消|除外)\\s*$", tail)
     result_status = status_match.group(1) if status_match else None
     if time_match:
         minute_text, seconds_text, tenth_text = (
@@ -518,6 +521,7 @@ def _runner(line: str) -> dict[str, Any] | None:
         "finish_time_seconds": finish_time_seconds,
         "result_status": result_status,
         "dead_heat": dead_heat,
+        "time_repeat": time_repeat,
         "runner_validation_warnings": runner_warnings,
     }
 
@@ -662,9 +666,20 @@ def parse_race_text(text: str, *, source_url: str = "") -> list[dict[str, Any]]:
         last_finish_time = None
         last_finish_seconds = None
         for runner in runners:
-            # The 〃 marker shares the previous finisher placing and time.
+            # A 〃 in the PDF time column repeats the previous time, but does
+            # not share its placing. Only an independently identified dead heat
+            # may share the previous finisher's place.
+            if (
+                runner.get("time_repeat")
+                and runner["finish_time_seconds"] is None
+                and last_finish_time is not None
+            ):
+                runner["finish_time"] = last_finish_time
+                runner["finish_time_seconds"] = last_finish_seconds
             is_tied = runner.get("dead_heat") and last_finish_position is not None
-            is_placed = (runner["finish_time_seconds"] is not None or is_tied) and runner["result_status"] is None
+            is_placed = (
+                runner["finish_time_seconds"] is not None or is_tied
+            ) and runner["result_status"] is None
             current_finish_position = None
             if is_tied:
                 runner["finish_time"] = last_finish_time
