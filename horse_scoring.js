@@ -396,7 +396,8 @@
     const baselineUsedCount = Math.min(BASELINE_RECENT_LIMIT, baselineCount);
     if (baseline === null) {
       return {
-        score: null, baseline_score: null, baseline_sample_count: 0, baseline_used_sample_count: 0,
+        score: null, baseline_score: null, placing_score: null,
+        baseline_sample_count: 0, baseline_used_sample_count: 0,
         distance_score: null, distance_raw_score: null, distance_sample_count: 0, distance_condition: null,
         going_score: null, going_raw_score: null, going_sample_count: 0, going_condition: null,
         relative_last3f_score: null, relative_last3f_raw_score: null,
@@ -407,6 +408,11 @@
       };
     }
 
+    // Treat 50 as a neutral prior so one exceptional placing cannot dominate.
+    const placingScore = Number((
+      (baseline * baselineUsedCount + 50 * priorStrength)
+      / (baselineUsedCount + priorStrength)
+    ).toFixed(1));
     const target = targetConditions && typeof targetConditions === "object" ? targetConditions : {};
     const surface = String(target.surface || "").trim();
     const going = String(target.going || "").trim();
@@ -498,7 +504,7 @@
     }
 
     const components = {
-      placing: { score: baseline, weight: weights.placing, count: baselineCount },
+      placing: { score: placingScore, weight: weights.placing, count: baselineCount },
       distance: { score: distanceComponent.score, weight: weights.distance, count: distanceComponent.sample_count },
       going: { score: goingComponent.score, weight: weights.going, count: goingComponent.sample_count },
       relative_last3f: { score: relativeComponent.score, weight: weights.relative_last3f, count: relativeComponent.sample_count }
@@ -526,6 +532,7 @@
     return {
       score: Number(combined.toFixed(1)),
       baseline_score: baseline,
+      placing_score: placingScore,
       baseline_sample_count: baselineCount,
       baseline_used_sample_count: baselineUsedCount,
       distance_score: distanceComponent.score,
@@ -550,7 +557,7 @@
       identity_basis: registration ? "official_registration_number"
         : profileId ? "official_horse_profile_id"
         : name ? "horse_name_only" : "unverified",
-      warning: "着順・距離・馬場状態・同一レース内の個別上がり3F順位を統合した説明用指数です。不足した要素は除外し、残りの重みを再配分します。勝率や将来の着順予測ではありません。"
+      warning: "着順成績は50点を基準に標本数で縮約し、距離・馬場状態・個別上がり3Fを統合した説明用指数です。不足した要素は除外して残りの重みを再配分します。勝率や将来の着順予測ではありません。"
     };
   }
 
