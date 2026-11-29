@@ -1416,6 +1416,44 @@ def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str
                     ["tesseract", str(crop_path), "stdout", "-l", "jpn+eng", "--psm", "6"],
                     check=True, timeout=30, capture_output=True, text=True,
                 )
+                # Race headings sit at different vertical positions in the
+                # left and right JRA panels. The full-panel PSM 6 pass can
+                # misread the race number even when it is visually clear.
+                # Retry only the two bounded header bands with sparse-text
+                # OCR; preserve the original panel OCR and never infer a
+                # missing race number from neighboring races or PDF order.
+                if not RACE_RE.search(result.stdout):
+                    header_reads = []
+                    with Image.open(crop_path) as panel_image:
+                        panel_width, panel_height = panel_image.size
+                        for band_index, (top_ratio, bottom_ratio) in enumerate(
+                            ((0.04, 0.13), (0.14, 0.25))
+                        ):
+                            header_path = temp_dir / (
+                                f"{page.stem}-{side}-header-{band_index}.png"
+                            )
+                            header_crop = panel_image.crop((
+                                int(panel_width * 0.01),
+                                int(panel_height * top_ratio),
+                                int(panel_width * 0.99),
+                                int(panel_height * bottom_ratio),
+                            ))
+                            header_crop.resize(
+                                (header_crop.width * 2, header_crop.height * 2),
+                                Image.Resampling.LANCZOS,
+                            ).save(header_path)
+                            header_result = subprocess.run(
+                                ["tesseract", str(header_path), "stdout",
+                                 "-l", "jpn+eng", "--psm", "11"],
+                                check=True, timeout=30,
+                                capture_output=True, text=True,
+                            )
+                            if RACE_RE.search(header_result.stdout):
+                                header_reads.append(header_result.stdout)
+                    if header_reads:
+                        result.stdout = (
+                            result.stdout + "\\n" + "\\n".join(header_reads)
+                        )
                 # A single OCR line can contain both the race heading and
                 # date/track/distance metadata. Remove only the heading token;
                 # dropping the entire line silently loses those race fields.
