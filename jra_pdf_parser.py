@@ -95,7 +95,7 @@ def _strict_consensus_ocr_horse_name(readings: list[str]) -> str | None:
         return None
     candidates = []
     for reading in readings:
-        value = re.sub(r"\\s+", "", str(reading or ""))
+        value = re.sub(r"\s+", "", str(reading or ""))
         value = re.sub(r"^[^ぁ-んァ-ヶー一-龯]+|[^ぁ-んァ-ヶー一-龯]+$", "", value)
         if not re.fullmatch(r"[ぁ-んァ-ヶー一-龯]+", value):
             return None
