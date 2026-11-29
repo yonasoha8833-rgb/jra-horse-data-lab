@@ -1,9 +1,44 @@
 import unittest
 
-from race_analysis import analyze_race_scenario, classify_running_style, parse_corner_positions, distance_band, filter_records, parse_lap_times, performance_score, condition_adjusted_performance_score, integrated_condition_last3f_score, integrated_horse_performance_score, recent_form_summary, summarize_race_pace, summarize_conditions, summarize_distance_bands, summarize_horses, summarize_races, summarize_race_conditions, summarize_horse_condition_profiles, summarize_relative_last3f, summarize_running_style_pace_performance
+from race_analysis import analyze_race_scenario, classify_running_style, parse_corner_positions, distance_band, filter_records, parse_lap_times, performance_score, condition_adjusted_performance_score, integrated_condition_last3f_score, integrated_horse_performance_score, recent_form_summary, summarize_race_pace, summarize_conditions, summarize_distance_bands, summarize_horses, summarize_races, summarize_race_conditions, summarize_horse_condition_profiles, summarize_relative_last3f, summarize_running_style_pace_performance, summarize_forward_position
 
 
 class RaceAnalysisTests(unittest.TestCase):
+    def test_summarize_forward_position_uses_complete_fields_and_registration_identity(self):
+        rows = []
+        for race_number in (1, 2):
+            for horse_number, name, registration, position in (
+                (1, "先行馬", "2020-12345", 1),
+                (2, "中団馬", "2021-12345", 2),
+                (3, "後方馬", "2022-12345", 3),
+            ):
+                rows.append({
+                    "date": f"2026-11-0{race_number}", "track": "東京",
+                    "race_number": race_number, "horse_number": horse_number,
+                    "horse_name": name, "horse_registration_number": registration,
+                    "field_size": 3, "corner_3": position,
+                })
+
+        summaries = summarize_forward_position(rows, min_starts=2)
+        self.assertEqual(len(summaries), 3)
+        self.assertEqual(summaries[0]["horse_name"], "先行馬")
+        self.assertEqual(summaries[0]["average_early_position"], 1)
+        self.assertEqual(summaries[0]["average_forward_position_score"], 100)
+        self.assertEqual(summaries[2]["average_forward_position_score"], 0)
+        self.assertEqual(summaries[0]["identity_basis"], "official_registration_number")
+
+    def test_summarize_forward_position_excludes_incomplete_or_duplicated_fields(self):
+        rows = [
+            {"horse_name": "対象馬", "date": "2026-11-01", "track": "東京",
+             "race_number": 1, "horse_number": 1, "field_size": 3, "corner_3": 1},
+            {"horse_name": "相手馬", "date": "2026-11-01", "track": "東京",
+             "race_number": 1, "horse_number": 2, "field_size": 3, "corner_3": 2},
+            {"horse_name": "重複馬", "date": "2026-11-01", "track": "東京",
+             "race_number": 1, "horse_number": 2, "field_size": 3, "corner_3": 3},
+        ]
+        self.assertEqual(summarize_forward_position(rows), [])
+
+
     def setUp(self):
         self.rows = [
             {"horse_name": "サンプルホース", "date": "2026-11-01", "finish": 1,

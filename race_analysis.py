@@ -113,6 +113,102 @@ def classify_running_style(corner_positions: Any, field_size: Any) -> str | None
     return "追込"
 
 
+
+def summarize_forward_position(
+    records: Iterable[dict[str, Any]],
+    *,
+    min_race_runners: int = 3,
+    min_starts: int = 1,
+) -> list[dict[str, Any]]:
+    """Summarize field-size-normalized third-corner position from complete fields.
+
+    Incomplete or duplicated race fields are excluded. Horse identity uses an
+    exact JRA registration number when available, otherwise the recorded name.
+    """
+    if min_race_runners < 2:
+        raise ValueError("min_race_runners must be at least 2")
+    if min_starts < 1:
+        raise ValueError("min_starts must be at least 1")
+
+    races: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
+    for row in records:
+        date = str(row.get("date") or "").strip()
+        track = str(row.get("track") or "").strip()
+        race_number = str(row.get("race_number") or "").strip()
+        if date and track and race_number:
+            races[(date, track, race_number)].append(row)
+
+    samples: dict[str, dict[str, Any]] = {}
+    for rows in races.values():
+        field_size = _number(rows[0].get("field_size"))
+        if (
+            field_size is None
+            or not field_size.is_integer()
+            or field_size < min_race_runners
+            or any(_number(row.get("field_size")) != field_size for row in rows)
+        ):
+            continue
+        size = int(field_size)
+        by_number: dict[int, dict[str, Any]] = {}
+        invalid = False
+        for row in rows:
+            number = _number(row.get("horse_number"))
+            if (
+                number is None or not number.is_integer()
+                or number < 1 or number > size or int(number) in by_number
+            ):
+                invalid = True
+                break
+            by_number[int(number)] = row
+        if invalid or len(by_number) != size:
+            continue
+
+        for row in by_number.values():
+            position = _number(row.get("corner_3"))
+            if position is None:
+                corners = parse_corner_positions(row.get("corner_positions"))
+                position = float(corners[0]) if corners else None
+            if position is None or not position.is_integer() or not 1 <= position <= size:
+                continue
+            registration = _registration_number(row.get("horse_registration_number"))
+            name = str(row.get("horse_name") or "").strip()
+            if not registration and not name:
+                continue
+            identity = "registration:" + registration if registration else "name:" + name
+            if identity not in samples:
+                samples[identity] = {
+                    "horse_name": name,
+                    "horse_registration_number": registration,
+                    "identity_basis": "official_registration_number" if registration else "horse_name_only",
+                    "positions": [],
+                }
+            samples[identity]["positions"].append({
+                "date": str(row.get("date") or ""),
+                "position": int(position),
+                "field_size": size,
+                "score": 100 * (size - int(position)) / (size - 1),
+            })
+
+    summaries = []
+    for item in samples.values():
+        ordered = sorted(item["positions"], key=lambda sample: sample["date"], reverse=True)
+        if len(ordered) < min_starts:
+            continue
+        summaries.append({
+            "horse_name": item["horse_name"],
+            "horse_registration_number": item["horse_registration_number"],
+            "identity_basis": item["identity_basis"],
+            "sample_count": len(ordered),
+            "average_early_position": round(mean(sample["position"] for sample in ordered), 2),
+            "average_forward_position_score": round(mean(sample["score"] for sample in ordered), 1),
+            "recent_samples": ordered,
+        })
+    return sorted(
+        summaries,
+        key=lambda item: (-item["average_forward_position_score"], item["horse_name"]),
+    )
+
+
 def _summarize_running_styles(rows: list[dict[str, Any]]) -> dict[str, Any]:
     counts: dict[str, int] = defaultdict(int)
     for row in rows:
