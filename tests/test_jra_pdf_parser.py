@@ -872,7 +872,7 @@ class JraPdfParserTests(unittest.TestCase):
         rows = parse_race_text(text)
         self.assertEqual(rows[0]["distance"], 1600)
 
-    def test_dead_heat_marker_shares_previous_place_and_time(self):
+    def test_time_repeat_marker_reuses_time_but_not_previous_place(self):
         text = SAMPLE.replace(
             "6 7 ブルーサンタ 牡2青鹿56 戸崎 圭太 SNSグループ 452＋2 1：39．2",
             "6 7 ブルーサンタ 牡2青鹿56 戸崎 圭太 SNSグループ 452＋2 〃 アタマ",
@@ -882,11 +882,12 @@ class JraPdfParserTests(unittest.TestCase):
         )
         rows = parse_race_text(text)
         self.assertEqual(rows[0]["finish"], 1)
-        self.assertEqual(rows[1]["finish"], 1)
+        self.assertEqual(rows[1]["finish"], 2)
         self.assertEqual(rows[1]["finish_time_seconds"], rows[0]["finish_time_seconds"])
+        self.assertEqual(rows[1]["finish"], 2)
         self.assertEqual(rows[2]["finish"], 3)
 
-    def test_parses_actual_jra_pdf_layout_with_dead_heat(self):
+    def test_parses_actual_jra_pdf_layout_with_repeated_time_not_dead_heat(self):
         text = """11月 8日 晴良 （2026年5東京） 第2日 第1競走 2歳未勝利  1，600
 発走 9時55分 （ダート・左）
 2 2 サノノファイター 牡2鹿 56 田辺 裕信 佐野 信幸氏 栗田 徹 むかわ 上水牧場 484±01：39．0 1．8
@@ -897,7 +898,7 @@ class JraPdfParserTests(unittest.TestCase):
 """
         rows = parse_race_text(text)
         self.assertEqual(len(rows), 4)
-        self.assertEqual([row["finish"] for row in rows], [1, 2, 2, 4])
+        self.assertEqual([row["finish"] for row in rows], [1, 2, 3, 4])
         self.assertEqual(rows[0]["distance"], 1600)
         self.assertEqual(rows[0]["track"], "東京")
         self.assertEqual(rows[0]["surface"], "ダート")
