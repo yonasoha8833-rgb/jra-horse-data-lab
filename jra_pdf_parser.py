@@ -84,6 +84,24 @@ def _ocr_runner_name_retry_bounds(panel_width: int) -> tuple[tuple[int, int], tu
         (left, min(panel_width, int(panel_width * 0.240))),
     )
 
+def _ocr_runner_name_wide_bounds(panel_width: int) -> tuple[int, int]:
+    """Include the full horse-name cell when the standard crop clips its final glyph."""
+    return max(0, int(panel_width * 0.08)), min(panel_width, int(panel_width * 0.265))
+
+
+def _strict_consensus_ocr_horse_name(readings: list[str]) -> str | None:
+    """Accept a wide-crop horse name only when all four sparse OCR reads agree exactly."""
+    if len(readings) != 4:
+        return None
+    candidates = []
+    for reading in readings:
+        value = re.sub(r"\\s+", "", str(reading or ""))
+        value = re.sub(r"^[^ぁ-んァ-ヶー一-龯]+|[^ぁ-んァ-ヶー一-龯]+$", "", value)
+        if not re.fullmatch(r"[ぁ-んァ-ヶー一-龯]+", value):
+            return None
+        candidates.append(value)
+    return candidates[0] if len(set(candidates)) == 1 else None
+
 
 def _ocr_runner_demographics_bounds(panel_width: int) -> tuple[int, int]:
     """Crop only the printed sex/age cell for independent OCR verification."""
@@ -2295,6 +2313,44 @@ def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str
                                         and retry_names[0] == retry_names[1]
                                     ):
                                         verified_name = retry_names[0]
+                                wide_name_diagnostics = []
+                                if verified_name is None:
+                                    # The standard crop can clip the final printed name glyph.
+                                    # Retry a slightly wider name-cell crop with sparse-text
+                                    # segmentation on grayscale and inverted images. Require all
+                                    # four reads to agree; do not use a majority vote.
+                                    wide_left, wide_right = _ocr_runner_name_wide_bounds(
+                                        panel_image.width
+                                    )
+                                    wide_crop = panel_image.crop(
+                                        (wide_left, y_top, wide_right, y_bottom)
+                                    )
+                                    wide_image = ImageOps.autocontrast(
+                                        ImageOps.grayscale(wide_crop)
+                                    )
+                                    wide_image = wide_image.resize(
+                                        (wide_image.width * 5, wide_image.height * 5),
+                                        Image.Resampling.LANCZOS,
+                                    )
+                                    wide_readings = []
+                                    for variant_index, variant_image in enumerate(
+                                        (wide_image, ImageOps.invert(wide_image))
+                                    ):
+                                        wide_path = temp_dir / (
+                                            f"{page.stem}-{side}-name-{row_index}-wide-{variant_index}.png"
+                                        )
+                                        variant_image.save(wide_path)
+                                        for wide_psm in ("11", "12"):
+                                            wide_readings.append(subprocess.run(
+                                                ["tesseract", str(wide_path), "stdout", "-l", "jpn",
+                                                 "--psm", wide_psm],
+                                                check=True, timeout=15, capture_output=True, text=True,
+                                            ).stdout.strip())
+                                    verified_name = _strict_consensus_ocr_horse_name(wide_readings)
+                                    wide_name_diagnostics.append(
+                                        f"wide_bounds=({wide_left},{wide_right}) "
+                                        f"reads={wide_readings!r} verified={verified_name!r}"
+                                    )
                                 verified_demographics = _consensus_ocr_sex_age(demographics_readings)
                                 if verified_name:
                                     row_result = _apply_verified_ocr_identity(
@@ -2307,6 +2363,7 @@ def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str
                                 time_diagnostics.append(
                                     f"identity_row={row_index + 1} horse={horse_value} "
                                     f"name_reads={name_readings!r} name_retry={name_retry_diagnostics!r} "
+                                    f"wide_name_retry={wide_name_diagnostics!r} "
                                     f"verified_name={verified_name!r} "
                                     f"demographic_reads={demographics_readings!r} "
                                     f"verified_demographics={verified_demographics!r} "
