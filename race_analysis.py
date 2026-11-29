@@ -1315,6 +1315,7 @@ def integrated_horse_performance_score(
         return {
             "score": None,
             "baseline_score": None,
+            "placing_score": None,
             "baseline_sample_count": 0,
             "baseline_used_sample_count": 0,
             "distance_score": None,
@@ -1338,6 +1339,12 @@ def integrated_horse_performance_score(
             "confidence": "判定材料不足",
         }
 
+    # A neutral 50-point prior prevents one or two starts from dominating.
+    placing_score = round(
+        (baseline * baseline_used_count + 50.0 * prior_strength)
+        / (baseline_used_count + prior_strength),
+        1,
+    )
     target = target_conditions if isinstance(target_conditions, dict) else {}
     surface = str(target.get("surface") or "").strip()
     going = str(target.get("going") or "").strip()
@@ -1462,7 +1469,7 @@ def integrated_horse_performance_score(
                 }
 
     components = {
-        "placing": (baseline, placing_weight, baseline_count),
+        "placing": (placing_score, placing_weight, baseline_count),
         "distance": (
             distance_component["score"], distance_weight,
             distance_component["sample_count"],
@@ -1508,6 +1515,7 @@ def integrated_horse_performance_score(
     return {
         "score": round(combined, 1),
         "baseline_score": baseline,
+        "placing_score": placing_score,
         "baseline_sample_count": baseline_count,
         "baseline_used_sample_count": baseline_used_count,
         "distance_score": distance_component["score"],
@@ -1535,8 +1543,8 @@ def integrated_horse_performance_score(
             "horse_name_only" if name else "unverified"
         ),
         "warning": (
-            "着順・距離・馬場状態・同一レース内の個別上がり3F順位を統合した説明用指数です。"
-            "不足した要素は除外し、残りの重みを再配分します。勝率や将来の着順予測ではありません。"
+            "着順成績は50点を基準に標本数で縮約し、距離・馬場状態・個別上がり3Fを統合した説明用指数です。"
+            "不足した要素は除外して残りの重みを再配分します。勝率や将来の着順予測ではありません。"
         ),
     }
 
