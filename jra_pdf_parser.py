@@ -1451,8 +1451,8 @@ def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str
                             if RACE_RE.search(header_result.stdout):
                                 header_reads.append(header_result.stdout)
                     if header_reads:
-                        result = result._replace(
-                            stdout=result.stdout + "\\n" + "\\n".join(header_reads)
+                        result.stdout = (
+                            result.stdout + "\\n" + "\\n".join(header_reads)
                         )
                 # A single OCR line can contain both the race heading and
                 # date/track/distance metadata. Remove only the heading token;
