@@ -919,6 +919,12 @@
       "error": "No runner rows recognized; source remains eligible for retry"
     },
     {
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3chukyo1.pdf",
+      "attempts": 1,
+      "last_attempt_utc": "2026-11-29T04:18:48.374775+00:00",
+      "error": "No runner rows recognized; source remains eligible for retry"
+    },
+    {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3chukyo2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T03:16:15.428934+00:00",
