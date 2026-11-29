@@ -72,6 +72,17 @@ def rejected_legacy_ocr_sources(records: list[dict]) -> set[str]:
     }
 
 
+def legacy_ocr_sources_missing_distance(records: list[dict]) -> set[str]:
+    """Requeue OCR sources whose saved rows predate reliable distance extraction."""
+    return {
+        str(row.get("source_url") or "").strip()
+        for row in records
+        if row.get("extraction_status") == "ocr_fallback_basic_fields"
+        and row.get("distance") is None
+        and str(row.get("source_url") or "").strip()
+    }
+
+
 def build_quality_report(records: list[dict]) -> dict:
     """Summarize extraction completeness and race-level consistency warnings."""
     races: dict[tuple, list[dict]] = {}
@@ -152,6 +163,9 @@ def main() -> None:
     # Requeue rejected OCR sources even when some rows from that PDF survived.
     processed.intersection_update(retained_sources)
     processed.difference_update(rejected_legacy_ocr_sources(saved_records))
+    # Older OCR imports may have passed runner validation while losing race distance.
+    # Requeue those official PDFs so current parser fixes can replace the saved rows.
+    processed.difference_update(legacy_ocr_sources_missing_distance(saved_records))
     failures_by_url = {
         item["url"]: item for item in old.get("import_failures", [])
         if isinstance(item, dict) and item.get("url")
