@@ -405,7 +405,7 @@
         forward_position_score: null, forward_position_raw_score: null,
         forward_position_sample_count: 0, forward_position_condition: null,
         component_weights: {}, components_used: [], component_coverage_count: 0,
-        component_coverage_total: 4, component_coverage_ratio: 0,
+        component_coverage_total: 5, component_coverage_ratio: 0,
         integrated: false, confidence: "判定材料不足"
       };
     }
