@@ -30,6 +30,52 @@ class JraPdfParserTests(unittest.TestCase):
         self.assertTrue(_has_race_header_metadata("11月 8日 晴良"))
         self.assertFalse(_has_race_header_metadata("JES exe 5.900.000円"))
 
+
+    def test_header_ocr_metadata_is_attached_before_runner_rows(self):
+        from jra_pdf_parser import _attach_ocr_header_reads
+
+        body = (
+            "第1競走\\n"
+            "発走10時05分\\n"
+            "1|1 テストホース 牡3鹿 57 騎手 1:27.0\\n"
+        )
+        header = [
+            "第1競走 3月29日 晴良 (2026年中京) 第6日 3歳未勝利 1,400¢%",
+            "(ダート・左)",
+        ]
+        merged = _attach_ocr_header_reads(body, header)
+        rows = parse_race_text(
+            merged,
+            source_url="https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1chukyo6.pdf",
+        )
+
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["date"], "2026-03-29")
+        self.assertEqual(rows[0]["distance"], 1400)
+        self.assertEqual(rows[0]["surface"], "ダート")
+
+    def test_header_ocr_can_supply_only_its_directly_read_race_heading(self):
+        from jra_pdf_parser import _attach_ocr_header_reads
+
+        body = "発走10時05分\\n1|1 テストホース 牡3鹿 57 騎手 1:27.0\\n"
+        header = ["第2競走 3月29日 晴良 1,200ｍ", "(芝・左)"]
+        merged = _attach_ocr_header_reads(body, header)
+        rows = parse_race_text(
+            merged,
+            source_url="https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1chukyo6.pdf",
+        )
+
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["race_number"], 2)
+        self.assertEqual(rows[0]["distance"], 1200)
+
+    def test_header_ocr_does_not_attach_metadata_to_conflicting_race_heading(self):
+        from jra_pdf_parser import _attach_ocr_header_reads
+
+        body = "第1競走\\n1|1 テストホース 牡3鹿 57 騎手 1:27.0\\n"
+        header = ["第2競走 3月29日 晴良 1,200ｍ"]
+        self.assertEqual(_attach_ocr_header_reads(body, header), body)
+
     def test_wide_name_crop_bounds_extend_beyond_clipped_standard_crop(self):
         self.assertEqual(_ocr_runner_name_wide_bounds(1000), (80, 265))
 
