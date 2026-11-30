@@ -1549,3 +1549,22 @@ class JraPdfParserTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+    def test_retry_name_must_match_original_row_ocr_evidence(self):
+        from jra_pdf_parser import _retry_name_matches_initial_evidence
+
+        self.assertTrue(_retry_name_matches_initial_evidence(
+            "サトミノアカリ", ["| サトミノアカリ", "| サトミノアカリ", ""]
+        ))
+        self.assertTrue(_retry_name_matches_initial_evidence(
+            "カミカクシ", ["| カミカクシ", "| カミカヵカクシ", "| カミカヵカクシ"]
+        ))
+        self.assertFalse(_retry_name_matches_initial_evidence(
+            "セヴェン", ["| セヴェンヌ", "| セヴェンヌヌ", "| セヴェンヌヌ"]
+        ))
+        self.assertFalse(_retry_name_matches_initial_evidence(
+            "デパーチャー有上", ["| デパーチャー", "| デパーチャチャー", "| デパーチャチャー"]
+        ))
+        self.assertFalse(_retry_name_matches_initial_evidence(
+            "ボンボンプーケ", ["", "| ボンボンプークタ", "| ボンボンプークタ"]
+        ))
+
