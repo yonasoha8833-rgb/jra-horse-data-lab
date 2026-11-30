@@ -1,8 +1,38 @@
 {
   "source": "https://www.jra.go.jp/datafile/seiseki/report/2026.html",
-  "checked_at": "2026-11-23T01:20:33.353085+00:00",
+  "checked_at": "2026-11-30T01:25:55.597459+00:00",
   "notice": "公式成績PDFリンク一覧。馬別解析は未実装。",
   "items": [
+    {
+      "label": "5回 東京8日 （PDF：749KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5tokyo8.pdf",
+      "year": 2026
+    },
+    {
+      "label": "5回 京都8日 （PDF：681KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto8.pdf",
+      "year": 2026
+    },
+    {
+      "label": "5回 東京7日 （PDF：682KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5tokyo7.pdf",
+      "year": 2026
+    },
+    {
+      "label": "5回 京都7日 （PDF：693KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto7.pdf",
+      "year": 2026
+    },
+    {
+      "label": "5回 東京6日 （PDF：684KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5tokyo6.pdf",
+      "year": 2026
+    },
+    {
+      "label": "3回 福島6日 （PDF：469KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3fukushima6.pdf",
+      "year": 2026
+    },
     {
       "label": "5回 東京5日 （PDF：682KB）",
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5tokyo5.pdf",
@@ -214,26 +244,6 @@
       "year": 2026
     },
     {
-      "label": "4回 中山9日 （PDF：719KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4nakayama9.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 阪神9日 （PDF：676KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4hanshin9.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 中山8日 （PDF：661KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4nakayama8.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 阪神8日 （PDF：435KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4hanshin8.pdf",
-      "year": 2026
-    },
-    {
       "label": "第1日 （PDF：616KB）",
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1sapporo1.pdf",
       "year": 2026
@@ -431,6 +441,36 @@
     {
       "label": "第8日 （PDF：696KB）",
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2fukushima8.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第1日 （PDF：699KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3fukushima1.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第2日 （PDF：435KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3fukushima2.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第3日 （PDF：693KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3fukushima3.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第4日 （PDF：688KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3fukushima4.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第5日 （PDF：754KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3fukushima5.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第6日 （PDF：469KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3fukushima6.pdf",
       "year": 2026
     },
     {
@@ -1186,6 +1226,46 @@
     {
       "label": "第11日 （PDF：710KB）",
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto11.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第1日 （PDF：659KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto1.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第2日 （PDF：670KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto2.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第3日 （PDF：672KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto3.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第4日 （PDF：699KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto4.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第5日 （PDF：693KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto5.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第6日 （PDF：690KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto6.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第7日 （PDF：693KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto7.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第8日 （PDF：681KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto8.pdf",
       "year": 2026
     },
     {
