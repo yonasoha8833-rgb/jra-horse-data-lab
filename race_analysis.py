@@ -1372,15 +1372,16 @@ def integrated_horse_performance_score(
     distance_weight: float = 0.2,
     going_weight: float = 0.2,
     relative_last3f_weight: float = 0.2,
-    forward_position_weight: float = 0.1,
+    forward_position_weight: float = 0.0,
 ) -> dict[str, Any]:
-    """Integrate placing, distance, going, relative last-3F and forward position.
+    """Integrate the four documented factors; forward position is an opt-in fifth factor.
 
     Distance and going are evaluated independently so one supported condition
     cannot hide the other. Each condition score is shrunk toward overall form;
     relative last-3F and forward position are shrunk toward a neutral 50. Missing components are
-    omitted and the remaining weights are renormalized. This is a descriptive
-    index, not a win probability.
+    omitted and the remaining weights are renormalized. Forward position is
+    excluded by default and can be enabled explicitly with a positive weight.
+    This is a descriptive index, not a win probability.
     """
     if min_condition_starts < 1:
         raise ValueError("min_condition_starts must be at least 1")
@@ -1435,7 +1436,7 @@ def integrated_horse_performance_score(
             "component_weights": {},
             "components_used": [],
             "component_coverage_count": 0,
-            "component_coverage_total": 5,
+            "component_coverage_total": 4 + int(forward_position_weight > 0),
             "component_coverage_ratio": 0.0,
             "integrated": False,
             "confidence": "判定材料不足",
@@ -1617,6 +1618,7 @@ def integrated_horse_performance_score(
         count for key, (_, _, count) in available.items() if key != "placing"
     ]
     components_used = list(available)
+    component_coverage_total = 4 + int(forward_position_weight > 0)
     if not extra_counts:
         confidence = "低め" if baseline_used_count < 3 else "総合成績のみ"
     else:
@@ -1654,8 +1656,8 @@ def integrated_horse_performance_score(
         "component_weights": component_weights,
         "components_used": components_used,
         "component_coverage_count": len(components_used),
-        "component_coverage_total": 5,
-        "component_coverage_ratio": round(len(components_used) / 5, 2),
+        "component_coverage_total": component_coverage_total,
+        "component_coverage_ratio": round(len(components_used) / component_coverage_total, 2),
         "integrated": len(components_used) > 1,
         "confidence": confidence,
         "identity_basis": (

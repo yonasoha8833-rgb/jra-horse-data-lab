@@ -375,7 +375,7 @@
       distance: settings.distanceWeight === undefined ? 0.2 : settings.distanceWeight,
       going: settings.goingWeight === undefined ? 0.2 : settings.goingWeight,
       relative_last3f: settings.relativeLast3fWeight === undefined ? 0.2 : settings.relativeLast3fWeight,
-      forward_position: settings.forwardPositionWeight === undefined ? 0.1 : settings.forwardPositionWeight
+      forward_position: settings.forwardPositionWeight === undefined ? 0 : settings.forwardPositionWeight
     };
     if (!Number.isInteger(minConditionStarts) || minConditionStarts < 1) {
       throw new RangeError("minConditionStarts must be a positive integer");
@@ -406,7 +406,7 @@
         forward_position_score: null, forward_position_raw_score: null,
         forward_position_sample_count: 0, forward_position_condition: null,
         component_weights: {}, components_used: [], component_coverage_count: 0,
-        component_coverage_total: 5, component_coverage_ratio: 0,
+        component_coverage_total: 4 + (weights.forward_position > 0 ? 1 : 0), component_coverage_ratio: 0,
         integrated: false, confidence: "判定材料不足"
       };
     }
@@ -546,6 +546,7 @@
       if (componentsUsed.length < 4 && confidence === "高め") confidence = "中程度";
       if (componentsUsed.length === 2 && confidence === "中程度") confidence = "低め";
     }
+    const componentCoverageTotal = 4 + (weights.forward_position > 0 ? 1 : 0);
     return {
       score: Number(combined.toFixed(1)),
       baseline_score: baseline,
@@ -571,8 +572,8 @@
       component_weights: componentWeights,
       components_used: componentsUsed,
       component_coverage_count: componentsUsed.length,
-      component_coverage_total: 5,
-      component_coverage_ratio: Number((componentsUsed.length / 5).toFixed(2)),
+      component_coverage_total: componentCoverageTotal,
+      component_coverage_ratio: Number((componentsUsed.length / componentCoverageTotal).toFixed(2)),
       integrated: componentsUsed.length > 1,
       confidence,
       identity_basis: registration ? "official_registration_number"
