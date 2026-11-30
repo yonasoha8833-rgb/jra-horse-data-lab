@@ -251,7 +251,7 @@ def parse_result_html(html: str, *, source_url: str = "") -> list[dict[str, Any]
                 _column(normalized, "着順") is not None
                 and _column(normalized, "馬番") is not None
                 and _column(normalized, "馬名") is not None
-                and _column(normalized, "推定上り", "推定上がり") is not None
+                and _column(normalized, "推定上り", "推定上がり", "上り（600", "上り(600", "上り") is not None
             ):
                 header_index = index
                 headers = normalized
@@ -270,7 +270,7 @@ def parse_result_html(html: str, *, source_url: str = "") -> list[dict[str, Any]
             "finish_time": _column(headers, "タイム"),
             "margin": _column(headers, "着差"),
             "corner": _column(headers, "コーナー通過順位", "通過順位"),
-            "individual_last3f": _column(headers, "推定上り", "推定上がり"),
+            "individual_last3f": _column(headers, "推定上り", "推定上がり", "上り（600", "上り(600", "上り"),
             "body_weight": _column(headers, "馬体重"),
             "trainer": _column(headers, "調教師名"),
             "popularity": _column(headers, "単勝人気", "人気"),
