@@ -75,6 +75,14 @@ class JraHtmlParserTests(unittest.TestCase):
         self.assertEqual(rows[0]["finish_time_seconds"], 94.4)
         self.assertEqual(rows[0]["field_size"], 3)
 
+
+    def test_accepts_official_result_header_named_agari_without_estimated_prefix(self):
+        html = SAMPLE_HTML.replace("推定上り", "上り（600メートル）")
+        rows = parse_result_html(html)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0]["individual_last3f"], 34.2)
+        self.assertEqual(rows[1]["individual_last3f"], 34.3)
+
     def test_rejects_non_jra_horse_profile_link(self):
         html = SAMPLE_HTML.replace("/JRADB/accessU.html?CNAME=pw01dud102023107074%2F0E", "https://example.com/JRADB/accessU.html?CNAME=pw01dud102023107074%2F0E")
         rows = parse_result_html(html, source_url="https://www.jra.go.jp/JRADB/accessS.html?CNAME=test")
