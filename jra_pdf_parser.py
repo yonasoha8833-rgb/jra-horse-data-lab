@@ -192,7 +192,7 @@ def _retry_name_matches_initial_evidence(candidate: str | None, readings: list[s
     if not candidate:
         return False
     for reading in readings:
-        value = re.sub(r"\\s+", "", str(reading or ""))
+        value = re.sub(r"\s+", "", str(reading or ""))
         value = re.sub(r"^[^ぁ-んァ-ヶー一-龯]+|[^ぁ-んァ-ヶー一-龯]+$", "", value)
         if value == candidate and re.fullmatch(r"[ぁ-んァ-ヶー一-龯]+", value):
             return True
