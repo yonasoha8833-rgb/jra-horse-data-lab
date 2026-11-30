@@ -38,6 +38,7 @@ def _strip_race_heading(line: str) -> str:
     return RACE_RE.sub("", line).strip()
 DATE_RE = re.compile(r"(\d{1,2})月\s*(\d{1,2})日")
 FIELD_SIZE_RE = re.compile(r"[（(]\s*([0-9０-９]{1,2})\s*頭\s*[）)]")
+HEADCOUNT_LABEL_SCAN_OFFSETS = (-120, -100, -80, -60, -40, -20, 0, 20, 40)
 HEADCOUNT_VERIFIED_RE = re.compile(r"JRA_OCR_HEADCOUNT_VERIFIED=(\d{1,2})")
 DISTANCE_RE = re.compile(r"([0-9０-９]{1,2}\s*[,，]\s*[0-9０-９]{3}|[0-9０-９]{3,4})\s*(?:ｍ|m|メートル|\x02|¢?%{1,2}|[%％]{1,2}[xｘ×]|計)")
 RESULT_STATUS_RE = re.compile(r"(競走中止|失格|中止|取消|除外)")
@@ -2744,7 +2745,7 @@ def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str
                                     label_right = min(panel_image.width, int(panel_image.width * 0.365))
                                     label_read_windows = []
                                     offset_diagnostics = []
-                                    for y_offset in (-120, -100, -80, -60, -40, -20):
+                                    for y_offset in HEADCOUNT_LABEL_SCAN_OFFSETS:
                                         label_top = max(0, headcount_top + y_offset)
                                         label_bottom = min(panel_image.height, label_top + 180)
                                         if label_bottom <= label_top:
