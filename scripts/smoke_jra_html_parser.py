@@ -112,6 +112,9 @@ def main() -> None:
         "date": race["date"],
         "track": race["track"],
         "race_number": race["race_number"],
+        "surface": race["surface"],
+        "distance": race["distance"],
+        "going": race["going"],
         "runner_records": len(records),
         "horse_numbers": sorted(by_number),
         "winner": {
