@@ -2639,6 +2639,7 @@ def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str
                                     f"name_reads={name_readings!r} name_retry={name_retry_diagnostics!r} "
                                     f"expanded_name_retry={expanded_name_diagnostics!r} "
                                     f"wide_name_retry={wide_name_diagnostics!r} "
+                                    f"spaced_name_retry={spaced_name_diagnostics!r} "
                                     f"verified_name={verified_name!r} "
                                     f"demographic_reads={demographics_readings!r} "
                                     f"verified_demographics={verified_demographics!r} "
