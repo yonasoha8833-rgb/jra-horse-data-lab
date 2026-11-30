@@ -1513,7 +1513,7 @@ def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str
     if not pages:
         return None
     try:
-        from PIL import Image, ImageOps
+        from PIL import Image, ImageEnhance, ImageFilter, ImageOps
     except ImportError:
         print("Pillow unavailable; cannot safely split JRA result columns")
         return None
@@ -2614,6 +2614,26 @@ def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str
                                     # border for an extra leading "1"; strict consensus still
                                     # rejects conflicting or implausible times.
                                     time_variants = [(f"crop-{crop_index}-gray", time_crop_path)]
+                                    # Add a genuinely different high-resolution pass:
+                                    # local contrast + mild unsharp masking can recover
+                                    # a clipped leading minute/colon without changing
+                                    # the crop boundary. It is still only one OCR vote;
+                                    # the existing strict cross-read consensus remains
+                                    # the sole acceptance gate.
+                                    enhanced = ImageEnhance.Contrast(time_crop).enhance(1.35)
+                                    enhanced = enhanced.filter(
+                                        ImageFilter.UnsharpMask(radius=1.2, percent=125, threshold=3)
+                                    )
+                                    enhanced = enhanced.resize(
+                                        (enhanced.width * 2, enhanced.height * 2),
+                                        Image.Resampling.LANCZOS,
+                                    )
+                                    enhanced_path = temp_dir / (
+                                        f"{page.stem}-{side}-time-{row_index}-"
+                                        f"crop-{crop_index}-enhanced.png"
+                                    )
+                                    enhanced.save(enhanced_path)
+                                    time_variants.append((f"crop-{crop_index}-enhanced", enhanced_path))
                                     for threshold in (120, 170):
                                         variant = time_crop.point(
                                             lambda pixel, cutoff=threshold: (
