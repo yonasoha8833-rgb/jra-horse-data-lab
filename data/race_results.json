@@ -1,8 +1,10 @@
 {
   "source": "JRA official result PDFs listed in data/catalog.json",
   "processed_sources": [
+    "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1chukyo6.pdf",
     "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kyoto5.pdf",
     "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2chukyo6.pdf",
+    "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
     "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto7.pdf"
   ],
   "import_failures": [
