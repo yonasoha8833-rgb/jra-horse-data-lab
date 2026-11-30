@@ -2577,6 +2577,54 @@ def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str
                                         f"wide_bounds=({wide_left},{wide_right}) "
                                         f"reads={wide_readings!r} verified={verified_name!r}"
                                     )
+                                spaced_name_diagnostics = []
+                                if verified_name is None:
+                                    # Some official PDFs print the name glyphs with unusually
+                                    # wide inter-character spacing. Try block segmentation on
+                                    # the same bounded name cell; all four independent reads
+                                    # must agree exactly before the name can be accepted.
+                                    spaced_crop = panel_image.crop(
+                                        (name_left, y_top, name_right, y_bottom)
+                                    )
+                                    spaced_image = ImageOps.autocontrast(
+                                        ImageOps.grayscale(spaced_crop)
+                                    )
+                                    spaced_image = ImageEnhance.Contrast(
+                                        spaced_image
+                                    ).enhance(1.25)
+                                    spaced_image = spaced_image.filter(
+                                        ImageFilter.UnsharpMask(
+                                            radius=1.0, percent=110, threshold=3
+                                        )
+                                    )
+                                    spaced_image = spaced_image.resize(
+                                        (spaced_image.width * 5, spaced_image.height * 5),
+                                        Image.Resampling.LANCZOS,
+                                    )
+                                    spaced_readings = []
+                                    for variant_index, variant_image in enumerate(
+                                        (spaced_image, ImageOps.invert(spaced_image))
+                                    ):
+                                        spaced_path = temp_dir / (
+                                            f"{page.stem}-{side}-name-{row_index}-"
+                                            f"spaced-{variant_index}.png"
+                                        )
+                                        variant_image.save(spaced_path)
+                                        for spaced_psm in ("6", "11"):
+                                            spaced_readings.append(subprocess.run(
+                                                [
+                                                    "tesseract", str(spaced_path), "stdout",
+                                                    "-l", "jpn", "--psm", spaced_psm,
+                                                ],
+                                                check=True, timeout=15, capture_output=True, text=True,
+                                            ).stdout.strip())
+                                    verified_name = _strict_consensus_ocr_horse_name(
+                                        spaced_readings
+                                    )
+                                    spaced_name_diagnostics.append(
+                                        f"bounds=({name_left},{name_right}) "
+                                        f"reads={spaced_readings!r} verified={verified_name!r}"
+                                    )
                                 verified_demographics = _consensus_ocr_sex_age(demographics_readings)
                                 if verified_name:
                                     row_result = _apply_verified_ocr_identity(
