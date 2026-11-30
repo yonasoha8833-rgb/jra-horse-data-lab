@@ -1547,8 +1547,6 @@ class JraPdfParserTests(unittest.TestCase):
         self.assertEqual({row["race_last4f"] for row in rows}, {52.0})
         self.assertEqual({row["race_last3f"] for row in rows}, {39.4})
 
-if __name__ == "__main__":
-    unittest.main()
     def test_retry_name_must_match_original_row_ocr_evidence(self):
         from jra_pdf_parser import _retry_name_matches_initial_evidence
 
@@ -1567,4 +1565,8 @@ if __name__ == "__main__":
         self.assertFalse(_retry_name_matches_initial_evidence(
             "ボンボンプーケ", ["", "| ボンボンプークタ", "| ボンボンプークタ"]
         ))
+
+
+if __name__ == "__main__":
+    unittest.main()
 
