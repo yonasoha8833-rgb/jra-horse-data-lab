@@ -72,6 +72,26 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
         self.assertEqual(result["conflict_count"], 0)
         self.assertFalse(result["automatic_merge_performed"])
 
+    def test_reports_race_coverage_separately_when_sources_have_no_overlap(self):
+        html = [runner(date="2026-11-15", track="京都", race_number=7)]
+        pdf = [runner(date="2026-11-28", track="京都", race_number=4)]
+        result = compare_sources(html, pdf)
+        self.assertEqual(result["html_race_count"], 1)
+        self.assertEqual(result["pdf_race_count"], 1)
+        self.assertEqual(result["shared_race_count"], 0)
+        self.assertEqual(result["matched_count"], 0)
+        self.assertEqual(result["shared_races"], [])
+        self.assertFalse(result["automatic_merge_performed"])
+
+    def test_reports_shared_race_even_when_runner_identity_does_not_match(self):
+        html = [runner(horse_number=6)]
+        pdf = [runner(horse_number=7)]
+        result = compare_sources(html, pdf)
+        self.assertEqual(result["shared_race_count"], 1)
+        self.assertEqual(result["matched_count"], 0)
+        self.assertEqual(result["html_only_count"], 1)
+        self.assertEqual(result["pdf_only_count"], 1)
+
     def test_horse_name_disagreement_is_reported_not_merged(self):
         html = [runner()]
         pdf = [runner(horse_name="別の馬名")]
