@@ -87,6 +87,26 @@ def compare_sources(html_records: list[dict], pdf_records: list[dict]) -> dict:
             pdf_index.setdefault(key, []).append(row)
     matched, conflicts, html_only, field_conflicts = [], [], [], []
     html_keys = set()
+
+    # Distinguish source-catalog coverage from runner identity matching.
+    # No runner matches may simply mean the catalogs cover different races.
+    def race_key(row: dict[str, Any]) -> tuple:
+        return row.get("date"), row.get("track"), row.get("race_number")
+
+    def race_summary(keys: set[tuple]) -> list[dict[str, Any]]:
+        return [
+            {"date": key[0], "track": key[1], "race_number": key[2]}
+            for key in sorted(keys, key=lambda value: tuple(
+                "" if item is None else str(item) for item in value
+            ))
+        ]
+
+    html_races = {race_key(row) for row in html_records
+                  if all(value not in (None, "") for value in race_key(row))}
+    pdf_races = {race_key(row) for row in pdf_records
+                 if all(value not in (None, "") for value in race_key(row))}
+    shared_races = html_races & pdf_races
+
     fields = (
         "frame", "finish", "finish_time_seconds", "individual_last3f",
         "corner_positions", "popularity", "race_last3f", "race_last4f",
@@ -131,6 +151,12 @@ def compare_sources(html_records: list[dict], pdf_records: list[dict]) -> dict:
     ]
     return {
         "matching_policy": "exact date + track + race_number + horse_number + horse_name",
+        "html_race_count": len(html_races),
+        "pdf_race_count": len(pdf_races),
+        "shared_race_count": len(shared_races),
+        "html_races": race_summary(html_races),
+        "pdf_races": race_summary(pdf_races),
+        "shared_races": race_summary(shared_races),
         "matched_count": len(matched), "conflict_count": len(conflicts),
         "field_conflict_count": len(field_conflicts),
         "compared_field_count": compared_field_count,
