@@ -182,6 +182,23 @@ def _ocr_runner_demographics_bounds(panel_width: int) -> tuple[int, int]:
     return max(0, int(panel_width * 0.255)), min(panel_width, int(panel_width * 0.335))
 
 
+def _retry_name_matches_initial_evidence(candidate: str | None, readings: list[str]) -> bool:
+    """Require a retry OCR name to match at least one valid reading from the original row crop.
+
+    Retry crops and alternate Tesseract layouts can agree on the same wrong or
+    truncated string. A retry may resolve disagreement, but must not introduce
+    a Japanese name that the original row crop never read.
+    """
+    if not candidate:
+        return False
+    for reading in readings:
+        value = re.sub(r"\s+", "", str(reading or ""))
+        value = re.sub(r"^[^ぁ-んァ-ヶー一-龯]+|[^ぁ-んァ-ヶー一-龯]+$", "", value)
+        if value == candidate and re.fullmatch(r"[ぁ-んァ-ヶー一-龯]+", value):
+            return True
+    return False
+
+
 def _consensus_ocr_horse_name(readings: list[str]) -> str | None:
     """Return a Japanese horse name only when independent OCR layouts agree."""
     candidates = []
@@ -2482,7 +2499,14 @@ def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str
                                         and retry_names[0] is not None
                                         and retry_names[0] == retry_names[1]
                                     ):
-                                        verified_name = retry_names[0]
+                                        if _retry_name_matches_initial_evidence(
+                                            retry_names[0], name_readings
+                                        ):
+                                            verified_name = retry_names[0]
+                                        else:
+                                            name_retry_diagnostics.append(
+                                                "retry candidate rejected: no exact original-row OCR corroboration"
+                                            )
                                 expanded_name_diagnostics = []
                                 if verified_name is None:
                                     # Retry the same printed name cell with a slightly taller
@@ -2538,7 +2562,14 @@ def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str
                                             f"verified={expanded_verified_name!r}"
                                         )
                                         if expanded_verified_name is not None:
-                                            verified_name = expanded_verified_name
+                                            if _retry_name_matches_initial_evidence(
+                                                expanded_verified_name, name_readings
+                                            ):
+                                                verified_name = expanded_verified_name
+                                            else:
+                                                expanded_name_diagnostics.append(
+                                                    "retry candidate rejected: no exact original-row OCR corroboration"
+                                                )
                                 wide_name_diagnostics = []
                                 if verified_name is None:
                                     # The standard crop can clip the final printed name glyph.
@@ -2572,7 +2603,18 @@ def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str
                                                  "--psm", wide_psm],
                                                 check=True, timeout=15, capture_output=True, text=True,
                                             ).stdout.strip())
-                                    verified_name = _strict_consensus_ocr_horse_name(wide_readings)
+                                    wide_candidate = _strict_consensus_ocr_horse_name(wide_readings)
+                                    verified_name = (
+                                        wide_candidate
+                                        if _retry_name_matches_initial_evidence(
+                                            wide_candidate, name_readings
+                                        )
+                                        else None
+                                    )
+                                    if wide_candidate is not None and verified_name is None:
+                                        wide_name_diagnostics.append(
+                                            "retry candidate rejected: no exact original-row OCR corroboration"
+                                        )
                                     wide_name_diagnostics.append(
                                         f"wide_bounds=({wide_left},{wide_right}) "
                                         f"reads={wide_readings!r} verified={verified_name!r}"
@@ -2618,9 +2660,20 @@ def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str
                                                 ],
                                                 check=True, timeout=15, capture_output=True, text=True,
                                             ).stdout.strip())
-                                    verified_name = _strict_consensus_ocr_horse_name(
+                                    spaced_candidate = _strict_consensus_ocr_horse_name(
                                         spaced_readings
                                     )
+                                    verified_name = (
+                                        spaced_candidate
+                                        if _retry_name_matches_initial_evidence(
+                                            spaced_candidate, name_readings
+                                        )
+                                        else None
+                                    )
+                                    if spaced_candidate is not None and verified_name is None:
+                                        spaced_name_diagnostics.append(
+                                            "retry candidate rejected: no exact original-row OCR corroboration"
+                                        )
                                     spaced_name_diagnostics.append(
                                         f"bounds=({name_left},{name_right}) "
                                         f"reads={spaced_readings!r} verified={verified_name!r}"
