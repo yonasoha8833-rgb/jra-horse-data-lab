@@ -1,11 +1,8 @@
 {
   "source": "JRA official result PDFs listed in data/catalog.json",
   "processed_sources": [
-    "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1chukyo6.pdf",
     "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kyoto5.pdf",
-    "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2chukyo6.pdf",
-    "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-    "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto7.pdf"
+    "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2chukyo6.pdf"
   ],
   "import_failures": [
     {
@@ -36,6 +33,12 @@
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1chukyo5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T00:21:32.470875+00:00",
+      "error": "No runner rows recognized; source remains eligible for retry"
+    },
+    {
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1chukyo6.pdf",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-01T14:50:52.081125+00:00",
       "error": "No runner rows recognized; source remains eligible for retry"
     },
     {
@@ -879,6 +882,12 @@
       "error": "No runner rows recognized; source remains eligible for retry"
     },
     {
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-01T14:45:25.007963+00:00",
+      "error": "No runner rows recognized; source remains eligible for retry"
+    },
+    {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-25T08:19:57.176274+00:00",
@@ -1488,6 +1497,12 @@
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto6.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-23T09:06:24.797181+00:00",
+      "error": "No runner rows recognized; source remains eligible for retry"
+    },
+    {
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto7.pdf",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-01T14:44:44.916624+00:00",
       "error": "No runner rows recognized; source remains eligible for retry"
     },
     {
