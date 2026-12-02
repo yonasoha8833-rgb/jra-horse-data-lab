@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections import defaultdict
 from math import isfinite
 import re
+import unicodedata
 from statistics import mean
 from typing import Any, Iterable
 
@@ -1229,8 +1230,13 @@ def _integrated_performance_score(records: Iterable[dict[str, Any]]) -> float | 
     )
 
 
+def _normalize_runner_name(value: Any) -> str:
+    """Normalize official runner names for exact cross-source corroboration."""
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", str(value or "")))
+
+
 def _race_runner_identity(row: dict[str, Any]) -> tuple[str, str, str, str] | None:
-    """Identify a runner within an official race, independent of source PDF."""
+    """Identify a runner within a race using horse number plus exact normalized name."""
     date = str(row.get("date") or "").strip()
     track = str(row.get("track") or "").strip()
     race_number = str(row.get("race_number") or "").strip()
@@ -1238,11 +1244,14 @@ def _race_runner_identity(row: dict[str, Any]) -> tuple[str, str, str, str] | No
         return None
 
     horse_number = _number(row.get("horse_number"))
+    name = _normalize_runner_name(row.get("horse_name"))
     if horse_number is not None and horse_number.is_integer() and horse_number > 0:
-        runner = "number:" + str(int(horse_number))
+        # Do not merge records on horse number alone: the name must corroborate it.
+        if not name:
+            return None
+        runner = f"number:{int(horse_number)}|name:{name}"
     else:
         registration = _registration_number(row.get("horse_registration_number"))
-        name = str(row.get("horse_name") or "").strip()
         runner = (
             "registration:" + registration if registration else
             "name:" + name if name else ""

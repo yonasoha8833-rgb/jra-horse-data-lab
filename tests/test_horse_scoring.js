@@ -473,7 +473,9 @@ test("deduplicates the same race across sources and merges missing runner times"
       last3f: 35.1, race_last3f: 35.1
     })));
     rows.push(...runners.map(row => ({
-      ...row, source_url: "graded-replay.pdf"
+      ...row,
+      horse_name: row.horse_number === 1 ? "対象　馬" : row.horse_name,
+      source_url: "graded-replay.pdf"
     })));
   }
 
@@ -481,6 +483,27 @@ test("deduplicates the same race across sources and merges missing runner times"
   const target = summaries.find(item => item.horse_registration_number === "2020-12345");
   assert.equal(target.conditions.track[0].sample_count, 3);
   assert.equal(target.conditions.track[0].average_relative_score, 100);
+});
+
+test("does not merge cross-source rows when horse number matches but horse name differs", () => {
+  const rows = [
+    { date: "2026-11-01", track: "東京", race_number: 1, horse_number: 1,
+      horse_name: "対象馬", finish: 1, field_size: 3, individual_last3f: null,
+      source_url: "annual-results.pdf" },
+    { date: "2026-11-01", track: "東京", race_number: 1, horse_number: 2,
+      horse_name: "相手馬A", finish: 2, field_size: 3, individual_last3f: 34,
+      source_url: "annual-results.pdf" },
+    { date: "2026-11-01", track: "東京", race_number: 1, horse_number: 3,
+      horse_name: "相手馬B", finish: 3, field_size: 3, individual_last3f: 35,
+      source_url: "annual-results.pdf" },
+    { date: "2026-11-01", track: "東京", race_number: 1, horse_number: 1,
+      horse_name: "別の馬名", finish: 1, field_size: 3, individual_last3f: 33,
+      source_url: "graded-replay.pdf" }
+  ];
+
+  // The conflicting fourth row must not donate its individual time to the target.
+  // Four rows for a declared three-horse field make the race unrankable.
+  assert.deepEqual(summarizeRelativeLast3f(rows, { minConditionStarts: 1 }), []);
 });
 
 test("rejects same-source duplicate runner rows in relative last-3F scoring", () => {

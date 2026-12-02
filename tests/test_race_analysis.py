@@ -672,6 +672,7 @@ class RaceAnalysisTests(unittest.TestCase):
             } for row in runners)
             rows.extend({
                 **row,
+                "horse_name": "対象　馬" if row["horse_number"] == 1 else row["horse_name"],
                 "source_url": "graded-replay.pdf",
                 "individual_last3f": 33.0 + row["horse_number"],
             } for row in runners)
@@ -681,6 +682,28 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(target["comparable_starts"], 3)
         self.assertEqual(target["conditions"]["track"][0]["sample_count"], 3)
         self.assertEqual(target["conditions"]["track"][0]["average_relative_score"], 100.0)
+
+    def test_relative_last3f_does_not_merge_cross_source_number_name_conflicts(self):
+        rows = [
+            {"date": "2026-11-01", "track": "東京", "race_number": 1,
+             "horse_number": 1, "horse_name": "対象馬", "finish": 1, "field_size": 3,
+             "individual_last3f": None, "source_url": "annual-results.pdf"},
+            {"date": "2026-11-01", "track": "東京", "race_number": 1,
+             "horse_number": 2, "horse_name": "相手馬A", "finish": 2, "field_size": 3,
+             "individual_last3f": 34.0, "source_url": "annual-results.pdf"},
+            {"date": "2026-11-01", "track": "東京", "race_number": 1,
+             "horse_number": 3, "horse_name": "相手馬B", "finish": 3, "field_size": 3,
+             "individual_last3f": 35.0, "source_url": "annual-results.pdf"},
+            {"date": "2026-11-01", "track": "東京", "race_number": 1,
+             "horse_number": 1, "horse_name": "別の馬名", "finish": 1, "field_size": 3,
+             "individual_last3f": 33.0, "source_url": "graded-replay.pdf"},
+        ]
+        # A number-only match must not transfer the other name's individual time.
+        # The duplicate horse-number rows leave a four-row / three-horse field.
+        self.assertEqual(
+            summarize_relative_last3f(rows, min_condition_starts=1),
+            [],
+        )
 
     def test_relative_last3f_rejects_duplicate_runner_rows_from_same_source(self):
         rows = []

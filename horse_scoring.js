@@ -77,6 +77,10 @@
     return null;
   }
 
+  function normalizedRunnerName(value) {
+    return String(value || "").normalize("NFKC").replace(/\s+/g, "");
+  }
+
   function raceRunnerIdentity(row) {
     const date = String(row.date || "").trim();
     const track = String(row.track || "").trim();
@@ -84,12 +88,15 @@
     if (!date || !track || !raceNumber) return null;
 
     const horseNumber = numeric(row.horse_number);
+    const name = normalizedRunnerName(row.horse_name);
     let runner;
     if (horseNumber !== null && Number.isInteger(horseNumber) && horseNumber > 0) {
-      runner = "number:" + String(horseNumber);
+      // A horse number alone is not enough to merge different source rows:
+      // require the official runner name as corroborating identity evidence.
+      if (!name) return null;
+      runner = "number:" + String(horseNumber) + "|name:" + name;
     } else {
       const registration = registrationNumber(row.horse_registration_number);
-      const name = String(row.horse_name || "").trim();
       runner = registration ? "registration:" + registration
         : name ? "name:" + name : "";
     }
