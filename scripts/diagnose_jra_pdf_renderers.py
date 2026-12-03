@@ -227,13 +227,30 @@ def main() -> None:
                     character_extracted[column] = "".join(
                         value for _, value in sorted(chars)
                     )
+                # Compare word-level geometry with character boxes. Word
+                # centers are assigned to the anchor-derived row band; this
+                # avoids including tall glyph boxes that merely overlap a
+                # neighboring row boundary.
+                word_extracted = {}
+                for column, (left, right) in columns.items():
+                    row_words = [
+                        (x0, token)
+                        for x0, y0, x1, y1, token, *_ in words
+                        if left <= x0 < right
+                        and row["top"] <= (y0 + y1) / 2 < row["bottom"]
+                        and token.strip()
+                    ]
+                    word_extracted[column] = " ".join(
+                        token for _, token in sorted(row_words)
+                    )
                 frame_no, horse_no = row["frame_horse"]
                 print(
                     f"pymupdf_anchor_{side}_row y={row['center']:.1f} "
                     f"frame={frame_no} horse_no={horse_no} "
                     f"row_band=({row['top']:.2f},{row['bottom']:.2f}) "
                     f"raw={row['anchor']!r} fields={extracted!r} "
-                    f"char_fields={character_extracted!r}: {assembled[:700]}"
+                    f"char_fields={character_extracted!r} "
+                    f"word_fields={word_extracted!r}: {assembled[:700]}"
                 )
 
                 # OCR one runner row at a time to avoid neighboring rows and
