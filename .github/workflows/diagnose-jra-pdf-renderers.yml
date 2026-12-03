@@ -27,7 +27,7 @@ jobs:
       - name: Install PDF tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends poppler-utils
+          sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-jpn
           python -m pip install --upgrade pip
           python -m pip install PyMuPDF pdfminer.six
       - name: Compare extraction and rendering engines
