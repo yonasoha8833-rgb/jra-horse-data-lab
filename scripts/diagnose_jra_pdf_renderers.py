@@ -237,6 +237,37 @@ def main() -> None:
             repr("\\n".join(line.strip() for line in ocr_text.splitlines() if line.strip())[:12000]),
         )
 
+        # Isolate the two race-result columns and exclude page headers/footers.
+        # Compare block-oriented and sparse-text OCR modes on each crop.
+        table_top = 125
+        table_bottom = 325
+        for side, x0, x1 in (
+            ("left", 0, midpoint),
+            ("right", midpoint, page_width),
+        ):
+            crop_path = root / f"jra-page-1-{side}-race-table.png"
+            clip = fitz.Rect(x0, table_top, x1, table_bottom)
+            first_page.get_pixmap(
+                matrix=fitz.Matrix(6, 6),
+                clip=clip,
+                alpha=False,
+            ).save(crop_path)
+            for psm in (4, 6, 11):
+                result = subprocess.run(
+                    [
+                        "tesseract", str(crop_path), "stdout",
+                        "-l", "jpn", "--psm", str(psm),
+                    ],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+                compact = "\\n".join(
+                    line.strip() for line in result.stdout.splitlines()
+                    if line.strip()
+                )
+                print(f"tesseract_jpn_{side}_psm{psm}:", repr(compact[:9000]))
+
         pdfminer_text = extract_text(str(pdf), laparams=None)
         report("pdfminer_text", pdfminer_text)
         subprocess.run(
