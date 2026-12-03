@@ -1,0 +1,62 @@
+"""Compare PDF text extraction and rendering engines on a JRA official sample."""
+from __future__ import annotations
+
+import subprocess
+import tempfile
+import urllib.request
+from pathlib import Path
+
+import fitz
+from pdfminer.high_level import extract_text
+
+from jra_pdf_parser import parse_race_text
+
+URL = "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3hanshin6.pdf"
+
+
+def report(label: str, text: str) -> None:
+    lines = text.splitlines()
+    records = parse_race_text(text, source_url=URL)
+    headers = sum("競走" in line and "第" in line for line in lines)
+    candidates = sum(parse_race_text(line, source_url=URL) != [] for line in lines)
+    print(
+        f"{label}: chars={len(text)} lines={len(lines)} "
+        f"race_header_lines={headers} parsed_records={len(records)} "
+        f"runner_candidate_lines={candidates}"
+    )
+    print(f"{label} sample: {[line.strip()[:180] for line in lines if line.strip()][:8]!r}")
+
+
+def main() -> None:
+    with tempfile.TemporaryDirectory(prefix="jra-render-diagnostic-") as tmp:
+        root = Path(tmp)
+        pdf = root / "sample.pdf"
+        urllib.request.urlretrieve(URL, pdf)
+
+        subprocess.run(
+            ["pdftotext", "-layout", str(pdf), str(root / "poppler.txt")],
+            check=True,
+        )
+        poppler_text = (root / "poppler.txt").read_text(encoding="utf-8", errors="replace")
+        report("poppler_pdftotext_layout", poppler_text)
+
+        document = fitz.open(pdf)
+        pymupdf_text = "\n".join(page.get_text("text") for page in document)
+        report("pymupdf_text", pymupdf_text)
+        for page_index in (0, 1):
+            if page_index < len(document):
+                pix = document[page_index].get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
+                pix.save(f"jra-pdf-pymupdf-page-{page_index + 1}.png")
+
+        pdfminer_text = extract_text(str(pdf), laparams=None)
+        report("pdfminer_text", pdfminer_text)
+
+        subprocess.run(
+            ["pdftoppm", "-f", "1", "-l", "1", "-r", "120", "-png", str(pdf), "jra-pdf-poppler"],
+            check=True,
+        )
+        print(f"PDF pages: {len(document)}")
+
+
+if __name__ == "__main__":
+    main()
