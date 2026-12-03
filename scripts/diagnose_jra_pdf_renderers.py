@@ -38,7 +38,18 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="jra-render-diagnostic-") as tmp:
         root = Path(tmp)
         pdf = root / "sample.pdf"
-        urllib.request.urlretrieve(URL, pdf)
+        request = urllib.request.Request(
+            URL,
+            headers={
+                "User-Agent": "Mozilla/5.0 (compatible; JRADataLab/1.0)",
+                "Referer": "https://www.jra.go.jp/",
+                "Accept": "application/pdf,*/*;q=0.8",
+            },
+        )
+        with urllib.request.urlopen(request, timeout=30) as response:
+            pdf.write_bytes(response.read())
+        if not pdf.is_file() or pdf.stat().st_size < 1024:
+            raise RuntimeError("Downloaded JRA PDF is empty or unexpectedly small")
 
         subprocess.run(
             ["pdftotext", "-layout", str(pdf), str(root / "poppler.txt")],
