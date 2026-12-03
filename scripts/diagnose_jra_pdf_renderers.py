@@ -94,6 +94,31 @@ def main() -> None:
                 row = " | ".join(token for _, token in sorted(items))
                 if any(ch.isdigit() for ch in row) or any(ch in row for ch in "メイショウ阪神競走馬"):
                     print(f"pymupdf_positioned_{side}_row y={y}: {row[:400]}")
+        # Inspect PyMuPDF's native block/line/span geometry before attempting
+        # any row reconstruction. Keep this diagnostic-only: no values are
+        # merged or sent to the production importer.
+        page_dict = first_page.get_text("dict", sort=True)
+        for side, x_min, x_max in (("left", 0, midpoint), ("right", midpoint, page_width)):
+            print(f"pymupdf_span_geometry_{side}_begin")
+            for block in page_dict.get("blocks", []):
+                for line in block.get("lines", []):
+                    spans = line.get("spans", [])
+                    if not spans:
+                        continue
+                    x0 = min(span["bbox"][0] for span in spans)
+                    x1 = max(span["bbox"][2] for span in spans)
+                    y0 = min(span["bbox"][1] for span in spans)
+                    y1 = max(span["bbox"][3] for span in spans)
+                    if x1 <= x_min or x0 >= x_max or y0 < 100 or y0 > 300:
+                        continue
+                    line_text = "".join(span.get("text", "") for span in spans)
+                    if line_text.strip():
+                        print(
+                            f"pymupdf_span_{side} bbox=({x0:.1f},{y0:.1f},{x1:.1f},{y1:.1f}) "
+                            f"text={line_text[:300]!r}"
+                        )
+            print(f"pymupdf_span_geometry_{side}_end")
+
         for page_index in (0, 1):
             if page_index < len(document):
                 pix = document[page_index].get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
