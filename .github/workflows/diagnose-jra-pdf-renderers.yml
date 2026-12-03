@@ -1,6 +1,10 @@
 name: Diagnose JRA PDF text and rendering
 
 on:
+  pull_request:
+    paths:
+      - scripts/diagnose_jra_pdf_renderers.py
+      - .github/workflows/diagnose-jra-pdf-renderers.yml
   push:
     branches: [main]
     paths:
