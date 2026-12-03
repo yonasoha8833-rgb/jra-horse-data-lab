@@ -1511,6 +1511,13 @@ def _ocr_runner_lines_are_complete(lines: list[str], expected_count: int) -> boo
 
 
 
+def _ocr_debug_directory(debug_root: str | Path, source_url: str) -> Path:
+    """Return a stable per-source diagnostics directory to prevent PDF overwrites."""
+    source_stem = Path(urlparse(source_url).path).stem or "source"
+    safe_stem = re.sub(r"[^A-Za-z0-9._-]+", "_", source_stem).strip("._")
+    return Path(debug_root) / (safe_stem or "source")
+
+
 def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str | None:
     """OCR JRA panels, using a separate high-resolution pass for frame/horse columns."""
     if not shutil.which("pdftoppm") or not shutil.which("tesseract"):
@@ -2916,7 +2923,7 @@ def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str
 
                 debug_dir = os.environ.get("JRA_OCR_DEBUG_DIR")
                 if debug_dir and page == pages[0]:
-                    destination = Path(debug_dir)
+                    destination = _ocr_debug_directory(debug_dir, source_url)
                     destination.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(crop_path, destination / f"{page.stem}-{side}.png")
                     shutil.copyfile(number_path, destination / f"{page.stem}-{side}-numbers.png")
