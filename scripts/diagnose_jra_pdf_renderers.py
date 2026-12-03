@@ -201,11 +201,20 @@ def main() -> None:
                         if left <= x0 < right
                     ]
                     extracted[column] = "".join(fragments)
+                character_extracted = {}
+                for column, (left, right) in columns.items():
+                    chars = [
+                        (x0, value) for x0, y, value in character_items
+                        if left <= x0 < right and abs(y - row["center"]) <= 3.2
+                    ]
+                    character_extracted[column] = "".join(
+                        value for _, value in sorted(chars)
+                    )
                 frame_no, horse_no = row["frame_horse"]
                 print(
                     f"pymupdf_anchor_{side}_row y={row['center']:.1f} "
                     f"frame={frame_no} horse_no={horse_no} raw={row['anchor']!r} "
-                    f"fields={extracted!r}: {assembled[:700]}"
+                    f"fields={extracted!r} char_fields={character_extracted!r}: {assembled[:700]}"
                 )
             print(f"pymupdf_anchor_rows_{side}_end")
 
