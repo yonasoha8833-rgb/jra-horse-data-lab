@@ -16,7 +16,7 @@ if str(ROOT) not in sys.path:
 import fitz
 from pdfminer.high_level import extract_text
 
-from jra_pdf_parser import _runner, parse_race_text
+from jra_pdf_parser import _complete_ocr_records, _runner, parse_race_text
 
 URL = "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3hanshin6.pdf"
 
@@ -31,6 +31,16 @@ def report(label: str, text: str) -> None:
         f"race_header_lines={headers} parsed_records={len(records)} "
         f"runner_candidates={candidates}"
     )
+    if label == "pymupdf_text":
+        accepted = _complete_ocr_records(records)
+        print(f"{label} complete_field_accepted={len(accepted)}")
+        for record in records[:25]:
+            print(
+                f"{label} row: race={record.get('race_number')} "
+                f"horse_no={record.get('horse_number')} name={record.get('horse_name')!r} "
+                f"finish={record.get('finish')} date={record.get('date')} "
+                f"track={record.get('track')} warnings={record.get('race_validation_warnings')}"
+            )
     print(f"{label} sample: {[line.strip()[:180] for line in lines if line.strip()][:8]!r}")
 
 
