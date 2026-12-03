@@ -9,7 +9,7 @@ from pathlib import Path
 import fitz
 from pdfminer.high_level import extract_text
 
-from jra_pdf_parser import parse_race_text
+from jra_pdf_parser import _runner, parse_race_text
 
 URL = "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3hanshin6.pdf"
 
@@ -18,11 +18,11 @@ def report(label: str, text: str) -> None:
     lines = text.splitlines()
     records = parse_race_text(text, source_url=URL)
     headers = sum("競走" in line and "第" in line for line in lines)
-    candidates = sum(parse_race_text(line, source_url=URL) != [] for line in lines)
+    candidates = sum(_runner(line.strip()) is not None for line in lines)
     print(
         f"{label}: chars={len(text)} lines={len(lines)} "
         f"race_header_lines={headers} parsed_records={len(records)} "
-        f"runner_candidate_lines={candidates}"
+        f"runner_candidates={candidates}"
     )
     print(f"{label} sample: {[line.strip()[:180] for line in lines if line.strip()][:8]!r}")
 
