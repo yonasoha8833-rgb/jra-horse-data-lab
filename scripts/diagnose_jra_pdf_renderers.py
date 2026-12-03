@@ -216,6 +216,34 @@ def main() -> None:
                     f"frame={frame_no} horse_no={horse_no} raw={row['anchor']!r} "
                     f"fields={extracted!r} char_fields={character_extracted!r}: {assembled[:700]}"
                 )
+
+                # OCR one runner row at a time to avoid neighboring rows and
+                # the opposite race column influencing recognition.
+                row_clip = fitz.Rect(
+                    x_min,
+                    max(0, row["center"] - 3.8),
+                    x_max,
+                    min(first_page.rect.height, row["center"] + 3.8),
+                )
+                row_image = root / f"jra-row-{side}-{horse_no:02d}.png"
+                first_page.get_pixmap(
+                    matrix=fitz.Matrix(10, 10),
+                    clip=row_clip,
+                    alpha=False,
+                ).save(row_image)
+                row_ocr = subprocess.run(
+                    [
+                        "tesseract", str(row_image), "stdout",
+                        "-l", "jpn", "--psm", "7",
+                    ],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+                print(
+                    f"tesseract_runner_row_{side}_horse_{horse_no}: "
+                    f"{row_ocr.stdout.strip()!r}"
+                )
             print(f"pymupdf_anchor_rows_{side}_end")
 
         for page_index in (0, 1):
