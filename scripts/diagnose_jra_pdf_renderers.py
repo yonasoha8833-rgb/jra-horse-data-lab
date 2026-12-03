@@ -119,9 +119,11 @@ def main() -> None:
                         )
             print(f"pymupdf_span_geometry_{side}_end")
 
-        # Reassemble only text fragments whose vertical centers nearly
-        # coincide. This reports candidate visual rows; it does not parse or
-        # accept horse numbers and is not used by the importer.
+        # Reassemble text fragments by vertical bbox overlap, not center
+        # distance. JRA tables place some small-font fields (e.g. weight) up to
+        # ~2pt above/below the horse-name baseline while adjacent runner rows
+        # remain separated by a visible vertical gap. This remains diagnostic-
+        # only: no values are parsed or accepted by the production importer.
         for side, x_min, x_max in (("left", 0, midpoint), ("right", midpoint, page_width)):
             visual_lines = []
             for block in page_dict.get("blocks", []):
@@ -142,12 +144,21 @@ def main() -> None:
             rows = []
             for y0, y1, x0, value in visual_lines:
                 center = (y0 + y1) / 2
-                target = next((row for row in reversed(rows) if abs(row["center"] - center) <= 1.25), None)
+                target = next(
+                    (
+                        row
+                        for row in reversed(rows)
+                        if min(y1, row["y1"]) - max(y0, row["y0"]) >= 0.5
+                    ),
+                    None,
+                )
                 if target is None:
-                    rows.append({"center": center, "parts": [(x0, value)]})
+                    rows.append({"y0": y0, "y1": y1, "center": center, "parts": [(x0, value)]})
                 else:
                     target["parts"].append((x0, value))
-                    target["center"] = sum((y0 + y1) / 2 for _ in [0]) if False else target["center"]
+                    target["y0"] = min(target["y0"], y0)
+                    target["y1"] = max(target["y1"], y1)
+                    target["center"] = (target["y0"] + target["y1"]) / 2
             print(f"pymupdf_visual_rows_{side}_begin")
             for row in rows:
                 assembled = " | ".join(value for _, value in sorted(row["parts"]))
