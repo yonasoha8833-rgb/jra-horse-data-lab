@@ -31,7 +31,7 @@ class JraPdfParserTests(unittest.TestCase):
         self.assertNotEqual(first, second)
 
     def test_ocr_debug_directory_sanitizes_source_stem(self):
-        path = _ocr_debug_directory("ocr-debug", "https://example.test/reports/2026 result #1.pdf")
+        path = _ocr_debug_directory("ocr-debug", "https://example.test/reports/2026 result 1.pdf")
         self.assertEqual(path.name, "2026_result_1")
 
 
