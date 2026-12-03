@@ -1518,7 +1518,9 @@ def _ocr_debug_directory(debug_root: str | Path, source_url: str) -> Path:
     return Path(debug_root) / (safe_stem or "source")
 
 
-def _ocr_pdf_text(pdf_path: Path, temp_dir: Path, *, max_pages: int = 10) -> str | None:
+def _ocr_pdf_text(
+    pdf_path: Path, temp_dir: Path, *, max_pages: int = 10, source_url: str = ""
+) -> str | None:
     """OCR JRA panels, using a separate high-resolution pass for frame/horse columns."""
     if not shutil.which("pdftoppm") or not shutil.which("tesseract"):
         return None
@@ -3064,7 +3066,7 @@ def extract_pdf(pdf_bytes: bytes, *, source_url: str = "") -> list[dict[str, Any
         )
         text_sample = [line.strip()[:180] for line in text_lines if line.strip()][:12]
         print(f"PDF text sample: {text_sample!r}")
-        ocr_text = _ocr_pdf_text(pdf_path, temp_dir)
+        ocr_text = _ocr_pdf_text(pdf_path, temp_dir, source_url=source_url)
         if not ocr_text:
             print(f"OCR unavailable or empty: {source_url}")
             return []
