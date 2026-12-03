@@ -106,6 +106,17 @@ def main() -> None:
                     print(f"pymupdf_positioned_{side}_row y={y}: {row[:400]}")
 
         page_dict = first_page.get_text("dict", sort=True)
+        raw_page_dict = first_page.get_text("rawdict", sort=True)
+        character_items = []
+        for block in raw_page_dict.get("blocks", []):
+            for line in block.get("lines", []):
+                for span in line.get("spans", []):
+                    for char in span.get("chars", []):
+                        x0, y0, x1, y1 = char["bbox"]
+                        value = char.get("c", "")
+                        if value.strip() and 170 <= y0 <= 310:
+                            character_items.append((x0, (y0 + y1) / 2, value))
+        print(f"pymupdf_character_geometry_count={len(character_items)}")
         for side, x_min, x_max in (("left", 0, midpoint), ("right", midpoint, page_width)):
             print(f"pymupdf_span_geometry_{side}_begin")
             for block in page_dict.get("blocks", []):
