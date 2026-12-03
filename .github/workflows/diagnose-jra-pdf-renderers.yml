@@ -1,0 +1,38 @@
+name: Diagnose JRA PDF text and rendering
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/diagnose_jra_pdf_renderers.py
+      - .github/workflows/diagnose-jra-pdf-renderers.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PDF tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils
+          python -m pip install --upgrade pip
+          python -m pip install PyMuPDF pdfminer.six
+      - name: Compare extraction and rendering engines
+        run: python scripts/diagnose_jra_pdf_renderers.py
+      - name: Upload renderer comparison images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jra-pdf-renderer-comparison
+          path: jra-pdf-*.png
+          if-no-files-found: ignore
+          retention-days: 3
