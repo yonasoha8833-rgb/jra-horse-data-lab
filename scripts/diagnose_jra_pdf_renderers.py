@@ -115,7 +115,7 @@ def main() -> None:
                         x0, y0, x1, y1 = char["bbox"]
                         value = char.get("c", "")
                         if value.strip() and 170 <= y0 <= 310:
-                            character_items.append((x0, (y0 + y1) / 2, value))
+                            character_items.append((x0, y0, y1, value))
         print(f"pymupdf_character_geometry_count={len(character_items)}")
         for side, x_min, x_max in (("left", 0, midpoint), ("right", midpoint, page_width)):
             print(f"pymupdf_span_geometry_{side}_begin")
@@ -178,6 +178,20 @@ def main() -> None:
                 f"pymupdf_anchor_rows_{side}_begin count={len(rows)} "
                 f"horse_numbers={horse_numbers} duplicate_horse_numbers={duplicates}"
             )
+            # Use midpoints between adjacent horse-number anchors as row boundaries.
+            # This adapts to the actual row pitch and avoids fixed vertical tolerances.
+            for index, row in enumerate(rows):
+                previous_center = rows[index - 1]["center"] if index else None
+                next_center = rows[index + 1]["center"] if index + 1 < len(rows) else None
+                row["top"] = (
+                    (previous_center + row["center"]) / 2
+                    if previous_center is not None else row["center"] - 3.8
+                )
+                row["bottom"] = (
+                    (row["center"] + next_center) / 2
+                    if next_center is not None else row["center"] + 3.8
+                )
+
             for row in rows:
                 ordered_parts = sorted(row["parts"])
                 assembled = " | ".join(
@@ -204,8 +218,11 @@ def main() -> None:
                 character_extracted = {}
                 for column, (left, right) in columns.items():
                     chars = [
-                        (x0, value) for x0, y, value in character_items
-                        if left <= x0 < right and abs(y - row["center"]) <= 3.2
+                        (x0, value)
+                        for x0, y0, y1, value in character_items
+                        if left <= x0 < right
+                        and y1 > row["top"]
+                        and y0 < row["bottom"]
                     ]
                     character_extracted[column] = "".join(
                         value for _, value in sorted(chars)
@@ -213,8 +230,10 @@ def main() -> None:
                 frame_no, horse_no = row["frame_horse"]
                 print(
                     f"pymupdf_anchor_{side}_row y={row['center']:.1f} "
-                    f"frame={frame_no} horse_no={horse_no} raw={row['anchor']!r} "
-                    f"fields={extracted!r} char_fields={character_extracted!r}: {assembled[:700]}"
+                    f"frame={frame_no} horse_no={horse_no} "
+                    f"row_band=({row['top']:.2f},{row['bottom']:.2f}) "
+                    f"raw={row['anchor']!r} fields={extracted!r} "
+                    f"char_fields={character_extracted!r}: {assembled[:700]}"
                 )
 
                 # OCR one runner row at a time to avoid neighboring rows and
