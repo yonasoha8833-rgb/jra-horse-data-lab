@@ -77,15 +77,23 @@ def main() -> None:
         first_page = document[0]
         print("pymupdf_sorted_text_sample:", repr(first_page.get_text("text", sort=True)[:5000]))
         words = first_page.get_text("words", sort=True)
-        grouped = {}
-        for word in words:
-            x0, y0, x1, y1, token = word[:5]
-            key = round(y0 / 3) * 3
-            grouped.setdefault(key, []).append((round(x0, 1), token))
-        for y, items in sorted(grouped.items()):
-            row = " | ".join(token for _, token in sorted(items))
-            if any(ch.isdigit() for ch in row) or any(ch in row for ch in "メイショウ阪神競走馬"):
-                print(f"pymupdf_positioned_row y={y}: {row[:500]}")
+        page_width = first_page.rect.width
+        midpoint = page_width / 2
+        print(f"pymupdf_page_geometry width={page_width:.1f} height={first_page.rect.height:.1f} midpoint={midpoint:.1f}")
+        for side, predicate in (
+            ("left", lambda x: x < midpoint),
+            ("right", lambda x: x >= midpoint),
+        ):
+            grouped = {}
+            for word in words:
+                x0, y0, x1, y1, token = word[:5]
+                if predicate(x0):
+                    key = round(y0 / 2) * 2
+                    grouped.setdefault(key, []).append((round(x0, 1), token))
+            for y, items in sorted(grouped.items()):
+                row = " | ".join(token for _, token in sorted(items))
+                if any(ch.isdigit() for ch in row) or any(ch in row for ch in "メイショウ阪神競走馬"):
+                    print(f"pymupdf_positioned_{side}_row y={y}: {row[:400]}")
         for page_index in (0, 1):
             if page_index < len(document):
                 pix = document[page_index].get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
