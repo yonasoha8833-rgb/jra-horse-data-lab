@@ -71,6 +71,21 @@ def main() -> None:
         document = fitz.open(pdf)
         pymupdf_text = "\n".join(page.get_text("text") for page in document)
         report("pymupdf_text", pymupdf_text)
+        # Inspect positioned text on the first result page. Some JRA PDFs expose
+        # each Japanese glyph as a separate text span; word coordinates retain
+        # the table's actual row and column geometry.
+        first_page = document[0]
+        print("pymupdf_sorted_text_sample:", repr(first_page.get_text("text", sort=True)[:5000]))
+        words = first_page.get_text("words", sort=True)
+        grouped = {}
+        for word in words:
+            x0, y0, x1, y1, token = word[:5]
+            key = round(y0 / 3) * 3
+            grouped.setdefault(key, []).append((round(x0, 1), token))
+        for y, items in sorted(grouped.items()):
+            row = " | ".join(token for _, token in sorted(items))
+            if any(ch.isdigit() for ch in row) or any(ch in row for ch in "メイショウ阪神競走馬"):
+                print(f"pymupdf_positioned_row y={y}: {row[:500]}")
         for page_index in (0, 1):
             if page_index < len(document):
                 pix = document[page_index].get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
