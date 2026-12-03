@@ -316,16 +316,23 @@ def summarize_horses(records: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
             seen_runners.add(runner_key)
         name = str(row.get("horse_name") or "").strip()
         registration_number = _registration_number(row.get("horse_registration_number"))
+        profile_id = _horse_profile_id(row.get("horse_profile_id"))
         if name:
-            # Prefer an official registration identifier when a source provides it.
-            # Name-only grouping remains provisional and is explicitly labeled.
-            identity = ("registration", registration_number) if registration_number else ("name", name)
+            # Prefer the stable registration number, then the exact official
+            # JRA profile ID. Fall back to a provisional name-only identity.
+            if registration_number:
+                identity = ("registration", registration_number)
+            elif profile_id:
+                identity = ("profile_id", profile_id)
+            else:
+                identity = ("name", name)
             grouped[identity].append(row)
 
     summaries = []
     for identity, rows in sorted(grouped.items()):
         name = str(rows[0].get("horse_name") or "").strip()
         registration_number = identity[1] if identity[0] == "registration" else None
+        profile_id = identity[1] if identity[0] == "profile_id" else None
         finishes = [_number(r.get("finish")) for r in rows]
         finishes = [v for v in finishes if v is not None and v > 0]
         times = [_number(r.get("finish_time_seconds", r.get("time_seconds"))) for r in rows]
@@ -335,8 +342,13 @@ def summarize_horses(records: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
         summaries.append({
             "horse_name": name,
             "horse_registration_number": registration_number,
-            "identity_basis": "official_registration_number" if registration_number else "horse_name_only",
-            "identity_verified": bool(registration_number),
+            "horse_profile_id": profile_id,
+            "identity_basis": (
+                "official_registration_number" if registration_number
+                else "official_horse_profile_id" if profile_id
+                else "horse_name_only"
+            ),
+            "identity_verified": bool(registration_number or profile_id),
             "starts": len(rows),
             "placed_starts": sum(1 for r in rows if _number(r.get("finish")) is not None and _number(r.get("finish")) > 0),
             "unplaced_starts": sum(1 for r in rows if _number(r.get("finish")) is None or _number(r.get("finish")) <= 0),
