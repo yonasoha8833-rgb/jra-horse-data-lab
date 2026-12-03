@@ -1,6 +1,7 @@
 """Compare PDF text extraction and rendering engines on a JRA official sample."""
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 import tempfile
