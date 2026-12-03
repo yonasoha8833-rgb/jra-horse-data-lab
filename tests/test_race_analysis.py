@@ -163,6 +163,38 @@ class RaceAnalysisTests(unittest.TestCase):
         )
         self.assertTrue(all(horse["identity_verified"] for horse in result))
 
+    def test_official_profile_id_separates_same_named_horses_without_registration(self):
+        rows = [
+            {"horse_name": "同名馬", "horse_profile_id": "pw01horseA/AA", "finish": 1,
+             "individual_last3f": 33.1},
+            {"horse_name": "同名馬", "horse_profile_id": "pw01horseB/BB", "finish": 5,
+             "individual_last3f": 35.2},
+        ]
+        result = summarize_horses(rows)
+        self.assertEqual(len(result), 2)
+        self.assertEqual(
+            {horse["horse_profile_id"] for horse in result},
+            {"pw01horseA/AA", "pw01horseB/BB"},
+        )
+        self.assertTrue(all(horse["identity_verified"] for horse in result))
+        self.assertTrue(all(
+            horse["identity_basis"] == "official_horse_profile_id"
+            for horse in result
+        ))
+
+    def test_official_profile_id_groups_multiple_starts_for_one_horse(self):
+        rows = [
+            {"horse_name": "履歴統合馬", "horse_profile_id": "pw01horseA/AA",
+             "date": "2026-11-15", "finish": 1, "individual_last3f": 33.4},
+            {"horse_name": "履歴統合馬", "horse_profile_id": "pw01horseA/AA",
+             "date": "2026-10-18", "finish": 3, "individual_last3f": 34.0},
+        ]
+        horse = summarize_horses(rows)[0]
+        self.assertEqual(horse["starts"], 2)
+        self.assertEqual(horse["wins"], 1)
+        self.assertEqual(horse["average_last3f"], 33.7)
+        self.assertEqual(horse["horse_profile_id"], "pw01horseA/AA")
+
     def test_malformed_registration_number_does_not_verify_identity(self):
         horse = summarize_horses([{
             "horse_name": "形式不正番号の馬",
