@@ -27,6 +27,33 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(summaries[2]["average_forward_position_score"], 0)
         self.assertEqual(summaries[0]["identity_basis"], "official_registration_number")
 
+    def test_summarize_forward_position_uses_profile_ids_for_same_named_horses(self):
+        rows = []
+        for race_number in (1, 2):
+            for horse_number, name, profile_id, position in (
+                (1, "同名馬", "pw01horseA/AA", 1),
+                (2, "同名馬", "pw01horseB/BB", 2),
+                (3, "相手馬", "pw01horseC/CC", 3),
+            ):
+                rows.append({
+                    "date": f"2026-11-0{race_number}", "track": "東京",
+                    "race_number": race_number, "horse_number": horse_number,
+                    "horse_name": name, "horse_profile_id": profile_id,
+                    "field_size": 3, "corner_3": position,
+                })
+
+        summaries = summarize_forward_position(rows, min_starts=2)
+        same_named = [item for item in summaries if item["horse_name"] == "同名馬"]
+        self.assertEqual(len(same_named), 2)
+        self.assertEqual({item["horse_profile_id"] for item in same_named},
+                         {"pw01horseA/AA", "pw01horseB/BB"})
+        self.assertTrue(all(item["sample_count"] == 2 for item in same_named))
+        self.assertTrue(all(item["identity_verified"] for item in same_named))
+        self.assertTrue(all(
+            item["identity_basis"] == "official_horse_profile_id"
+            for item in same_named
+        ))
+
     def test_summarize_forward_position_excludes_incomplete_or_duplicated_fields(self):
         rows = [
             {"horse_name": "対象馬", "date": "2026-11-01", "track": "東京",
