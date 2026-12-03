@@ -45,6 +45,18 @@ def report(label: str, text: str) -> None:
     print(f"{label} sample: {[line.strip()[:180] for line in lines if line.strip()][:8]!r}")
 
 
+def normalize_frame_horse_cell(value: str) -> tuple[int, int] | None:
+    """Split the visually adjacent frame and horse numbers without guessing."""
+    digits = re.sub(r"\s+", "", value)
+    if not digits.isdigit() or len(digits) not in (2, 3):
+        return None
+    frame_number = int(digits[0])
+    horse_number = int(digits[1:])
+    if not 1 <= frame_number <= 8 or not 1 <= horse_number <= 18:
+        return None
+    return frame_number, horse_number
+
+
 def main() -> None:
     with tempfile.TemporaryDirectory(prefix="jra-render-diagnostic-") as tmp:
         root = Path(tmp)
@@ -72,9 +84,6 @@ def main() -> None:
         document = fitz.open(pdf)
         pymupdf_text = "\n".join(page.get_text("text") for page in document)
         report("pymupdf_text", pymupdf_text)
-        # Inspect positioned text on the first result page. Some JRA PDFs expose
-        # each Japanese glyph as a separate text span; word coordinates retain
-        # the table's actual row and column geometry.
         first_page = document[0]
         print("pymupdf_sorted_text_sample:", repr(first_page.get_text("text", sort=True)[:5000]))
         words = first_page.get_text("words", sort=True)
@@ -95,9 +104,7 @@ def main() -> None:
                 row = " | ".join(token for _, token in sorted(items))
                 if any(ch.isdigit() for ch in row) or any(ch in row for ch in "メイショウ阪神競走馬"):
                     print(f"pymupdf_positioned_{side}_row y={y}: {row[:400]}")
-        # Inspect PyMuPDF's native block/line/span geometry before attempting
-        # any row reconstruction. Keep this diagnostic-only: no values are
-        # merged or sent to the production importer.
+
         page_dict = first_page.get_text("dict", sort=True)
         for side, x_min, x_max in (("left", 0, midpoint), ("right", midpoint, page_width)):
             print(f"pymupdf_span_geometry_{side}_begin")
@@ -121,9 +128,7 @@ def main() -> None:
             print(f"pymupdf_span_geometry_{side}_end")
 
         # Anchor each visual row on the dedicated frame/horse-number cell.
-        # Other columns can have slightly different font baselines, so assign
-        # each text line to its nearest observed horse-number anchor rather than
-        # requiring bbox overlap. This is still diagnostic-only.
+        # Keep this diagnostic-only until every reconstructed row is verified.
         for side, x_min, x_max in (("left", 0, midpoint), ("right", midpoint, page_width)):
             visual_lines = []
             for block in page_dict.get("blocks", []):
@@ -143,20 +148,34 @@ def main() -> None:
                         visual_lines.append((x0, (y0 + y1) / 2, value))
             anchors = []
             for x0, center, value in visual_lines:
-                if x0 < x_min + 28 and re.fullmatch(r"\s*[1-8]\s*\d{1,2}\s*", value):
-                    anchors.append((center, value))
+                if x0 < x_min + 28 and normalize_frame_horse_cell(value):
+                    anchors.append((center, value, normalize_frame_horse_cell(value)))
             anchors.sort()
-            rows = [{"center": center, "anchor": value, "parts": []} for center, value in anchors]
+            rows = [
+                {"center": center, "anchor": value, "frame_horse": parsed, "parts": []}
+                for center, value, parsed in anchors
+            ]
             for x0, center, value in visual_lines:
                 if not rows:
                     continue
                 nearest = min(rows, key=lambda row: abs(row["center"] - center))
                 if abs(nearest["center"] - center) <= 3.2:
                     nearest["parts"].append((x0, value))
-            print(f"pymupdf_anchor_rows_{side}_begin count={len(rows)}")
+            horse_numbers = [row["frame_horse"][1] for row in rows]
+            duplicates = sorted({number for number in horse_numbers if horse_numbers.count(number) > 1})
+            print(
+                f"pymupdf_anchor_rows_{side}_begin count={len(rows)} "
+                f"horse_numbers={horse_numbers} duplicate_horse_numbers={duplicates}"
+            )
             for row in rows:
-                assembled = " | ".join(value for _, value in sorted(row["parts"]))
-                print(f"pymupdf_anchor_{side}_row y={row['center']:.1f} no={row['anchor']!r}: {assembled[:500]}")
+                assembled = " | ".join(
+                    f"x={x0:.1f}:{value}" for x0, value in sorted(row["parts"])
+                )
+                frame_no, horse_no = row["frame_horse"]
+                print(
+                    f"pymupdf_anchor_{side}_row y={row['center']:.1f} "
+                    f"frame={frame_no} horse_no={horse_no} raw={row['anchor']!r}: {assembled[:700]}"
+                )
             print(f"pymupdf_anchor_rows_{side}_end")
 
         for page_index in (0, 1):
@@ -166,7 +185,6 @@ def main() -> None:
 
         pdfminer_text = extract_text(str(pdf), laparams=None)
         report("pdfminer_text", pdfminer_text)
-
         subprocess.run(
             ["pdftoppm", "-f", "1", "-l", "1", "-r", "120", "-png", str(pdf), "jra-pdf-poppler"],
             check=True,
