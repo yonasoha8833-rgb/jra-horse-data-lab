@@ -2,9 +2,16 @@
 from __future__ import annotations
 
 import subprocess
+import sys
 import tempfile
 import urllib.request
 from pathlib import Path
+
+# Running a script from scripts/ puts that directory, not the repository root,
+# at sys.path[0]. Add the root so the diagnostic can import project modules.
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 import fitz
 from pdfminer.high_level import extract_text
