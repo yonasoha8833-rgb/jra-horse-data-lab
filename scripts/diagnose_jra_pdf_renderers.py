@@ -119,6 +119,41 @@ def main() -> None:
                         )
             print(f"pymupdf_span_geometry_{side}_end")
 
+        # Reassemble only text fragments whose vertical centers nearly
+        # coincide. This reports candidate visual rows; it does not parse or
+        # accept horse numbers and is not used by the importer.
+        for side, x_min, x_max in (("left", 0, midpoint), ("right", midpoint, page_width)):
+            visual_lines = []
+            for block in page_dict.get("blocks", []):
+                for line in block.get("lines", []):
+                    spans = line.get("spans", [])
+                    if not spans:
+                        continue
+                    x0 = min(span["bbox"][0] for span in spans)
+                    x1 = max(span["bbox"][2] for span in spans)
+                    y0 = min(span["bbox"][1] for span in spans)
+                    y1 = max(span["bbox"][3] for span in spans)
+                    if x1 <= x_min or x0 >= x_max or y0 < 170 or y0 > 310:
+                        continue
+                    value = "".join(span.get("text", "") for span in spans).replace("\\n", " ")
+                    if value.strip():
+                        visual_lines.append((y0, y1, x0, value.strip()))
+            visual_lines.sort(key=lambda item: ((item[0] + item[1]) / 2, item[2]))
+            rows = []
+            for y0, y1, x0, value in visual_lines:
+                center = (y0 + y1) / 2
+                target = next((row for row in reversed(rows) if abs(row["center"] - center) <= 1.25), None)
+                if target is None:
+                    rows.append({"center": center, "parts": [(x0, value)]})
+                else:
+                    target["parts"].append((x0, value))
+                    target["center"] = sum((y0 + y1) / 2 for _ in [0]) if False else target["center"]
+            print(f"pymupdf_visual_rows_{side}_begin")
+            for row in rows:
+                assembled = " | ".join(value for _, value in sorted(row["parts"]))
+                print(f"pymupdf_visual_{side}_row y={row['center']:.1f}: {assembled[:500]}")
+            print(f"pymupdf_visual_rows_{side}_end")
+
         for page_index in (0, 1):
             if page_index < len(document):
                 pix = document[page_index].get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
