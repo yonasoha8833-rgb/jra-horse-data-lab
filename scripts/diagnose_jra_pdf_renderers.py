@@ -142,7 +142,7 @@ def main() -> None:
                         visual_lines.append((x0, (y0 + y1) / 2, value))
             anchors = []
             for x0, center, value in visual_lines:
-                if x0 < x_min + 28 and re.fullmatch(r"\s*[1-8]\\s*\d{1,2}\\s*", value):
+                if x0 < x_min + 28 and re.fullmatch(r"\s*[1-8]\s*\d{1,2}\\s*", value):
                     anchors.append((center, value))
             anchors.sort()
             rows = [{"center": center, "anchor": value, "parts": []} for center, value in anchors]
