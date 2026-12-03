@@ -124,7 +124,8 @@ def summarize_forward_position(
     """Summarize field-size-normalized third-corner position from complete fields.
 
     Incomplete or duplicated race fields are excluded. Horse identity uses an
-    exact JRA registration number when available, otherwise the recorded name.
+    exact JRA registration number, then exact official JRA profile ID, and
+    finally the recorded name as an unverified fallback.
     """
     if min_race_runners < 2:
         raise ValueError("min_race_runners must be at least 2")
@@ -172,15 +173,26 @@ def summarize_forward_position(
             if position is None or not position.is_integer() or not 1 <= position <= size:
                 continue
             registration = _registration_number(row.get("horse_registration_number"))
+            profile_id = _horse_profile_id(row.get("horse_profile_id"))
             name = str(row.get("horse_name") or "").strip()
-            if not registration and not name:
+            if not registration and not profile_id and not name:
                 continue
-            identity = "registration:" + registration if registration else "name:" + name
+            if registration:
+                identity = "registration:" + registration
+                identity_basis = "official_registration_number"
+            elif profile_id:
+                identity = "profile_id:" + profile_id
+                identity_basis = "official_horse_profile_id"
+            else:
+                identity = "name:" + name
+                identity_basis = "horse_name_only"
             if identity not in samples:
                 samples[identity] = {
                     "horse_name": name,
                     "horse_registration_number": registration,
-                    "identity_basis": "official_registration_number" if registration else "horse_name_only",
+                    "horse_profile_id": profile_id,
+                    "identity_basis": identity_basis,
+                    "identity_verified": bool(registration or profile_id),
                     "positions": [],
                 }
             samples[identity]["positions"].append({
@@ -198,7 +210,9 @@ def summarize_forward_position(
         summaries.append({
             "horse_name": item["horse_name"],
             "horse_registration_number": item["horse_registration_number"],
+            "horse_profile_id": item["horse_profile_id"],
             "identity_basis": item["identity_basis"],
+            "identity_verified": item["identity_verified"],
             "sample_count": len(ordered),
             "average_early_position": round(mean(sample["position"] for sample in ordered), 2),
             "average_forward_position_score": round(mean(sample["score"] for sample in ordered), 1),
