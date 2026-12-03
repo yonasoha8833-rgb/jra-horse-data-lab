@@ -643,20 +643,20 @@
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2hanshin5.pdf",
-      "attempts": 1,
-      "last_attempt_utc": "2026-11-21T02:45:52.033233+00:00",
+      "attempts": 2,
+      "last_attempt_utc": "2026-12-03T12:04:39.368345+00:00",
       "error": "No runner rows recognized; source remains eligible for retry"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2hanshin6.pdf",
-      "attempts": 1,
-      "last_attempt_utc": "2026-11-21T02:55:10.504421+00:00",
+      "attempts": 2,
+      "last_attempt_utc": "2026-12-03T12:05:26.535540+00:00",
       "error": "No runner rows recognized; source remains eligible for retry"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2hanshin7.pdf",
-      "attempts": 1,
-      "last_attempt_utc": "2026-11-21T02:57:15.039907+00:00",
+      "attempts": 2,
+      "last_attempt_utc": "2026-12-03T12:08:39.304887+00:00",
       "error": "No runner rows recognized; source remains eligible for retry"
     },
     {
