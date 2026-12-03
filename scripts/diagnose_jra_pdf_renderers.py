@@ -168,13 +168,33 @@ def main() -> None:
                 f"horse_numbers={horse_numbers} duplicate_horse_numbers={duplicates}"
             )
             for row in rows:
+                ordered_parts = sorted(row["parts"])
                 assembled = " | ".join(
-                    f"x={x0:.1f}:{value}" for x0, value in sorted(row["parts"])
+                    f"x={x0:.1f}:{value}" for x0, value in ordered_parts
                 )
+                # Diagnostic column buckets based on the official two-column
+                # result-sheet geometry. These strings are evidence only; no
+                # record is accepted or written by this script.
+                offset = x_min
+                columns = {
+                    "horse_name": (offset + 28, offset + 136),
+                    "jockey": (offset + 136, offset + 214),
+                    "trainer": (offset + 214, offset + 243),
+                    "owner_breeder": (offset + 243, offset + 286),
+                    "result": (offset + 286, x_max),
+                }
+                extracted = {}
+                for column, (left, right) in columns.items():
+                    fragments = [
+                        value for x0, value in ordered_parts
+                        if left <= x0 < right
+                    ]
+                    extracted[column] = "".join(fragments)
                 frame_no, horse_no = row["frame_horse"]
                 print(
                     f"pymupdf_anchor_{side}_row y={row['center']:.1f} "
-                    f"frame={frame_no} horse_no={horse_no} raw={row['anchor']!r}: {assembled[:700]}"
+                    f"frame={frame_no} horse_no={horse_no} raw={row['anchor']!r} "
+                    f"fields={extracted!r}: {assembled[:700]}"
                 )
             print(f"pymupdf_anchor_rows_{side}_end")
 
