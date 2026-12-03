@@ -223,6 +223,20 @@ def main() -> None:
                 pix = document[page_index].get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
                 pix.save(f"jra-pdf-pymupdf-page-{page_index + 1}.png")
 
+        # Compare Japanese OCR on a high-resolution raster independently of
+        # embedded PDF text. This remains diagnostic-only.
+        ocr_image = root / "jra-page-1-300dpi.png"
+        first_page.get_pixmap(matrix=fitz.Matrix(4.2, 4.2), alpha=False).save(ocr_image)
+        tesseract = subprocess.run(
+            ["tesseract", str(ocr_image), "stdout", "-l", "jpn", "--psm", "6"],
+            check=True, capture_output=True, text=True,
+        )
+        ocr_text = tesseract.stdout
+        print(
+            "tesseract_jpn_psm6:",
+            repr("\\n".join(line.strip() for line in ocr_text.splitlines() if line.strip())[:12000]),
+        )
+
         pdfminer_text = extract_text(str(pdf), laparams=None)
         report("pdfminer_text", pdfminer_text)
         subprocess.run(
