@@ -1644,6 +1644,31 @@ def _ocr_identifier_vertical_bounds(side: str) -> tuple[float, float]:
     return (0.292, 0.57) if side == "left" else (0.19, 0.53)
 
 
+def _ocr_race_metadata_bounds(panel_width: int, panel_height: int) -> tuple[int, int, int, int]:
+    """Crop the lower race-metadata band without touching runner identity rows."""
+    return (
+        max(0, int(panel_width * 0.015)),
+        max(0, int(panel_height * 0.70)),
+        min(panel_width, int(panel_width * 0.99)),
+        min(panel_height, int(panel_height * 0.985)),
+    )
+
+
+def _ocr_race_metadata_lines(readings: list[str]) -> list[str]:
+    """Keep only explicitly labeled race-level metadata from independent OCR passes."""
+    labels = re.compile(r"ハロン|ロンタイム|上り|トり|通過タイム|通過順位|コーナー")
+    selected = []
+    seen = set()
+    for reading in readings:
+        for raw_line in str(reading or "").splitlines():
+            line = raw_line.strip()
+            key = re.sub(r"\\s+", "", line)
+            if line and labels.search(line) and key not in seen:
+                selected.append(line)
+                seen.add(key)
+    return selected
+
+
 def _ocr_pdf_text(
     pdf_path: Path, temp_dir: Path, *, max_pages: int = 10, source_url: str = ""
 ) -> str | None:
@@ -1728,6 +1753,30 @@ def _ocr_pdf_text(
                     for line in result.stdout.splitlines()
                     if (metadata_line := FIELD_SIZE_RE.sub("", _strip_race_heading(line)).strip())
                 ]
+
+                # The panel-wide pass often misses the small race-metadata band at
+                # the bottom of the official PDF. Read that bounded region separately;
+                # only explicitly labeled race-level lines are appended. Runner rows,
+                # horse numbers, and strict field validation remain untouched.
+                with Image.open(crop_path) as panel_image:
+                    metadata_bounds = _ocr_race_metadata_bounds(
+                        panel_image.width, panel_image.height
+                    )
+                    metadata_crop = panel_image.crop(metadata_bounds)
+                    metadata_crop = metadata_crop.resize(
+                        (metadata_crop.width * 2, metadata_crop.height * 2),
+                        Image.Resampling.LANCZOS,
+                    )
+                    metadata_path = temp_dir / f"{page.stem}-{side}-race-metadata.png"
+                    metadata_crop.save(metadata_path)
+                metadata_readings = []
+                for metadata_psm in ("6", "11"):
+                    metadata_readings.append(subprocess.run(
+                        ["tesseract", str(metadata_path), "stdout", "-l", "jpn+eng",
+                         "--psm", metadata_psm],
+                        check=True, timeout=30, capture_output=True, text=True,
+                    ).stdout)
+                clean_lines.extend(_ocr_race_metadata_lines(metadata_readings))
 
                 # The runner table has fixed columns. OCR the narrow frame/horse
                 # number strip separately at 5x; this avoids names and odds
