@@ -39,7 +39,7 @@ jobs:
           url = "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura1.pdf"
           parsed = urlparse(url)
           if (parsed.scheme != "https" or parsed.hostname != "www.jra.go.jp"
-                  or not re.fullmatch(r"/datafile/seiseki/report/2026/2026-1kokura1\.pdf", parsed.path)):
+                  or not re.fullmatch(r"/datafile/seiseki/report/2026/2026-1kokura1\\.pdf", parsed.path)):
               raise SystemExit("Refusing non-approved JRA diagnostic PDF URL")
           pdf_path = Path("pdf-layout/source.pdf")
           request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -54,7 +54,7 @@ jobs:
           # Compare Poppler's output with MuPDF to detect missing glyphs or
           # text-layer/rendering differences without changing parser behavior.
           subprocess.run(["mutool", "draw", "-r", "300", "-o",
-                          "pdf-layout/mupdf-page-%d.png", str(pdf_path), "1", "2"],
+                          "pdf-layout/mupdf-page-%d.png", str(pdf_path), "1-2"],
                          check=True, timeout=90, capture_output=True)
           pdf_path.unlink()
           print(info)
@@ -70,7 +70,7 @@ jobs:
           url = "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura1.pdf"
           parsed = urlparse(url)
           if (parsed.scheme != "https" or parsed.hostname != "www.jra.go.jp"
-                  or not re.fullmatch(r"/datafile/seiseki/report/2026/2026-1kokura1\.pdf", parsed.path)):
+                  or not re.fullmatch(r"/datafile/seiseki/report/2026/2026-1kokura1\\.pdf", parsed.path)):
               raise SystemExit("Refusing non-approved JRA diagnostic PDF URL")
           path = Path("pdf-layout/source-for-text.pdf")
           request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -99,7 +99,7 @@ jobs:
               parsed.scheme != "https"
               or parsed.hostname != "www.jra.go.jp"
               or not re.fullmatch(
-                  r"/datafile/seiseki/report/2026/2026-1kokura1\.pdf",
+                  r"/datafile/seiseki/report/2026/2026-1kokura1\\.pdf",
                   parsed.path,
               )
           ):
