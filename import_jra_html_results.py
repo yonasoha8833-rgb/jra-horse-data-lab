@@ -15,6 +15,12 @@ PDF_INPUT = Path("data/race_results.json")
 COMPARISON_OUTPUT = Path("data/jra_html_pdf_comparison.json")
 
 
+def _canonical_url(url: str) -> str:
+    """Remove fragments because JRA section anchors are not distinct result pages."""
+    parsed = urlsplit(url)
+    return urlunsplit(parsed._replace(fragment=""))
+
+
 def _race_key(row: dict[str, Any]) -> tuple:
     return row.get("date"), row.get("track"), row.get("race_number")
 
@@ -183,7 +189,8 @@ def main() -> None:
     for row in old_records:
         source = row.get("source_url")
         if source:
-            old_by_source.setdefault(source, []).append(row)
+            row["source_url"] = _canonical_url(source)
+            old_by_source.setdefault(row["source_url"], []).append(row)
     # Re-fetch previously imported pages once when the parser gains a verified
     # official horse-profile identity field; retain only fully refreshed sources.
     profile_complete_sources = {
@@ -192,12 +199,14 @@ def main() -> None:
                                      str(row.get("horse_profile_id") or "")) for row in rows)
     }
     processed = {_canonical_url(url) for url in previous.get("processed_sources", [])} & profile_complete_sources
-    failures = {x["url"]: x for x in previous.get("import_failures", [])
+    failures = {_canonical_url(x["url"]): {**x, "url": _canonical_url(x["url"])}
+                for x in previous.get("import_failures", [])
                 if isinstance(x, dict) and x.get("url")}
-    records = [r for r in old_records if r.get("source_url") in processed]
+    records = [r for r in old_records if _canonical_url(r.get("source_url", "")) in processed]
     attempted = 0
     for item in catalog.get("items", []):
-        url = item.get("url")
+        raw_url = item.get("url")
+        url = _canonical_url(raw_url) if raw_url else None
         if not url or url in processed or attempted >= args.limit:
             continue
         attempted += 1
@@ -218,8 +227,11 @@ def main() -> None:
                 "last_attempt_utc": datetime.now(timezone.utc).isoformat(),
                 "error": f"{type(exc).__name__}: {exc}",
             }
-    unique = {(r.get("source_url"), r.get("race_number"), r.get("horse_number")): r for r in records}
+    unique = {(_canonical_url(r.get("source_url", "")), r.get("race_number"), r.get("horse_number")): r for r in records}
     records = list(unique.values())
+    for row in records:
+        if row.get("source_url"):
+            row["source_url"] = _canonical_url(row["source_url"])
     pdf = json.loads(PDF_INPUT.read_text(encoding="utf-8")) if PDF_INPUT.exists() else {}
     comparison = compare_sources(records, pdf.get("records", []))
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
