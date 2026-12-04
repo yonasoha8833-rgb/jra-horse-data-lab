@@ -44,7 +44,7 @@ jobs:
             sleep $((attempt * 15))
           done
           for attempt in 1 2 3; do
-            sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-jpn && break
+            sudo apt-get install -y --no-install-recommends poppler-utils mupdf-tools tesseract-ocr tesseract-ocr-jpn && break
             if [ "$attempt" -eq 3 ]; then exit 1; fi
             sleep $((attempt * 20))
             sudo apt-get update

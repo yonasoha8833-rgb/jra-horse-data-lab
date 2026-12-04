@@ -1580,6 +1580,48 @@ class JraPdfParserTests(unittest.TestCase):
         ))
 
 
+    def test_pdf_ocr_renderer_prefers_mupdf(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from jra_pdf_parser import _render_pdf_pages_for_ocr
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            rendered = root / "ocr-page-1.png"
+            def fake_run(command, **kwargs):
+                rendered.write_bytes(b"png")
+            with patch("jra_pdf_parser.shutil.which", side_effect=lambda name: "/usr/bin/mutool" if name == "mutool" else ("/usr/bin/pdftoppm" if name == "pdftoppm" else None)), patch("jra_pdf_parser.subprocess.run", side_effect=fake_run) as run:
+                pages = _render_pdf_pages_for_ocr(root / "sample.pdf", root, max_pages=4)
+            self.assertEqual(pages, [rendered])
+            self.assertEqual(run.call_args.args[0][:3], ["/usr/bin/mutool", "draw", "-q"])
+
+    def test_pdf_ocr_renderer_falls_back_to_poppler_when_mupdf_unavailable(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from jra_pdf_parser import _render_pdf_pages_for_ocr
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            rendered = root / "ocr-page-01.png"
+            def fake_run(command, **kwargs):
+                rendered.write_bytes(b"png")
+            with patch("jra_pdf_parser.shutil.which", side_effect=lambda name: "/usr/bin/pdftoppm" if name == "pdftoppm" else None), patch("jra_pdf_parser.subprocess.run", side_effect=fake_run) as run:
+                pages = _render_pdf_pages_for_ocr(root / "sample.pdf", root, max_pages=3)
+            self.assertEqual(pages, [rendered])
+            self.assertEqual(run.call_args.args[0][0], "/usr/bin/pdftoppm")
+
+    def test_pdf_ocr_renderer_returns_no_pages_without_supported_renderer(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from jra_pdf_parser import _render_pdf_pages_for_ocr
+
+        with TemporaryDirectory() as directory:
+            with patch("jra_pdf_parser.shutil.which", return_value=None):
+                self.assertEqual(_render_pdf_pages_for_ocr(Path("sample.pdf"), Path(directory)), [])
+
 if __name__ == "__main__":
     unittest.main()
 
