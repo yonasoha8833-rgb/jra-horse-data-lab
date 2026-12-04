@@ -1634,6 +1634,16 @@ def _render_pdf_pages_for_ocr(
     return pages[:max_pages]
 
 
+def _ocr_identifier_vertical_bounds(side: str) -> tuple[float, float]:
+    """Cover the full runner-table height in each JRA PDF panel.
+
+    The right panel's final runner can sit below 51% of the page on
+    18-horse fields. Stop before the payout/footer region, but include
+    the complete final runner row (including its printed horse number).
+    """
+    return (0.292, 0.57) if side == "left" else (0.19, 0.53)
+
+
 def _ocr_pdf_text(
     pdf_path: Path, temp_dir: Path, *, max_pages: int = 10, source_url: str = ""
 ) -> str | None:
@@ -1726,9 +1736,7 @@ def _ocr_pdf_text(
                 # JRA two-panel result PDFs place the right-hand race table
                 # higher than the left-hand table. Use side-specific vertical
                 # bounds so the first/last runner rows are not clipped.
-                number_top, number_bottom = (
-                    (0.292, 0.57) if side == "left" else (0.19, 0.51)
-                )
+                number_top, number_bottom = _ocr_identifier_vertical_bounds(side)
                 number_box = (
                     int(panel_width * 0.043), int(panel_height * number_top),
                     int(panel_width * 0.112), int(panel_height * number_bottom),
