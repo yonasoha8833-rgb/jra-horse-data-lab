@@ -199,6 +199,22 @@ def _retry_name_matches_initial_evidence(candidate: str | None, readings: list[s
     return False
 
 
+def _independent_name_crop_consensus(
+    first_readings: list[str], second_readings: list[str]
+) -> str | None:
+    """Accept a name only when two OCR layouts agree on each of two separate crops."""
+    if len(first_readings) != 2 or len(second_readings) != 2:
+        return None
+    normalized = []
+    for reading in [*first_readings, *second_readings]:
+        value = re.sub(r"\\s+", "", str(reading or ""))
+        value = re.sub(r"^[^ぁ-んァ-ヶー一-龯]+|[^ぁ-んァ-ヶー一-龯]+$", "", value)
+        if not re.fullmatch(r"[ぁ-んァ-ヶー一-龯]+", value):
+            return None
+        normalized.append(value)
+    return normalized[0] if len(set(normalized)) == 1 else None
+
+
 def _consensus_ocr_horse_name(readings: list[str]) -> str | None:
     """Return a Japanese horse name only when independent OCR layouts agree."""
     candidates = []
@@ -2605,6 +2621,7 @@ def _ocr_pdf_text(
                                                 "retry candidate rejected: no exact original-row OCR corroboration"
                                             )
                                 expanded_name_diagnostics = []
+                                expanded_name_reads = []
                                 if verified_name is None:
                                     # Retry the same printed name cell with a slightly taller
                                     # crop, still bounded strictly between adjacent row centers.
@@ -2667,6 +2684,15 @@ def _ocr_pdf_text(
                                                 expanded_name_diagnostics.append(
                                                     "retry candidate rejected: no exact original-row OCR corroboration"
                                                 )
+                                if verified_name is None and expanded_name_reads:
+                                    independent_crop_name = _independent_name_crop_consensus(
+                                        name_readings[1:3], expanded_name_reads[1:3]
+                                    )
+                                    if independent_crop_name is not None:
+                                        verified_name = independent_crop_name
+                                        expanded_name_diagnostics.append(
+                                            f"independent_crop_consensus={independent_crop_name!r}"
+                                        )
                                 wide_name_diagnostics = []
                                 if verified_name is None:
                                     # The standard crop can clip the final printed name glyph.
