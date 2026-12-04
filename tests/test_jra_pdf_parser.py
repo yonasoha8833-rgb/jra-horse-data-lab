@@ -7,7 +7,7 @@ except ImportError:
 
 from jra_pdf_parser import _last_valid_ocr_runner_center, _ocr_runner_row_bounds, _ocr_runner_identity_bounds, _ocr_declared_field_size, HEADCOUNT_LABEL_SCAN_OFFSETS, _consensus_declared_field_size, _consensus_declared_field_size_windows, _propagate_pdf_identity, _track_from_official_pdf_url, _strip_race_heading, _complete_ocr_records, _match_ocr_identifier_rows, _ocr_identifier_pairs, _ocr_tsv_lines, _ocr_identifier_column, _ocr_identifier_column_slots, _pair_identifier_columns, _infer_identifier_pairs_from_complete_horse_column, _infer_identifier_pairs_from_complete_frame_column, _build_ocr_runner_lines, _build_verified_partial_ocr_runner_lines, _ocr_runner_lines_are_complete, _runner, parse_race_text, _ocr_single_horse_number, _verified_horse_retry, _consensus_horse_number, _select_consensus_horse_number, _verified_horse_retry_consensus, _ocr_single_frame_number, _identifier_column_inner_bounds, _identifier_column_retry_bounds, _unmatched_trailing_identifier_slots, _trailing_identifier_slot_center, _internal_identifier_slot_centers, _deduplicate_identifier_slots, _trim_trailing_identifier_outliers, _strict_ocr_finish_time, _ocr_finish_time_bounds, _ocr_finish_time_crop_bounds, _is_ocr_time_repeat_mark, _remove_horizontal_identifier_rules, _ocr_runner_name_bounds, _ocr_runner_name_retry_bounds, _ocr_runner_name_wide_bounds, _ocr_runner_demographics_bounds, _consensus_ocr_horse_name, _independent_name_crop_consensus, _strict_consensus_ocr_horse_name, _apply_verified_ocr_identity, _consensus_ocr_sex_age, _attach_verified_isolated_finish_time
 from jra_pdf_parser import _ocr_debug_directory
-from jra_pdf_parser import _ocr_identifier_vertical_bounds
+from jra_pdf_parser import _ocr_identifier_vertical_bounds, _ocr_race_metadata_bounds, _ocr_race_metadata_lines
 
 
 SAMPLE = """
@@ -1672,3 +1672,23 @@ class JraPdfParserTests(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 
+
+
+class JraRaceMetadataOcrTests(unittest.TestCase):
+    def test_lower_metadata_crop_is_bounded_to_panel_footer(self):
+        self.assertEqual(
+            _ocr_race_metadata_bounds(1000, 2000),
+            (15, 1400, 990, 1970),
+        )
+
+    def test_metadata_filter_keeps_only_explicit_race_level_labels(self):
+        readings = [
+            "ハロンタイム 12.1-11.4-12.0-12.5\\n1 サンプルホース 牡3 1:24.0",
+            "上り 4F 48.2-3F 36.1\\n通過順位 3-4",
+            "ハロンタイム 12.1-11.4-12.0-12.5",
+        ]
+        lines = _ocr_race_metadata_lines(readings)
+        self.assertEqual(len(lines), 3)
+        self.assertTrue(any(line.startswith("ハロンタイム") for line in lines))
+        self.assertTrue(any(line.startswith("上り") for line in lines))
+        self.assertFalse(any("サンプルホース" in line for line in lines))
