@@ -1662,7 +1662,7 @@ def _ocr_race_metadata_lines(readings: list[str]) -> list[str]:
     for reading in readings:
         for raw_line in str(reading or "").splitlines():
             line = raw_line.strip()
-            key = re.sub(r"\\s+", "", line)
+            key = re.sub(r"\s+", "", line)
             if line and labels.search(line) and key not in seen:
                 selected.append(line)
                 seen.add(key)
