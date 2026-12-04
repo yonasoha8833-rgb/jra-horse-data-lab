@@ -30,7 +30,6 @@ jobs:
         run: |
           mkdir -p pdf-layout
           python - <<'PY'
-          import re
           import subprocess
           import urllib.request
           from pathlib import Path
@@ -39,7 +38,7 @@ jobs:
           url = "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura1.pdf"
           parsed = urlparse(url)
           if (parsed.scheme != "https" or parsed.hostname != "www.jra.go.jp"
-                  or not re.fullmatch(r"/datafile/seiseki/report/2026/2026-1kokura1\\.pdf", parsed.path)):
+                  or parsed.path != "/datafile/seiseki/report/2026/2026-1kokura1.pdf"):
               raise SystemExit("Refusing non-approved JRA diagnostic PDF URL")
           pdf_path = Path("pdf-layout/source.pdf")
           request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -62,7 +61,6 @@ jobs:
       - name: Capture PDF text, font, and image-object diagnostics
         run: |
           python - <<'PY'
-          import re
           import urllib.request
           from pathlib import Path
           from urllib.parse import urlparse
@@ -89,7 +87,6 @@ jobs:
         run: |
           python - <<'PY'
           import os
-          import re
           from urllib.parse import urlparse
           from jra_pdf_parser import download_and_extract
 
@@ -98,10 +95,7 @@ jobs:
           if (
               parsed.scheme != "https"
               or parsed.hostname != "www.jra.go.jp"
-              or not re.fullmatch(
-                  r"/datafile/seiseki/report/2026/2026-1kokura1\\.pdf",
-                  parsed.path,
-              )
+              or parsed.path != "/datafile/seiseki/report/2026/2026-1kokura1.pdf"
           ):
               raise SystemExit("Refusing non-approved JRA diagnostic PDF URL")
 
