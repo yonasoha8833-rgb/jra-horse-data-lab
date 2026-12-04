@@ -731,6 +731,15 @@ class JraPdfParserTests(unittest.TestCase):
                 self.assertEqual(rows[0]["going"], expected)
 
 
+    def test_bare_going_label_is_not_confused_by_weight_metadata(self):
+        text = SAMPLE.replace("晴良", "良").replace(
+            "発走 9時55分 （ダート・左）",
+            "発走 9時55分 （ダート・左）\\n負担重量は、馬齢重量",
+        )
+        rows = parse_race_text(text)
+        self.assertEqual(rows[0]["going"], "良")
+
+
     def test_parses_ocr_distance_with_cent_sign_before_percent_unit(self):
         text = SAMPLE.replace("1，600ｍ", "1, 600¢%")
         rows = parse_race_text(text)
