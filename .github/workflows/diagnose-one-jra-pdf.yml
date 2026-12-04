@@ -39,7 +39,7 @@ jobs:
           url = "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura1.pdf"
           parsed = urlparse(url)
           if (parsed.scheme != "https" or parsed.hostname != "www.jra.go.jp"
-                  or not re.fullmatch(r"/datafile/seiseki/report/2026/2026-1kokura1\\.pdf", parsed.path)):
+                  or not re.fullmatch(r"/datafile/seiseki/report/2026/2026-1kokura1\.pdf", parsed.path)):
               raise SystemExit("Refusing non-approved JRA diagnostic PDF URL")
           pdf_path = Path("pdf-layout/source.pdf")
           request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
