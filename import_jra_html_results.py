@@ -6,6 +6,7 @@ import json
 import re
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit, urlunsplit
 from jra_html_parser import fetch_and_parse_result
 
 CATALOG = Path("data/jra_html_catalog.json")
@@ -190,7 +191,7 @@ def main() -> None:
         if rows and all(re.fullmatch(r"[A-Za-z0-9]+/[A-Za-z0-9]+",
                                      str(row.get("horse_profile_id") or "")) for row in rows)
     }
-    processed = set(previous.get("processed_sources", [])) & profile_complete_sources
+    processed = {_canonical_url(url) for url in previous.get("processed_sources", [])} & profile_complete_sources
     failures = {x["url"]: x for x in previous.get("import_failures", [])
                 if isinstance(x, dict) and x.get("url")}
     records = [r for r in old_records if r.get("source_url") in processed]
