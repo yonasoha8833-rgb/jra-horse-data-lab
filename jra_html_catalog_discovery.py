@@ -45,9 +45,9 @@ def discover_result_urls(html: str, source_url: str) -> list[str]:
     parser = _AnchorCollector()
     parser.feed(html)
     discovered: list[str] = []
-    seen = {source_url}
+    seen = {canonical_result_url(source_url)}
     for href in parser.hrefs:
-        candidate = urljoin(source_url, href)
+        candidate = canonical_result_url(urljoin(source_url, href))
         parsed = urlparse(candidate)
         if (
             parsed.scheme != "https"
