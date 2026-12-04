@@ -272,6 +272,72 @@ def _ocr_finish_time_crop_bounds(panel_width: int) -> list[tuple[int, int]]:
     return [(left, right)] + ([(shifted_left, right)] if shifted_left > left else [])
 
 
+def _is_ocr_time_repeat_mark(image) -> bool:
+    """Recognize the printed two-stroke JRA time-repeat mark in an isolated time cell.
+
+    The mark is a pair of small, similarly sized diagonal strokes. This visual
+    check is deliberately narrow: blank cells, numeric times, and other result
+    text must not be converted into a repeated time.
+    """
+    from PIL import ImageOps
+
+    gray = ImageOps.grayscale(image)
+    width, height = gray.size
+    if width < 20 or height < 12:
+        return False
+    pixels = gray.load()
+    visited: set[tuple[int, int]] = set()
+    components = []
+    for start_y in range(height):
+        for start_x in range(width):
+            if pixels[start_x, start_y] >= 160 or (start_x, start_y) in visited:
+                continue
+            stack = [(start_x, start_y)]
+            visited.add((start_x, start_y))
+            xs, ys = [], []
+            while stack:
+                x, y = stack.pop()
+                xs.append(x)
+                ys.append(y)
+                for next_y in range(max(0, y - 1), min(height, y + 2)):
+                    for next_x in range(max(0, x - 1), min(width, x + 2)):
+                        point = (next_x, next_y)
+                        if point not in visited and pixels[next_x, next_y] < 160:
+                            visited.add(point)
+                            stack.append(point)
+            left, right = min(xs), max(xs)
+            top, bottom = min(ys), max(ys)
+            area = len(xs)
+            if left == 0 or right == width - 1 or top == 0 or bottom == height - 1:
+                continue
+            center_x = (left + right) / 2
+            center_y = (top + bottom) / 2
+            if width * 0.25 <= center_x <= width * 0.75 and height * 0.15 <= center_y <= height * 0.85 and area >= 6:
+                components.append((left, top, right - left + 1, bottom - top + 1, area))
+
+    # Numeric times and margin/result text produce additional or larger glyph
+    # components in the same central cell. Require exactly the two small
+    # strokes, with matching size and the characteristic close spacing.
+    if len(components) != 2:
+        return False
+    first, second = sorted(components, key=lambda item: item[0])
+    for component in (first, second):
+        _, _, component_width, component_height, area = component
+        if not (3 <= component_width <= 7 and 4 <= component_height <= 10 and 8 <= area <= 40):
+            return False
+    if abs(first[2] - second[2]) > 2 or abs(first[3] - second[3]) > 3:
+        return False
+    first_center_x = first[0] + (first[2] - 1) / 2
+    second_center_x = second[0] + (second[2] - 1) / 2
+    first_center_y = first[1] + (first[3] - 1) / 2
+    second_center_y = second[1] + (second[3] - 1) / 2
+    return (
+        4 <= second_center_x - first_center_x <= 11
+        and abs(second_center_y - first_center_y) <= 5
+        and 0.55 <= first[4] / second[4] <= 1.80
+    )
+
+
 def _last_stable_identifier_slot_center(centers) -> float | None:
     """Find the final table-row center from stable row spacing, ignoring a detached footer OCR slot."""
     ordered = sorted(float(center) for center in centers)
@@ -2731,12 +2797,15 @@ def _ocr_pdf_text(
                                 )
                                 time_reads = []
                                 time_read_details = []
+                                time_repeat_mark = False
                                 time_crop_bounds = _ocr_finish_time_crop_bounds(panel_image.width)
                                 for crop_index, (time_left, time_right) in enumerate(time_crop_bounds):
                                     time_crop_path = temp_dir / (
                                         f"{page.stem}-{side}-time-{row_index}-crop-{crop_index}.png"
                                     )
                                     time_crop = panel_image.crop((time_left, y_top, time_right, y_bottom))
+                                    if crop_index == 0:
+                                        time_repeat_mark = _is_ocr_time_repeat_mark(time_crop)
                                     time_crop = ImageOps.autocontrast(ImageOps.grayscale(time_crop))
                                     time_crop = time_crop.resize(
                                         (time_crop.width * 3, time_crop.height * 3),
@@ -2795,9 +2864,12 @@ def _ocr_pdf_text(
                                                 f"{variant_name}/psm{time_psm}={time_text!r}"
                                             )
                                 isolated_time = _consensus_ocr_finish_time(time_reads)
+                                if time_repeat_mark and isolated_time is None:
+                                    row_result = (row_result + " 〃").strip()
                                 time_diagnostics.append(
                                     f"time_row={row_index + 1} horse={horse_value} "
                                     f"y=({y_top},{y_bottom}) x=({time_left},{time_right}) "
+                                    f"time_repeat_mark={time_repeat_mark} "
                                     f"reads={time_read_details!r} parsed_time={isolated_time!r} "
                                     f"row_parse={'ok' if parsed_row is not None else 'failed'}"
                                 )
