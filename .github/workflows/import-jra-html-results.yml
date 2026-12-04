@@ -7,6 +7,8 @@ on:
     paths:
       - "jra_html_parser.py"
       - "import_jra_html_results.py"
+      - "jra_html_catalog_discovery.py"
+      - "discover_jra_html_catalog.py"
       - "data/jra_html_catalog.json"
       - ".github/workflows/import-jra-html-results.yml"
 
@@ -31,7 +33,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Discover sibling official result pages from catalog seeds\n        run: python discover_jra_html_catalog.py --max-seeds 5 --max-new 48\n      - name: Import separate JRA HTML sidecar
+      - name: Discover sibling official result pages from catalog seeds
+        run: python discover_jra_html_catalog.py --max-seeds 5 --max-new 48
+      - name: Import separate JRA HTML sidecar
         run: python import_jra_html_results.py --limit 2
       - name: Commit sidecar only
         run: |
