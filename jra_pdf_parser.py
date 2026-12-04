@@ -1518,25 +1518,47 @@ def _ocr_debug_directory(debug_root: str | Path, source_url: str) -> Path:
     return Path(debug_root) / (safe_stem or "source")
 
 
-def _ocr_pdf_text(
-    pdf_path: Path, temp_dir: Path, *, max_pages: int = 10, source_url: str = ""
-) -> str | None:
-    """OCR JRA panels, using a separate high-resolution pass for frame/horse columns."""
-    if not shutil.which("pdftoppm") or not shutil.which("tesseract"):
-        return None
-    prefix = temp_dir / "ocr-page"
-    subprocess.run(
-        ["pdftoppm", "-f", "1", "-l", str(max_pages), "-r", "180", "-png",
-         str(pdf_path), str(prefix)],
-        check=True,
-        timeout=90,
-        capture_output=True,
-        text=True,
-    )
+def _render_pdf_pages_for_ocr(
+    pdf_path: Path, temp_dir: Path, *, max_pages: int = 10
+) -> list[Path]:
+    """Render pages with MuPDF first; retain Poppler as a compatibility fallback."""
+    mutool = shutil.which("mutool")
+    pdftoppm = shutil.which("pdftoppm")
+    if mutool:
+        output_pattern = temp_dir / "ocr-page-%d.png"
+        subprocess.run(
+            [mutool, "draw", "-q", "-r", "180", "-o", str(output_pattern), str(pdf_path)],
+            check=True,
+            timeout=120,
+            capture_output=True,
+            text=True,
+        )
+    elif pdftoppm:
+        prefix = temp_dir / "ocr-page"
+        subprocess.run(
+            [pdftoppm, "-f", "1", "-l", str(max_pages), "-r", "180", "-png",
+             str(pdf_path), str(prefix)],
+            check=True,
+            timeout=90,
+            capture_output=True,
+            text=True,
+        )
+    else:
+        return []
     pages = sorted(
         temp_dir.glob("ocr-page-*.png"),
         key=lambda path: int(path.stem.rsplit("-", 1)[-1]),
     )
+    return pages[:max_pages]
+
+
+def _ocr_pdf_text(
+    pdf_path: Path, temp_dir: Path, *, max_pages: int = 10, source_url: str = ""
+) -> str | None:
+    """OCR JRA panels, using MuPDF rendering and a separate high-resolution identifier pass."""
+    if not shutil.which("tesseract"):
+        return None
+    pages = _render_pdf_pages_for_ocr(pdf_path, temp_dir, max_pages=max_pages)
     if not pages:
         return None
     try:
