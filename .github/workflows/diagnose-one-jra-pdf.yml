@@ -54,6 +54,29 @@ jobs:
           pdf_path.unlink()
           print(info)
           PY
+      - name: Capture PDF text, font, and image-object diagnostics
+        run: |
+          python - <<'PY'
+          import re
+          import urllib.request
+          from pathlib import Path
+          from urllib.parse import urlparse
+
+          url = "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura1.pdf"
+          parsed = urlparse(url)
+          if (parsed.scheme != "https" or parsed.hostname != "www.jra.go.jp"
+                  or not re.fullmatch(r"/datafile/seiseki/report/2026/2026-1kokura1\\.pdf", parsed.path)):
+              raise SystemExit("Refusing non-approved JRA diagnostic PDF URL")
+          path = Path("pdf-layout/source-for-text.pdf")
+          request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+          with urllib.request.urlopen(request, timeout=30) as response:
+              path.write_bytes(response.read())
+          PY
+          pdftotext -layout pdf-layout/source-for-text.pdf pdf-layout/pdftotext-layout.txt
+          pdftotext -bbox-layout pdf-layout/source-for-text.pdf pdf-layout/text-bbox.html
+          pdffonts pdf-layout/source-for-text.pdf > pdf-layout/pdffonts.txt
+          pdfimages -list pdf-layout/source-for-text.pdf > pdf-layout/pdfimages-list.txt
+          rm pdf-layout/source-for-text.pdf
       - name: Run parser diagnostics without importing or writing race data
         env:
           JRA_OCR_DEBUG_DIR: ocr-debug
