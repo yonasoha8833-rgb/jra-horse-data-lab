@@ -693,7 +693,10 @@ def parse_race_text(text: str, *, source_url: str = "") -> list[dict[str, Any]]:
             # Some JRA PDF OCR layouts separate the weather and going columns,
             # leaving a bare condition label such as "良" in the header.
             # Accept it only when the complete header has one unique condition.
-            going_values = set(re.findall(r"稍重|不良|重|良", header_window))
+            # Weight labels such as "負担重量" contain the character 重;
+            # remove those labels before looking for a standalone track condition.
+            going_context = re.sub(r"負担重量|重量", "", header_window)
+            going_values = set(re.findall(r"稍重|不良|良|重", going_context))
             going = next(iter(going_values)) if len(going_values) == 1 else None
         race_name_match = re.search(r"第\s*\d+\s*競走\s*(.*?)\s*[0-9０-９]{1,2}(?:[,，][0-9０-９]{3}|[0-9０-９]{2,3})", header_window)
         race_name = race_name_match.group(1).strip() if race_name_match else None
