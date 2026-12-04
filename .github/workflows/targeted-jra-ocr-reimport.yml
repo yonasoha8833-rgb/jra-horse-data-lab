@@ -45,7 +45,7 @@ jobs:
               "records": rows,
           }
           Path("target-reimport.json").write_text(
-              json.dumps(output, ensure_ascii=False, indent=2) + "\\n",
+              json.dumps(output, ensure_ascii=False, indent=2) ,
               encoding="utf-8",
           )
           print(f"TARGET_SOURCE={url}")
