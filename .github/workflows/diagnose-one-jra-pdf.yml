@@ -1,0 +1,61 @@
+name: Diagnose one JRA official PDF (read-only)
+
+on:
+  push:
+    branches:
+      - diagnose-all-pdf-pages-20261204
+    paths:
+      - .github/workflows/diagnose-one-jra-pdf.yml
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PDF and OCR tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-jpn
+          python -m pip install Pillow
+      - name: Run parser diagnostics without importing or writing race data
+        env:
+          JRA_OCR_DEBUG_DIR: ocr-debug
+          JRA_DIAGNOSTIC_PDF_URL: https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura1.pdf
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          from urllib.parse import urlparse
+          from jra_pdf_parser import download_and_extract
+
+          url = os.environ["JRA_DIAGNOSTIC_PDF_URL"]
+          parsed = urlparse(url)
+          if (
+              parsed.scheme != "https"
+              or parsed.hostname != "www.jra.go.jp"
+              or not re.fullmatch(
+                  r"/datafile/seiseki/report/2026/2026-1kokura1\.pdf",
+                  parsed.path,
+              )
+          ):
+              raise SystemExit("Refusing non-approved JRA diagnostic PDF URL")
+
+          rows = download_and_extract(url)
+          print(f"Read-only diagnostic completed: accepted_rows={len(rows)}")
+          print("No race_results.json or catalog files were read or modified.")
+          PY
+      - name: Upload all-page OCR diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jra-kokura1-all-page-ocr-diagnostics
+          path: ocr-debug/
+          if-no-files-found: warn
+          retention-days: 7
