@@ -50,7 +50,7 @@ def main() -> None:
         items.extend(added)
         catalog["items"] = items
         CATALOG.write_text(
-            json.dumps(catalog, ensure_ascii=False, indent=2) + "\\n",
+            json.dumps(catalog, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
     print(json.dumps({
