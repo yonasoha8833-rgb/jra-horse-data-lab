@@ -1669,11 +1669,6 @@ class JraPdfParserTests(unittest.TestCase):
             with patch("jra_pdf_parser.shutil.which", return_value=None):
                 self.assertEqual(_render_pdf_pages_for_ocr(Path("sample.pdf"), Path(directory)), [])
 
-if __name__ == "__main__":
-    unittest.main()
-
-
-
 class JraRaceMetadataOcrTests(unittest.TestCase):
     def test_lower_metadata_crop_is_bounded_to_panel_footer(self):
         self.assertEqual(
@@ -1692,3 +1687,7 @@ class JraRaceMetadataOcrTests(unittest.TestCase):
         self.assertTrue(any(line.startswith("ハロンタイム") for line in lines))
         self.assertTrue(any(line.startswith("上り") for line in lines))
         self.assertFalse(any("サンプルホース" in line for line in lines))
+
+
+if __name__ == "__main__":
+    unittest.main()
