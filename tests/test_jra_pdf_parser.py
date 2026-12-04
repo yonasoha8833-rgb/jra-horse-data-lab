@@ -1678,8 +1678,8 @@ class JraRaceMetadataOcrTests(unittest.TestCase):
 
     def test_metadata_filter_keeps_only_explicit_race_level_labels(self):
         readings = [
-            "ハロンタイム 12.1-11.4-12.0-12.5\\n1 サンプルホース 牡3 1:24.0",
-            "上り 4F 48.2-3F 36.1\\n通過順位 3-4",
+            "ハロンタイム 12.1-11.4-12.0-12.5\n1 サンプルホース 牡3 1:24.0",
+            "上り 4F 48.2-3F 36.1\n通過順位 3-4",
             "ハロンタイム 12.1-11.4-12.0-12.5",
         ]
         lines = _ocr_race_metadata_lines(readings)
