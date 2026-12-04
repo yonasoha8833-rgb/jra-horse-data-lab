@@ -22,7 +22,7 @@ jobs:
       - name: Install PDF and OCR tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-jpn
+          sudo apt-get install -y --no-install-recommends poppler-utils mupdf-tools tesseract-ocr tesseract-ocr-jpn
           python -m pip install Pillow
       - name: Capture official PDF geometry and full-page render
         env:
@@ -50,6 +50,11 @@ jobs:
           Path("pdf-layout/pdfinfo.txt").write_text(info, encoding="utf-8")
           subprocess.run(["pdftoppm", "-f", "1", "-l", "1", "-r", "300",
                           "-png", str(pdf_path), "pdf-layout/full-page"],
+                         check=True, timeout=90, capture_output=True)
+          # Compare Poppler's output with MuPDF to detect missing glyphs or
+          # text-layer/rendering differences without changing parser behavior.
+          subprocess.run(["mutool", "draw", "-r", "300", "-o",
+                          "pdf-layout/mupdf-page-%d.png", str(pdf_path), "1", "2"],
                          check=True, timeout=90, capture_output=True)
           pdf_path.unlink()
           print(info)
