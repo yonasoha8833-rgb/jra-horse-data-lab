@@ -1,0 +1,24 @@
+name: Targeted race metadata OCR tests
+
+on:
+  push:
+    branches:
+      - fix-bottom-race-metadata-ocr-20261205
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install OCR image dependency
+        run: python -m pip install Pillow
+      - name: Run parser tests
+        run: python -m unittest tests.test_jra_pdf_parser -v

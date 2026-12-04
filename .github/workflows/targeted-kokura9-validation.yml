@@ -1,0 +1,53 @@
+name: Targeted Kokura 9 OCR validation
+
+on:
+  push:
+    branches:
+      - fix-bottom-race-metadata-ocr-20261205
+
+permissions:
+  contents: read
+
+jobs:
+  targeted-reimport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PDF and OCR tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils mupdf-tools tesseract-ocr tesseract-ocr-jpn
+          python -m pip install Pillow
+      - name: Re-import official Kokura day 9 PDF (artifact only)
+        env:
+          JRA_OCR_DEBUG_DIR: ocr-debug
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jra_pdf_parser import download_and_extract
+          url = "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura9.pdf"
+          rows = download_and_extract(url) or []
+          Path("target-reimport.json").write_text(
+              json.dumps({"source_url": url, "record_count": len(rows), "records": rows},
+                         ensure_ascii=False, indent=2),
+              encoding="utf-8",
+          )
+          print(f"TARGET_SOURCE={url}")
+          print(f"ACCEPTED_ROWS={len(rows)}")
+          print("Artifact only: repository data is not modified.")
+          PY
+      - name: Upload OCR result and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: targeted-kokura9-metadata-ocr
+          path: |
+            target-reimport.json
+            ocr-debug/
+          if-no-files-found: warn
+          retention-days: 5
