@@ -41,7 +41,7 @@ jobs:
           rows = download_and_extract(url) or []
           output = {"source_url": url, "record_count": len(rows), "records": rows}
           Path("target-reimport.json").write_text(
-              json.dumps(output, ensure_ascii=False, indent=2) + "\\n",
+              json.dumps(output, ensure_ascii=False, indent=2) ,
               encoding="utf-8",
           )
           print(f"TARGET_SOURCE={url}")
