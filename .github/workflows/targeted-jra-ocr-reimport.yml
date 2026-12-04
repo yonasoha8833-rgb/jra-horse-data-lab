@@ -1,0 +1,64 @@
+name: Targeted JRA OCR re-import (artifact only)
+
+on:
+  push:
+    branches:
+      - fix-independent-horse-name-crops-20261204
+    paths:
+      - jra_pdf_parser.py
+      - .github/workflows/targeted-jra-ocr-reimport.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  targeted-reimport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Install PDF and OCR tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils mupdf-tools tesseract-ocr tesseract-ocr-jpn
+          python -m pip install Pillow
+      - name: Re-import only Kokura day 9 without changing repository data
+        env:
+          JRA_OCR_DEBUG_DIR: ocr-debug
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jra_pdf_parser import download_and_extract
+
+          url = "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura9.pdf"
+          rows = download_and_extract(url) or []
+          output = {
+              "source_url": url,
+              "record_count": len(rows),
+              "records": rows,
+          }
+          Path("target-reimport.json").write_text(
+              json.dumps(output, ensure_ascii=False, indent=2) + "\\n",
+              encoding="utf-8",
+          )
+          print(f"TARGET_SOURCE={url}")
+          print(f"ACCEPTED_ROWS={len(rows)}")
+          print("This workflow only creates artifacts; it does not commit or push data.")
+          PY
+      - name: Upload targeted OCR results and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: targeted-kokura9-ocr-reimport
+          path: |
+            target-reimport.json
+            ocr-debug/
+          if-no-files-found: warn
+          retention-days: 5
