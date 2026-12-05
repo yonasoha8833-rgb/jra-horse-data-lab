@@ -140,8 +140,9 @@ def main() -> None:
     print(f"DIAGNOSTIC_CELLS={sum(len(row['cells']) for row in report['rows'])}")
     print("IMPORT_PERFORMED=false")
     horse_cells = [cell for row in report["rows"] for cell in row["cells"] if cell["field"] == "horse_no"]
-    detected = sum(any(attempt["ocr_words"] for attempt in cell.get("attempts", [])) for cell in horse_cells)
-    high_confidence = sum(any(float(word["confidence"]) >= 85 for attempt in cell.get("attempts", []) for word in attempt["ocr_words"]) for cell in horse_cells)
+    all_attempts = lambda cell: cell.get("attempts", []) + cell.get("color_aware_attempts", [])
+    detected = sum(any(attempt["ocr_words"] for attempt in all_attempts(cell)) for cell in horse_cells)
+    high_confidence = sum(any(float(word["confidence"]) >= 85 for attempt in all_attempts(cell) for word in attempt["ocr_words"]) for cell in horse_cells)
     print(f"HORSE_NO_CELLS_WITH_ANY_OCR={detected}/{len(horse_cells)}")
     print(f"HORSE_NO_CELLS_WITH_CONFIDENCE_GE_85={high_confidence}/{len(horse_cells)}")
     if len(horse_cells) == len(BENCHMARK_HORSE_NUMBERS):
@@ -149,7 +150,7 @@ def main() -> None:
         any_match = 0
         for expected, cell in zip(BENCHMARK_HORSE_NUMBERS, horse_cells):
             candidates = []
-            for attempt in cell.get("attempts", []):
+            for attempt in all_attempts(cell):
                 for word in attempt.get("ocr_words", []):
                     digits = "".join(ch for ch in word["text"] if ch.isdigit())
                     if digits:
