@@ -223,7 +223,9 @@ def run_segmented_digit_ocr(path: Path) -> list[dict]:
                     candidates.append((value, float(word["confidence"]), psm))
         if not candidates:
             return attempts
-        recognized.append(max(candidates, key=lambda item: item[1]))
+        best = max(candidates, key=lambda item: item[1])
+        holes = count_enclosed_background_regions(digit)
+        recognized.append((best[0], best[1], best[2], holes))
 
     combined = "".join(item[0] for item in recognized)
     confidence = sum(item[1] for item in recognized) / len(recognized)
@@ -232,12 +234,56 @@ def run_segmented_digit_ocr(path: Path) -> list[dict]:
         "psm": "8+10+13",
         "ocr_words": [{"text": combined, "confidence": confidence}],
         "digit_candidates": [
-            {"text": value, "confidence": score, "psm": psm}
-            for value, score, psm in recognized
+            {"text": value, "confidence": score, "psm": psm,
+             "enclosed_background_regions": holes}
+            for value, score, psm, holes in recognized
         ],
     })
     return attempts
 
+
+
+def count_enclosed_background_regions(image: Image.Image) -> int:
+    """Count enclosed white regions in a black-ink digit crop; diagnostic only."""
+    gray = ImageOps.grayscale(image)
+    width, height = gray.size
+    pixels = list(gray.getdata())
+    background = [value >= 128 for value in pixels]
+    visited = [False] * len(background)
+    from collections import deque
+    queue = deque()
+    # Flood-fill exterior background from every image border pixel.
+    for x in range(width):
+        for y in (0, height - 1):
+            index = y * width + x
+            if background[index] and not visited[index]:
+                visited[index] = True
+                queue.append(index)
+    for y in range(height):
+        for x in (0, width - 1):
+            index = y * width + x
+            if background[index] and not visited[index]:
+                visited[index] = True
+                queue.append(index)
+    def visit_neighbors(index: int) -> None:
+        x, y = index % width, index // width
+        for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+            if 0 <= nx < width and 0 <= ny < height:
+                neighbor = ny * width + nx
+                if background[neighbor] and not visited[neighbor]:
+                    visited[neighbor] = True
+                    queue.append(neighbor)
+    while queue:
+        visit_neighbors(queue.popleft())
+    holes = 0
+    for index, is_background in enumerate(background):
+        if is_background and not visited[index]:
+            holes += 1
+            visited[index] = True
+            queue.append(index)
+            while queue:
+                visit_neighbors(queue.popleft())
+    return holes
 
 
 def run_interior_segmented_digit_ocr(path: Path) -> list[dict]:
