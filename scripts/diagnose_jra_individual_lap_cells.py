@@ -5,32 +5,28 @@ Outputs raw OCR text and TSV confidence per approximate table cell.
 Nothing is parsed into race records or imported into production data.
 """
 from __future__ import annotations
-
 import json
 import subprocess
 from pathlib import Path
-
 from PIL import Image
 
 IMAGE = Path("jra-lap-page-1.png")
 OUT = Path("jra-lap-cell-diagnostics")
-# Coordinates were estimated from a 160-dpi preview and scaled to the 600-dpi render.
-REFERENCE_WIDTH = 1464
-REFERENCE_HEIGHT = 1035
-X_BOUNDS = [54, 79, 109, 207] + [round(207 + i * (709 / 12)) for i in range(1, 13)] + [975, 1032, 1089, 1146, 1204, 1261, 1318, 1394]
+REFERENCE_WIDTH, REFERENCE_HEIGHT = 1464, 1035
+# Approximate boundaries estimated from the 160-dpi preview, scaled to 600 dpi.
+X_BOUNDS = [54, 79, 207] + [round(207 + i * (709 / 12)) for i in range(1, 13)] + [975, 1032, 1089, 1146, 1204, 1261, 1318, 1394]
 Y_TOP, Y_BOTTOM, ROWS = 220, 829, 18
 FIELDS = ["horse_no", "horse_name"] + [f"lap_{i:02d}" for i in range(1, 13)] + [
-    "finish_time", "first_3f", "passage_1000m", "last_4f", "official_last_3f", "last_2f", "front_max_speed", "back_max_speed"
+    "finish_time", "first_3f", "passage_1000m", "last_4f",
+    "official_last_3f", "last_2f", "front_max_speed", "back_max_speed"
 ]
-
 
 def run_ocr(path: Path, mode: str, language: str, whitelist: str | None = None) -> dict:
     cmd = ["tesseract", str(path), "stdout", "-l", language, "--psm", mode, "tsv"]
     if whitelist:
         cmd += ["-c", f"tessedit_char_whitelist={whitelist}"]
     result = subprocess.run(cmd, check=True, capture_output=True, text=True)
-    lines = result.stdout.splitlines()
-    words = []
+    lines, words = result.stdout.splitlines(), []
     for line in lines[1:]:
         parts = line.split("\t")
         if len(parts) >= 12 and parts[11].strip():
@@ -40,7 +36,6 @@ def run_ocr(path: Path, mode: str, language: str, whitelist: str | None = None) 
                 confidence = -1.0
             words.append({"text": parts[11], "confidence": confidence})
     return {"raw_tsv": result.stdout, "words": words}
-
 
 def main() -> None:
     if not IMAGE.exists():
@@ -52,11 +47,9 @@ def main() -> None:
     y0, y1 = round(Y_TOP * sy), round(Y_BOTTOM * sy)
     row_edges = [round(y0 + i * (y1 - y0) / ROWS) for i in range(ROWS + 1)]
     report = {
-        "source_image": str(IMAGE),
-        "image_size": list(image.size),
+        "source_image": str(IMAGE), "image_size": list(image.size),
         "method": "approximate fixed-grid diagnostic crops; coordinates are not validated for general use",
-        "production_import": False,
-        "rows": [],
+        "production_import": False, "rows": []
     }
     for row_index in range(ROWS):
         top, bottom = row_edges[row_index], row_edges[row_index + 1]
@@ -64,7 +57,8 @@ def main() -> None:
         for col_index, field in enumerate(FIELDS):
             left, right = xb[col_index], xb[col_index + 1]
             pad_x, pad_y = max(2, round(2 * sx)), max(2, round(2 * sy))
-            crop = image.crop((max(0, left + pad_x), max(0, top + pad_y), min(image.width, right - pad_x), min(image.height, bottom - pad_y)))
+            crop = image.crop((max(0, left + pad_x), max(0, top + pad_y),
+                               min(image.width, right - pad_x), min(image.height, bottom - pad_y)))
             crop_path = OUT / f"row_{row_index + 1:02d}_{field}.png"
             crop.save(crop_path)
             if field == "horse_name":
@@ -73,19 +67,15 @@ def main() -> None:
                 ocr = run_ocr(crop_path, "8", "eng", "0123456789")
             else:
                 ocr = run_ocr(crop_path, "7", "eng", "0123456789.")
-            row_result["cells"].append({
-                "field": field,
-                "crop": str(crop_path),
-                "ocr_words": ocr["words"],
-                "raw_tsv": ocr["raw_tsv"],
-            })
+            row_result["cells"].append({"field": field, "crop": str(crop_path),
+                                        "ocr_words": ocr["words"], "raw_tsv": ocr["raw_tsv"]})
         report["rows"].append(row_result)
-    (OUT / "cell_ocr_raw.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    output = OUT / "cell_ocr_raw.json"
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"DIAGNOSTIC_ROWS={len(report['rows'])}")
     print(f"DIAGNOSTIC_CELLS={sum(len(row['cells']) for row in report['rows'])}")
     print("IMPORT_PERFORMED=false")
-    print(f"OUTPUT={OUT / 'cell_ocr_raw.json'}")
-
+    print(f"OUTPUT={output}")
 
 if __name__ == "__main__":
     main()
