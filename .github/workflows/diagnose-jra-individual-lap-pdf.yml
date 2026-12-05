@@ -1,0 +1,57 @@
+name: Diagnose JRA individual-lap PDF extraction
+on:
+  push:
+    branches: [diagnose-jra-individual-lap-pdf-20261205]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PDF inspection tools
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-jpn
+      - name: Download and inspect official JRA PDF
+        run: |
+          set -euo pipefail
+          url="https://www.jra.go.jp/datafile/seiseki/laptime/2026/lap_2026-05tokyo08_12.pdf"
+          curl --fail --location --silent --show-error --max-filesize 20000000 "$url" --output jra-individual-lap.pdf
+          python - <<'PY'
+          from pathlib import Path
+          data = Path("jra-individual-lap.pdf").read_bytes()
+          if not data.startswith(b"%PDF-"):
+              raise SystemExit("Downloaded source is not a PDF")
+          if len(data) > 20_000_000:
+              raise SystemExit("PDF exceeds 20 MB safety limit")
+          print(f"PDF_BYTES={len(data)}")
+          PY
+          pdfinfo jra-individual-lap.pdf | tee pdfinfo.txt
+          pdftotext -layout jra-individual-lap.pdf individual-lap-layout.txt
+          pdftotext jra-individual-lap.pdf individual-lap-plain.txt
+          echo "LAYOUT_TEXT_BYTES=$(wc -c < individual-lap-layout.txt)"
+          echo "PLAIN_TEXT_BYTES=$(wc -c < individual-lap-plain.txt)"
+          echo "LAYOUT_TEXT_PREVIEW"
+          sed -n '1,180p' individual-lap-layout.txt
+          pdftoppm -f 1 -l 1 -r 600 -png jra-individual-lap.pdf jra-lap-page
+          tesseract jra-lap-page-1.png jra-individual-lap-ocr-psm6 -l jpn+eng --psm 6
+          tesseract jra-lap-page-1.png jra-individual-lap-ocr-psm4 -l jpn+eng --psm 4
+          echo "OCR_PSM6_PREVIEW"
+          sed -n '1,100p' jra-individual-lap-ocr-psm6.txt
+          echo "OCR_PSM4_PREVIEW"
+          sed -n '1,100p' jra-individual-lap-ocr-psm4.txt
+          python -m pip install --disable-pip-version-check Pillow
+          python scripts/diagnose_jra_individual_lap_cells.py
+      - name: Upload diagnostic artifact only
+        uses: actions/upload-artifact@v4
+        with:
+          name: jra-individual-lap-pdf-text-diagnostic
+          path: |
+            jra-individual-lap.pdf
+            pdfinfo.txt
+            individual-lap-layout.txt
+            individual-lap-plain.txt
+            jra-individual-lap-ocr-psm6.txt
+            jra-individual-lap-ocr-psm4.txt
+            jra-lap-cell-diagnostics/
+          retention-days: 5
