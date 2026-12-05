@@ -60,6 +60,41 @@ def run_horse_number_ocr(path: Path) -> dict:
     return {"preprocessing": "grayscale, 5x upscale, thresholds 70/85/100/115/130/145, PSM 7/10/13",
             "attempts": attempts}
 
+def run_color_aware_ocr(path: Path) -> list[dict]:
+    """Try padded grayscale, red-channel, and low-saturation bright-ink crops."""
+    source = Image.open(path).convert("RGB")
+    pad = 4
+    canvas = Image.new("RGB", (source.width + pad * 2, source.height + pad * 2), "white")
+    canvas.paste(source, (pad, pad))
+    canvas = canvas.resize((canvas.width * 8, canvas.height * 8))
+    variants = {
+        "padded_grayscale": ImageOps.grayscale(canvas),
+        "padded_red_channel": canvas.getchannel("R"),
+    }
+    # White digits on saturated green tiles become bright, low-saturation pixels.
+    mask = []
+    for red, green, blue in canvas.getdata():
+        maximum, minimum = max(red, green, blue), min(red, green, blue)
+        mask.append(255 if maximum > 170 and maximum - minimum < 55 else 0)
+    bright_ink = Image.new("L", canvas.size)
+    bright_ink.putdata(mask)
+    variants["low_saturation_bright"] = bright_ink
+
+    attempts = []
+    for variant_name, prepared in variants.items():
+        prepared_path = OUT / f"{path.stem}_{variant_name}.png"
+        prepared.save(prepared_path)
+        for psm in ("7", "10", "13"):
+            result = run_ocr(prepared_path, psm, "eng", "0123456789")
+            attempts.append({
+                "preprocessing": variant_name,
+                "psm": psm,
+                "ocr_words": result["words"],
+                "raw_tsv": result["raw_tsv"],
+            })
+    return attempts
+
+
 def main() -> None:
     if not IMAGE.exists():
         raise SystemExit(f"Missing rendered image: {IMAGE}")
@@ -94,7 +129,9 @@ def main() -> None:
                 "field": field, "crop": str(crop_path),
                 "ocr_words": ocr.get("words", []), "raw_tsv": ocr.get("raw_tsv", ""),
                 **({"preprocessing": ocr["preprocessing"], "attempts": ocr["attempts"]}
-                   if "attempts" in ocr else {})
+                   if "attempts" in ocr else {}),
+                **({"color_aware_attempts": run_color_aware_ocr(crop_path)}
+                   if field == "horse_no" else {})
             })
         report["rows"].append(row_result)
     output = OUT / "cell_ocr_raw.json"
