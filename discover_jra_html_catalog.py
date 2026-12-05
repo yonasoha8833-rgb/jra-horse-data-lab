@@ -1,63 +1,84 @@
-"""Discover sibling JRA official race-result URLs from a verified result page.
-
-Only same-site HTTPS accessS.html links carrying a CNAME are accepted.
-The discovery step never parses or changes race data.
-"""
+"""Expand the JRA official result catalog from existing official result pages."""
 from __future__ import annotations
 
-from html.parser import HTMLParser
-from urllib.parse import parse_qs, parse_qsl, urlencode, urljoin, urlparse, urlunparse
+import argparse
+import json
+from pathlib import Path
+
+from jra_html_catalog_discovery import canonical_result_url, discover_result_urls
+from jra_html_parser import fetch_result_html
+
+CATALOG = Path("data/jra_html_catalog.json")
 
 
-JRA_RESULT_HOSTS = {"www.jra.go.jp", "sp.jra.jp"}
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--max-seeds", type=int, default=5)
+    parser.add_argument("--max-new", type=int, default=48)
+    args = parser.parse_args()
+    if args.max_seeds < 1 or args.max_new < 1:
+        raise SystemExit("limits must be positive")
 
-
-def canonical_result_url(url: str) -> str:
-    """Normalize query encoding and drop fragments for one URL per JRA result."""
-    parsed = urlparse(url)
-    query = urlencode(parse_qsl(parsed.query, keep_blank_values=True))
-    return urlunparse(parsed._replace(query=query, fragment=""))
-
-
-class _AnchorCollector(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__(convert_charrefs=True)
-        self.hrefs: list[str] = []
-
-    def handle_starttag(self, tag: str, attrs) -> None:
-        if tag.lower() != "a":
-            return
-        href = dict(attrs).get("href")
-        if isinstance(href, str) and href.strip():
-            self.hrefs.append(href.strip())
-
-
-def discover_result_urls(html: str, source_url: str) -> list[str]:
-    """Return unique official sibling result URLs, excluding the seed URL."""
-    source = urlparse(source_url)
-    if (
-        source.scheme != "https"
-        or source.hostname not in JRA_RESULT_HOSTS
-        or source.path != "/JRADB/accessS.html"
-        or not parse_qs(source.query).get("CNAME")
-    ):
-        raise ValueError("Seed must be an HTTPS JRA official accessS result URL")
-
-    parser = _AnchorCollector()
-    parser.feed(html)
-    discovered: list[str] = []
-    seen = {canonical_result_url(source_url)}
-    for href in parser.hrefs:
-        candidate = canonical_result_url(urljoin(source_url, href))
-        parsed = urlparse(candidate)
-        if (
-            parsed.scheme != "https"
-            or parsed.hostname != source.hostname
-            or parsed.path != "/JRADB/accessS.html"
-            or not parse_qs(parsed.query).get("CNAME")
-            or candidate in seen
-        ):
+    catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    raw_items = catalog.get("items", [])
+    items = []
+    known = set()
+    normalized_catalog = False
+    for item in raw_items:
+        raw_url = item.get("url")
+        if not raw_url:
+            items.append(item)
             continue
-        seen.add(candidate)
-        discovered.append(candidate)
-    return discovered
+        url = canonical_result_url(raw_url)
+        if url != raw_url:
+            normalized_catalog = True
+        if url in known:
+            normalized_catalog = True
+            continue
+        known.add(url)
+        items.append({**item, "url": url})
+    seeds = [item for item in items if item.get("url")][:args.max_seeds]
+    added = []
+    failures = []
+    for seed in seeds:
+        if len(added) >= args.max_new:
+            break
+        url = seed["url"]
+        try:
+            html = fetch_result_html(url)
+            candidates = discover_result_urls(html, url)
+            for candidate in candidates:
+                candidate = canonical_result_url(candidate)
+                if candidate in known or len(added) >= args.max_new:
+                    continue
+                known.add(candidate)
+                added.append({
+                    "label": f"JRA official result page discovered from {seed.get('label', 'catalog seed')}",
+                    "url": candidate,
+                })
+        except Exception as exc:
+            failures.append({
+                "seed_url": url,
+                "error": f"{type(exc).__name__}: {exc}",
+            })
+
+    if added:
+        items.extend(added)
+    if added or normalized_catalog:
+        catalog["items"] = items
+        CATALOG.write_text(
+            json.dumps(catalog, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+    print(json.dumps({
+        "seed_count": len(seeds),
+        "discovered_count": len(added),
+        "catalog_count": len(items),
+        "catalog_normalized": normalized_catalog,
+        "failures": failures,
+        "data_records_modified": False,
+    }, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
