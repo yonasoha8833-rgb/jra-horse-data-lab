@@ -791,7 +791,7 @@ test("integrated scoring includes confidence-shrunk forward position from comple
   const { horseRows, raceRows } = buildFourFactorFixture();
   const completeRows = raceRows.map(row => ({
     ...row,
-    corner_positions: String(row.horse_number)
+    corner_positions: String(row.horse_number) + "-" + String(row.horse_number)
   }));
   const result = integratedHorsePerformanceScore(
     horseRows, completeRows,
