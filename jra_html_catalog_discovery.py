@@ -6,10 +6,16 @@ The discovery step never parses or changes race data.
 from __future__ import annotations
 
 from html.parser import HTMLParser
-from urllib.parse import parse_qs, urljoin, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse, urlunparse
 
 
 JRA_RESULT_HOSTS = {"www.jra.go.jp", "sp.jra.jp"}
+
+
+def canonical_result_url(url: str) -> str:
+    """Drop URL fragments: they identify page sections, not distinct JRA races."""
+    parsed = urlparse(url)
+    return urlunparse(parsed._replace(fragment=""))
 
 
 class _AnchorCollector(HTMLParser):
@@ -39,9 +45,9 @@ def discover_result_urls(html: str, source_url: str) -> list[str]:
     parser = _AnchorCollector()
     parser.feed(html)
     discovered: list[str] = []
-    seen = {source_url}
+    seen = {canonical_result_url(source_url)}
     for href in parser.hrefs:
-        candidate = urljoin(source_url, href)
+        candidate = canonical_result_url(urljoin(source_url, href))
         parsed = urlparse(candidate)
         if (
             parsed.scheme != "https"

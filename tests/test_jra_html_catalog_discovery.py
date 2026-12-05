@@ -16,6 +16,7 @@ class JraHtmlCatalogDiscoveryTests(unittest.TestCase):
         <a href="/JRADB/accessD.html?CNAME=bad">bad path</a>
         <a href="/JRADB/accessS.html">missing CNAME</a>
         <a href="?CNAME=seed%2F01">seed duplicate</a>
+        <a href="/JRADB/accessS.html?CNAME=official%2F02#contents">fragment duplicate</a>
         <a href="/JRADB/accessS.html?CNAME=official%2F02">duplicate</a>
         """
         self.assertEqual(
@@ -24,6 +25,14 @@ class JraHtmlCatalogDiscoveryTests(unittest.TestCase):
                 "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F02",
                 "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F03",
             ],
+        )
+
+
+    def test_strips_fragment_from_seed_and_candidates(self):
+        html = '<a href="/JRADB/accessS.html?CNAME=official%2F02#contents">2R</a>'
+        self.assertEqual(
+            discover_result_urls(html, SEED + "#contents"),
+            ["https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F02"],
         )
 
     def test_rejects_non_jra_seed(self):
