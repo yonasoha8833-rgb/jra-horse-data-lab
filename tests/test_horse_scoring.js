@@ -651,21 +651,51 @@ test("summarizes forward position only from complete verified race fields", () =
     rows.push(
       { horse_name: "先行馬", horse_registration_number: "2020-12345",
         date: "2026-11-0" + raceNumber, track: "東京", race_number: raceNumber,
-        horse_number: 1, field_size: 3, corner_3: 1 },
+        horse_number: 1, field_size: 3, corner_positions: "1-1-1-1" },
       { horse_name: "中団馬", horse_registration_number: "2021-12345",
         date: "2026-11-0" + raceNumber, track: "東京", race_number: raceNumber,
-        horse_number: 2, field_size: 3, corner_3: 2 },
+        horse_number: 2, field_size: 3, corner_positions: "2-2-2-2" },
       { horse_name: "後方馬", horse_registration_number: "2022-12345",
         date: "2026-11-0" + raceNumber, track: "東京", race_number: raceNumber,
-        horse_number: 3, field_size: 3, corner_3: 3 }
+        horse_number: 3, field_size: 3, corner_positions: "3-3-3-3" }
     );
   }
   const summaries = summarizeForwardPosition(rows, { minStarts: 2 });
   assert.equal(summaries.length, 3);
   assert.equal(summaries[0].horse_name, "先行馬");
-  assert.equal(summaries[0].average_early_position, 1);
+  assert.equal(summaries[0].average_first_recorded_position, 1);
   assert.equal(summaries[0].average_forward_position_score, 100);
   assert.equal(summaries[2].average_forward_position_score, 0);
+});
+
+test("uses the first recorded checkpoint without assigning a corner number", () => {
+  const rows = [
+    { horse_name: "先行馬", horse_registration_number: "2020-12345",
+      date: "2026-11-01", track: "東京", race_number: 1,
+      horse_number: 1, field_size: 3, corner_positions: "1-1" },
+    { horse_name: "中団馬", horse_registration_number: "2021-12345",
+      date: "2026-11-01", track: "東京", race_number: 1,
+      horse_number: 2, field_size: 3, corner_positions: "2-2" },
+    { horse_name: "後方馬", horse_registration_number: "2022-12345",
+      date: "2026-11-01", track: "東京", race_number: 1,
+      horse_number: 3, field_size: 3, corner_positions: "3-3" }
+  ];
+  const summaries = summarizeForwardPosition(rows);
+  assert.equal(summaries.length, 3);
+  assert.equal(summaries[0].average_first_recorded_position, 1);
+  assert.equal(Object.hasOwn(summaries[0], "average_early_position"), false);
+});
+
+test("does not fall back to the legacy corner_3 field when official checkpoint text is absent", () => {
+  const rows = [
+    { horse_name: "先行馬", date: "2026-11-01", track: "東京", race_number: 1,
+      horse_number: 1, field_size: 3, corner_3: 1 },
+    { horse_name: "中団馬", date: "2026-11-01", track: "東京", race_number: 1,
+      horse_number: 2, field_size: 3, corner_3: 2 },
+    { horse_name: "後方馬", date: "2026-11-01", track: "東京", race_number: 1,
+      horse_number: 3, field_size: 3, corner_3: 3 }
+  ];
+  assert.deepEqual(summarizeForwardPosition(rows), []);
 });
 
 test("does not infer forward position from incomplete or duplicated race fields", () => {
@@ -761,7 +791,7 @@ test("integrated scoring includes confidence-shrunk forward position from comple
   const { horseRows, raceRows } = buildFourFactorFixture();
   const completeRows = raceRows.map(row => ({
     ...row,
-    corner_3: row.horse_number
+    corner_positions: String(row.horse_number)
   }));
   const result = integratedHorsePerformanceScore(
     horseRows, completeRows,
