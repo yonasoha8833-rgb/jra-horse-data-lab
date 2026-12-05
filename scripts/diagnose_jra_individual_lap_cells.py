@@ -6,6 +6,7 @@ Nothing is parsed into race records or imported into production data.
 """
 from __future__ import annotations
 import json
+import re
 import subprocess
 from pathlib import Path
 from PIL import Image, ImageOps
@@ -42,27 +43,27 @@ def run_ocr(path: Path, mode: str, language: str, whitelist: str | None = None) 
 
 
 def run_lap_cell_ocr(path: Path) -> list[dict]:
-    """Re-read a single 200m split cell with border-trimmed OCR variants; diagnostic only."""
+    """Read the complete split cell with conservative PSM 7 variants; diagnostic only."""
     source = Image.open(path).convert("RGB")
-    width, height = source.size
-    # Trim the approximate table rules while retaining the full printed value.
-    source = source.crop((round(width * 0.07), round(height * 0.12),
-                         round(width * 0.93), round(height * 0.88)))
-    gray = ImageOps.grayscale(source).resize((source.width * 6, source.height * 6))
+    # Keep the full numeral and decimal point. Earlier border trimming cut into
+    # some glyphs and made colored row bands produce false extra digits.
+    gray = ImageOps.grayscale(source).resize((source.width * 4, source.height * 4))
     attempts = []
-    for threshold in (80, 105, 130, 155, 180, 205):
-        prepared = gray.point(lambda value: 255 if value > threshold else 0)
-        prepared_path = OUT / f"{path.stem}_lap_threshold_{threshold}.png"
+    for threshold in (None, 95, 120, 145, 170, 195):
+        prepared = gray if threshold is None else gray.point(
+            lambda value, cutoff=threshold: 255 if value > cutoff else 0
+        )
+        label = "grayscale" if threshold is None else f"threshold_{threshold}"
+        prepared_path = OUT / f"{path.stem}_lap_full_{label}.png"
         prepared.save(prepared_path)
-        for psm in ("7", "8", "13"):
-            result = run_ocr(prepared_path, psm, "eng", "0123456789.")
-            candidates = []
-            for word in result["words"]:
-                value = "".join(ch for ch in str(word["text"]) if ch.isdigit() or ch == ".")
-                if value:
-                    candidates.append({"value": value, "confidence": word["confidence"]})
-            attempts.append({"threshold": threshold, "psm": psm, "candidates": candidates,
-                             "raw_tsv": result["raw_tsv"]})
+        result = run_ocr(prepared_path, "7", "eng", "0123456789.")
+        candidates = []
+        for word in result["words"]:
+            value = "".join(ch for ch in str(word["text"]) if ch.isdigit() or ch == ".")
+            if value:
+                candidates.append({"value": value, "confidence": word["confidence"]})
+        attempts.append({"preprocessing": label, "psm": "7", "candidates": candidates,
+                         "raw_tsv": result["raw_tsv"]})
     return attempts
 
 
@@ -392,7 +393,10 @@ def summarize_lap_candidates(attempts: list[dict]) -> dict:
         for candidate in attempt.get("candidates", []):
             value = candidate["value"]
             confidence = float(candidate["confidence"])
-            if confidence < 0:
+            # Official 200m split cells are decimal seconds (e.g. 11.8).
+            # Reject malformed OCR strings such as "118" or "11.38";
+            # retain them in raw attempts for later inspection.
+            if confidence < 0 or not re.fullmatch(r"\\d{1,2}\\.\\d", value):
                 continue
             key = value
             votes[key] = votes.get(key, 0) + 1
