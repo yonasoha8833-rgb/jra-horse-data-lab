@@ -181,6 +181,77 @@ def run_segmented_digit_ocr(path: Path) -> list[dict]:
     return attempts
 
 
+
+def run_interior_segmented_digit_ocr(path: Path) -> list[dict]:
+    """Retry segmentation after excluding tile borders and header/footer bands."""
+    source = Image.open(path).convert("RGB")
+    width, height = source.size
+    # The fixed-grid cell includes colored tile borders and adjacent row shading.
+    # Restrict the mask to the central numeral band to avoid border pixels joining digits.
+    source = source.crop((round(width * 0.12), round(height * 0.25),
+                         round(width * 0.95), round(height * 0.75)))
+    width, height = source.size
+    bright, dark = [], []
+    for red, green, blue in source.getdata():
+        maximum, minimum = max(red, green, blue), min(red, green, blue)
+        bright.append(255 if maximum > 170 and maximum - minimum < 55 else 0)
+        dark.append(255 if maximum < 90 and maximum - minimum < 55 else 0)
+    mask = bright if sum(bright) >= sum(dark) else dark
+    ink = Image.new("L", source.size)
+    ink.putdata(mask)
+    column_counts = [sum(1 for y in range(height) if mask[y * width + x]) for x in range(width)]
+    active = [count >= 2 for count in column_counts]
+    spans, start = [], None
+    for x, is_active in enumerate(active + [False]):
+        if is_active and start is None:
+            start = x
+        elif not is_active and start is not None:
+            if x - start >= 3:
+                spans.append((start, x))
+            start = None
+    merged = []
+    for span in spans:
+        if merged and span[0] - merged[-1][1] <= 2:
+            merged[-1] = (merged[-1][0], span[1])
+        else:
+            merged.append(span)
+    spans = [span for span in merged if 5 <= span[1] - span[0] <= width * 0.48]
+    if not 1 <= len(spans) <= 2:
+        return []
+    recognized = []
+    for left, right in spans:
+        ys = [y for y in range(height) if any(mask[y * width + x] for x in range(left, right))]
+        if not ys:
+            return []
+        top, bottom = max(0, min(ys) - 3), min(height, max(ys) + 4)
+        digit = ink.crop((max(0, left - 3), top, min(width, right + 3), bottom))
+        digit = ImageOps.invert(digit)
+        digit = ImageOps.expand(digit, border=12, fill=255)
+        digit = digit.resize((digit.width * 8, digit.height * 8))
+        digit_path = OUT / f"{path.stem}_interior_seg_digit_{len(recognized) + 1}.png"
+        digit.save(digit_path)
+        candidates = []
+        for psm in ("8", "10", "13"):
+            result = run_ocr(digit_path, psm, "eng", "0123456789")
+            for word in result["words"]:
+                value = "".join(ch for ch in word["text"] if ch.isdigit())
+                if len(value) == 1:
+                    candidates.append((value, float(word["confidence"]), psm))
+        if not candidates:
+            return []
+        recognized.append(max(candidates, key=lambda item: item[1]))
+    combined = "".join(item[0] for item in recognized)
+    confidence = sum(item[1] for item in recognized) / len(recognized)
+    return [{
+        "preprocessing": "interior_tile_band_digit_segmentation",
+        "psm": "8+10+13",
+        "ocr_words": [{"text": combined, "confidence": confidence}],
+        "digit_candidates": [
+            {"text": value, "confidence": score, "psm": psm}
+            for value, score, psm in recognized
+        ],
+    }]
+
 def main() -> None:
     if not IMAGE.exists():
         raise SystemExit(f"Missing rendered image: {IMAGE}")
@@ -217,7 +288,7 @@ def main() -> None:
                 **({"preprocessing": ocr["preprocessing"], "attempts": ocr["attempts"]}
                    if "attempts" in ocr else {}),
                 **({"color_aware_attempts": run_color_aware_ocr(crop_path),
-                    "segmented_digit_attempts": run_segmented_digit_ocr(crop_path)}
+                    "segmented_digit_attempts": run_segmented_digit_ocr(crop_path),\n                    "interior_segmented_digit_attempts": run_interior_segmented_digit_ocr(crop_path)}
                    if field == "horse_no" else {})
             })
         report["rows"].append(row_result)
@@ -227,7 +298,7 @@ def main() -> None:
     print(f"DIAGNOSTIC_CELLS={sum(len(row['cells']) for row in report['rows'])}")
     print("IMPORT_PERFORMED=false")
     horse_cells = [cell for row in report["rows"] for cell in row["cells"] if cell["field"] == "horse_no"]
-    all_attempts = lambda cell: cell.get("attempts", []) + cell.get("color_aware_attempts", [])
+    all_attempts = lambda cell: cell.get("attempts", []) + cell.get("color_aware_attempts", []) + cell.get("segmented_digit_attempts", []) + cell.get("interior_segmented_digit_attempts", [])
     detected = sum(any(attempt["ocr_words"] for attempt in all_attempts(cell)) for cell in horse_cells)
     high_confidence = sum(any(float(word["confidence"]) >= 85 for attempt in all_attempts(cell) for word in attempt["ocr_words"]) for cell in horse_cells)
     print(f"HORSE_NO_CELLS_WITH_ANY_OCR={detected}/{len(horse_cells)}")
