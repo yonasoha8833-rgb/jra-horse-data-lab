@@ -60,6 +60,39 @@ def run_horse_number_ocr(path: Path) -> dict:
     return {"preprocessing": "grayscale, 5x upscale, thresholds 70/85/100/115/130/145, PSM 7/10/13",
             "attempts": attempts}
 
+
+def run_interior_tile_ocr(path: Path) -> list[dict]:
+    """OCR the numeral area after removing colored tile borders and row bands."""
+    source = Image.open(path).convert("RGB")
+    width, height = source.size
+    # Keep the full numeral height while excluding the top header stripe,
+    # left border, and bottom table rule included by approximate grid crops.
+    source = source.crop((round(width * 0.12), round(height * 0.17),
+                         round(width * 0.96), round(height * 0.98)))
+    source = source.resize((source.width * 8, source.height * 8))
+    variants = {
+        "grayscale": ImageOps.grayscale(source),
+        "red_channel": source.getchannel("R"),
+        "green_channel": source.getchannel("G"),
+        "blue_channel": source.getchannel("B"),
+    }
+    attempts = []
+    for variant_name, image in variants.items():
+        for threshold in (100, 140, 170, 200, 220):
+            prepared = image.point(lambda value: 255 if value > threshold else 0)
+            prepared_path = OUT / f"{path.stem}_interior_{variant_name}_{threshold}.png"
+            prepared.save(prepared_path)
+            for psm in ("7", "10"):
+                result = run_ocr(prepared_path, psm, "eng", "0123456789")
+                attempts.append({
+                    "preprocessing": f"interior_{variant_name}_threshold_{threshold}",
+                    "psm": psm,
+                    "ocr_words": result["words"],
+                    "raw_tsv": result["raw_tsv"],
+                })
+    return attempts
+
+
 def run_color_aware_ocr(path: Path) -> list[dict]:
     """Try padded grayscale, red-channel, and low-saturation bright-ink crops."""
     source = Image.open(path).convert("RGB")
@@ -255,7 +288,7 @@ def run_interior_segmented_digit_ocr(path: Path) -> list[dict]:
 def summarize_candidate_families(cell: dict) -> dict:
     """Summarize one best candidate per preprocessing family; diagnostic only."""
     families = ("attempts", "color_aware_attempts", "segmented_digit_attempts",
-                "interior_segmented_digit_attempts")
+                "interior_segmented_digit_attempts", "interior_tile_ocr_attempts")
     family_best = {}
     for family in families:
         candidates = []
@@ -318,6 +351,7 @@ def main() -> None:
                 **({"preprocessing": ocr["preprocessing"], "attempts": ocr["attempts"]}
                    if "attempts" in ocr else {}),
                 **({"color_aware_attempts": run_color_aware_ocr(crop_path),
+                    "interior_tile_ocr_attempts": run_interior_tile_ocr(crop_path),
                     "segmented_digit_attempts": run_segmented_digit_ocr(crop_path),
                     "interior_segmented_digit_attempts": run_interior_segmented_digit_ocr(crop_path)}
                    if field == "horse_no" else {})
