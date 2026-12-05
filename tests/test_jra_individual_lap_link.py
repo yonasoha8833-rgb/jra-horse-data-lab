@@ -48,6 +48,31 @@ class SourceLinkValidationTests(unittest.TestCase):
         self.assertFalse(result["passed"])
         self.assertEqual(result["reason"], "race_metadata_mismatch")
 
+    def test_rejects_observed_official_pdf_runner_conflict(self):
+        # The two JRA PDFs agree on 2026-11-29 Tokyo 12R, but their extracted
+        # row for horse 8 has different names. Keep this source conflict visible.
+        official_rows = [
+            {"horse_number": 8, "horse_name": "オンザスマッシュ"},
+            {"horse_number": 9, "horse_name": "カランダガン"},
+        ]
+        lap_rows = [
+            {"horse_number": 8, "horse_name": "オンブズマン"},
+            {"horse_number": 9, "horse_name": "カランダガン"},
+        ]
+        result = validate_source_link(
+            self.metadata, dict(self.metadata), official_rows, lap_rows,
+        )
+        self.assertFalse(result["passed"])
+        self.assertEqual(result["reason"], "runner_identity_mismatch")
+        self.assertEqual(
+            result["official_only"],
+            [{"horse_number": 8, "horse_name": "オンザスマッシュ"}],
+        )
+        self.assertEqual(
+            result["lap_only"],
+            [{"horse_number": 8, "horse_name": "オンブズマン"}],
+        )
+
     def test_rejects_runner_number_or_name_mismatch(self):
         lap_rows = [
             {"horse_number": 8, "horse_name": "オンザスマッシュ"},
