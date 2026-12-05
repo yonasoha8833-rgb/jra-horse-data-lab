@@ -95,6 +95,92 @@ def run_color_aware_ocr(path: Path) -> list[dict]:
     return attempts
 
 
+
+def run_segmented_digit_ocr(path: Path) -> list[dict]:
+    """Segment the colored tile's individual digits before OCR; diagnostic only."""
+    source = Image.open(path).convert("RGB")
+    pixels = list(source.getdata())
+    bright = []
+    dark = []
+    for red, green, blue in pixels:
+        maximum, minimum = max(red, green, blue), min(red, green, blue)
+        bright.append(255 if maximum > 170 and maximum - minimum < 55 else 0)
+        dark.append(255 if maximum < 90 and maximum - minimum < 55 else 0)
+
+    # Choose neutral white ink (white digits on green) or neutral dark ink
+    # (black digits on pink) by the stronger central-ink population.
+    width, height = source.size
+    def central_count(mask: list[int]) -> int:
+        total = 0
+        for y in range(height // 5, height * 4 // 5):
+            start, end = y * width + width // 8, y * width + width * 7 // 8
+            total += sum(1 for value in mask[start:end] if value)
+        return total
+    mask = bright if central_count(bright) >= central_count(dark) else dark
+    ink = Image.new("L", source.size)
+    ink.putdata(mask)
+
+    # Find separate digit columns from the vertical projection. Ignore sparse
+    # antialiasing noise; the tile's two numerals have a visible inter-digit gap.
+    column_counts = [sum(1 for y in range(height) if mask[y * width + x]) for x in range(width)]
+    active = [count >= 2 for count in column_counts]
+    spans = []
+    start = None
+    for x, is_active in enumerate(active + [False]):
+        if is_active and start is None:
+            start = x
+        elif not is_active and start is not None:
+            if x - start >= 3:
+                spans.append((start, x))
+            start = None
+    # Merge tiny breaks within a glyph, but retain the clear gap between digits.
+    merged = []
+    for span in spans:
+        if merged and span[0] - merged[-1][1] <= 2:
+            merged[-1] = (merged[-1][0], span[1])
+        else:
+            merged.append(span)
+    spans = [span for span in merged if 5 <= span[1] - span[0] <= width * 0.48]
+    attempts = []
+    if not 1 <= len(spans) <= 2:
+        return attempts
+
+    recognized = []
+    for left, right in spans:
+        ys = [y for y in range(height) if any(mask[y * width + x] for x in range(left, right))]
+        if not ys:
+            return attempts
+        top, bottom = max(0, min(ys) - 3), min(height, max(ys) + 4)
+        digit = ink.crop((max(0, left - 3), top, min(width, right + 3), bottom))
+        digit = ImageOps.expand(digit, border=12, fill=0)
+        digit = digit.resize((digit.width * 5, digit.height * 5))
+        digit_path = OUT / f"{path.stem}_seg_digit_{len(recognized) + 1}.png"
+        digit.save(digit_path)
+        candidates = []
+        for psm in ("8", "10", "13"):
+            result = run_ocr(digit_path, psm, "eng", "0123456789")
+            for word in result["words"]:
+                value = "".join(ch for ch in word["text"] if ch.isdigit())
+                if len(value) == 1:
+                    candidates.append((value, float(word["confidence"]), psm))
+        if not candidates:
+            return attempts
+        recognized.append(max(candidates, key=lambda item: item[1]))
+
+    combined = "".join(item[0] for item in recognized)
+    confidence = sum(item[1] for item in recognized) / len(recognized)
+    attempts.append({
+        "preprocessing": "adaptive_neutral_ink_component_segmentation",
+        "psm": "8+10+13",
+        "ocr_words": [{"text": combined, "confidence": confidence}],
+        "digit_candidates": [
+            {"text": value, "confidence": score, "psm": psm}
+            for value, score, psm in recognized
+        ],
+    })
+    return attempts
+
+
 def main() -> None:
     if not IMAGE.exists():
         raise SystemExit(f"Missing rendered image: {IMAGE}")
@@ -130,7 +216,8 @@ def main() -> None:
                 "ocr_words": ocr.get("words", []), "raw_tsv": ocr.get("raw_tsv", ""),
                 **({"preprocessing": ocr["preprocessing"], "attempts": ocr["attempts"]}
                    if "attempts" in ocr else {}),
-                **({"color_aware_attempts": run_color_aware_ocr(crop_path)}
+                **({"color_aware_attempts": run_color_aware_ocr(crop_path),
+                    "segmented_digit_attempts": run_segmented_digit_ocr(crop_path)}
                    if field == "horse_no" else {})
             })
         report["rows"].append(row_result)
