@@ -252,6 +252,36 @@ def run_interior_segmented_digit_ocr(path: Path) -> list[dict]:
         ],
     }]
 
+def summarize_candidate_families(cell: dict) -> dict:
+    """Summarize one best candidate per preprocessing family; diagnostic only."""
+    families = ("attempts", "color_aware_attempts", "segmented_digit_attempts",
+                "interior_segmented_digit_attempts")
+    family_best = {}
+    for family in families:
+        candidates = []
+        for attempt in cell.get(family, []):
+            for word in attempt.get("ocr_words", []):
+                digits = "".join(ch for ch in str(word.get("text", "")) if ch.isdigit())
+                if digits:
+                    candidates.append({"value": digits, "confidence": float(word.get("confidence", -1))})
+        if candidates:
+            family_best[family] = max(candidates, key=lambda item: item["confidence"])
+    votes = {}
+    for family, candidate in family_best.items():
+        votes.setdefault(candidate["value"], []).append(family)
+    ranked = sorted(votes.items(), key=lambda item: (-len(item[1]), item[0]))
+    top_count = len(ranked[0][1]) if ranked else 0
+    tied = len(ranked) > 1 and len(ranked[1][1]) == top_count
+    return {
+        "family_best": family_best,
+        "votes": [{"value": value, "family_count": len(support), "families": support} for value, support in ranked],
+        "top_candidate": ranked[0][0] if ranked and not tied else None,
+        "top_vote_count": top_count,
+        "ambiguous": tied or len(family_best) < 2,
+        "production_eligible": False,
+    }
+
+
 def main() -> None:
     if not IMAGE.exists():
         raise SystemExit(f"Missing rendered image: {IMAGE}")
@@ -282,7 +312,7 @@ def main() -> None:
                 ocr = run_ocr(crop_path, "7", "jpn+eng")
             else:
                 ocr = run_ocr(crop_path, "7", "eng", "0123456789.")
-            row_result["cells"].append({
+            cell_result = {
                 "field": field, "crop": str(crop_path),
                 "ocr_words": ocr.get("words", []), "raw_tsv": ocr.get("raw_tsv", ""),
                 **({"preprocessing": ocr["preprocessing"], "attempts": ocr["attempts"]}
@@ -291,7 +321,10 @@ def main() -> None:
                     "segmented_digit_attempts": run_segmented_digit_ocr(crop_path),
                     "interior_segmented_digit_attempts": run_interior_segmented_digit_ocr(crop_path)}
                    if field == "horse_no" else {})
-            })
+            }
+            if field == "horse_no":
+                cell_result["candidate_family_summary"] = summarize_candidate_families(cell_result)
+            row_result["cells"].append(cell_result)
         report["rows"].append(row_result)
     output = OUT / "cell_ocr_raw.json"
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -320,6 +353,16 @@ def main() -> None:
             any_match += any(value == str(expected) for value, _ in candidates)
         print(f"HORSE_NO_BENCHMARK_BEST_CONFIDENCE_EXACT={best_match}/{len(horse_cells)}")
         print(f"HORSE_NO_BENCHMARK_ANY_ATTEMPT_EXACT={any_match}/{len(horse_cells)}")
+        family_match = 0
+        family_unambiguous = 0
+        for expected, cell in zip(BENCHMARK_HORSE_NUMBERS, horse_cells):
+            summary = summarize_candidate_families(cell)
+            if not summary["ambiguous"] and summary["top_candidate"] is not None:
+                family_unambiguous += 1
+                family_match += summary["top_candidate"] == str(expected)
+        print(f"HORSE_NO_FAMILY_CONSENSUS_UNAMBIGUOUS={family_unambiguous}/{len(horse_cells)}")
+        print(f"HORSE_NO_FAMILY_CONSENSUS_EXACT={family_match}/{len(horse_cells)}")
+        print("HORSE_NO_FAMILY_CONSENSUS_POLICY=DIAGNOSTIC_ONLY_NO_AUTO_ACCEPT")
     else:
         print("HORSE_NO_BENCHMARK=SKIPPED_ROW_COUNT_MISMATCH")
     print(f"OUTPUT={output}")
