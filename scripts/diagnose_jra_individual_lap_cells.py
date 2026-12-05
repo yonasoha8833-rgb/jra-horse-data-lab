@@ -10,6 +10,7 @@ import re
 import subprocess
 from pathlib import Path
 from PIL import Image, ImageOps
+from jra_individual_lap_grid import validate_reference_grid
 
 IMAGE = Path("jra-lap-page-1.png")
 OUT = Path("jra-lap-cell-diagnostics")
@@ -478,13 +479,25 @@ def main() -> None:
         raise SystemExit(f"Missing rendered image: {IMAGE}")
     OUT.mkdir(exist_ok=True)
     image = Image.open(IMAGE).convert("RGB")
+    grid_validation = validate_reference_grid(
+        reference_width=REFERENCE_WIDTH,
+        reference_height=REFERENCE_HEIGHT,
+        image_width=image.width,
+        image_height=image.height,
+        x_bounds=X_BOUNDS,
+        y_top=Y_TOP,
+        y_bottom=Y_BOTTOM,
+        row_count=ROWS,
+        field_count=len(FIELDS),
+    )
     sx, sy = image.width / REFERENCE_WIDTH, image.height / REFERENCE_HEIGHT
     xb = [round(x * sx) for x in X_BOUNDS]
     y0, y1 = round(Y_TOP * sy), round(Y_BOTTOM * sy)
     row_edges = [round(y0 + i * (y1 - y0) / ROWS) for i in range(ROWS + 1)]
     report = {
         "source_image": str(IMAGE), "image_size": list(image.size),
-        "method": "approximate fixed-grid diagnostic crops; coordinates are not validated for general use",
+        "grid_validation": grid_validation,
+        "method": "single-PDF reference grid with fail-closed geometry checks; coordinates are not validated for general use",
         "production_import": False, "rows": []
     }
     for row_index in range(ROWS):
@@ -528,6 +541,9 @@ def main() -> None:
         report["rows"].append(row_result)
     output = OUT / "cell_ocr_raw.json"
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("GRID_VALIDATION=PASS")
+    print(f"GRID_SCALE_X={grid_validation['scale_x']:.6f}")
+    print(f"GRID_SCALE_Y={grid_validation['scale_y']:.6f}")
     print(f"DIAGNOSTIC_ROWS={len(report['rows'])}")
     print(f"DIAGNOSTIC_CELLS={sum(len(row['cells']) for row in report['rows'])}")
     print("IMPORT_PERFORMED=false")
