@@ -1,6 +1,10 @@
 import unittest
 
-from import_jra_html_results import compare_sources, validate_complete_races
+from import_jra_html_results import (
+    _is_permanent_jra_parameter_error,
+    compare_sources,
+    validate_complete_races,
+)
 
 
 def runner(**overrides):
@@ -14,6 +18,21 @@ def runner(**overrides):
 
 
 class ImportJraHtmlResultsTests(unittest.TestCase):
+    def test_explicit_jra_parameter_error_is_not_retried(self):
+        self.assertTrue(
+            _is_permanent_jra_parameter_error(
+                "ValueError: html_chars=53489; title='パラメータエラー JRA'; tables=0"
+            )
+        )
+
+    def test_transient_or_unrecognized_page_errors_remain_retryable(self):
+        self.assertFalse(
+            _is_permanent_jra_parameter_error(
+                "ValueError: No official runner table recognized; title='アクセス案内'"
+            )
+        )
+        self.assertFalse(_is_permanent_jra_parameter_error("TimeoutError: timed out"))
+
     def test_accepts_only_complete_warning_free_race_table(self):
         rows = [
             runner(horse_number=1, field_size=2),
