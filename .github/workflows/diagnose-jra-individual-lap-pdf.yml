@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install PDF inspection tools
-        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-jpn
       - name: Download and inspect official JRA PDF
         run: |
           set -euo pipefail
@@ -33,6 +33,13 @@ jobs:
           echo "PLAIN_TEXT_BYTES=$(wc -c < individual-lap-plain.txt)"
           echo "LAYOUT_TEXT_PREVIEW"
           sed -n '1,180p' individual-lap-layout.txt
+          pdftoppm -f 1 -l 1 -r 600 -png jra-individual-lap.pdf jra-lap-page
+          tesseract jra-lap-page-1.png jra-individual-lap-ocr-psm6 -l jpn+eng --psm 6
+          tesseract jra-lap-page-1.png jra-individual-lap-ocr-psm4 -l jpn+eng --psm 4
+          echo "OCR_PSM6_PREVIEW"
+          sed -n '1,100p' jra-individual-lap-ocr-psm6.txt
+          echo "OCR_PSM4_PREVIEW"
+          sed -n '1,100p' jra-individual-lap-ocr-psm4.txt
       - name: Upload diagnostic artifact only
         uses: actions/upload-artifact@v4
         with:
@@ -42,4 +49,6 @@ jobs:
             pdfinfo.txt
             individual-lap-layout.txt
             individual-lap-plain.txt
+            jra-individual-lap-ocr-psm6.txt
+            jra-individual-lap-ocr-psm4.txt
           retention-days: 5
