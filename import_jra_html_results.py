@@ -21,6 +21,12 @@ def _canonical_url(url: str) -> str:
     return urlunsplit(parsed._replace(fragment=""))
 
 
+def _is_permanent_jra_parameter_error(error: Any) -> bool:
+    """Recognize an explicit JRA parameter-error page; do not retry it every run."""
+    message = str(error or "")
+    return "title='パラメータエラー JRA'" in message or "title='パラメータエラー" in message
+
+
 def _race_key(row: dict[str, Any]) -> tuple:
     return row.get("date"), row.get("track"), row.get("race_number")
 
@@ -204,10 +210,15 @@ def main() -> None:
                 if isinstance(x, dict) and x.get("url")}
     records = [r for r in old_records if _canonical_url(r.get("source_url", "")) in processed]
     attempted = 0
+    skipped_permanent_failures = 0
     for item in catalog.get("items", []):
         raw_url = item.get("url")
         url = _canonical_url(raw_url) if raw_url else None
         if not url or url in processed or attempted >= args.limit:
+            continue
+        previous_failure = failures.get(url, {})
+        if _is_permanent_jra_parameter_error(previous_failure.get("error")):
+            skipped_permanent_failures += 1
             continue
         attempted += 1
         try:
@@ -222,10 +233,12 @@ def main() -> None:
             failures.pop(url, None)
         except Exception as exc:
             old = failures.get(url, {})
+            error_text = f"{type(exc).__name__}: {exc}"
             failures[url] = {
                 "url": url, "attempts": old.get("attempts", 0) + 1,
                 "last_attempt_utc": datetime.now(timezone.utc).isoformat(),
-                "error": f"{type(exc).__name__}: {exc}",
+                "error": error_text,
+                "permanent": _is_permanent_jra_parameter_error(error_text),
             }
     unique = {(_canonical_url(r.get("source_url", "")), r.get("race_number"), r.get("horse_number")): r for r in records}
     records = list(unique.values())
@@ -239,7 +252,9 @@ def main() -> None:
         "source": "JRA official result HTML pages",
         "processed_sources": sorted(processed),
         "import_failures": sorted(failures.values(), key=lambda x: x["url"]),
-        "last_import_attempted": attempted, "record_count": len(records),
+        "last_import_attempted": attempted,
+        "skipped_permanent_failures": skipped_permanent_failures,
+        "record_count": len(records),
         "records": records,
         "notes": ["Stored separately from data/race_results.json",
                   "Only complete, warning-free tables are accepted",
