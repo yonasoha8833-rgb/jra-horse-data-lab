@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import subprocess
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageOps
 
 IMAGE = Path("jra-lap-page-1.png")
 OUT = Path("jra-lap-cell-diagnostics")
@@ -17,7 +17,7 @@ REFERENCE_WIDTH, REFERENCE_HEIGHT = 1464, 1035
 X_BOUNDS = [54, 79, 109, 207] + [round(207 + i * (709 / 12)) for i in range(1, 13)] + [975, 1032, 1089, 1146, 1204, 1261, 1318, 1394]
 Y_TOP, Y_BOTTOM, ROWS = 220, 829, 18
 FIELDS = ["finish_order", "horse_no", "horse_name"] + [f"lap_{i:02d}" for i in range(1, 13)] + [
-    "finish_time", "first_3f", "passage_1000m", "last_4f",
+    "spacer", "finish_time", "first_3f", "passage_1000m", "last_4f",
     "official_last_3f", "last_2f", "front_max_speed", "back_max_speed"
 ]
 
@@ -36,6 +36,24 @@ def run_ocr(path: Path, mode: str, language: str, whitelist: str | None = None) 
                 confidence = -1.0
             words.append({"text": parts[11], "confidence": confidence})
     return {"raw_tsv": result.stdout, "words": words}
+
+def run_horse_number_ocr(path: Path) -> dict:
+    """Enhance white digits on the colored JRA horse-number tile; diagnostic only."""
+    image = ImageOps.grayscale(Image.open(path).convert("RGB"))
+    image = image.resize((image.width * 5, image.height * 5))
+    attempts = []
+    for threshold in (90, 110, 130, 150):
+        prepared = image.point(lambda value: 255 if value > threshold else 0)
+        prepared_path = OUT / f"{path.stem}_horse_no_threshold_{threshold}.png"
+        prepared.save(prepared_path)
+        result = run_ocr(prepared_path, "10", "eng", "0123456789")
+        attempts.append({
+            "threshold": threshold,
+            "ocr_words": result["words"],
+            "raw_tsv": result["raw_tsv"],
+        })
+    return {"preprocessing": "grayscale, 5x upscale, binary thresholds 90/110/130/150",
+            "attempts": attempts}
 
 def main() -> None:
     if not IMAGE.exists():
@@ -61,14 +79,20 @@ def main() -> None:
                                min(image.width, right - pad_x), min(image.height, bottom - pad_y)))
             crop_path = OUT / f"row_{row_index + 1:02d}_{field}.png"
             crop.save(crop_path)
-            if field == "horse_name":
-                ocr = run_ocr(crop_path, "7", "jpn+eng")
+            if field == "spacer":
+                ocr = {"words": [], "raw_tsv": ""}
             elif field == "horse_no":
-                ocr = run_ocr(crop_path, "8", "eng", "0123456789")
+                ocr = run_horse_number_ocr(crop_path)
+            elif field == "horse_name":
+                ocr = run_ocr(crop_path, "7", "jpn+eng")
             else:
                 ocr = run_ocr(crop_path, "7", "eng", "0123456789.")
-            row_result["cells"].append({"field": field, "crop": str(crop_path),
-                                        "ocr_words": ocr["words"], "raw_tsv": ocr["raw_tsv"]})
+            row_result["cells"].append({
+                "field": field, "crop": str(crop_path),
+                "ocr_words": ocr.get("words", []), "raw_tsv": ocr.get("raw_tsv", ""),
+                **({"preprocessing": ocr["preprocessing"], "attempts": ocr["attempts"]}
+                   if "attempts" in ocr else {})
+            })
         report["rows"].append(row_result)
     output = OUT / "cell_ocr_raw.json"
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
