@@ -17,7 +17,7 @@ class SourceLinkValidationTests(unittest.TestCase):
             "distance": 2400,
         }
         self.runners = [
-            {"horse_number": 8, "horse_name": "オンザスマッシュ"},
+            {"horse_number": 8, "horse_name": "オンブズマン"},
             {"horse_number": 9, "horse_name": "カランダガン"},
         ]
 
@@ -54,7 +54,7 @@ class SourceLinkValidationTests(unittest.TestCase):
         # extraction error and ensure strict linkage rejects it rather than
         # allowing an unverified runner identity into production.
         official_rows = [
-            {"horse_number": 8, "horse_name": "オンザスマッシュ"},
+            {"horse_number": 8, "horse_name": "オンブズマン"},
             {"horse_number": 9, "horse_name": "カランダガン"},
         ]
         lap_rows = [
@@ -68,7 +68,7 @@ class SourceLinkValidationTests(unittest.TestCase):
         self.assertEqual(result["reason"], "runner_identity_mismatch")
         self.assertEqual(
             result["official_only"],
-            [{"horse_number": 8, "horse_name": "オンザスマッシュ"}],
+            [{"horse_number": 8, "horse_name": "オンブズマン"}],
         )
         self.assertEqual(
             result["lap_only"],
@@ -77,7 +77,7 @@ class SourceLinkValidationTests(unittest.TestCase):
 
     def test_rejects_runner_number_or_name_mismatch(self):
         lap_rows = [
-            {"horse_number": 8, "horse_name": "オンザスマッシュ"},
+            {"horse_number": 8, "horse_name": "オンブズマン"},
             {"horse_number": 9, "horse_name": "別の馬名"},
         ]
         result = validate_source_link(
