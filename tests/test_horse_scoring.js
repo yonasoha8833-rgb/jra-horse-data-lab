@@ -651,13 +651,13 @@ test("summarizes forward position only from complete verified race fields", () =
     rows.push(
       { horse_name: "先行馬", horse_registration_number: "2020-12345",
         date: "2026-11-0" + raceNumber, track: "東京", race_number: raceNumber,
-        horse_number: 1, field_size: 3, corner_3: 1 },
+        horse_number: 1, field_size: 3, corner_3: 1, corner_positions: "1-1-1-1" },
       { horse_name: "中団馬", horse_registration_number: "2021-12345",
         date: "2026-11-0" + raceNumber, track: "東京", race_number: raceNumber,
-        horse_number: 2, field_size: 3, corner_3: 2 },
+        horse_number: 2, field_size: 3, corner_3: 2, corner_positions: "2-2-2-2" },
       { horse_name: "後方馬", horse_registration_number: "2022-12345",
         date: "2026-11-0" + raceNumber, track: "東京", race_number: raceNumber,
-        horse_number: 3, field_size: 3, corner_3: 3 }
+        horse_number: 3, field_size: 3, corner_3: 3, corner_positions: "3-3-3-3" }
     );
   }
   const summaries = summarizeForwardPosition(rows, { minStarts: 2 });
@@ -665,6 +665,8 @@ test("summarizes forward position only from complete verified race fields", () =
   assert.equal(summaries[0].horse_name, "先行馬");
   assert.equal(summaries[0].average_early_position, 1);
   assert.equal(summaries[0].average_forward_position_score, 100);
+  assert.equal(summaries[0].average_first_corner_position, 1);
+  assert.equal(summaries[0].first_corner_position_score, 100);
   assert.equal(summaries[2].average_forward_position_score, 0);
 });
 
