@@ -15,7 +15,7 @@ IDENTITY_FIELDS = ("date", "track", "race_number", "race_name", "surface", "dist
 def _normalize_name(value: Any) -> str:
     if not isinstance(value, str) or not value.strip():
         raise ValueError("Horse name must be a non-empty string")
-    return re.sub(r"\\s+", " ", value).strip()
+    return re.sub(r"\s+", " ", value).strip()
 
 
 def _required_metadata(metadata: dict[str, Any], source: str) -> dict[str, Any]:
