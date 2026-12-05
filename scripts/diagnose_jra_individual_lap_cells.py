@@ -313,7 +313,8 @@ def run_interior_segmented_digit_ocr(path: Path) -> list[dict]:
 def summarize_candidate_families(cell: dict) -> dict:
     """Summarize one best candidate per preprocessing family; diagnostic only."""
     families = ("attempts", "color_aware_attempts", "segmented_digit_attempts",
-                "interior_segmented_digit_attempts", "interior_tile_ocr_attempts",\n                "shape_preserving_attempts")
+                "interior_segmented_digit_attempts", "interior_tile_ocr_attempts",
+                "shape_preserving_attempts")
     family_best = {}
     for family in families:
         candidates = []
@@ -391,7 +392,7 @@ def main() -> None:
     print(f"DIAGNOSTIC_CELLS={sum(len(row['cells']) for row in report['rows'])}")
     print("IMPORT_PERFORMED=false")
     horse_cells = [cell for row in report["rows"] for cell in row["cells"] if cell["field"] == "horse_no"]
-    all_attempts = lambda cell: cell.get("attempts", []) + cell.get("color_aware_attempts", []) + cell.get("segmented_digit_attempts", []) + cell.get("interior_segmented_digit_attempts", [])
+    all_attempts = lambda cell: cell.get("attempts", []) + cell.get("color_aware_attempts", []) + cell.get("segmented_digit_attempts", []) + cell.get("interior_segmented_digit_attempts", []) + cell.get("interior_tile_ocr_attempts", []) + cell.get("shape_preserving_attempts", [])
     detected = sum(any(attempt["ocr_words"] for attempt in all_attempts(cell)) for cell in horse_cells)
     high_confidence = sum(any(float(word["confidence"]) >= 85 for attempt in all_attempts(cell) for word in attempt["ocr_words"]) for cell in horse_cells)
     print(f"HORSE_NO_CELLS_WITH_ANY_OCR={detected}/{len(horse_cells)}")
