@@ -637,7 +637,7 @@
         // The number of checkpoints varies by course, so never label the first
         // token as a specific corner (or fall back to the legacy corner_3 field).
         const checkpointText = String(row.corner_positions || "").trim();
-        const firstCheckpoint = checkpointText.match(/^\s*(\d{1,2})(?:\s*[-,]\s*\d{1,2})*/);
+        const firstCheckpoint = checkpointText.match(/^(\d{1,2})(?:-\d{1,2}){1,3}$/);
         const position = firstCheckpoint ? Number(firstCheckpoint[1]) : null;
         if (!Number.isInteger(position) || position < 1 || position > fieldSize) continue;
         const registration = registrationNumber(row.horse_registration_number);
