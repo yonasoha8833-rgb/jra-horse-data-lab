@@ -522,7 +522,7 @@
         const rawScore = summary.average_forward_position_score;
         const sampleCount = summary.sample_count;
         const adjusted = (rawScore * sampleCount + 50 * priorStrength) / (sampleCount + priorStrength);
-        forwardPositionComponent = { score: Number(adjusted.toFixed(1)), raw_score: Number(rawScore.toFixed(1)), sample_count: sampleCount, matched_condition: "過去の3コーナー位置" };
+        forwardPositionComponent = { score: Number(adjusted.toFixed(1)), raw_score: Number(rawScore.toFixed(1)), sample_count: sampleCount, matched_condition: "過去の最初に記録された通過地点" };
       }
     }
 
@@ -633,12 +633,12 @@
       if (invalid || byNumber.size !== fieldSize) continue;
 
       for (const row of byNumber.values()) {
-        let position = numeric(row.corner_3);
-        if (position === null) {
-          const text = String(row.corner_positions || "").trim();
-          const first = text.match(/^\s*(\d{1,2})/);
-          position = first ? Number(first[1]) : null;
-        }
+        // JRA's result table lists recorded corner checkpoints in source order.
+        // The number of checkpoints varies by course, so never label the first
+        // token as a specific corner (or fall back to the legacy corner_3 field).
+        const checkpointText = String(row.corner_positions || "").trim();
+        const firstCheckpoint = checkpointText.match(/^(\d{1,2})(?:-\d{1,2}){1,3}$/);
+        const position = firstCheckpoint ? Number(firstCheckpoint[1]) : null;
         if (!Number.isInteger(position) || position < 1 || position > fieldSize) continue;
         const registration = registrationNumber(row.horse_registration_number);
         const name = String(row.horse_name || "").trim();
@@ -669,7 +669,7 @@
           horse_registration_number: item.horse_registration_number,
           identity_basis: item.identity_basis,
           sample_count: ordered.length,
-          average_early_position: Number(averagePosition.toFixed(2)),
+          average_first_recorded_position: Number(averagePosition.toFixed(2)),
           average_forward_position_score: Number(averageScore.toFixed(1)),
           recent_samples: ordered
         };

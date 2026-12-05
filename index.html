@@ -312,19 +312,19 @@ function renderForwardPositionSummary(records){
  }
  const table=document.createElement('table');table.style.width='100%';table.style.borderCollapse='collapse';
  const header=document.createElement('tr');
- ['馬名','前方位置スコア','平均通過位置','対象レース','識別方法'].forEach(label=>{
+ ['馬名','通過位置スコア','最初の記録地点の平均順位','対象レース','識別方法'].forEach(label=>{
   const th=document.createElement('th');th.textContent=label;th.style.textAlign='left';th.style.padding='6px';th.style.borderBottom='1px solid #40516a';header.append(th);
  });
  table.append(header);
  summaries.forEach(item=>{
   const tr=document.createElement('tr');
-  const values=[item.horse_name,item.average_forward_position_score.toFixed(1)+' / 100',item.average_early_position.toFixed(2)+'番手',String(item.sample_count)+'走',item.identity_basis==='official_registration_number'?'登録番号':'馬名のみ（仮集計）'];
+  const values=[item.horse_name,item.average_forward_position_score.toFixed(1)+' / 100',item.average_first_recorded_position.toFixed(2)+'番手',String(item.sample_count)+'走',item.identity_basis==='official_registration_number'?'登録番号':'馬名のみ（仮集計）'];
   values.forEach(value=>{const td=document.createElement('td');td.textContent=value;td.style.padding='6px';td.style.borderTop='1px solid #40516a';tr.append(td);});
   table.append(tr);
  });
  target.append(table);
  const note=document.createElement('p');note.className='muted small';
- note.textContent='100点に近いほど前方の位置を取れている傾向です。これはテンの速さそのものではありません。現在の対象データは公式HTML成績のみで、蓄積レース数が少ないため参考値として扱ってください。';
+ note.textContent='順位はJRA公式成績に記録された通過地点の先頭値を集計しています。通過地点の数はコース等で異なるため、1角・3角など特定のコーナーとは断定しません。実測テン速度ではなく、完全な出走馬データがあるレースだけを使った参考値です。';
  target.append(note);
 }
 
