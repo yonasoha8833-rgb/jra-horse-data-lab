@@ -42,17 +42,19 @@ def run_horse_number_ocr(path: Path) -> dict:
     image = ImageOps.grayscale(Image.open(path).convert("RGB"))
     image = image.resize((image.width * 5, image.height * 5))
     attempts = []
-    for threshold in (90, 110, 130, 150):
+    for threshold in (70, 85, 100, 115, 130, 145):
         prepared = image.point(lambda value: 255 if value > threshold else 0)
         prepared_path = OUT / f"{path.stem}_horse_no_threshold_{threshold}.png"
         prepared.save(prepared_path)
-        result = run_ocr(prepared_path, "10", "eng", "0123456789")
-        attempts.append({
-            "threshold": threshold,
-            "ocr_words": result["words"],
-            "raw_tsv": result["raw_tsv"],
-        })
-    return {"preprocessing": "grayscale, 5x upscale, binary thresholds 90/110/130/150",
+        for psm in ("7", "10", "13"):
+            result = run_ocr(prepared_path, psm, "eng", "0123456789")
+            attempts.append({
+                "threshold": threshold,
+                "psm": psm,
+                "ocr_words": result["words"],
+                "raw_tsv": result["raw_tsv"],
+            })
+    return {"preprocessing": "grayscale, 5x upscale, thresholds 70/85/100/115/130/145, PSM 7/10/13",
             "attempts": attempts}
 
 def main() -> None:
@@ -97,6 +99,11 @@ def main() -> None:
     print(f"DIAGNOSTIC_ROWS={len(report['rows'])}")
     print(f"DIAGNOSTIC_CELLS={sum(len(row['cells']) for row in report['rows'])}")
     print("IMPORT_PERFORMED=false")
+    horse_cells = [cell for row in report["rows"] for cell in row["cells"] if cell["field"] == "horse_no"]
+    detected = sum(any(attempt["ocr_words"] for attempt in cell.get("attempts", [])) for cell in horse_cells)
+    high_confidence = sum(any(float(word["confidence"]) >= 85 for attempt in cell.get("attempts", []) for word in attempt["ocr_words"]) for cell in horse_cells)
+    print(f"HORSE_NO_CELLS_WITH_ANY_OCR={detected}/{len(horse_cells)}")
+    print(f"HORSE_NO_CELLS_WITH_CONFIDENCE_GE_85={high_confidence}/{len(horse_cells)}")
     print(f"OUTPUT={output}")
 
 if __name__ == "__main__":
