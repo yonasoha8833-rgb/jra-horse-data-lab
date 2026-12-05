@@ -224,7 +224,7 @@ def run_segmented_digit_ocr(path: Path) -> list[dict]:
         if not candidates:
             return attempts
         best = max(candidates, key=lambda item: item[1])
-        holes = count_enclosed_background_regions(digit)
+        holes = count_enclosed_background_regions(ImageOps.invert(digit))
         recognized.append((best[0], best[1], best[2], holes))
 
     combined = "".join(item[0] for item in recognized)
