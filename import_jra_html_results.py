@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from jra_html_parser import fetch_and_parse_result
 
 CATALOG = Path("data/jra_html_catalog.json")
@@ -18,7 +18,8 @@ COMPARISON_OUTPUT = Path("data/jra_html_pdf_comparison.json")
 def _canonical_url(url: str) -> str:
     """Remove fragments because JRA section anchors are not distinct result pages."""
     parsed = urlsplit(url)
-    return urlunsplit(parsed._replace(fragment=""))
+    query = urlencode(parse_qsl(parsed.query, keep_blank_values=True))
+    return urlunsplit(parsed._replace(query=query, fragment=""))
 
 
 def _is_permanent_jra_parameter_error(error: Any) -> bool:
