@@ -6,7 +6,6 @@ matching, transliteration, or horse-number guessing is performed.
 """
 from __future__ import annotations
 
-import re
 from typing import Any
 
 IDENTITY_FIELDS = ("date", "track", "race_number", "race_name", "surface", "distance")
