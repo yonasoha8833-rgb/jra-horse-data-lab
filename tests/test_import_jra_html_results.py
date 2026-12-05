@@ -1,6 +1,7 @@
 import unittest
 
 from import_jra_html_results import (
+    _canonical_url,
     _is_permanent_jra_parameter_error,
     compare_sources,
     validate_complete_races,
@@ -18,6 +19,13 @@ def runner(**overrides):
 
 
 class ImportJraHtmlResultsTests(unittest.TestCase):
+    def test_canonical_url_normalizes_cname_slash_encoding_and_fragment(self):
+        encoded = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F02#contents"
+        unencoded = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official/02"
+        self.assertEqual(_canonical_url(encoded), _canonical_url(unencoded))
+        self.assertEqual(_canonical_url(encoded),
+                         "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F02")
+
     def test_explicit_jra_parameter_error_is_not_retried(self):
         self.assertTrue(
             _is_permanent_jra_parameter_error(
