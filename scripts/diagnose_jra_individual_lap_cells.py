@@ -325,6 +325,36 @@ def summarize_candidate_families(cell: dict) -> dict:
                     candidates.append({"value": digits, "confidence": float(word.get("confidence", -1))})
         if candidates:
             family_best[family] = max(candidates, key=lambda item: item["confidence"])
+    # Independent color-channel agreement is a separate diagnostic family.
+    # Require at least two distinct channels to produce the same value with
+    # confidence >= 85; this remains diagnostic-only and never enables import.
+    channel_votes = {}
+    for attempt in cell.get("interior_tile_ocr_attempts", []):
+        prep = str(attempt.get("preprocessing", ""))
+        if not prep.startswith("interior_"):
+            continue
+        channel = prep.split("_threshold_", 1)[0].replace("interior_", "", 1)
+        if channel not in ("grayscale", "red_channel", "green_channel", "blue_channel"):
+            continue
+        for word in attempt.get("ocr_words", []):
+            value = "".join(ch for ch in str(word.get("text", "")) if ch.isdigit())
+            confidence = float(word.get("confidence", -1))
+            if value and confidence >= 85:
+                current = channel_votes.setdefault(channel, {})
+                if value not in current or confidence > current[value]:
+                    current[value] = confidence
+    channel_support = {}
+    for channel, candidates in channel_votes.items():
+        for value, confidence in candidates.items():
+            channel_support.setdefault(value, []).append({"channel": channel, "confidence": confidence})
+    ranked_channels = sorted(channel_support.items(), key=lambda item: (-len(item[1]), item[0]))
+    if ranked_channels and len(ranked_channels[0][1]) >= 2:
+        independent_value, support = ranked_channels[0]
+        if len(ranked_channels) == 1 or len(ranked_channels[1][1]) < len(support):
+            family_best["independent_channel_consensus"] = {
+                "value": independent_value,
+                "confidence": min(item["confidence"] for item in support),
+            }
     votes = {}
     for family, candidate in family_best.items():
         votes.setdefault(candidate["value"], []).append(family)
