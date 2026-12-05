@@ -5,7 +5,7 @@ import argparse
 import json
 from pathlib import Path
 
-from jra_html_catalog_discovery import discover_result_urls
+from jra_html_catalog_discovery import canonical_result_url, discover_result_urls
 from jra_html_parser import fetch_result_html
 
 CATALOG = Path("data/jra_html_catalog.json")
@@ -20,8 +20,23 @@ def main() -> None:
         raise SystemExit("limits must be positive")
 
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
-    items = catalog.get("items", [])
-    known = {item.get("url") for item in items if item.get("url")}
+    raw_items = catalog.get("items", [])
+    items = []
+    known = set()
+    normalized_catalog = False
+    for item in raw_items:
+        raw_url = item.get("url")
+        if not raw_url:
+            items.append(item)
+            continue
+        url = canonical_result_url(raw_url)
+        if url != raw_url:
+            normalized_catalog = True
+        if url in known:
+            normalized_catalog = True
+            continue
+        known.add(url)
+        items.append({**item, "url": url})
     seeds = [item for item in items if item.get("url")][:args.max_seeds]
     added = []
     failures = []
@@ -33,6 +48,7 @@ def main() -> None:
             html = fetch_result_html(url)
             candidates = discover_result_urls(html, url)
             for candidate in candidates:
+                candidate = canonical_result_url(candidate)
                 if candidate in known or len(added) >= args.max_new:
                     continue
                 known.add(candidate)
@@ -48,6 +64,7 @@ def main() -> None:
 
     if added:
         items.extend(added)
+    if added or normalized_catalog:
         catalog["items"] = items
         CATALOG.write_text(
             json.dumps(catalog, ensure_ascii=False, indent=2) + "\n",
@@ -57,6 +74,7 @@ def main() -> None:
         "seed_count": len(seeds),
         "discovered_count": len(added),
         "catalog_count": len(items),
+        "catalog_normalized": normalized_catalog,
         "failures": failures,
         "data_records_modified": False,
     }, ensure_ascii=False))

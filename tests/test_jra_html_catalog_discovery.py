@@ -1,6 +1,6 @@
 import unittest
 
-from jra_html_catalog_discovery import discover_result_urls
+from jra_html_catalog_discovery import canonical_result_url, discover_result_urls
 
 
 SEED = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=seed%2F01"
@@ -32,6 +32,19 @@ class JraHtmlCatalogDiscoveryTests(unittest.TestCase):
         html = '<a href="/JRADB/accessS.html?CNAME=official%2F02#contents">2R</a>'
         self.assertEqual(
             discover_result_urls(html, SEED + "#contents"),
+            ["https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F02"],
+        )
+
+    def test_normalizes_encoded_and_unencoded_cname_slashes(self):
+        encoded = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F02#contents"
+        unencoded = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official/02"
+        self.assertEqual(canonical_result_url(encoded), canonical_result_url(unencoded))
+        html = """
+        <a href="/JRADB/accessS.html?CNAME=official/02">unencoded</a>
+        <a href="/JRADB/accessS.html?CNAME=official%2F02#contents">encoded fragment</a>
+        """
+        self.assertEqual(
+            discover_result_urls(html, SEED),
             ["https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F02"],
         )
 
