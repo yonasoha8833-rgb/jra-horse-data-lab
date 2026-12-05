@@ -396,7 +396,7 @@ def summarize_lap_candidates(attempts: list[dict]) -> dict:
             # Official 200m split cells are decimal seconds (e.g. 11.8).
             # Reject malformed OCR strings such as "118" or "11.38";
             # retain them in raw attempts for later inspection.
-            if confidence < 0 or not re.fullmatch(r"\\d{1,2}\\.\\d", value):
+            if confidence < 0 or not re.fullmatch(r"\d{1,2}\.\d", value):
                 continue
             key = value
             votes[key] = votes.get(key, 0) + 1
