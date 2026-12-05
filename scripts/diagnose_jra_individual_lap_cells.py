@@ -20,6 +20,9 @@ FIELDS = ["finish_order", "horse_no", "horse_name"] + [f"lap_{i:02d}" for i in r
     "finish_time", "first_3f", "passage_1000m", "last_4f",
     "official_last_3f", "last_2f", "front_max_speed", "back_max_speed"
 ]
+# Manually transcribed from this one official PDF's visible horse-number tiles.
+# This is a fixed diagnostic benchmark only, not a general race-data mapping.
+BENCHMARK_HORSE_NUMBERS = [8, 9, 16, 6, 4, 17, 14, 1, 10, 12, 3, 7, 18, 11, 2, 5, 15, 13]
 
 def run_ocr(path: Path, mode: str, language: str, whitelist: str | None = None) -> dict:
     cmd = ["tesseract", str(path), "stdout", "-l", language, "--psm", mode, "tsv"]
@@ -104,6 +107,24 @@ def main() -> None:
     high_confidence = sum(any(float(word["confidence"]) >= 85 for attempt in cell.get("attempts", []) for word in attempt["ocr_words"]) for cell in horse_cells)
     print(f"HORSE_NO_CELLS_WITH_ANY_OCR={detected}/{len(horse_cells)}")
     print(f"HORSE_NO_CELLS_WITH_CONFIDENCE_GE_85={high_confidence}/{len(horse_cells)}")
+    if len(horse_cells) == len(BENCHMARK_HORSE_NUMBERS):
+        best_match = 0
+        any_match = 0
+        for expected, cell in zip(BENCHMARK_HORSE_NUMBERS, horse_cells):
+            candidates = []
+            for attempt in cell.get("attempts", []):
+                for word in attempt.get("ocr_words", []):
+                    digits = "".join(ch for ch in word["text"] if ch.isdigit())
+                    if digits:
+                        candidates.append((digits, float(word["confidence"])))
+            if candidates:
+                best = max(candidates, key=lambda item: item[1])
+                best_match += best[0] == str(expected)
+            any_match += any(value == str(expected) for value, _ in candidates)
+        print(f"HORSE_NO_BENCHMARK_BEST_CONFIDENCE_EXACT={best_match}/{len(horse_cells)}")
+        print(f"HORSE_NO_BENCHMARK_ANY_ATTEMPT_EXACT={any_match}/{len(horse_cells)}")
+    else:
+        print("HORSE_NO_BENCHMARK=SKIPPED_ROW_COUNT_MISMATCH")
     print(f"OUTPUT={output}")
 
 if __name__ == "__main__":
