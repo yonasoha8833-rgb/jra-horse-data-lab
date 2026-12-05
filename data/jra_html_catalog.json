@@ -2,6 +2,18 @@
   "source": "JRA official accessS result pages validated by the live HTML smoke test",
   "items": [
     {
+      "label": "2026-11-29 東京 7R（3歳以上1勝クラス・ダート1400m）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605080720261129%2F0F"
+    },
+    {
+      "label": "2026-11-29 京都 7R（3歳以上1勝クラス・ダート1800m）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605080720261129%2FED"
+    },
+    {
+      "label": "2026-11-29 京都 8R（3歳以上2勝クラス・芝2200m）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605080820261129%2FA2"
+    },
+    {
       "label": "2026-11-15 京都 7R",
       "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040720261115%2FD3"
     },
