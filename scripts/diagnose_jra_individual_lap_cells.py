@@ -17,7 +17,7 @@ REFERENCE_WIDTH, REFERENCE_HEIGHT = 1464, 1035
 X_BOUNDS = [54, 79, 109, 207] + [round(207 + i * (709 / 12)) for i in range(1, 13)] + [975, 1032, 1089, 1146, 1204, 1261, 1318, 1394]
 Y_TOP, Y_BOTTOM, ROWS = 220, 829, 18
 FIELDS = ["finish_order", "horse_no", "horse_name"] + [f"lap_{i:02d}" for i in range(1, 13)] + [
-    "spacer", "finish_time", "first_3f", "passage_1000m", "last_4f",
+    "finish_time", "first_3f", "passage_1000m", "last_4f",
     "official_last_3f", "last_2f", "front_max_speed", "back_max_speed"
 ]
 
@@ -79,9 +79,7 @@ def main() -> None:
                                min(image.width, right - pad_x), min(image.height, bottom - pad_y)))
             crop_path = OUT / f"row_{row_index + 1:02d}_{field}.png"
             crop.save(crop_path)
-            if field == "spacer":
-                ocr = {"words": [], "raw_tsv": ""}
-            elif field == "horse_no":
+            if field == "horse_no":
                 ocr = run_horse_number_ocr(crop_path)
             elif field == "horse_name":
                 ocr = run_ocr(crop_path, "7", "jpn+eng")
