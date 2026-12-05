@@ -647,14 +647,27 @@
         if (!samples.has(identity)) {
           samples.set(identity, { horse_name: name, horse_registration_number: registration,
             identity_basis: registration ? "official_registration_number" : "horse_name_only",
-            positions: [] });
+            positions: [], firstCornerPositions: [] });
         }
-        samples.get(identity).positions.push({
+        const sample = samples.get(identity);
+        sample.positions.push({
           date: String(row.date || ""),
           position,
           field_size: fieldSize,
           score: 100 * (fieldSize - position) / (fieldSize - 1)
         });
+        const cornerText = String(row.corner_positions || "").trim();
+        const firstCornerMatch = cornerText.match(/^\s*(\d{1,2})/);
+        const firstCornerPosition = firstCornerMatch ? Number(firstCornerMatch[1]) : null;
+        if (Number.isInteger(firstCornerPosition) && firstCornerPosition >= 1
+            && firstCornerPosition <= fieldSize) {
+          sample.firstCornerPositions.push({
+            date: String(row.date || ""),
+            position: firstCornerPosition,
+            field_size: fieldSize,
+            score: 100 * (fieldSize - firstCornerPosition) / (fieldSize - 1)
+          });
+        }
       }
     }
 
@@ -671,6 +684,13 @@
           sample_count: ordered.length,
           average_early_position: Number(averagePosition.toFixed(2)),
           average_forward_position_score: Number(averageScore.toFixed(1)),
+          first_corner_sample_count: item.firstCornerPositions.length,
+          average_first_corner_position: item.firstCornerPositions.length
+            ? Number((item.firstCornerPositions.reduce((sum, sample) => sum + sample.position, 0)
+              / item.firstCornerPositions.length).toFixed(2)) : null,
+          first_corner_position_score: item.firstCornerPositions.length
+            ? Number((item.firstCornerPositions.reduce((sum, sample) => sum + sample.score, 0)
+              / item.firstCornerPositions.length).toFixed(1)) : null,
           recent_samples: ordered
         };
       })
