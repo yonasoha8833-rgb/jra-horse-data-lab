@@ -1,6 +1,6 @@
 import unittest
 
-from import_jra_html_results import compare_sources, validate_complete_races
+from import_jra_html_results import _canonical_url, compare_sources, validate_complete_races
 
 
 def runner(**overrides):
@@ -14,6 +14,13 @@ def runner(**overrides):
 
 
 class ImportJraHtmlResultsTests(unittest.TestCase):
+    def test_canonical_url_normalizes_cname_slash_encoding_and_fragment(self):
+        encoded = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F02#contents"
+        unencoded = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official/02"
+        self.assertEqual(_canonical_url(encoded), _canonical_url(unencoded))
+        self.assertEqual(_canonical_url(encoded),
+                         "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F02")
+
     def test_accepts_only_complete_warning_free_race_table(self):
         rows = [
             runner(horse_number=1, field_size=2),
