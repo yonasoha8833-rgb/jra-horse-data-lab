@@ -40,6 +40,32 @@ def run_ocr(path: Path, mode: str, language: str, whitelist: str | None = None) 
             words.append({"text": parts[11], "confidence": confidence})
     return {"raw_tsv": result.stdout, "words": words}
 
+
+def run_lap_cell_ocr(path: Path) -> list[dict]:
+    """Re-read a single 200m split cell with border-trimmed OCR variants; diagnostic only."""
+    source = Image.open(path).convert("RGB")
+    width, height = source.size
+    # Trim the approximate table rules while retaining the full printed value.
+    source = source.crop((round(width * 0.07), round(height * 0.12),
+                         round(width * 0.93), round(height * 0.88)))
+    gray = ImageOps.grayscale(source).resize((source.width * 6, source.height * 6))
+    attempts = []
+    for threshold in (80, 105, 130, 155, 180, 205):
+        prepared = gray.point(lambda value: 255 if value > threshold else 0)
+        prepared_path = OUT / f"{path.stem}_lap_threshold_{threshold}.png"
+        prepared.save(prepared_path)
+        for psm in ("7", "8", "13"):
+            result = run_ocr(prepared_path, psm, "eng", "0123456789.")
+            candidates = []
+            for word in result["words"]:
+                value = "".join(ch for ch in str(word["text"]) if ch.isdigit() or ch == ".")
+                if value:
+                    candidates.append({"value": value, "confidence": word["confidence"]})
+            attempts.append({"threshold": threshold, "psm": psm, "candidates": candidates,
+                             "raw_tsv": result["raw_tsv"]})
+    return attempts
+
+
 def run_horse_number_ocr(path: Path) -> dict:
     """Enhance white digits on the colored JRA horse-number tile; diagnostic only."""
     image = ImageOps.grayscale(Image.open(path).convert("RGB"))
@@ -356,6 +382,32 @@ def run_interior_segmented_digit_ocr(path: Path) -> list[dict]:
         ],
     }]
 
+
+def summarize_lap_candidates(attempts: list[dict]) -> dict:
+    """Summarize repeated OCR candidates without declaring a value verified."""
+    votes = {}
+    best_confidence = {}
+    for attempt in attempts:
+        # One best candidate per threshold/PSM attempt prevents word duplication.
+        for candidate in attempt.get("candidates", []):
+            value = candidate["value"]
+            confidence = float(candidate["confidence"])
+            if confidence < 0:
+                continue
+            key = value
+            votes[key] = votes.get(key, 0) + 1
+            best_confidence[key] = max(best_confidence.get(key, -1), confidence)
+    ranked = sorted(votes.items(), key=lambda item: (-item[1], item[0]))
+    return {
+        "candidate_counts": [{"value": value, "attempt_count": count,
+                              "best_confidence": best_confidence[value]}
+                             for value, count in ranked],
+        "ambiguous": len(ranked) == 0 or (len(ranked) > 1 and ranked[0][1] == ranked[1][1]),
+        "verified": False,
+        "production_eligible": False,
+    }
+
+
 def summarize_candidate_families(cell: dict) -> dict:
     """Summarize one best candidate per preprocessing family; diagnostic only."""
     families = ("attempts", "color_aware_attempts", "segmented_digit_attempts",
@@ -445,13 +497,20 @@ def main() -> None:
                 ocr = run_horse_number_ocr(crop_path)
             elif field == "horse_name":
                 ocr = run_ocr(crop_path, "7", "jpn+eng")
+            elif field.startswith("lap_"):
+                ocr = run_ocr(crop_path, "7", "eng", "0123456789.")
+                lap_attempts = run_lap_cell_ocr(crop_path)
             else:
                 ocr = run_ocr(crop_path, "7", "eng", "0123456789.")
+                lap_attempts = None
             cell_result = {
                 "field": field, "crop": str(crop_path),
                 "ocr_words": ocr.get("words", []), "raw_tsv": ocr.get("raw_tsv", ""),
                 **({"preprocessing": ocr["preprocessing"], "attempts": ocr["attempts"]}
                    if "attempts" in ocr else {}),
+                **({"lap_cell_attempts": lap_attempts,
+                    "lap_cell_candidate_summary": summarize_lap_candidates(lap_attempts)}
+                   if lap_attempts is not None else {}),
                 **({"color_aware_attempts": run_color_aware_ocr(crop_path),
                     "interior_tile_ocr_attempts": run_interior_tile_ocr(crop_path),
                     "shape_preserving_attempts": run_shape_preserving_tile_ocr(crop_path),
