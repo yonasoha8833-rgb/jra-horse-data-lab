@@ -14,9 +14,9 @@ IMAGE = Path("jra-lap-page-1.png")
 OUT = Path("jra-lap-cell-diagnostics")
 REFERENCE_WIDTH, REFERENCE_HEIGHT = 1464, 1035
 # Approximate boundaries estimated from the 160-dpi preview, scaled to 600 dpi.
-X_BOUNDS = [54, 79, 207] + [round(207 + i * (709 / 12)) for i in range(1, 13)] + [975, 1032, 1089, 1146, 1204, 1261, 1318, 1394]
+X_BOUNDS = [54, 79, 109, 207] + [round(207 + i * (709 / 12)) for i in range(1, 13)] + [975, 1032, 1089, 1146, 1204, 1261, 1318, 1394]
 Y_TOP, Y_BOTTOM, ROWS = 220, 829, 18
-FIELDS = ["horse_no", "horse_name"] + [f"lap_{i:02d}" for i in range(1, 13)] + [
+FIELDS = ["finish_order", "horse_no", "horse_name"] + [f"lap_{i:02d}" for i in range(1, 13)] + [
     "finish_time", "first_3f", "passage_1000m", "last_4f",
     "official_last_3f", "last_2f", "front_max_speed", "back_max_speed"
 ]
