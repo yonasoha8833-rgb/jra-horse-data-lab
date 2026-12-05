@@ -32,7 +32,7 @@ class SourceLinkValidationTests(unittest.TestCase):
 
     def test_normalizes_whitespace_only_in_horse_names(self):
         lap_rows = [
-            {"horse_number": 8, "horse_name": "オンザ  スマッシュ"},
+            {"horse_number": 8, "horse_name": "オンブ  ズマン"},
             self.runners[1],
         ]
         result = validate_source_link(
@@ -54,7 +54,7 @@ class SourceLinkValidationTests(unittest.TestCase):
         # extraction error and ensure strict linkage rejects it rather than
         # allowing an unverified runner identity into production.
         official_rows = [
-            {"horse_number": 8, "horse_name": "オンブズマン"},
+            {"horse_number": 8, "horse_name": "オンザスマッシュ"},
             {"horse_number": 9, "horse_name": "カランダガン"},
         ]
         lap_rows = [
@@ -68,7 +68,7 @@ class SourceLinkValidationTests(unittest.TestCase):
         self.assertEqual(result["reason"], "runner_identity_mismatch")
         self.assertEqual(
             result["official_only"],
-            [{"horse_number": 8, "horse_name": "オンブズマン"}],
+            [{"horse_number": 8, "horse_name": "オンザスマッシュ"}],
         )
         self.assertEqual(
             result["lap_only"],
