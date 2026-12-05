@@ -288,7 +288,8 @@ def main() -> None:
                 **({"preprocessing": ocr["preprocessing"], "attempts": ocr["attempts"]}
                    if "attempts" in ocr else {}),
                 **({"color_aware_attempts": run_color_aware_ocr(crop_path),
-                    "segmented_digit_attempts": run_segmented_digit_ocr(crop_path),\n                    "interior_segmented_digit_attempts": run_interior_segmented_digit_ocr(crop_path)}
+                    "segmented_digit_attempts": run_segmented_digit_ocr(crop_path),
+                    "interior_segmented_digit_attempts": run_interior_segmented_digit_ocr(crop_path)}
                    if field == "horse_no" else {})
             })
         report["rows"].append(row_result)
