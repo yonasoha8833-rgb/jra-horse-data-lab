@@ -325,6 +325,40 @@ def run_interior_segmented_digit_ocr(path: Path) -> list[dict]:
                                   for value, score, psm in recognized]}]
 
 
+
+def run_lap_manual_review_ocr(path: Path) -> list[dict]:
+    """Run a second, review-only OCR pass with polarity and segmentation variants."""
+    source = ImageOps.grayscale(Image.open(path).convert("RGB"))
+    source = ImageOps.autocontrast(source).resize((source.width * 6, source.height * 6))
+    attempts = []
+    variants = {
+        "review_gray": source,
+        "review_inverted": ImageOps.invert(source),
+    }
+    for threshold in (105, 135, 165, 195):
+        variants[f"review_threshold_{threshold}"] = source.point(
+            lambda value, cutoff=threshold: 255 if value > cutoff else 0
+        )
+        variants[f"review_inverted_threshold_{threshold}"] = ImageOps.invert(
+            variants[f"review_threshold_{threshold}"]
+        )
+    for name, prepared in variants.items():
+        # A white margin prevents edge-touching glyphs from being clipped by OCR.
+        prepared = ImageOps.expand(prepared, border=24, fill=255)
+        prepared_path = OUT / f"{path.stem}_{name}.png"
+        prepared.save(prepared_path)
+        for psm in ("8", "10", "13"):
+            result = run_ocr(prepared_path, psm, "eng", "0123456789.")
+            candidates = []
+            for word in result["words"]:
+                value = "".join(ch for ch in str(word["text"]) if ch.isdigit() or ch == ".")
+                if value:
+                    candidates.append({"value": value, "confidence": word["confidence"]})
+            attempts.append({"preprocessing": name, "psm": psm,
+                             "candidates": candidates, "raw_tsv": result["raw_tsv"]})
+    return attempts
+
+
 def summarize_candidate_families(cell: dict) -> dict:
     """Summarize one best candidate per preprocessing family; diagnostic only."""
     families = ("attempts", "color_aware_attempts", "segmented_digit_attempts",
@@ -431,6 +465,17 @@ def main() -> None:
             row_result["cells"].append(cell_result)
         report["rows"].append(row_result)
     report["lap_field_diagnostics"] = summarize_lap_field_diagnostics(report["rows"])
+    # Re-run only unresolved cells with additional polarity/PSM variants.
+    # These extra attempts remain diagnostic and never resolve a cell by themselves.
+    for row in report["rows"]:
+        for cell in row["cells"]:
+            if not cell["field"].startswith("lap_"):
+                continue
+            if cell["lap_cell_candidate_summary"].get("manual_review_required", False):
+                extra = run_lap_manual_review_ocr(Path(cell["crop"]))
+                cell["lap_manual_review_attempts"] = extra
+                cell["lap_cell_attempts"].extend(extra)
+                cell["lap_cell_candidate_summary"] = summarize_lap_candidates(cell["lap_cell_attempts"])
     # Keep every unresolved lap cell in a compact, auditable review queue.
     report["lap_manual_review_queue"] = [
         {"row_index": row["row_index"], "field": cell["field"], "crop": cell["crop"],
