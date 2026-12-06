@@ -183,3 +183,36 @@ def build_manual_review_records(rows: list[dict], source_pdf_url: str, source_sh
                 "production_eligible": False,
             })
     return records
+
+
+def build_external_source_evidence_records(source_pdf_url: str, source_sha256: str,
+                                           evidence_items: list[dict]) -> list[dict]:
+    """Record independent source checks without changing OCR or human-review decisions."""
+    records = []
+    for item in evidence_items:
+        check = str(item.get("external_source_check", "not_checked"))
+        if check not in {"not_checked", "confirmed", "conflict"}:
+            raise ValueError("Unsupported external source check status")
+        external_url = item.get("external_source_url")
+        if check != "not_checked" and not external_url:
+            raise ValueError("A completed external source check requires a source URL")
+        value = item.get("external_source_value")
+        records.append({
+            "source_pdf_url": source_pdf_url,
+            "source_sha256": source_sha256,
+            "row_index": int(item["row_index"]),
+            "field": str(item["field"]),
+            "horse_name": str(item.get("horse_name", "")),
+            "external_source_check": check,
+            "external_source_url": external_url,
+            "external_source_value": None if value is None else str(value),
+            "external_source_label": str(item.get("external_source_label", "")),
+            "verification_basis": str(item.get("verification_basis", "independent_source_check")),
+            "evidence_scope": "single_reference_sample_only",
+            "human_review_status": "pending",
+            "human_reviewer": None,
+            "reviewed_at": None,
+            "review_note": None,
+            "production_eligible": False,
+        })
+    return records
