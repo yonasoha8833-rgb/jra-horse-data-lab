@@ -83,7 +83,7 @@ class ReferenceColumnLayoutTests(unittest.TestCase):
         result = validate_reference_columns(**self.valid_args())
         self.assertTrue(result["passed"])
         self.assertEqual(result["column_layout"], "explicit_regions_with_excluded_gutters")
-        self.assertEqual(REFERENCE_COLUMNS[14], ("lap_12", 899, 961))
+        self.assertEqual(REFERENCE_COLUMNS[14], ("lap_12", 857, 916))
         self.assertEqual(REFERENCE_COLUMNS[15:], (
             ("finish_time", 975, 1032),
             ("first_3f", 1032, 1089),
@@ -91,8 +91,8 @@ class ReferenceColumnLayoutTests(unittest.TestCase):
             ("last_4f", 1146, 1204),
             ("official_last_3f", 1204, 1261),
             ("last_2f", 1261, 1318),
-            ("front_max_speed", 1318, 1345),
-            ("back_max_speed", 1345, 1404),
+            ("front_max_speed", 1318, 1360),
+            ("back_max_speed", 1360, 1404),
         ))
         self.assertFalse(result["production_import"])
 
