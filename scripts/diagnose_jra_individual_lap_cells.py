@@ -11,7 +11,7 @@ import hashlib
 from pathlib import Path
 from PIL import Image, ImageOps
 from jra_individual_lap_grid import (REFERENCE_COLUMNS, REFERENCE_HEIGHT, REFERENCE_WIDTH, ROW_COUNT, Y_BOTTOM, Y_TOP, validate_reference_columns)
-from jra_individual_lap_candidates import (baseline_lap_attempt, summarize_lap_candidates, evaluate_horse_number_benchmark, summarize_lap_field_diagnostics, build_lap_manual_review_queue, build_manual_review_records)
+from jra_individual_lap_candidates import (baseline_lap_attempt, summarize_lap_candidates, evaluate_horse_number_benchmark, summarize_lap_field_diagnostics, build_lap_manual_review_queue, build_manual_review_records, build_external_source_evidence_records)
 
 IMAGE = Path("jra-lap-page-1.png")
 OUT = Path("jra-lap-cell-diagnostics")
@@ -19,6 +19,15 @@ ROWS = ROW_COUNT
 # Manually transcribed from this one official PDF's visible horse-number tiles.
 # This is a fixed diagnostic benchmark only, not a general race-data mapping.
 BENCHMARK_HORSE_NUMBERS = [8, 9, 16, 6, 4, 17, 14, 1, 10, 12, 3, 7, 18, 11, 2, 5, 15, 13]
+# Independent official-source evidence for this fixed sample only. This does not
+# resolve the OCR family disagreement or constitute human approval.
+REFERENCE_EXTERNAL_SOURCE_EVIDENCE = [{
+    "row_index": 13, "field": "horse_no", "horse_name": "エシカルダイヤモンド",
+    "external_source_check": "confirmed", "external_source_value": "18",
+    "external_source_url": "https://jra.jp/datafile/seiseki/g1/jc/result/jc2026.html",
+    "external_source_label": "2026年 ジャパンカップ JRA公式成績",
+    "verification_basis": "official_jra_result_page",
+}]
 
 def run_ocr(path: Path, mode: str, language: str, whitelist: str | None = None) -> dict:
     cmd = ["tesseract", str(path), "stdout", "-l", language, "--psm", mode, "tsv"]
@@ -524,11 +533,25 @@ def main() -> None:
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     records_output = OUT / "manual_review_record_templates.json"
     records_output.write_text(json.dumps(review_records, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Keep official-source corroboration in a separate artifact from OCR candidates
+    # and pending human-review templates. It never changes benchmark ambiguity.
+    external_evidence = build_external_source_evidence_records(
+        source_pdf_url, source_sha256 or "", REFERENCE_EXTERNAL_SOURCE_EVIDENCE)
+    report["external_source_evidence"] = external_evidence
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    evidence_output = OUT / "external_source_evidence.json"
+    evidence_output.write_text(json.dumps(external_evidence, ensure_ascii=False, indent=2), encoding="utf-8")
+    if any(record["human_review_status"] != "pending" or record["production_eligible"]
+           for record in external_evidence):
+        raise RuntimeError("External evidence must remain pending human review and production-ineligible")
+    records_output.write_text(json.dumps(review_records, ensure_ascii=False, indent=2), encoding="utf-8")
     if any(record["human_review_status"] != "pending" or record["production_eligible"] for record in review_records):
         raise RuntimeError("Manual review templates must remain pending and production-ineligible")
     print(f"LAP_MANUAL_REVIEW_QUEUE={review_output}")
     print(f"MANUAL_REVIEW_RECORD_TEMPLATES={records_output}")
     print(f"MANUAL_REVIEW_RECORD_COUNT={len(review_records)}")
+    print(f"EXTERNAL_SOURCE_EVIDENCE={evidence_output}")
+    print(f"EXTERNAL_SOURCE_EVIDENCE_COUNT={len(external_evidence)}")
     horse_cells = [cell for row in report["rows"] for cell in row["cells"] if cell["field"] == "horse_no"]
     all_attempts = lambda cell: cell.get("attempts", []) + cell.get("color_aware_attempts", []) + cell.get("segmented_digit_attempts", []) + cell.get("interior_segmented_digit_attempts", []) + cell.get("interior_tile_ocr_attempts", []) + cell.get("shape_preserving_attempts", [])
     detected = sum(any(attempt["ocr_words"] for attempt in all_attempts(cell)) for cell in horse_cells)
