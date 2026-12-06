@@ -12,8 +12,8 @@ Y_BOTTOM = 829
 ROW_COUNT = 18
 
 # Pixel regions measured from the rendered first page of the reference PDF.
-# The blank gutter between the 2400m split and the official summary columns
-# (x=961..1023) is intentionally excluded rather than assigned to a field.
+# The narrow blank gutter between the 2400m split and official summary columns
+# (x=961..975) is intentionally excluded rather than assigned to a field.
 REFERENCE_COLUMNS = (
     ("finish_order", 57, 86),
     ("horse_no", 86, 114),
@@ -30,13 +30,14 @@ REFERENCE_COLUMNS = (
     ("lap_10", 775, 837),
     ("lap_11", 837, 899),
     ("lap_12", 899, 961),
-    ("finish_time", 1023, 1076),
-    ("first_3f", 1076, 1130),
-    ("passage_1000m", 1130, 1184),
-    ("last_4f", 1184, 1237),
-    ("official_last_3f", 1237, 1291),
-    ("last_2f", 1291, 1345),
-    ("front_max_speed", 1345, 1404),
+    ("finish_time", 975, 1032),
+    ("first_3f", 1032, 1089),
+    ("passage_1000m", 1089, 1146),
+    ("last_4f", 1146, 1204),
+    ("official_last_3f", 1204, 1261),
+    ("last_2f", 1261, 1318),
+    ("front_max_speed", 1318, 1345),
+    ("back_max_speed", 1345, 1404),
 )
 
 
