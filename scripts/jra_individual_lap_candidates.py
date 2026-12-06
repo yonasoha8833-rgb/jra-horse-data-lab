@@ -152,3 +152,34 @@ def build_lap_manual_review_queue(rows: list[dict]) -> list[dict]:
         if str(cell.get("field", "")).startswith("lap_")
         and cell.get("lap_cell_candidate_summary", {}).get("manual_review_required", False)
     ]
+
+
+def build_manual_review_records(rows: list[dict], source_pdf_url: str, source_sha256: str) -> list[dict]:
+    """Create pending review templates without fabricating human decisions."""
+    records = []
+    for row in rows:
+        for cell in row.get("cells", []):
+            field = str(cell.get("field", ""))
+            summary = cell.get("lap_cell_candidate_summary", {})
+            if not field.startswith("lap_") or not summary.get("manual_review_required", False):
+                continue
+            candidates = []
+            for attempt in cell.get("lap_cell_attempts", []):
+                for candidate in attempt.get("candidates", []):
+                    candidates.append({
+                        "value": str(candidate.get("value", "")),
+                        "confidence": float(candidate.get("confidence", -1)),
+                        "preprocessing": str(attempt.get("preprocessing", "unknown")),
+                        "psm": str(attempt.get("psm", "")),
+                    })
+            records.append({
+                "source_pdf_url": source_pdf_url, "source_sha256": source_sha256,
+                "row_index": int(row["row_index"]), "field": field,
+                "crop_path": str(cell.get("crop", "")), "ocr_candidates": candidates,
+                "manual_review_reasons": list(summary.get("manual_review_reasons", [])),
+                "external_source_check": "not_checked", "external_source_url": None,
+                "external_source_value": None, "human_review_status": "pending",
+                "human_reviewer": None, "reviewed_at": None, "review_note": None,
+                "production_eligible": False,
+            })
+    return records
