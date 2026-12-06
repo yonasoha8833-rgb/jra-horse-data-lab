@@ -71,12 +71,12 @@ class ReferenceColumnLayoutTests(unittest.TestCase):
 
     def test_reference_columns_have_expected_field_order(self):
         names = [region[0] for region in REFERENCE_COLUMNS]
-        self.assertEqual(len(names), 22)
+        self.assertEqual(len(names), 23)
         self.assertEqual(names[:3], ["finish_order", "horse_no", "horse_name"])
         self.assertEqual(names[3:15], [f"lap_{i:02d}" for i in range(1, 13)])
         self.assertEqual(names[15:], [
             "finish_time", "first_3f", "passage_1000m", "last_4f",
-            "official_last_3f", "last_2f", "front_max_speed",
+            "official_last_3f", "last_2f", "front_max_speed", "back_max_speed",
         ])
 
     def test_blank_gutter_is_not_assigned_to_any_field(self):
@@ -84,7 +84,10 @@ class ReferenceColumnLayoutTests(unittest.TestCase):
         self.assertTrue(result["passed"])
         self.assertEqual(result["column_layout"], "explicit_regions_with_excluded_gutters")
         self.assertEqual(REFERENCE_COLUMNS[14], ("lap_12", 899, 961))
-        self.assertEqual(REFERENCE_COLUMNS[15], ("finish_time", 1023, 1076))
+        self.assertEqual(REFERENCE_COLUMNS[15], ("finish_time", 975, 1032))
+        self.assertEqual(REFERENCE_COLUMNS[-2:], (
+            ("front_max_speed", 1318, 1345), ("back_max_speed", 1345, 1404),
+        ))
         self.assertFalse(result["production_import"])
 
     def test_rejects_overlapping_regions(self):
