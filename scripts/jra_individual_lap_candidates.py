@@ -51,11 +51,24 @@ def summarize_lap_candidates(attempts: list[dict]) -> dict:
     ambiguous = not ranked or (len(ranked) > 1 and ranked[0]["attempt_count"] == ranked[1]["attempt_count"])
     variant_values = set(variants)
     baseline_values = set(baseline)
+    baseline_disagreement = bool(variant_values and baseline_values and not (variant_values & baseline_values))
+    baseline_only = bool(baseline_values and not variant_values)
+    review_reasons = []
+    if not ranked:
+        review_reasons.append("no_variant_candidate")
+    if ambiguous:
+        review_reasons.append("variant_candidates_ambiguous")
+    if baseline_disagreement:
+        review_reasons.append("baseline_variant_disagreement")
     return {
         "candidate_counts": ranked,
         "baseline_candidate_counts": baseline_ranked,
-        "baseline_disagreement": bool(variant_values and baseline_values and not (variant_values & baseline_values)),
-        "baseline_only": bool(baseline_values and not variant_values),
+        "baseline_disagreement": baseline_disagreement,
+        "baseline_only": baseline_only,
+        "baseline_matches_variant": bool(variant_values & baseline_values),
+        "baseline_variant_overlap_values": sorted(variant_values & baseline_values),
+        "manual_review_required": bool(review_reasons),
+        "manual_review_reasons": review_reasons,
         "ambiguous": ambiguous,
         "verified": False,
         "production_eligible": False,
@@ -107,7 +120,7 @@ def summarize_lap_field_diagnostics(rows: list[dict]) -> dict:
             summary = cell.get("lap_cell_candidate_summary", {})
             stats = fields.setdefault(field, {
                 "cells": 0, "with_candidates": 0, "unambiguous": 0,
-                "ambiguous": 0, "baseline_disagreement": 0, "baseline_only": 0,
+                "ambiguous": 0, "baseline_disagreement": 0, "baseline_only": 0, "manual_review_required": 0,
             })
             stats["cells"] += 1
             has_candidates = bool(summary.get("candidate_counts"))
@@ -116,6 +129,7 @@ def summarize_lap_field_diagnostics(rows: list[dict]) -> dict:
             stats["ambiguous"] += int(summary.get("ambiguous", True))
             stats["baseline_disagreement"] += int(summary.get("baseline_disagreement", False))
             stats["baseline_only"] += int(summary.get("baseline_only", False))
+            stats["manual_review_required"] += int(summary.get("manual_review_required", False))
     return {
         "scope": "single_reference_pdf_only",
         "verified": False,
@@ -124,6 +138,6 @@ def summarize_lap_field_diagnostics(rows: list[dict]) -> dict:
         "totals": {
             key: sum(item[key] for item in fields.values())
             for key in ("cells", "with_candidates", "unambiguous", "ambiguous",
-                        "baseline_disagreement", "baseline_only")
+                        "baseline_disagreement", "baseline_only", "manual_review_required")
         },
     }
