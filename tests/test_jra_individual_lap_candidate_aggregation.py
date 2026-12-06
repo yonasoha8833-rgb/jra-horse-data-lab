@@ -32,13 +32,13 @@ class LapCandidateAggregationTests(unittest.TestCase):
         self.assertTrue(summary["ambiguous"])
         self.assertFalse(summary["production_eligible"])
 
-    def test_baseline_and_preprocessed_candidates_remain_separate_votes(self):
+    def test_baseline_and_valid_preprocessed_candidates_are_counted_separately(self):
         baseline = baseline_lap_attempt([{"text": "13.7", "confidence": 93.7}], "")
         processed = {"preprocessing": "grayscale", "psm": "7",
                      "candidates": [{"value": "13.7", "confidence": 0}]}
         summary = summarize_lap_candidates([baseline, processed])
         self.assertEqual(summary["candidate_counts"][0]["value"], "13.7")
-        self.assertEqual(summary["candidate_counts"][0]["attempt_count"], 1)
+        self.assertEqual(summary["candidate_counts"][0]["attempt_count"], 2)
 
 
 if __name__ == "__main__":
