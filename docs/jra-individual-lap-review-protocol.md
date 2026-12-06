@@ -40,3 +40,8 @@ This resolves the factual horse-number lookup for this sample row through an ind
 ## Release rule
 
 Do not use a value in production solely because it appears in one OCR attempt, wins a visual comparison, or is corroborated in this one sample. Production use requires the normal race/runner identity checks and a separately documented approval policy. Never infer missing values or weaken validation.
+
+
+## Separate external-source evidence artifact
+
+The diagnostic workflow also emits `external_source_evidence.json`. It records the independent JRA official result-page check for the fixed sample row 13 (horse number 18) separately from OCR candidates and the human-review templates. The record is explicitly limited to this sample; `human_review_status` remains `pending`, and `production_eligible` remains `false`. This corroboration does not change the horse-number OCR family ambiguity or its benchmark metrics.
