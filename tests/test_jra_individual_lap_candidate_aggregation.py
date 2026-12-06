@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from diagnose_jra_individual_lap_cells import baseline_lap_attempt, summarize_lap_candidates
+from jra_individual_lap_candidates import baseline_lap_attempt, summarize_lap_candidates
 
 
 class LapCandidateAggregationTests(unittest.TestCase):
