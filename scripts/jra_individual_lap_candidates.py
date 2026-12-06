@@ -141,3 +141,14 @@ def summarize_lap_field_diagnostics(rows: list[dict]) -> dict:
                         "baseline_disagreement", "baseline_only", "manual_review_required")
         },
     }
+
+
+def build_lap_manual_review_queue(rows: list[dict]) -> list[dict]:
+    """Build the review queue from the final, post-retry cell summaries."""
+    return [
+        {"row_index": row["row_index"], "field": cell["field"], "crop": cell["crop"],
+         "candidate_summary": cell["lap_cell_candidate_summary"]}
+        for row in rows for cell in row.get("cells", [])
+        if str(cell.get("field", "")).startswith("lap_")
+        and cell.get("lap_cell_candidate_summary", {}).get("manual_review_required", False)
+    ]

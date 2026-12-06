@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from jra_individual_lap_candidates import (evaluate_horse_number_benchmark, summarize_lap_candidates,
-                                          summarize_lap_field_diagnostics)
+                                          summarize_lap_field_diagnostics, build_lap_manual_review_queue)
 
 
 class HorseNumberBenchmarkTests(unittest.TestCase):
@@ -85,6 +85,29 @@ class LapFieldDiagnosticsTests(unittest.TestCase):
         result = summarize_lap_field_diagnostics([])
         self.assertEqual(result["totals"]["cells"], 0)
         self.assertEqual(result["fields"], {})
+
+    def test_post_retry_summary_matches_final_manual_review_queue(self):
+        rows = [
+            {"row_index": 1, "cells": [
+                {"field": "lap_01", "crop": "a.png", "lap_cell_candidate_summary": {
+                    "candidate_counts": [{"value": "12.3"}], "ambiguous": False,
+                    "manual_review_required": False}},
+                {"field": "lap_02", "crop": "b.png", "lap_cell_candidate_summary": {
+                    "candidate_counts": [], "ambiguous": True,
+                    "manual_review_required": True}},
+            ]},
+            {"row_index": 2, "cells": [
+                {"field": "lap_01", "crop": "c.png", "lap_cell_candidate_summary": {
+                    "candidate_counts": [{"value": "11.8"}], "ambiguous": False,
+                    "manual_review_required": False}},
+            ]},
+        ]
+        queue = build_lap_manual_review_queue(rows)
+        diagnostics = summarize_lap_field_diagnostics(rows)
+        self.assertEqual(len(queue), 1)
+        self.assertEqual(diagnostics["totals"]["manual_review_required"], len(queue))
+        self.assertEqual(queue[0]["row_index"], 1)
+        self.assertEqual(queue[0]["field"], "lap_02")
 
 
 if __name__ == "__main__":
