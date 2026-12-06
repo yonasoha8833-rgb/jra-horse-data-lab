@@ -94,3 +94,36 @@ def evaluate_horse_number_benchmark(expected_numbers: list[int], cells: list[dic
             "ambiguous_rows": sum(row["family_ambiguous"] for row in rows),
         },
     }
+
+
+def summarize_lap_field_diagnostics(rows: list[dict]) -> dict:
+    """Aggregate OCR candidate coverage by split field without asserting correctness."""
+    fields = {}
+    for row in rows:
+        for cell in row.get("cells", []):
+            field = str(cell.get("field", ""))
+            if not field.startswith("lap_"):
+                continue
+            summary = cell.get("lap_cell_candidate_summary", {})
+            stats = fields.setdefault(field, {
+                "cells": 0, "with_candidates": 0, "unambiguous": 0,
+                "ambiguous": 0, "baseline_disagreement": 0, "baseline_only": 0,
+            })
+            stats["cells"] += 1
+            has_candidates = bool(summary.get("candidate_counts"))
+            stats["with_candidates"] += int(has_candidates)
+            stats["unambiguous"] += int(has_candidates and not summary.get("ambiguous", True))
+            stats["ambiguous"] += int(summary.get("ambiguous", True))
+            stats["baseline_disagreement"] += int(summary.get("baseline_disagreement", False))
+            stats["baseline_only"] += int(summary.get("baseline_only", False))
+    return {
+        "scope": "single_reference_pdf_only",
+        "verified": False,
+        "production_eligible": False,
+        "fields": fields,
+        "totals": {
+            key: sum(item[key] for item in fields.values())
+            for key in ("cells", "with_candidates", "unambiguous", "ambiguous",
+                        "baseline_disagreement", "baseline_only")
+        },
+    }
