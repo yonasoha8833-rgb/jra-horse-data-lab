@@ -9,19 +9,12 @@ import json
 import subprocess
 from pathlib import Path
 from PIL import Image, ImageOps
-from jra_individual_lap_grid import validate_reference_grid
+from jra_individual_lap_grid import (REFERENCE_COLUMNS, REFERENCE_HEIGHT, REFERENCE_WIDTH, ROW_COUNT, Y_BOTTOM, Y_TOP, validate_reference_columns)
 from jra_individual_lap_candidates import baseline_lap_attempt, summarize_lap_candidates
 
 IMAGE = Path("jra-lap-page-1.png")
 OUT = Path("jra-lap-cell-diagnostics")
-REFERENCE_WIDTH, REFERENCE_HEIGHT = 1464, 1035
-# Approximate boundaries estimated from the 160-dpi preview, scaled to 600 dpi.
-X_BOUNDS = [54, 79, 109, 207] + [round(207 + i * (709 / 12)) for i in range(1, 13)] + [975, 1032, 1089, 1146, 1204, 1261, 1318, 1394]
-Y_TOP, Y_BOTTOM, ROWS = 220, 829, 18
-FIELDS = ["finish_order", "horse_no", "horse_name"] + [f"lap_{i:02d}" for i in range(1, 13)] + [
-    "finish_time", "first_3f", "passage_1000m", "last_4f",
-    "official_last_3f", "last_2f", "front_max_speed", "back_max_speed"
-]
+ROWS = ROW_COUNT
 # Manually transcribed from this one official PDF's visible horse-number tiles.
 # This is a fixed diagnostic benchmark only, not a general race-data mapping.
 BENCHMARK_HORSE_NUMBERS = [8, 9, 16, 6, 4, 17, 14, 1, 10, 12, 3, 7, 18, 11, 2, 5, 15, 13]
@@ -390,11 +383,10 @@ def main() -> None:
         raise SystemExit(f"Missing rendered image: {IMAGE}")
     OUT.mkdir(exist_ok=True)
     image = Image.open(IMAGE).convert("RGB")
-    grid_validation = validate_reference_grid(reference_width=REFERENCE_WIDTH, reference_height=REFERENCE_HEIGHT,
-        image_width=image.width, image_height=image.height, x_bounds=X_BOUNDS, y_top=Y_TOP,
-        y_bottom=Y_BOTTOM, row_count=ROWS, field_count=len(FIELDS))
+    grid_validation = validate_reference_columns(reference_width=REFERENCE_WIDTH, reference_height=REFERENCE_HEIGHT,
+        image_width=image.width, image_height=image.height, column_regions=REFERENCE_COLUMNS,
+        y_top=Y_TOP, y_bottom=Y_BOTTOM, row_count=ROWS, field_count=len(REFERENCE_COLUMNS))
     sx, sy = image.width / REFERENCE_WIDTH, image.height / REFERENCE_HEIGHT
-    xb = [round(x * sx) for x in X_BOUNDS]
     y0, y1 = round(Y_TOP * sy), round(Y_BOTTOM * sy)
     row_edges = [round(y0 + i * (y1 - y0) / ROWS) for i in range(ROWS + 1)]
     report = {"source_image": str(IMAGE), "image_size": list(image.size), "grid_validation": grid_validation,
@@ -403,8 +395,8 @@ def main() -> None:
     for row_index in range(ROWS):
         top, bottom = row_edges[row_index], row_edges[row_index + 1]
         row_result = {"row_index": row_index + 1, "cells": []}
-        for col_index, field in enumerate(FIELDS):
-            left, right = xb[col_index], xb[col_index + 1]
+        for col_index, (field, left_ref, right_ref) in enumerate(REFERENCE_COLUMNS):
+            left, right = round(left_ref * sx), round(right_ref * sx)
             pad_x, pad_y = max(2, round(2 * sx)), max(2, round(2 * sy))
             crop = image.crop((max(0, left + pad_x), max(0, top + pad_y),
                                min(image.width, right - pad_x), min(image.height, bottom - pad_y)))
