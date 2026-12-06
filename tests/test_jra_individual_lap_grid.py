@@ -3,7 +3,11 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from jra_individual_lap_grid import validate_reference_grid
+from jra_individual_lap_grid import (
+    REFERENCE_COLUMNS,
+    validate_reference_columns,
+    validate_reference_grid,
+)
 
 
 class ReferenceGridValidationTests(unittest.TestCase):
@@ -49,6 +53,60 @@ class ReferenceGridValidationTests(unittest.TestCase):
         args["y_bottom"] = 1040
         with self.assertRaisesRegex(ValueError, "Y boundaries"):
             validate_reference_grid(**args)
+
+
+class ReferenceColumnLayoutTests(unittest.TestCase):
+    def valid_args(self):
+        return {
+            "reference_width": 1464,
+            "reference_height": 1035,
+            "image_width": 7016,
+            "image_height": 4961,
+            "column_regions": REFERENCE_COLUMNS,
+            "y_top": 220,
+            "y_bottom": 829,
+            "row_count": 18,
+            "field_count": len(REFERENCE_COLUMNS),
+        }
+
+    def test_reference_columns_have_expected_field_order(self):
+        names = [region[0] for region in REFERENCE_COLUMNS]
+        self.assertEqual(len(names), 22)
+        self.assertEqual(names[:3], ["finish_order", "horse_no", "horse_name"])
+        self.assertEqual(names[3:15], [f"lap_{i:02d}" for i in range(1, 13)])
+        self.assertEqual(names[15:], [
+            "finish_time", "first_3f", "passage_1000m", "last_4f",
+            "official_last_3f", "last_2f", "front_max_speed",
+        ])
+
+    def test_blank_gutter_is_not_assigned_to_any_field(self):
+        result = validate_reference_columns(**self.valid_args())
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["column_layout"], "explicit_regions_with_excluded_gutters")
+        self.assertEqual(REFERENCE_COLUMNS[14], ("lap_12", 899, 961))
+        self.assertEqual(REFERENCE_COLUMNS[15], ("finish_time", 1023, 1076))
+        self.assertFalse(result["production_import"])
+
+    def test_rejects_overlapping_regions(self):
+        args = self.valid_args()
+        args["column_regions"] = (("a", 10, 30), ("b", 29, 40))
+        args["field_count"] = 2
+        with self.assertRaisesRegex(ValueError, "non-overlapping"):
+            validate_reference_columns(**args)
+
+    def test_rejects_duplicate_field_names(self):
+        args = self.valid_args()
+        args["column_regions"] = (("a", 10, 20), ("a", 30, 40))
+        args["field_count"] = 2
+        with self.assertRaisesRegex(ValueError, "unique"):
+            validate_reference_columns(**args)
+
+    def test_rejects_out_of_page_regions(self):
+        args = self.valid_args()
+        args["column_regions"] = (("bad", 1450, 1470),)
+        args["field_count"] = 1
+        with self.assertRaisesRegex(ValueError, "outside"):
+            validate_reference_columns(**args)
 
 
 if __name__ == "__main__":
