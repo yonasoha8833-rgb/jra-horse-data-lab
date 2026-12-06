@@ -60,3 +60,37 @@ def summarize_lap_candidates(attempts: list[dict]) -> dict:
         "verified": False,
         "production_eligible": False,
     }
+
+
+def evaluate_horse_number_benchmark(expected_numbers: list[int], cells: list[dict]) -> dict:
+    """Return an auditable per-row OCR benchmark; never authorizes production use."""
+    if len(expected_numbers) != len(cells):
+        raise ValueError("Benchmark row count must match OCR cell count")
+    rows = []
+    for expected, cell in zip(expected_numbers, cells):
+        candidates = cell.get("candidates", [])
+        best = max(candidates, key=lambda item: float(item.get("confidence", -1)), default=None)
+        summary = cell.get("family_summary", {})
+        family_candidate = summary.get("top_candidate")
+        ambiguous = bool(summary.get("ambiguous", True))
+        rows.append({
+            "row_index": cell.get("row_index"), "expected": str(expected),
+            "best_confidence_candidate": best.get("value") if best else None,
+            "best_confidence_exact": bool(best and str(best.get("value")) == str(expected)),
+            "any_attempt_exact": any(str(item.get("value")) == str(expected) for item in candidates),
+            "family_candidate": family_candidate, "family_ambiguous": ambiguous,
+            "family_consensus_exact": bool(not ambiguous and family_candidate is not None and str(family_candidate) == str(expected)),
+            "production_eligible": False,
+        })
+    total = len(rows)
+    return {
+        "scope": "single_reference_pdf_only", "production_eligible": False, "rows": rows,
+        "summary": {
+            "rows": total,
+            "best_confidence_exact": sum(row["best_confidence_exact"] for row in rows),
+            "any_attempt_exact": sum(row["any_attempt_exact"] for row in rows),
+            "family_consensus_unambiguous": sum(not row["family_ambiguous"] for row in rows),
+            "family_consensus_exact": sum(row["family_consensus_exact"] for row in rows),
+            "ambiguous_rows": sum(row["family_ambiguous"] for row in rows),
+        },
+    }
