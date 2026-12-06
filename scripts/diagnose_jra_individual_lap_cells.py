@@ -10,7 +10,7 @@ import subprocess
 from pathlib import Path
 from PIL import Image, ImageOps
 from jra_individual_lap_grid import (REFERENCE_COLUMNS, REFERENCE_HEIGHT, REFERENCE_WIDTH, ROW_COUNT, Y_BOTTOM, Y_TOP, validate_reference_columns)
-from jra_individual_lap_candidates import (baseline_lap_attempt, summarize_lap_candidates, evaluate_horse_number_benchmark, summarize_lap_field_diagnostics)
+from jra_individual_lap_candidates import (baseline_lap_attempt, summarize_lap_candidates, evaluate_horse_number_benchmark, summarize_lap_field_diagnostics, build_lap_manual_review_queue)
 
 IMAGE = Path("jra-lap-page-1.png")
 OUT = Path("jra-lap-cell-diagnostics")
@@ -464,7 +464,6 @@ def main() -> None:
                 cell_result["candidate_family_summary"] = summarize_candidate_families(cell_result)
             row_result["cells"].append(cell_result)
         report["rows"].append(row_result)
-    report["lap_field_diagnostics"] = summarize_lap_field_diagnostics(report["rows"])
     # Re-run only unresolved cells with additional polarity/PSM variants.
     # These extra attempts remain diagnostic and never resolve a cell by themselves.
     for row in report["rows"]:
@@ -477,13 +476,11 @@ def main() -> None:
                 cell["lap_cell_attempts"].extend(extra)
                 cell["lap_cell_candidate_summary"] = summarize_lap_candidates(cell["lap_cell_attempts"])
     # Keep every unresolved lap cell in a compact, auditable review queue.
-    report["lap_manual_review_queue"] = [
-        {"row_index": row["row_index"], "field": cell["field"], "crop": cell["crop"],
-         "candidate_summary": cell["lap_cell_candidate_summary"]}
-        for row in report["rows"] for cell in row["cells"]
-        if cell["field"].startswith("lap_")
-        and cell["lap_cell_candidate_summary"].get("manual_review_required", False)
-    ]
+    # Aggregate only after retries so totals and the review queue describe the same final state.
+    report["lap_field_diagnostics"] = summarize_lap_field_diagnostics(report["rows"])
+    report["lap_manual_review_queue"] = build_lap_manual_review_queue(report["rows"])
+    if report["lap_field_diagnostics"]["totals"]["manual_review_required"] != len(report["lap_manual_review_queue"]):
+        raise RuntimeError("Post-retry manual-review total does not match review queue")
     horse_cells_for_benchmark = [cell for row in report["rows"] for cell in row["cells"] if cell["field"] == "horse_no"]
     benchmark_attempts = lambda cell: cell.get("attempts", []) + cell.get("color_aware_attempts", []) + cell.get("segmented_digit_attempts", []) + cell.get("interior_segmented_digit_attempts", []) + cell.get("interior_tile_ocr_attempts", []) + cell.get("shape_preserving_attempts", [])
     if len(horse_cells_for_benchmark) == len(BENCHMARK_HORSE_NUMBERS):
