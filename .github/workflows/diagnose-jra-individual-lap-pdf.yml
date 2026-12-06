@@ -1,9 +1,6 @@
 name: Diagnose JRA individual-lap PDF extraction
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - diagnose-jra-individual-lap-pdf-20261205
 permissions:
   contents: read
 jobs:
