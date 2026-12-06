@@ -93,17 +93,10 @@ def run_interior_tile_ocr(path: Path) -> list[dict]:
     """OCR the numeral area after removing colored tile borders and row bands."""
     source = Image.open(path).convert("RGB")
     width, height = source.size
-    # Keep the full numeral height while excluding the top header stripe,
-    # left border, and bottom table rule included by approximate grid crops.
-    source = source.crop((round(width * 0.12), round(height * 0.17),
-                         round(width * 0.96), round(height * 0.98)))
+    source = source.crop((round(width * 0.12), round(height * 0.17), round(width * 0.96), round(height * 0.98)))
     source = source.resize((source.width * 8, source.height * 8))
-    variants = {
-        "grayscale": ImageOps.grayscale(source),
-        "red_channel": source.getchannel("R"),
-        "green_channel": source.getchannel("G"),
-        "blue_channel": source.getchannel("B"),
-    }
+    variants = {"grayscale": ImageOps.grayscale(source), "red_channel": source.getchannel("R"),
+                "green_channel": source.getchannel("G"), "blue_channel": source.getchannel("B")}
     attempts = []
     for variant_name, image in variants.items():
         for threshold in (100, 140, 170, 200, 220):
@@ -112,37 +105,26 @@ def run_interior_tile_ocr(path: Path) -> list[dict]:
             prepared.save(prepared_path)
             for psm in ("7", "10"):
                 result = run_ocr(prepared_path, psm, "eng", "0123456789")
-                attempts.append({
-                    "preprocessing": f"interior_{variant_name}_threshold_{threshold}",
-                    "psm": psm,
-                    "ocr_words": result["words"],
-                    "raw_tsv": result["raw_tsv"],
-                })
+                attempts.append({"preprocessing": f"interior_{variant_name}_threshold_{threshold}",
+                                 "psm": psm, "ocr_words": result["words"], "raw_tsv": result["raw_tsv"]})
     return attempts
-
 
 
 def run_shape_preserving_tile_ocr(path: Path) -> list[dict]:
     """Retain glyph contours while thresholding dark numerals on light tiles."""
     source = Image.open(path).convert("RGB")
     width, height = source.size
-    source = source.crop((round(width * 0.12), round(height * 0.17),
-                          round(width * 0.96), round(height * 0.98)))
+    source = source.crop((round(width * 0.12), round(height * 0.17), round(width * 0.96), round(height * 0.98)))
     gray = ImageOps.grayscale(source).resize((source.width * 8, source.height * 8))
     attempts = []
     for threshold in (70, 110, 150, 170):
-        # Preserve the dark numeral as foreground; avoid aggressive channel masks.
         prepared = gray.point(lambda value: 255 if value > threshold else 0)
         prepared_path = OUT / f"{path.stem}_shape_preserving_{threshold}.png"
         prepared.save(prepared_path)
         for psm in ("8", "13"):
             result = run_ocr(prepared_path, psm, "eng", "0123456789")
-            attempts.append({
-                "preprocessing": f"shape_preserving_gray_threshold_{threshold}",
-                "psm": psm,
-                "ocr_words": result["words"],
-                "raw_tsv": result["raw_tsv"],
-            })
+            attempts.append({"preprocessing": f"shape_preserving_gray_threshold_{threshold}",
+                             "psm": psm, "ocr_words": result["words"], "raw_tsv": result["raw_tsv"]})
     return attempts
 
 
@@ -153,11 +135,7 @@ def run_color_aware_ocr(path: Path) -> list[dict]:
     canvas = Image.new("RGB", (source.width + pad * 2, source.height + pad * 2), "white")
     canvas.paste(source, (pad, pad))
     canvas = canvas.resize((canvas.width * 8, canvas.height * 8))
-    variants = {
-        "padded_grayscale": ImageOps.grayscale(canvas),
-        "padded_red_channel": canvas.getchannel("R"),
-    }
-    # White digits on saturated green tiles become bright, low-saturation pixels.
+    variants = {"padded_grayscale": ImageOps.grayscale(canvas), "padded_red_channel": canvas.getchannel("R")}
     mask = []
     for red, green, blue in canvas.getdata():
         maximum, minimum = max(red, green, blue), min(red, green, blue)
@@ -165,110 +143,15 @@ def run_color_aware_ocr(path: Path) -> list[dict]:
     bright_ink = Image.new("L", canvas.size)
     bright_ink.putdata(mask)
     variants["low_saturation_bright"] = bright_ink
-
     attempts = []
     for variant_name, prepared in variants.items():
         prepared_path = OUT / f"{path.stem}_{variant_name}.png"
         prepared.save(prepared_path)
         for psm in ("7", "10", "13"):
             result = run_ocr(prepared_path, psm, "eng", "0123456789")
-            attempts.append({
-                "preprocessing": variant_name,
-                "psm": psm,
-                "ocr_words": result["words"],
-                "raw_tsv": result["raw_tsv"],
-            })
+            attempts.append({"preprocessing": variant_name, "psm": psm,
+                             "ocr_words": result["words"], "raw_tsv": result["raw_tsv"]})
     return attempts
-
-
-
-def run_segmented_digit_ocr(path: Path) -> list[dict]:
-    """Segment the colored tile's individual digits before OCR; diagnostic only."""
-    source = Image.open(path).convert("RGB")
-    pixels = list(source.getdata())
-    bright = []
-    dark = []
-    for red, green, blue in pixels:
-        maximum, minimum = max(red, green, blue), min(red, green, blue)
-        bright.append(255 if maximum > 170 and maximum - minimum < 55 else 0)
-        dark.append(255 if maximum < 90 and maximum - minimum < 55 else 0)
-
-    # Choose neutral white ink (white digits on green) or neutral dark ink
-    # (black digits on pink) by the stronger central-ink population.
-    width, height = source.size
-    def central_count(mask: list[int]) -> int:
-        total = 0
-        for y in range(height // 5, height * 4 // 5):
-            start, end = y * width + width // 8, y * width + width * 7 // 8
-            total += sum(1 for value in mask[start:end] if value)
-        return total
-    mask = bright if central_count(bright) >= central_count(dark) else dark
-    ink = Image.new("L", source.size)
-    ink.putdata(mask)
-
-    # Find separate digit columns from the vertical projection. Ignore sparse
-    # antialiasing noise; the tile's two numerals have a visible inter-digit gap.
-    column_counts = [sum(1 for y in range(height) if mask[y * width + x]) for x in range(width)]
-    active = [count >= 2 for count in column_counts]
-    spans = []
-    start = None
-    for x, is_active in enumerate(active + [False]):
-        if is_active and start is None:
-            start = x
-        elif not is_active and start is not None:
-            if x - start >= 3:
-                spans.append((start, x))
-            start = None
-    # Merge tiny breaks within a glyph, but retain the clear gap between digits.
-    merged = []
-    for span in spans:
-        if merged and span[0] - merged[-1][1] <= 2:
-            merged[-1] = (merged[-1][0], span[1])
-        else:
-            merged.append(span)
-    spans = [span for span in merged if 5 <= span[1] - span[0] <= width * 0.48]
-    attempts = []
-    if not 1 <= len(spans) <= 2:
-        return attempts
-
-    recognized = []
-    for left, right in spans:
-        ys = [y for y in range(height) if any(mask[y * width + x] for x in range(left, right))]
-        if not ys:
-            return attempts
-        top, bottom = max(0, min(ys) - 3), min(height, max(ys) + 4)
-        digit = ink.crop((max(0, left - 3), top, min(width, right + 3), bottom))
-        digit = ImageOps.expand(digit, border=12, fill=0)
-        digit = digit.resize((digit.width * 5, digit.height * 5))
-        digit_path = OUT / f"{path.stem}_seg_digit_{len(recognized) + 1}.png"
-        digit.save(digit_path)
-        candidates = []
-        for psm in ("8", "10", "13"):
-            result = run_ocr(digit_path, psm, "eng", "0123456789")
-            for word in result["words"]:
-                value = "".join(ch for ch in word["text"] if ch.isdigit())
-                if len(value) == 1:
-                    candidates.append((value, float(word["confidence"]), psm))
-        if not candidates:
-            return attempts
-        best = max(candidates, key=lambda item: item[1])
-        holes = count_enclosed_background_regions(ImageOps.invert(digit))
-        recognized.append((best[0], best[1], best[2], holes))
-
-    combined = "".join(item[0] for item in recognized)
-    confidence = sum(item[1] for item in recognized) / len(recognized)
-    attempts.append({
-        "preprocessing": "adaptive_neutral_ink_component_segmentation",
-        "psm": "8+10+13",
-        "ocr_words": [{"text": combined, "confidence": confidence}],
-        "digit_candidates": [
-            {"text": value, "confidence": score, "psm": psm,
-             "enclosed_background_regions": holes}
-            for value, score, psm, holes in recognized
-        ],
-    })
-    return attempts
-
 
 
 def count_enclosed_background_regions(image: Image.Image) -> int:
@@ -280,7 +163,6 @@ def count_enclosed_background_regions(image: Image.Image) -> int:
     visited = [False] * len(background)
     from collections import deque
     queue = deque()
-    # Flood-fill exterior background from every image border pixel.
     for x in range(width):
         for y in (0, height - 1):
             index = y * width + x
@@ -314,14 +196,84 @@ def count_enclosed_background_regions(image: Image.Image) -> int:
     return holes
 
 
+def run_segmented_digit_ocr(path: Path) -> list[dict]:
+    """Segment the colored tile's individual digits before OCR; diagnostic only."""
+    source = Image.open(path).convert("RGB")
+    pixels = list(source.getdata())
+    bright, dark = [], []
+    for red, green, blue in pixels:
+        maximum, minimum = max(red, green, blue), min(red, green, blue)
+        bright.append(255 if maximum > 170 and maximum - minimum < 55 else 0)
+        dark.append(255 if maximum < 90 and maximum - minimum < 55 else 0)
+    width, height = source.size
+    def central_count(mask: list[int]) -> int:
+        total = 0
+        for y in range(height // 5, height * 4 // 5):
+            start, end = y * width + width // 8, y * width + width * 7 // 8
+            total += sum(1 for value in mask[start:end] if value)
+        return total
+    mask = bright if central_count(bright) >= central_count(dark) else dark
+    ink = Image.new("L", source.size)
+    ink.putdata(mask)
+    column_counts = [sum(1 for y in range(height) if mask[y * width + x]) for x in range(width)]
+    active = [count >= 2 for count in column_counts]
+    spans, start = [], None
+    for x, is_active in enumerate(active + [False]):
+        if is_active and start is None:
+            start = x
+        elif not is_active and start is not None:
+            if x - start >= 3:
+                spans.append((start, x))
+            start = None
+    merged = []
+    for span in spans:
+        if merged and span[0] - merged[-1][1] <= 2:
+            merged[-1] = (merged[-1][0], span[1])
+        else:
+            merged.append(span)
+    spans = [span for span in merged if 5 <= span[1] - span[0] <= width * 0.48]
+    attempts = []
+    if not 1 <= len(spans) <= 2:
+        return attempts
+    recognized = []
+    for left, right in spans:
+        ys = [y for y in range(height) if any(mask[y * width + x] for x in range(left, right))]
+        if not ys:
+            return attempts
+        top, bottom = max(0, min(ys) - 3), min(height, max(ys) + 4)
+        digit = ink.crop((max(0, left - 3), top, min(width, right + 3), bottom))
+        digit = ImageOps.expand(digit, border=12, fill=0)
+        digit = digit.resize((digit.width * 5, digit.height * 5))
+        digit_path = OUT / f"{path.stem}_seg_digit_{len(recognized) + 1}.png"
+        digit.save(digit_path)
+        candidates = []
+        for psm in ("8", "10", "13"):
+            result = run_ocr(digit_path, psm, "eng", "0123456789")
+            for word in result["words"]:
+                value = "".join(ch for ch in word["text"] if ch.isdigit())
+                if len(value) == 1:
+                    candidates.append((value, float(word["confidence"]), psm))
+        if not candidates:
+            return attempts
+        best = max(candidates, key=lambda item: item[1])
+        holes = count_enclosed_background_regions(ImageOps.invert(digit))
+        recognized.append((best[0], best[1], best[2], holes))
+    combined = "".join(item[0] for item in recognized)
+    confidence = sum(item[1] for item in recognized) / len(recognized)
+    attempts.append({"preprocessing": "adaptive_neutral_ink_component_segmentation",
+                     "psm": "8+10+13", "ocr_words": [{"text": combined, "confidence": confidence}],
+                     "digit_candidates": [{"text": value, "confidence": score, "psm": psm,
+                                           "enclosed_background_regions": holes}
+                                          for value, score, psm, holes in recognized]})
+    return attempts
+
+
 def run_interior_segmented_digit_ocr(path: Path) -> list[dict]:
     """Retry segmentation after excluding tile borders and header/footer bands."""
     source = Image.open(path).convert("RGB")
     width, height = source.size
-    # The fixed-grid cell includes colored tile borders and adjacent row shading.
-    # Restrict the mask to the central numeral band to avoid border pixels joining digits.
     source = source.crop((round(width * 0.12), round(height * 0.25),
-                         round(width * 0.95), round(height * 0.75)))
+                          round(width * 0.95), round(height * 0.75)))
     width, height = source.size
     bright, dark = [], []
     for red, green, blue in source.getdata():
@@ -374,15 +326,10 @@ def run_interior_segmented_digit_ocr(path: Path) -> list[dict]:
         recognized.append(max(candidates, key=lambda item: item[1]))
     combined = "".join(item[0] for item in recognized)
     confidence = sum(item[1] for item in recognized) / len(recognized)
-    return [{
-        "preprocessing": "interior_tile_band_digit_segmentation",
-        "psm": "8+10+13",
-        "ocr_words": [{"text": combined, "confidence": confidence}],
-        "digit_candidates": [
-            {"text": value, "confidence": score, "psm": psm}
-            for value, score, psm in recognized
-        ],
-    }]
+    return [{"preprocessing": "interior_tile_band_digit_segmentation", "psm": "8+10+13",
+             "ocr_words": [{"text": combined, "confidence": confidence}],
+             "digit_candidates": [{"text": value, "confidence": score, "psm": psm}
+                                  for value, score, psm in recognized]}]
 
 
 def summarize_lap_candidates(attempts: list[dict]) -> dict:
@@ -399,18 +346,13 @@ def summarize_lap_candidates(attempts: list[dict]) -> dict:
             # retain them in raw attempts for later inspection.
             if confidence < 0 or not re.fullmatch(r"\d{1,2}\.\d", value):
                 continue
-            key = value
-            votes[key] = votes.get(key, 0) + 1
-            best_confidence[key] = max(best_confidence.get(key, -1), confidence)
+            votes[value] = votes.get(value, 0) + 1
+            best_confidence[value] = max(best_confidence.get(value, -1), confidence)
     ranked = sorted(votes.items(), key=lambda item: (-item[1], item[0]))
-    return {
-        "candidate_counts": [{"value": value, "attempt_count": count,
-                              "best_confidence": best_confidence[value]}
-                             for value, count in ranked],
-        "ambiguous": len(ranked) == 0 or (len(ranked) > 1 and ranked[0][1] == ranked[1][1]),
-        "verified": False,
-        "production_eligible": False,
-    }
+    return {"candidate_counts": [{"value": value, "attempt_count": count,
+                                  "best_confidence": best_confidence[value]} for value, count in ranked],
+            "ambiguous": len(ranked) == 0 or (len(ranked) > 1 and ranked[0][1] == ranked[1][1]),
+            "verified": False, "production_eligible": False}
 
 
 def summarize_candidate_families(cell: dict) -> dict:
@@ -428,9 +370,6 @@ def summarize_candidate_families(cell: dict) -> dict:
                     candidates.append({"value": digits, "confidence": float(word.get("confidence", -1))})
         if candidates:
             family_best[family] = max(candidates, key=lambda item: item["confidence"])
-    # Independent color-channel agreement is a separate diagnostic family.
-    # Require at least two distinct channels to produce the same value with
-    # confidence >= 85; this remains diagnostic-only and never enables import.
     channel_votes = {}
     for attempt in cell.get("interior_tile_ocr_attempts", []):
         prep = str(attempt.get("preprocessing", ""))
@@ -455,23 +394,29 @@ def summarize_candidate_families(cell: dict) -> dict:
         independent_value, support = ranked_channels[0]
         if len(ranked_channels) == 1 or len(ranked_channels[1][1]) < len(support):
             family_best["independent_channel_consensus"] = {
-                "value": independent_value,
-                "confidence": min(item["confidence"] for item in support),
-            }
+                "value": independent_value, "confidence": min(item["confidence"] for item in support)}
     votes = {}
     for family, candidate in family_best.items():
         votes.setdefault(candidate["value"], []).append(family)
     ranked = sorted(votes.items(), key=lambda item: (-len(item[1]), item[0]))
     top_count = len(ranked[0][1]) if ranked else 0
     tied = len(ranked) > 1 and len(ranked[1][1]) == top_count
-    return {
-        "family_best": family_best,
-        "votes": [{"value": value, "family_count": len(support), "families": support} for value, support in ranked],
-        "top_candidate": ranked[0][0] if ranked and not tied else None,
-        "top_vote_count": top_count,
-        "ambiguous": tied or len(family_best) < 2,
-        "production_eligible": False,
-    }
+    return {"family_best": family_best,
+            "votes": [{"value": value, "family_count": len(support), "families": support} for value, support in ranked],
+            "top_candidate": ranked[0][0] if ranked and not tied else None,
+            "top_vote_count": top_count, "ambiguous": tied or len(family_best) < 2,
+            "production_eligible": False}
+
+
+def baseline_lap_attempt(words: list[dict], raw_tsv: str) -> dict:
+    """Preserve the unmodified source-cell PSM 7 OCR as its own candidate family."""
+    candidates = []
+    for word in words:
+        value = "".join(ch for ch in str(word.get("text", "")) if ch.isdigit() or ch == ".")
+        if value:
+            candidates.append({"value": value, "confidence": float(word.get("confidence", -1))})
+    return {"preprocessing": "original_color_psm7", "psm": "7",
+            "candidates": candidates, "raw_tsv": raw_tsv}
 
 
 def main() -> None:
@@ -479,27 +424,16 @@ def main() -> None:
         raise SystemExit(f"Missing rendered image: {IMAGE}")
     OUT.mkdir(exist_ok=True)
     image = Image.open(IMAGE).convert("RGB")
-    grid_validation = validate_reference_grid(
-        reference_width=REFERENCE_WIDTH,
-        reference_height=REFERENCE_HEIGHT,
-        image_width=image.width,
-        image_height=image.height,
-        x_bounds=X_BOUNDS,
-        y_top=Y_TOP,
-        y_bottom=Y_BOTTOM,
-        row_count=ROWS,
-        field_count=len(FIELDS),
-    )
+    grid_validation = validate_reference_grid(reference_width=REFERENCE_WIDTH, reference_height=REFERENCE_HEIGHT,
+        image_width=image.width, image_height=image.height, x_bounds=X_BOUNDS, y_top=Y_TOP,
+        y_bottom=Y_BOTTOM, row_count=ROWS, field_count=len(FIELDS))
     sx, sy = image.width / REFERENCE_WIDTH, image.height / REFERENCE_HEIGHT
     xb = [round(x * sx) for x in X_BOUNDS]
     y0, y1 = round(Y_TOP * sy), round(Y_BOTTOM * sy)
     row_edges = [round(y0 + i * (y1 - y0) / ROWS) for i in range(ROWS + 1)]
-    report = {
-        "source_image": str(IMAGE), "image_size": list(image.size),
-        "grid_validation": grid_validation,
-        "method": "single-PDF reference grid with fail-closed geometry checks; coordinates are not validated for general use",
-        "production_import": False, "rows": []
-    }
+    report = {"source_image": str(IMAGE), "image_size": list(image.size), "grid_validation": grid_validation,
+              "method": "single-PDF reference grid with fail-closed geometry checks; coordinates are not validated for general use",
+              "production_import": False, "rows": []}
     for row_index in range(ROWS):
         top, bottom = row_edges[row_index], row_edges[row_index + 1]
         row_result = {"row_index": row_index + 1, "cells": []}
@@ -516,25 +450,24 @@ def main() -> None:
                 ocr = run_ocr(crop_path, "7", "jpn+eng")
             elif field.startswith("lap_"):
                 ocr = run_ocr(crop_path, "7", "eng", "0123456789.")
-                lap_attempts = run_lap_cell_ocr(crop_path)
+                lap_attempts = [baseline_lap_attempt(ocr.get("words", []), ocr.get("raw_tsv", ""))]
+                lap_attempts.extend(run_lap_cell_ocr(crop_path))
             else:
                 ocr = run_ocr(crop_path, "7", "eng", "0123456789.")
                 lap_attempts = None
-            cell_result = {
-                "field": field, "crop": str(crop_path),
-                "ocr_words": ocr.get("words", []), "raw_tsv": ocr.get("raw_tsv", ""),
-                **({"preprocessing": ocr["preprocessing"], "attempts": ocr["attempts"]}
-                   if "attempts" in ocr else {}),
-                **({"lap_cell_attempts": lap_attempts,
-                    "lap_cell_candidate_summary": summarize_lap_candidates(lap_attempts)}
-                   if lap_attempts is not None else {}),
-                **({"color_aware_attempts": run_color_aware_ocr(crop_path),
-                    "interior_tile_ocr_attempts": run_interior_tile_ocr(crop_path),
-                    "shape_preserving_attempts": run_shape_preserving_tile_ocr(crop_path),
-                    "segmented_digit_attempts": run_segmented_digit_ocr(crop_path),
-                    "interior_segmented_digit_attempts": run_interior_segmented_digit_ocr(crop_path)}
-                   if field == "horse_no" else {})
-            }
+            cell_result = {"field": field, "crop": str(crop_path),
+                           "ocr_words": ocr.get("words", []), "raw_tsv": ocr.get("raw_tsv", ""),
+                           **({"preprocessing": ocr["preprocessing"], "attempts": ocr["attempts"]}
+                              if "attempts" in ocr else {}),
+                           **({"lap_cell_attempts": lap_attempts,
+                               "lap_cell_candidate_summary": summarize_lap_candidates(lap_attempts)}
+                              if lap_attempts is not None else {}),
+                           **({"color_aware_attempts": run_color_aware_ocr(crop_path),
+                               "interior_tile_ocr_attempts": run_interior_tile_ocr(crop_path),
+                               "shape_preserving_attempts": run_shape_preserving_tile_ocr(crop_path),
+                               "segmented_digit_attempts": run_segmented_digit_ocr(crop_path),
+                               "interior_segmented_digit_attempts": run_interior_segmented_digit_ocr(crop_path)}
+                              if field == "horse_no" else {})}
             if field == "horse_no":
                 cell_result["candidate_family_summary"] = summarize_candidate_families(cell_result)
             row_result["cells"].append(cell_result)
@@ -582,6 +515,7 @@ def main() -> None:
     else:
         print("HORSE_NO_BENCHMARK=SKIPPED_ROW_COUNT_MISMATCH")
     print(f"OUTPUT={output}")
+
 
 if __name__ == "__main__":
     main()
