@@ -4,7 +4,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from jra_individual_lap_candidates import (evaluate_horse_number_benchmark, summarize_lap_candidates,
-                                          summarize_lap_field_diagnostics, build_lap_manual_review_queue)
+                                          summarize_lap_field_diagnostics, build_lap_manual_review_queue,
+                                          build_manual_review_records)
 
 
 class HorseNumberBenchmarkTests(unittest.TestCase):
@@ -57,6 +58,38 @@ class LapCandidateReviewTests(unittest.TestCase):
         self.assertTrue(result["baseline_only"])
         self.assertTrue(result["manual_review_required"])
         self.assertIn("no_variant_candidate", result["manual_review_reasons"])
+
+
+class ManualReviewRecordTests(unittest.TestCase):
+    def test_templates_preserve_candidates_and_do_not_invent_decisions(self):
+        rows = [{"row_index": 13, "cells": [{
+            "field": "lap_07", "crop": "crops/row_13_lap_07.png",
+            "lap_cell_candidate_summary": {"manual_review_required": True,
+                "manual_review_reasons": ["variant_candidates_ambiguous"]},
+            "lap_cell_attempts": [
+                {"preprocessing": "grayscale", "psm": "7",
+                 "candidates": [{"value": "11.7", "confidence": 96.1}]},
+                {"preprocessing": "review_inverted", "psm": "10",
+                 "candidates": [{"value": "11.7", "confidence": 72.0}]},
+            ],
+        }]}]
+        records = build_manual_review_records(rows, "https://jra.example/race.pdf", "abc123")
+        self.assertEqual(len(records), 1)
+        record = records[0]
+        self.assertEqual([item["value"] for item in record["ocr_candidates"]], ["11.7", "11.7"])
+        self.assertEqual(record["source_sha256"], "abc123")
+        self.assertEqual(record["external_source_check"], "not_checked")
+        self.assertEqual(record["human_review_status"], "pending")
+        self.assertIsNone(record["human_reviewer"])
+        self.assertFalse(record["production_eligible"])
+
+    def test_resolved_cells_are_not_added_to_review_templates(self):
+        rows = [{"row_index": 1, "cells": [{
+            "field": "lap_01", "crop": "a.png",
+            "lap_cell_candidate_summary": {"manual_review_required": False},
+            "lap_cell_attempts": [],
+        }]}]
+        self.assertEqual(build_manual_review_records(rows, "url", "sha"), [])
 
 
 class LapFieldDiagnosticsTests(unittest.TestCase):
