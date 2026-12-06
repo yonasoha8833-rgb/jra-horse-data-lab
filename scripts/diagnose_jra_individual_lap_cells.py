@@ -521,6 +521,7 @@ def main() -> None:
     review_output.write_text(json.dumps(report["lap_manual_review_queue"], ensure_ascii=False, indent=2), encoding="utf-8")
     review_records = build_manual_review_records(report["rows"], source_pdf_url, source_sha256 or "")
     report["manual_review_records"] = review_records
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     records_output = OUT / "manual_review_record_templates.json"
     records_output.write_text(json.dumps(review_records, ensure_ascii=False, indent=2), encoding="utf-8")
     if any(record["human_review_status"] != "pending" or record["production_eligible"] for record in review_records):
