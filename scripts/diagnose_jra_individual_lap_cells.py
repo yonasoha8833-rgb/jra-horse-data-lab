@@ -6,11 +6,11 @@ Nothing is parsed into race records or imported into production data.
 """
 from __future__ import annotations
 import json
-import re
 import subprocess
 from pathlib import Path
 from PIL import Image, ImageOps
 from jra_individual_lap_grid import validate_reference_grid
+from jra_individual_lap_candidates import baseline_lap_attempt, summarize_lap_candidates
 
 IMAGE = Path("jra-lap-page-1.png")
 OUT = Path("jra-lap-cell-diagnostics")
@@ -332,29 +332,6 @@ def run_interior_segmented_digit_ocr(path: Path) -> list[dict]:
                                   for value, score, psm in recognized]}]
 
 
-def summarize_lap_candidates(attempts: list[dict]) -> dict:
-    """Summarize repeated OCR candidates without declaring a value verified."""
-    votes = {}
-    best_confidence = {}
-    for attempt in attempts:
-        # One best candidate per threshold/PSM attempt prevents word duplication.
-        for candidate in attempt.get("candidates", []):
-            value = candidate["value"]
-            confidence = float(candidate["confidence"])
-            # Official 200m split cells are decimal seconds (e.g. 11.8).
-            # Reject malformed OCR strings such as "118" or "11.38";
-            # retain them in raw attempts for later inspection.
-            if confidence < 0 or not re.fullmatch(r"\d{1,2}\.\d", value):
-                continue
-            votes[value] = votes.get(value, 0) + 1
-            best_confidence[value] = max(best_confidence.get(value, -1), confidence)
-    ranked = sorted(votes.items(), key=lambda item: (-item[1], item[0]))
-    return {"candidate_counts": [{"value": value, "attempt_count": count,
-                                  "best_confidence": best_confidence[value]} for value, count in ranked],
-            "ambiguous": len(ranked) == 0 or (len(ranked) > 1 and ranked[0][1] == ranked[1][1]),
-            "verified": False, "production_eligible": False}
-
-
 def summarize_candidate_families(cell: dict) -> dict:
     """Summarize one best candidate per preprocessing family; diagnostic only."""
     families = ("attempts", "color_aware_attempts", "segmented_digit_attempts",
@@ -406,17 +383,6 @@ def summarize_candidate_families(cell: dict) -> dict:
             "top_candidate": ranked[0][0] if ranked and not tied else None,
             "top_vote_count": top_count, "ambiguous": tied or len(family_best) < 2,
             "production_eligible": False}
-
-
-def baseline_lap_attempt(words: list[dict], raw_tsv: str) -> dict:
-    """Preserve the unmodified source-cell PSM 7 OCR as its own candidate family."""
-    candidates = []
-    for word in words:
-        value = "".join(ch for ch in str(word.get("text", "")) if ch.isdigit() or ch == ".")
-        if value:
-            candidates.append({"value": value, "confidence": float(word.get("confidence", -1))})
-    return {"preprocessing": "original_color_psm7", "psm": "7",
-            "candidates": candidates, "raw_tsv": raw_tsv}
 
 
 def main() -> None:
