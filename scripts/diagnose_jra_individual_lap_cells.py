@@ -10,7 +10,7 @@ import subprocess
 from pathlib import Path
 from PIL import Image, ImageOps
 from jra_individual_lap_grid import (REFERENCE_COLUMNS, REFERENCE_HEIGHT, REFERENCE_WIDTH, ROW_COUNT, Y_BOTTOM, Y_TOP, validate_reference_columns)
-from jra_individual_lap_candidates import baseline_lap_attempt, summarize_lap_candidates
+from jra_individual_lap_candidates import (baseline_lap_attempt, summarize_lap_candidates, evaluate_horse_number_benchmark)
 
 IMAGE = Path("jra-lap-page-1.png")
 OUT = Path("jra-lap-cell-diagnostics")
@@ -430,6 +430,23 @@ def main() -> None:
                 cell_result["candidate_family_summary"] = summarize_candidate_families(cell_result)
             row_result["cells"].append(cell_result)
         report["rows"].append(row_result)
+    horse_cells_for_benchmark = [cell for row in report["rows"] for cell in row["cells"] if cell["field"] == "horse_no"]
+    benchmark_attempts = lambda cell: cell.get("attempts", []) + cell.get("color_aware_attempts", []) + cell.get("segmented_digit_attempts", []) + cell.get("interior_segmented_digit_attempts", []) + cell.get("interior_tile_ocr_attempts", []) + cell.get("shape_preserving_attempts", [])
+    if len(horse_cells_for_benchmark) == len(BENCHMARK_HORSE_NUMBERS):
+        benchmark_cells = []
+        for row_index, cell in enumerate(horse_cells_for_benchmark, start=1):
+            candidates = []
+            for attempt in benchmark_attempts(cell):
+                for word in attempt.get("ocr_words", []):
+                    digits = "".join(ch for ch in str(word.get("text", "")) if ch.isdigit())
+                    if digits:
+                        candidates.append({"value": digits, "confidence": float(word.get("confidence", -1))})
+            benchmark_cells.append({"row_index": row_index, "candidates": candidates,
+                                    "family_summary": cell.get("candidate_family_summary", {})})
+        report["horse_number_benchmark"] = evaluate_horse_number_benchmark(BENCHMARK_HORSE_NUMBERS, benchmark_cells)
+    else:
+        report["horse_number_benchmark"] = {"scope": "single_reference_pdf_only", "production_eligible": False,
+                                             "skipped": "row_count_mismatch"}
     output = OUT / "cell_ocr_raw.json"
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print("GRID_VALIDATION=PASS")
