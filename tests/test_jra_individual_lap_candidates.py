@@ -3,7 +3,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from jra_individual_lap_candidates import evaluate_horse_number_benchmark, summarize_lap_field_diagnostics
+from jra_individual_lap_candidates import (evaluate_horse_number_benchmark, summarize_lap_candidates,
+                                          summarize_lap_field_diagnostics)
 
 
 class HorseNumberBenchmarkTests(unittest.TestCase):
@@ -36,16 +37,38 @@ class HorseNumberBenchmarkTests(unittest.TestCase):
             evaluate_horse_number_benchmark([8, 9], [])
 
 
+class LapCandidateReviewTests(unittest.TestCase):
+    def test_baseline_disagreement_requires_review_even_when_variant_is_unambiguous(self):
+        result = summarize_lap_candidates([
+            {"preprocessing": "original_color_psm7", "candidates": [{"value": "13.5", "confidence": 96.7}]},
+            {"preprocessing": "grayscale", "candidates": [{"value": "13.9", "confidence": 94.8}]},
+            {"preprocessing": "threshold_95", "candidates": [{"value": "13.9", "confidence": 90.0}]},
+        ])
+        self.assertFalse(result["ambiguous"])
+        self.assertTrue(result["baseline_disagreement"])
+        self.assertTrue(result["manual_review_required"])
+        self.assertEqual(result["baseline_candidate_counts"][0]["value"], "13.5")
+        self.assertFalse(result["production_eligible"])
+
+    def test_baseline_only_cell_is_held_for_review(self):
+        result = summarize_lap_candidates([
+            {"preprocessing": "original_color_psm7", "candidates": [{"value": "12.7", "confidence": 74.0}]}
+        ])
+        self.assertTrue(result["baseline_only"])
+        self.assertTrue(result["manual_review_required"])
+        self.assertIn("no_variant_candidate", result["manual_review_reasons"])
+
+
 class LapFieldDiagnosticsTests(unittest.TestCase):
     def test_counts_candidate_coverage_and_conflicts_without_verifying_values(self):
         result = summarize_lap_field_diagnostics([
             {"cells": [
                 {"field": "lap_01", "lap_cell_candidate_summary": {
                     "candidate_counts": [{"value": "12.3"}], "ambiguous": False,
-                    "baseline_disagreement": False, "baseline_only": False}},
+                    "baseline_disagreement": False, "baseline_only": False, "manual_review_required": False}},
                 {"field": "lap_02", "lap_cell_candidate_summary": {
                     "candidate_counts": [{"value": "11.8"}, {"value": "12.8"}], "ambiguous": True,
-                    "baseline_disagreement": True, "baseline_only": False}},
+                    "baseline_disagreement": True, "baseline_only": False, "manual_review_required": True}},
                 {"field": "horse_no"},
             ]}
         ])
@@ -54,6 +77,7 @@ class LapFieldDiagnosticsTests(unittest.TestCase):
         self.assertEqual(result["totals"]["unambiguous"], 1)
         self.assertEqual(result["totals"]["ambiguous"], 1)
         self.assertEqual(result["totals"]["baseline_disagreement"], 1)
+        self.assertEqual(result["totals"]["manual_review_required"], 1)
         self.assertFalse(result["verified"])
         self.assertFalse(result["production_eligible"])
 
