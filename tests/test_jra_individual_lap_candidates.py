@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from jra_individual_lap_candidates import (evaluate_horse_number_benchmark, summarize_lap_candidates,
                                           summarize_lap_field_diagnostics, build_lap_manual_review_queue,
-                                          build_manual_review_records)
+                                          build_manual_review_records, build_external_source_evidence_records)
 
 
 class HorseNumberBenchmarkTests(unittest.TestCase):
@@ -90,6 +90,46 @@ class ManualReviewRecordTests(unittest.TestCase):
             "lap_cell_attempts": [],
         }]}]
         self.assertEqual(build_manual_review_records(rows, "url", "sha"), [])
+
+
+class ExternalSourceEvidenceTests(unittest.TestCase):
+    def test_official_source_evidence_is_separate_from_pending_human_review(self):
+        records = build_external_source_evidence_records(
+            "https://jra.example/laps.pdf", "sha256", [{
+                "row_index": 13, "field": "horse_no", "horse_name": "エシカルダイヤモンド",
+                "external_source_check": "confirmed", "external_source_value": 18,
+                "external_source_url": "https://jra.example/results.html",
+                "external_source_label": "JRA official result",
+            }])
+        self.assertEqual(len(records), 1)
+        record = records[0]
+        self.assertEqual(record["external_source_value"], "18")
+        self.assertEqual(record["external_source_check"], "confirmed")
+        self.assertEqual(record["human_review_status"], "pending")
+        self.assertFalse(record["production_eligible"])
+        self.assertEqual(record["evidence_scope"], "single_reference_sample_only")
+
+    def test_completed_check_requires_source_url(self):
+        with self.assertRaisesRegex(ValueError, "source URL"):
+            build_external_source_evidence_records("pdf", "sha", [{
+                "row_index": 1, "field": "horse_no", "external_source_check": "confirmed",
+                "external_source_value": "8",
+            }])
+
+    def test_external_evidence_does_not_resolve_ocr_benchmark_ambiguity(self):
+        benchmark = evaluate_horse_number_benchmark([18], [{
+            "row_index": 13,
+            "candidates": [{"value": "13", "confidence": 95}, {"value": "18", "confidence": 89}],
+            "family_summary": {"top_candidate": None, "ambiguous": True},
+        }])
+        evidence = build_external_source_evidence_records("pdf", "sha", [{
+            "row_index": 13, "field": "horse_no", "external_source_check": "confirmed",
+            "external_source_value": "18", "external_source_url": "https://jra.example/result",
+        }])
+        self.assertTrue(benchmark["rows"][0]["family_ambiguous"])
+        self.assertFalse(benchmark["rows"][0]["family_consensus_exact"])
+        self.assertEqual(evidence[0]["external_source_value"], "18")
+        self.assertFalse(evidence[0]["production_eligible"])
 
 
 class LapFieldDiagnosticsTests(unittest.TestCase):
