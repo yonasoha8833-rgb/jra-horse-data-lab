@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from jra_individual_lap_candidates import evaluate_horse_number_benchmark
+from jra_individual_lap_candidates import evaluate_horse_number_benchmark, summarize_lap_field_diagnostics
 
 
 class HorseNumberBenchmarkTests(unittest.TestCase):
@@ -34,6 +34,33 @@ class HorseNumberBenchmarkTests(unittest.TestCase):
     def test_rejects_benchmark_row_count_mismatch(self):
         with self.assertRaisesRegex(ValueError, "row count"):
             evaluate_horse_number_benchmark([8, 9], [])
+
+
+class LapFieldDiagnosticsTests(unittest.TestCase):
+    def test_counts_candidate_coverage_and_conflicts_without_verifying_values(self):
+        result = summarize_lap_field_diagnostics([
+            {"cells": [
+                {"field": "lap_01", "lap_cell_candidate_summary": {
+                    "candidate_counts": [{"value": "12.3"}], "ambiguous": False,
+                    "baseline_disagreement": False, "baseline_only": False}},
+                {"field": "lap_02", "lap_cell_candidate_summary": {
+                    "candidate_counts": [{"value": "11.8"}, {"value": "12.8"}], "ambiguous": True,
+                    "baseline_disagreement": True, "baseline_only": False}},
+                {"field": "horse_no"},
+            ]}
+        ])
+        self.assertEqual(result["totals"]["cells"], 2)
+        self.assertEqual(result["totals"]["with_candidates"], 2)
+        self.assertEqual(result["totals"]["unambiguous"], 1)
+        self.assertEqual(result["totals"]["ambiguous"], 1)
+        self.assertEqual(result["totals"]["baseline_disagreement"], 1)
+        self.assertFalse(result["verified"])
+        self.assertFalse(result["production_eligible"])
+
+    def test_empty_rows_return_zero_totals(self):
+        result = summarize_lap_field_diagnostics([])
+        self.assertEqual(result["totals"]["cells"], 0)
+        self.assertEqual(result["fields"], {})
 
 
 if __name__ == "__main__":
