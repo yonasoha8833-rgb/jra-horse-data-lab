@@ -431,6 +431,14 @@ def main() -> None:
             row_result["cells"].append(cell_result)
         report["rows"].append(row_result)
     report["lap_field_diagnostics"] = summarize_lap_field_diagnostics(report["rows"])
+    # Keep every unresolved lap cell in a compact, auditable review queue.
+    report["lap_manual_review_queue"] = [
+        {"row_index": row["row_index"], "field": cell["field"], "crop": cell["crop"],
+         "candidate_summary": cell["lap_cell_candidate_summary"]}
+        for row in report["rows"] for cell in row["cells"]
+        if cell["field"].startswith("lap_")
+        and cell["lap_cell_candidate_summary"].get("manual_review_required", False)
+    ]
     horse_cells_for_benchmark = [cell for row in report["rows"] for cell in row["cells"] if cell["field"] == "horse_no"]
     benchmark_attempts = lambda cell: cell.get("attempts", []) + cell.get("color_aware_attempts", []) + cell.get("segmented_digit_attempts", []) + cell.get("interior_segmented_digit_attempts", []) + cell.get("interior_tile_ocr_attempts", []) + cell.get("shape_preserving_attempts", [])
     if len(horse_cells_for_benchmark) == len(BENCHMARK_HORSE_NUMBERS):
@@ -461,6 +469,10 @@ def main() -> None:
     print(f"LAP_CELLS_UNAMBIGUOUS={lap_totals['unambiguous']}/{lap_totals['cells']}")
     print(f"LAP_CELLS_AMBIGUOUS={lap_totals['ambiguous']}")
     print(f"LAP_BASELINE_DISAGREEMENTS={lap_totals['baseline_disagreement']}")
+    print(f"LAP_MANUAL_REVIEW_REQUIRED={lap_totals['manual_review_required']}")
+    review_output = OUT / "lap_manual_review_queue.json"
+    review_output.write_text(json.dumps(report["lap_manual_review_queue"], ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"LAP_MANUAL_REVIEW_QUEUE={review_output}")
     horse_cells = [cell for row in report["rows"] for cell in row["cells"] if cell["field"] == "horse_no"]
     all_attempts = lambda cell: cell.get("attempts", []) + cell.get("color_aware_attempts", []) + cell.get("segmented_digit_attempts", []) + cell.get("interior_segmented_digit_attempts", []) + cell.get("interior_tile_ocr_attempts", []) + cell.get("shape_preserving_attempts", [])
     detected = sum(any(attempt["ocr_words"] for attempt in all_attempts(cell)) for cell in horse_cells)
