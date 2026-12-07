@@ -1,0 +1,51 @@
+name: Diagnose Tokyo and Chukyo lap cells
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PDF and OCR tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-jpn
+          python -m pip install --disable-pip-version-check Pillow
+      - name: Download and render both official JRA PDFs
+        run: |
+          set -euo pipefail
+          mkdir -p sources rendered
+          curl --fail --location --silent --show-error --max-filesize 20000000 \
+            "https://www.jra.go.jp/datafile/seiseki/laptime/2026/lap_2026-05tokyo08_12.pdf" \
+            --output sources/tokyo.pdf
+          curl --fail --location --silent --show-error --max-filesize 20000000 \
+            "https://www.jra.go.jp/datafile/seiseki/laptime/2026/lap_2026-04chukyo02_11.pdf" \
+            --output sources/chukyo.pdf
+          for file in sources/*.pdf; do
+            head -c 5 "$file" | grep -q '%PDF-' || { echo "Invalid PDF: $file"; exit 1; }
+            test "$(stat -c%s "$file")" -le 20000000
+          done
+          sha256sum sources/*.pdf | tee source-hashes.txt
+          pdftoppm -f 1 -l 1 -r 600 -png sources/tokyo.pdf rendered/tokyo
+          pdftoppm -f 1 -l 1 -r 600 -png sources/chukyo.pdf rendered/chukyo
+      - name: Run shared cell crop and OCR diagnostics
+        run: |
+          set -euo pipefail
+          python scripts/diagnose_jra_lap_profile_ocr.py \
+            --image rendered/tokyo-1.png --profile tokyo_japan_cup_2026 \
+            --output-dir diagnostics/tokyo/crops --report diagnostics/tokyo/report.json
+          python scripts/diagnose_jra_lap_profile_ocr.py \
+            --image rendered/chukyo-1.png --profile chukyo_champions_cup_2026 \
+            --output-dir diagnostics/chukyo/crops --report diagnostics/chukyo/report.json
+      - name: Upload diagnostic artifacts only
+        uses: actions/upload-artifact@v4
+        with:
+          name: jra-tokyo-chukyo-cell-ocr-diagnostics
+          path: |
+            sources/
+            rendered/
+            source-hashes.txt
+            diagnostics/
+          retention-days: 5
