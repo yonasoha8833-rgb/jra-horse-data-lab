@@ -1,0 +1,58 @@
+name: Probe second official JRA individual-lap PDF
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PDF inspection tools
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-jpn
+      - name: Download and inspect second official JRA PDF
+        run: |
+          set -euo pipefail
+          url="https://www.jra.go.jp/datafile/seiseki/laptime/2026/lap_2026-04chukyo02_11.pdf"
+          curl --fail --location --silent --show-error --max-filesize 20000000 "$url" --output jra-second-source.pdf
+          python - <<'PY'
+          from pathlib import Path
+          data = Path("jra-second-source.pdf").read_bytes()
+          if not data.startswith(b"%PDF-"):
+              raise SystemExit("Downloaded source is not a PDF")
+          if len(data) > 20_000_000:
+              raise SystemExit("PDF exceeds 20 MB safety limit")
+          print(f"PDF_BYTES={len(data)}")
+          PY
+          pdfinfo jra-second-source.pdf | tee pdfinfo.txt
+          pdftotext -layout jra-second-source.pdf second-source-layout.txt
+          pdftotext -bbox-layout jra-second-source.pdf second-source-bbox.xhtml
+          sha256sum jra-second-source.pdf > source-sha256.txt
+          echo "LAYOUT_TEXT_BYTES=$(wc -c < second-source-layout.txt)"
+          echo "BBOX_TEXT_BYTES=$(wc -c < second-source-bbox.xhtml)"
+          sed -n '1,180p' second-source-layout.txt
+          pdftoppm -f 1 -l 1 -r 600 -png jra-second-source.pdf second-source-page
+          tesseract second-source-page-1.png stdout -l jpn+eng --psm 6 > second-source-ocr-psm6.txt
+          tesseract second-source-page-1.png stdout -l jpn+eng --psm 4 > second-source-ocr-psm4.txt
+          tesseract second-source-page-1.png stdout -l jpn+eng --psm 11 > second-source-ocr-psm11.txt
+          echo "OCR_PSM6_PREVIEW"
+          sed -n '1,120p' second-source-ocr-psm6.txt
+          echo "OCR_PSM4_PREVIEW"
+          sed -n '1,120p' second-source-ocr-psm4.txt
+          echo "OCR_PSM11_PREVIEW"
+          sed -n '1,120p' second-source-ocr-psm11.txt
+      - name: Upload second-source diagnostic only
+        uses: actions/upload-artifact@v4
+        with:
+          name: jra-second-official-laptime-pdf-probe
+          path: |
+            jra-second-source.pdf
+            pdfinfo.txt
+            second-source-layout.txt
+            second-source-bbox.xhtml
+            source-sha256.txt
+            second-source-page-1.png
+            second-source-ocr-psm6.txt
+            second-source-ocr-psm4.txt
+            second-source-ocr-psm11.txt
+          retention-days: 5
