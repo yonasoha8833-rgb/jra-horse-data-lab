@@ -36,7 +36,7 @@ class ChukyoProfileTests(unittest.TestCase):
 
     def test_rejects_aspect_ratio_mismatch(self):
         with self.assertRaisesRegex(ValueError, "aspect ratio"):
-            validate_chukyo_profile(image_width=7016, image_height=5000)
+            validate_chukyo_profile(image_width=7016, image_height=5100)
 
     def test_profile_has_sixteen_rows(self):
         self.assertEqual(ROW_COUNT, 16)
