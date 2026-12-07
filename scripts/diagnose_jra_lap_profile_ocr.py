@@ -10,13 +10,17 @@ from pathlib import Path
 from jra_lap_profile_crops import crop_jra_lap_page
 
 
-def ocr_cell(path: Path, source_class: str) -> dict:
-    numeric = source_class in {"official", "tracking_reference"}
-    lang = "eng" if path.stem.endswith(("horse_no",)) or "_lap_" in path.stem else "jpn+eng"
+def ocr_cell(path: Path, field: str) -> dict:
+    """Choose OCR language from the field meaning, not its source provenance.
+
+    Both official and tracking-reference columns contain numeric values; the
+    horse-name column is Japanese text even though its source is official.
+    """
+    numeric = field != "horse_name"
+    lang = "eng" if numeric else "jpn+eng"
     config = ["--psm", "7"]
     if numeric:
         config += ["-c", "tessedit_char_whitelist=0123456789."]
-        lang = "eng"
     result = subprocess.run(
         ["tesseract", str(path), "stdout", "-l", lang, *config, "tsv"],
         check=True, capture_output=True, text=True,
@@ -46,7 +50,7 @@ def main() -> None:
     cells = []
     for item in crops:
         crop_path = Path(item["crop"])
-        recognized = ocr_cell(crop_path, item["source_class"])
+        recognized = ocr_cell(crop_path, item["field"])
         cells.append({**item, "ocr_words": recognized["words"],
                       "raw_tsv": recognized["raw_tsv"], "human_review_status": "pending",
                       "production_eligible": False})
