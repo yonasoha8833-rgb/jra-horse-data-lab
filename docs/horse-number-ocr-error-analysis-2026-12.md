@@ -105,3 +105,20 @@ The adaptive background-distance approach was then tested across all 34 saved cr
 A small threshold check did not improve the result: with border sampling, threshold 40 produced 20/34 exact matches, and threshold 100 produced 21/34. The best result in this connected-component full-sample check (22/34) is below the existing benchmark's best combined result (26/34 exact: Tokyo inner grayscale Otsu 4x PSM 10 at 14/18, plus Chukyo Otsu/autocontrast at 14/16).
 
 **Conclusion:** the method's success on Tokyo rows 10, 14, and 17 does not generalize across the full sample. Do not adopt this configuration, do not add it to the production importer, and do not use it to select or correct horse numbers. Keep the existing strict unresolved-row policy. Further work should focus on per-crop diagnostics and robust segmentation rather than promoting this global threshold/component configuration.
+
+
+## Per-crop margin and segmentation follow-up
+
+A follow-up diagnostic was run against all 34 archived horse-number crops from the same workflow artifact. It compared the original crop with a fixed 5% left/right and 8% top/bottom inset, grayscale autocontrast or Otsu thresholding, 4x enlargement, and Tesseract PSM 8/10. The crop inset was applied uniformly; no per-row expected number or neighboring-row information was used to tune an individual result.
+
+| Method | Tokyo exact | Chukyo exact | Total exact |
+|---|---:|---:|---:|
+| Original crop, grayscale 4x, PSM 8 | 9/18 | 13/16 | 22/34 |
+| Original crop, grayscale 4x, PSM 10 | 10/18 | 14/16 | 24/34 |
+| 5%/8% inset, grayscale 4x, PSM 8 | 7/18 | 12/16 | 19/34 |
+| 5%/8% inset, grayscale 4x, PSM 10 | 10/18 | 11/16 | 21/34 |
+| 5%/8% inset, Otsu 4x, PSM 10 | 10/18 | 12/16 | 22/34 |
+
+The inset rescued selected cases: Tokyo row 6 changed from 7 to 17, Tokyo row 10 from 2 to 12, and Chukyo row 1 from 1 to 11 under the grayscale PSM 10 test. However, it also caused multiple previously readable crops to become blank or incorrect. Its best combined score (21/34) remained below the established 26/34 benchmark. The original-crop grayscale PSM 10 spot benchmark reached 24/34, also below 26/34.
+
+**Conclusion:** a fixed inset is not a safe general crop rule. It can recover leading digits where the glyph is close to the crop boundary, but it clips useful glyph pixels in other rows. Do not adopt it. The next investigation should use the already available source PDF render to measure the colored tile boundary and glyph bounding box separately, then test only geometry derived from visible pixel boundaries; any candidate still remains diagnostic-only until a held-out PDF sample validates it.
