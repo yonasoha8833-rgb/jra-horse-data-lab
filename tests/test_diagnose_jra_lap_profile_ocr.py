@@ -51,21 +51,26 @@ class JraLapOcrFieldLanguageTests(unittest.TestCase):
             Image.new("RGB", (60, 40), "white").save(crop)
             result = ocr_cell(crop, "horse_no")
 
-        self.assertEqual(run.call_count, 2)
+        self.assertEqual(run.call_count, 4)
         primary_args = run.call_args_list[0].args[0]
-        alternate_args = run.call_args_list[1].args[0]
+        alternate_args = [call.args[0] for call in run.call_args_list[1:]]
         self.assertEqual(primary_args[1], str(crop))
-        self.assertNotEqual(alternate_args[1], str(crop))
-        self.assertIn("tessedit_char_whitelist=0123456789.", alternate_args)
+        self.assertTrue(all(args[1] != str(crop) for args in alternate_args))
+        self.assertTrue(all(
+            "tessedit_char_whitelist=0123456789." in args
+            for args in alternate_args
+        ))
         self.assertEqual(result["words"], [{"text": "8", "confidence": 92.0}])
-        self.assertEqual(len(result["alternates"]), 1)
+        self.assertEqual(len(result["alternates"]), 3)
         self.assertEqual(
-            result["alternates"][0]["method"], "grayscale_2x_psm7"
+            [candidate["method"] for candidate in result["alternates"]],
+            ["grayscale_autocontrast_2x", "otsu_black_on_white_2x",
+             "otsu_white_on_black_2x"],
         )
-        self.assertEqual(
-            result["alternates"][0]["words"],
-            [{"text": "8", "confidence": 92.0}],
-        )
+        self.assertTrue(all(
+            candidate["words"] == [{"text": "8", "confidence": 92.0}]
+            for candidate in result["alternates"]
+        ))
 
 
 if __name__ == "__main__":
