@@ -69,3 +69,9 @@ PSM 8 and 13 returned identical text for every row in this experiment. The crop 
 Remaining Tokyo errors under PSM 8/13 included row 1 (38 instead of 8), row 5 (7 instead of 4), row 14 (1 instead of 11), row 16 (no output instead of 5), row 17 (2 instead of 15), and row 18 (7 instead of 13). Chukyo rows 8, 13, and 15 remained unread.
 
 **Conclusion:** removing the frame and color bands helps particular crops but is not a reliable venue-wide improvement. Do not adopt this crop profile. Next, inspect connected components and foreground polarity per tile, especially the Tokyo row 14 double-stroke 11 and row 17 15; keep all outputs unresolved until visually verified.
+
+## Per-channel threshold spot check
+
+A further local diagnostic-only spot check tested the red, green, and blue channels separately on the interior crops for Tokyo rows 10, 13, 14, 17, and 18. Each channel was enlarged 8x, thresholded at 100/140/180/220, and read with PSM 8. It recovered row 10 as 12 and row 13 as 18 across multiple settings. For row 14, only the blue channel at threshold 220 returned 11. Row 17 remained malformed (45/46) or unread, and row 18 remained incorrect (7/42/49) or unread. This is not a validated general method and was not applied to the full sample.
+
+**Conclusion:** channel selection can rescue an individual crop, but the useful channel/threshold differs by row. A fixed channel or threshold is not justified. The next diagnostic should record connected-component bounding boxes and compare bright-ink versus dark-ink masks per crop, without choosing a horse number automatically.
