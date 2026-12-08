@@ -51,6 +51,12 @@ jobs:
           python scripts/benchmark_jra_problem_row_glyphs.py \
             --input-root diagnostics \
             --output diagnostics/problem-row-glyph-probe.json
+      - name: Compare fixed geometry trim across all 34 horse-number tiles
+        run: |
+          set -euo pipefail
+          python scripts/benchmark_horse_number_geometry_trim.py \
+            --input-root diagnostics \
+            --output diagnostics/geometry-trim-full-sample-comparison.json
       - name: Upload diagnostic artifacts only
         uses: actions/upload-artifact@v4
         with:
