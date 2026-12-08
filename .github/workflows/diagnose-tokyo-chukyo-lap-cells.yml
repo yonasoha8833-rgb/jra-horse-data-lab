@@ -39,6 +39,12 @@ jobs:
           python scripts/diagnose_jra_lap_profile_ocr.py \
             --image rendered/chukyo-1.png --profile chukyo_champions_cup_2026 \
             --output-dir diagnostics/chukyo/crops --report diagnostics/chukyo/report.json
+      - name: Run adaptive tile-boundary horse-number benchmark
+        run: |
+          set -euo pipefail
+          python scripts/benchmark_horse_number_tile_boundary.py \
+            --input-root diagnostics \
+            --output diagnostics/horse-number-tile-boundary-benchmark.json
       - name: Upload diagnostic artifacts only
         uses: actions/upload-artifact@v4
         with:
