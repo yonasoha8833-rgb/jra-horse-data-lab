@@ -184,8 +184,18 @@ Both methods are scored against the same visually checked labels after OCR. The 
 **Next diagnostic:** a 27-profile geometry sweep has been added for only those four unresolved rows. It varies top, bottom, and left/right crop fractions and reports every raw candidate plus candidate frequencies; expected labels are used only after OCR for scoring. The sweep does not select or combine candidates. Its workflow result is pending. The experiment remains diagnostic-only; production OCR, race-data import, horse-number auto-fill, automatic candidate selection, and validation rules remain unchanged.
 
 
-## Contour connectivity and foreground-polarity sweep (pending execution)
+## Contour connectivity and foreground-polarity sweep
 
-A diagnostic-only script, `scripts/benchmark_jra_contour_polarity_sweep.py`, now examines the four remaining difficult horse-number crops (Tokyo rows 6 and 7; Chukyo rows 1 and 12). It compares 12 masks per row: four RGB-distance thresholds, four dark-ink thresholds relative to the estimated tile background luminance, and four bright-ink thresholds. For each mask it records connected-component bounding boxes and areas, a whole-mask OCR candidate, and separate left-to-right component OCR candidates. A joined candidate is reported only when exactly two components independently produce single digits; no digit is repaired or inferred.
+Workflow run [48097530375](https://github.com/yonasoha8833-rgb/jra-horse-data-lab/actions/runs/48097530375) completed successfully and uploaded \`diagnostics/contour-polarity-sweep.json\`. It tested 12 masks on each of the four remaining crops (48 masks total). Whole-mask exact matches were Tokyo row 6: 1/12, Tokyo row 7: 2/12, Chukyo row 1: 0/12, and Chukyo row 12: 4/12.
 
-The workflow writes `diagnostics/contour-polarity-sweep.json`. Expected labels are used only for post-OCR scoring. The diagnostic does not select a candidate, import race data, alter production OCR, auto-fill horse numbers, or relax validation. Results remain pending until the workflow artifact is inspected.
+**Diagnostic implementation issue found during artifact review:** the first version included connected components touching the crop boundary. Those components represented tile-edge/background artifacts and prevented useful digit-level scoring. It also allowed a joined candidate only when exactly two components were present, making the one-digit Chukyo row 12 ineligible by construction. Therefore, the initial joined-component score of 0/12 per row is not a valid assessment of glyph OCR performance.
+
+The script has now been corrected on this PR branch:
+- Components touching any crop edge are excluded.
+- Components must have a minimum height of 10 pixels.
+- A diagnostic component string may contain one or two independently OCRed single digits, supporting both one- and two-digit horse numbers.
+- Component order remains left-to-right; no missing digit is inferred, and expected labels are used only after OCR for scoring.
+
+A local reproduction against the four archived crops confirmed that the corrected component filtering can isolate the visible digits in several threshold conditions, including \`11\` for Chukyo row 1 and \`1\` for Chukyo row 12. Tokyo row 6's leading \`1\` remains difficult to OCR in isolation. These local probes are exploratory only; the corrected workflow result is still pending.
+
+The next workflow run must verify the corrected script across all 48 masks. The diagnostic remains separate from production: no OCR production change, race-data import, horse-number auto-fill, automatic candidate selection, or validation relaxation.
