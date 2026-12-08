@@ -83,15 +83,67 @@ def ocr_cell(path: Path, field: str) -> dict:
                 binary = enhanced.point(
                     lambda value: 255 if value > threshold else 0, mode="1"
                 ).convert("L")
+                # A second threshold candidate removes the colored saddlecloth
+                # background by working on the inner number area, not the full crop.
+                # This is retained as a separate diagnostic candidate only.
+                width, height = image.size
+                inner = ImageOps.grayscale(image.convert("RGB")).crop((
+                    int(width * 0.08), int(height * 0.08),
+                    int(width * 0.94), int(height * 0.92),
+                ))
+                inner = inner.resize((
+                    max(1, int(inner.width * 4)),
+                    max(1, int(inner.height * 4)),
+                ), Image.Resampling.LANCZOS)
+                inner_histogram = inner.histogram()
+                inner_total = sum(inner_histogram)
+                inner_weighted_total = sum(
+                    index * count for index, count in enumerate(inner_histogram)
+                )
+                inner_background_weight = 0
+                inner_background_sum = 0
+                inner_best_variance = -1.0
+                inner_threshold = 127
+                for level, count in enumerate(inner_histogram):
+                    inner_background_weight += count
+                    if inner_background_weight == 0:
+                        continue
+                    inner_foreground_weight = inner_total - inner_background_weight
+                    if inner_foreground_weight == 0:
+                        break
+                    inner_background_sum += level * count
+                    inner_background_mean = (
+                        inner_background_sum / inner_background_weight
+                    )
+                    inner_foreground_mean = (
+                        inner_weighted_total - inner_background_sum
+                    ) / inner_foreground_weight
+                    inner_variance = (
+                        inner_background_weight * inner_foreground_weight
+                        * (inner_background_mean - inner_foreground_mean) ** 2
+                    )
+                    if inner_variance > inner_best_variance:
+                        inner_best_variance = inner_variance
+                        inner_threshold = level
+                inner_otsu = inner.point(
+                    lambda value: 0 if value < inner_threshold else 255,
+                    mode="1",
+                ).convert("L")
+
                 variants = [
                     ("grayscale_autocontrast_2x", enhanced),
                     ("otsu_black_on_white_2x", binary),
                     ("otsu_white_on_black_2x", ImageOps.invert(binary)),
+                    ("inner_gray_otsu_4x_psm10", inner_otsu),
                 ]
                 for method, variant in variants:
                     alternate_path = Path(temp_dir) / f"{method}.png"
                     variant.save(alternate_path)
-                    alternate = _run_tesseract(alternate_path, lang, config)
+                    alternate_config = (
+                        ["--psm", "10", "-c", "tessedit_char_whitelist=0123456789"]
+                        if method == "inner_gray_otsu_4x_psm10" else config
+                    )
+                    alternate = _run_tesseract(alternate_path, lang, alternate_config)
                     alternates.append({
                         "method": method,
                         "words": alternate["words"],
