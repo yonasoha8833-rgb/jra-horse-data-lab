@@ -51,8 +51,12 @@ def connected_components(mask):
                         if mask[ny][nx] and not seen[ny][nx]:
                             seen[ny][nx] = 1
                             queue.append((nx, ny))
-            if area >= 2:
-                found.append({"bbox": [x0, y0, x1 + 1, y1 + 1], "area": area})
+            # Ignore components touching the crop edge: these are tile borders
+            # or crop-boundary artifacts, not isolated digit glyphs.
+            x1_exclusive, y1_exclusive = x1 + 1, y1 + 1
+            touches_edge = x0 == 0 or y0 == 0 or x1_exclusive == width or y1_exclusive == height
+            if area >= 2 and not touches_edge and (y1_exclusive - y0) >= 10:
+                found.append({"bbox": [x0, y0, x1_exclusive, y1_exclusive], "area": area})
     return sorted(found, key=lambda item: item["bbox"][0])
 
 
@@ -127,6 +131,10 @@ def main():
             "whole_mask_psm": 8,
             "component_psm": 10,
             "component_min_area": 2,
+            "component_min_height_px": 10,
+            "exclude_components_touching_crop_edge": True,
+            "joined_component_count": [1, 2],
+            "single_digit_crop_supported": True,
         },
         "rows": [],
     }
@@ -147,7 +155,10 @@ def main():
                 crop = mask_image.crop((max(0, x0-pad), max(0, y0-pad),
                                         min(image.width, x1+pad), min(image.height, y1+pad)))
                 glyphs.append(ocr(crop, args.tesseract, 10))
-            joined = "".join(glyphs) if len(glyphs) == 2 and all(
+            # A single component is valid for a one-digit crop; two components
+            # may be concatenated left-to-right for a two-digit crop. This is
+            # a diagnostic candidate only, never an automatic correction.
+            joined = "".join(glyphs) if len(glyphs) in (1, 2) and all(
                 re.fullmatch(r"[0-9]", value) for value in glyphs
             ) else ""
             trials.append({
@@ -156,9 +167,11 @@ def main():
                 "whole_mask_exact_for_evaluation_only": whole == str(expected),
                 "components_left_to_right": components,
                 "component_candidates": glyphs,
-                "joined_two_glyph_candidate": joined,
+                "joined_component_candidate": joined,
+                "joined_component_count": len(glyphs),
                 "joined_exact_for_evaluation_only": joined == str(expected),
-                "joined_valid": bool(joined and 1 <= int(joined) <= RANGE_MAX[venue]),
+                "joined_valid": bool(joined and re.fullmatch(r"[0-9]+", joined)
+                                     and 1 <= int(joined) <= RANGE_MAX[venue]),
             })
         report["rows"].append({
             "venue": venue,
@@ -181,7 +194,7 @@ def main():
     print(f"MASKS_PER_ROW={report['summary']['masks_per_row']}")
     print(f"TOTAL_MASKS={report['summary']['total_masks']}")
     for row in report["rows"]:
-        print(f"{row['venue'].upper()}_ROW_{row['row']:02d}: whole_exact={row['whole_mask_exact_trials']}/12 joined_exact={row['joined_exact_trials']}/12")
+        print(f"{row['venue'].upper()}_ROW_{row['row']:02d}: whole_exact={row['whole_mask_exact_trials']}/12 component_join_exact={row['joined_exact_trials']}/12")
     print("PRODUCTION_ELIGIBLE=false")
     print("IMPORT_PERFORMED=false")
     print("CANDIDATE_SELECTION_PERFORMED=false")
