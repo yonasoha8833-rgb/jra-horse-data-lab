@@ -88,6 +88,17 @@ def main() -> int:
             path = args.input_root / venue / "crops" / f"row_{row_number:02d}_horse_no.png"
             image = Image.open(path).convert("RGB")
             whole_psm10 = recognize(image)
+
+            # A second diagnostic crop removes only the outer tile margins.
+            # This is deliberately evaluated on all four target rows and is
+            # never used to select, correct, or import a horse number.
+            left, top, right, bottom = 0.065, 0.176, 0.065, 0.12
+            x0, y0 = round(image.width * left), round(image.height * top)
+            x1 = round(image.width * (1 - right))
+            y1 = round(image.height * (1 - bottom))
+            geometry_crop = image.crop((x0, y0, x1, y1))
+            geometry_psm8 = recognize(geometry_crop, psm=8)
+
             glyphs = []
             boxes = []
             for (x0, y0, x1, y1), area in foreground_components(image):
@@ -108,6 +119,13 @@ def main() -> int:
                 "whole_tile_psm10_candidate": whole_psm10,
                 "whole_tile_valid": whole_valid,
                 "whole_tile_exact": whole_psm10 == str(expected),
+                "geometry_trim_candidate": geometry_psm8,
+                "geometry_trim_parameters": {
+                    "left_fraction": left, "top_fraction": top,
+                    "right_fraction": right, "bottom_fraction": bottom,
+                    "scale": 8, "tesseract_psm": 8,
+                },
+                "geometry_trim_exact": geometry_psm8 == str(expected),
                 "component_boxes_xyxy": boxes,
                 "component_candidates_left_to_right": glyphs,
                 "component_join_candidate": joined,
@@ -119,9 +137,12 @@ def main() -> int:
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     for row in report["rows"]:
         print(f"{row['venue']} row {row['row']}: whole={row['whole_tile_psm10_candidate']!r} "
+              f"trim={row['geometry_trim_candidate']!r} "
               f"glyphs={row['component_candidates_left_to_right']} "
               f"joined={row['component_join_candidate']!r} "
-              f"whole_exact={row['whole_tile_exact']} glyph_exact={row['component_join_exact']}")
+              f"whole_exact={row['whole_tile_exact']} "
+              f"trim_exact={row['geometry_trim_exact']} "
+              f"glyph_exact={row['component_join_exact']}")
     print("PRODUCTION_ELIGIBLE=false")
     print("IMPORT_PERFORMED=false")
     print(f"OUTPUT={args.output}")
