@@ -90,3 +90,18 @@ A targeted diagnostic was run on the saved Tokyo crops for rows 10, 13, 14, and 
 For rows 10, 14, and 17, the two digit components were separated into individual glyphs and PSM 10 returned the visually checked digits at the stated stable thresholds. This directly addresses the earlier failure where the whole-tile OCR lost the leading digit (row 10), collapsed the double `11` (row 14), or misread the `5` in `15` (row 17). Row 13 remains unstable and must not be accepted.
 
 **Interpretation:** adaptive background-color distance plus per-component OCR is a promising targeted diagnostic for these three Tokyo crops. It is not yet a production candidate: it has not been validated across the remaining Tokyo rows, Chukyo, other meetings, or different PDF render conditions. No horse number is inferred from the race field or neighboring rows; only the visible crop is used. The next step is a full 34-crop benchmark using this exact method and strict digit-only/range validation, before considering any code integration.
+
+
+## Full-sample connected-component benchmark
+
+The adaptive background-distance approach was then tested across all 34 saved crops, not just the four Tokyo problem rows. For each crop, the dominant quantized RGB color was estimated from a tile sample, pixels were segmented by Euclidean RGB distance (threshold 70), edge bands were excluded, and connected foreground components were combined into a glyph region for one Tesseract PSM 8 read. The comparison used quantization step 16. The background sampling variants (border, center, and whole tile) produced the same aggregate score in this setup. All candidates were judged strictly: digits only and within the venue's horse-number range; no punctuation stripping or number correction.
+
+| Venue | Valid candidates | Exact matches | Out-of-range candidates |
+|---|---:|---:|---:|
+| Tokyo | 16/18 | 11/18 | 2 |
+| Chukyo | 13/16 | 11/16 | 0 |
+| Total | 29/34 | 22/34 | 2 |
+
+A small threshold check did not improve the result: with border sampling, threshold 40 produced 20/34 exact matches, and threshold 100 produced 21/34. The best result in this connected-component full-sample check (22/34) is below the existing benchmark's best combined result (26/34 exact: Tokyo inner grayscale Otsu 4x PSM 10 at 14/18, plus Chukyo Otsu/autocontrast at 14/16).
+
+**Conclusion:** the method's success on Tokyo rows 10, 14, and 17 does not generalize across the full sample. Do not adopt this configuration, do not add it to the production importer, and do not use it to select or correct horse numbers. Keep the existing strict unresolved-row policy. Further work should focus on per-crop diagnostics and robust segmentation rather than promoting this global threshold/component configuration.
