@@ -105,7 +105,7 @@ def recognize(image: Image.Image, scale: int, psm: int, executable: str) -> str:
              "-c", "tessedit_char_whitelist=0123456789"],
             check=True, capture_output=True, text=True,
         )
-    return "".join(result.stdout.split())
+    return result.stdout.strip().replace("\n", " ")
 
 
 def score(candidate: str, expected: int, maximum: int) -> dict:
