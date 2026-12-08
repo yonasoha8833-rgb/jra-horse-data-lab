@@ -48,3 +48,24 @@ This is a row-level review of the horse-number crops from workflow run [48059728
 ## Safety policy
 
 This analysis is diagnostic-only. It does not change OCR production behavior, does not import race data, does not auto-fill horse numbers, does not auto-select OCR alternatives, and does not relax validation.
+
+## Additional crop-geometry experiment
+
+A local diagnostic-only experiment was run against the same 34 saved horse-number crops from the workflow artifact. It removed the outer frame and top/bottom color bands using a fixed interior crop (15%–96% of width, 20%–90% of height), converted to grayscale, enlarged 8x, and tested Tesseract PSM 7, 8, 10, and 13. No production code was changed.
+
+| Venue | PSM | Valid | Exact |
+|---|---:|---:|---:|
+| Tokyo | 7 | 13/18 | 12/18 |
+| Tokyo | 8 | 16/18 | 12/18 |
+| Tokyo | 10 | 13/18 | 12/18 |
+| Tokyo | 13 | 16/18 | 12/18 |
+| Chukyo | 7 | 11/16 | 11/16 |
+| Chukyo | 8 | 13/16 | 13/16 |
+| Chukyo | 10 | 11/16 | 11/16 |
+| Chukyo | 13 | 13/16 | 13/16 |
+
+PSM 8 and 13 returned identical text for every row in this experiment. The crop geometry recovered several previously missed Tokyo values, including rows 10 and 13, but it did not improve overall exact matches: Tokyo reached 12/18, below the 14/18 best method in the existing benchmark. Chukyo reached 13/16, below the existing 14/16 alternatives.
+
+Remaining Tokyo errors under PSM 8/13 included row 1 (38 instead of 8), row 5 (7 instead of 4), row 14 (1 instead of 11), row 16 (no output instead of 5), row 17 (2 instead of 15), and row 18 (7 instead of 13). Chukyo rows 8, 13, and 15 remained unread.
+
+**Conclusion:** removing the frame and color bands helps particular crops but is not a reliable venue-wide improvement. Do not adopt this crop profile. Next, inspect connected components and foreground polarity per tile, especially the Tokyo row 14 double-stroke 11 and row 17 15; keep all outputs unresolved until visually verified.
