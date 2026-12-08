@@ -168,3 +168,15 @@ A local reproduction on the archived crops found:
 - Tokyo row 6: remains unresolved. Whole-tile PSM 10 returned no candidate; the isolated right glyph returned `7`, but the isolated left glyph was not stable at the fixed 8-pixel padding, so no joined candidate is emitted.
 
 Thus, three of the four problem rows have a successful alternative diagnostic candidate, while Tokyo row 6 remains unresolved. These results are not yet independently validated on another PDF and must not be treated as production OCR accuracy. The workflow now runs this targeted probe and stores `diagnostics/problem-row-glyph-probe.json` in the diagnostic artifact. Production OCR, race-data import, horse-number auto-fill, automatic candidate selection, and validation rules remain unchanged.
+
+
+## Full 34-row fixed-geometry comparison (pending workflow execution)
+
+A diagnostic benchmark has been added in `scripts/benchmark_horse_number_geometry_trim.py`. It evaluates the same 34 archived horse-number crops with two methods side by side:
+
+- Existing tile-boundary baseline: quantization step 16, RGB-distance threshold 15, 3-pixel inset, grayscale autocontrast, 4x, PSM 8.
+- Fixed geometry trim: left/right 6.5%, top 17.6%, bottom 12%, grayscale autocontrast, 8x, PSM 8.
+
+Both methods are scored against the same visually checked labels after OCR. The report includes every row's raw candidate, strict digit-only/in-range validity, exact-match status, and malformed/out-of-range count. It does not choose a candidate or alter production behavior. The workflow stores the result as `diagnostics/geometry-trim-full-sample-comparison.json`.
+
+**Status:** the comparison workflow step has been added to the diagnostic workflow, but it has not yet been executed on GitHub Actions. No accuracy result is claimed until the new run and artifact are inspected. The experiment remains diagnostic-only; production OCR, race-data import, horse-number auto-fill, automatic candidate selection, and validation rules remain unchanged.
