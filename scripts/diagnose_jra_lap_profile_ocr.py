@@ -4,29 +4,16 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+import tempfile
 from collections import Counter
 from pathlib import Path
 
 from jra_lap_profile_crops import crop_jra_lap_page
 
 
-def ocr_cell(path: Path, field: str) -> dict:
-    """Choose OCR language from the field meaning, not its source provenance.
-
-    Both official and tracking-reference columns contain numeric values; the
-    horse-name column is Japanese text even though its source is official.
-    """
-    numeric = field != "horse_name"
-    lang = "eng" if numeric else "jpn+eng"
-    config = ["--psm", "7"]
-    if numeric:
-        config += ["-c", "tessedit_char_whitelist=0123456789."]
-    result = subprocess.run(
-        ["tesseract", str(path), "stdout", "-l", lang, *config, "tsv"],
-        check=True, capture_output=True, text=True,
-    )
+def _parse_tsv(text: str) -> list[dict]:
     words = []
-    for line in result.stdout.splitlines()[1:]:
+    for line in text.splitlines()[1:]:
         parts = line.split("\t")
         if len(parts) >= 12 and parts[11].strip():
             try:
@@ -34,7 +21,55 @@ def ocr_cell(path: Path, field: str) -> dict:
             except ValueError:
                 confidence = -1.0
             words.append({"text": parts[11], "confidence": confidence})
-    return {"words": words, "raw_tsv": result.stdout}
+    return words
+
+
+def _run_tesseract(path: Path, lang: str, config: list[str]) -> dict:
+    result = subprocess.run(
+        ["tesseract", str(path), "stdout", "-l", lang, *config, "tsv"],
+        check=True, capture_output=True, text=True,
+    )
+    return {"words": _parse_tsv(result.stdout), "raw_tsv": result.stdout}
+
+
+def ocr_cell(path: Path, field: str) -> dict:
+    """OCR each field by meaning; retain horse-number alternatives separately.
+
+    Horse-number boxes have colored backgrounds and either dark or white digits.
+    The raw crop remains the primary diagnostic. A grayscale 2x candidate is
+    recorded separately; it is never selected, merged, or treated as truth.
+    """
+    numeric = field != "horse_name"
+    lang = "eng" if numeric else "jpn+eng"
+    config = ["--psm", "7"]
+    if numeric:
+        config += ["-c", "tessedit_char_whitelist=0123456789."]
+    primary = _run_tesseract(path, lang, config)
+    alternates = []
+
+    if field == "horse_no":
+        from PIL import Image, ImageOps
+
+        with tempfile.TemporaryDirectory(prefix="jra-horse-no-") as temp_dir:
+            alternate_path = Path(temp_dir) / "horse_no_grayscale_2x.png"
+            with Image.open(path) as image:
+                gray = ImageOps.grayscale(image.convert("RGB"))
+                gray = gray.resize(
+                    (gray.width * 2, gray.height * 2), Image.Resampling.LANCZOS
+                )
+                gray.save(alternate_path)
+            alternate = _run_tesseract(alternate_path, lang, config)
+            alternates.append({
+                "method": "grayscale_2x_psm7",
+                "words": alternate["words"],
+                "raw_tsv": alternate["raw_tsv"],
+            })
+
+    return {
+        "words": primary["words"],
+        "raw_tsv": primary["raw_tsv"],
+        "alternates": alternates,
+    }
 
 
 def main() -> None:
@@ -52,12 +87,9 @@ def main() -> None:
         crop_path = Path(item["crop"])
         recognized = ocr_cell(crop_path, item["field"])
         cells.append({**item, "ocr_words": recognized["words"],
+                      "ocr_alternates": recognized["alternates"],
                       "raw_tsv": recognized["raw_tsv"], "human_review_status": "pending",
                       "production_eligible": False})
-    by_field = {}
-    for cell in cells:
-        values = [word["text"] for word in cell["ocr_words"]]
-        by_field.setdefault(cell["field"], []).append(values)
     summary = {
         "profile": args.profile, "source_image": str(args.image),
         "image_size": None, "cell_count": len(cells),
@@ -67,7 +99,8 @@ def main() -> None:
         "cells": cells,
         "policy": {"diagnostic_only": True, "production_import": False,
                    "auto_fill": False, "validation_relaxed": False,
-                   "ocr_is_not_ground_truth": True},
+                   "ocr_is_not_ground_truth": True,
+                   "horse_no_alternates_are_not_auto_selected": True},
     }
     from PIL import Image
     with Image.open(args.image) as image:
