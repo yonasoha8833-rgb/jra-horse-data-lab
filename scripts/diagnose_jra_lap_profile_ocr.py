@@ -51,19 +51,52 @@ def ocr_cell(path: Path, field: str) -> dict:
         from PIL import Image, ImageOps
 
         with tempfile.TemporaryDirectory(prefix="jra-horse-no-") as temp_dir:
-            alternate_path = Path(temp_dir) / "horse_no_grayscale_2x.png"
             with Image.open(path) as image:
                 gray = ImageOps.grayscale(image.convert("RGB"))
-                gray = gray.resize(
-                    (gray.width * 2, gray.height * 2), Image.Resampling.LANCZOS
-                )
-                gray.save(alternate_path)
-            alternate = _run_tesseract(alternate_path, lang, config)
-            alternates.append({
-                "method": "grayscale_2x_psm7",
-                "words": alternate["words"],
-                "raw_tsv": alternate["raw_tsv"],
-            })
+                enlarged_size = (gray.width * 2, gray.height * 2)
+                gray = gray.resize(enlarged_size, Image.Resampling.LANCZOS)
+                enhanced = ImageOps.autocontrast(gray)
+                histogram = enhanced.histogram()
+                total = sum(histogram)
+                weighted_total = sum(index * count for index, count in enumerate(histogram))
+                background_weight = 0
+                background_sum = 0
+                best_variance = -1.0
+                threshold = 127
+                for level, count in enumerate(histogram):
+                    background_weight += count
+                    if background_weight == 0:
+                        continue
+                    foreground_weight = total - background_weight
+                    if foreground_weight == 0:
+                        break
+                    background_sum += level * count
+                    background_mean = background_sum / background_weight
+                    foreground_mean = (weighted_total - background_sum) / foreground_weight
+                    variance = background_weight * foreground_weight * (
+                        background_mean - foreground_mean
+                    ) ** 2
+                    if variance > best_variance:
+                        best_variance = variance
+                        threshold = level
+
+                binary = enhanced.point(
+                    lambda value: 255 if value > threshold else 0, mode="1"
+                ).convert("L")
+                variants = [
+                    ("grayscale_autocontrast_2x", enhanced),
+                    ("otsu_black_on_white_2x", binary),
+                    ("otsu_white_on_black_2x", ImageOps.invert(binary)),
+                ]
+                for method, variant in variants:
+                    alternate_path = Path(temp_dir) / f"{method}.png"
+                    variant.save(alternate_path)
+                    alternate = _run_tesseract(alternate_path, lang, config)
+                    alternates.append({
+                        "method": method,
+                        "words": alternate["words"],
+                        "raw_tsv": alternate["raw_tsv"],
+                    })
 
     return {
         "words": primary["words"],
