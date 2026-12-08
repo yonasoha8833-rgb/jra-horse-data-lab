@@ -45,6 +45,12 @@ jobs:
           python scripts/benchmark_horse_number_tile_boundary.py \
             --input-root diagnostics \
             --output diagnostics/horse-number-tile-boundary-benchmark.json
+      - name: Probe unresolved horse-number glyphs
+        run: |
+          set -euo pipefail
+          python scripts/benchmark_jra_problem_row_glyphs.py \
+            --input-root diagnostics \
+            --output diagnostics/problem-row-glyph-probe.json
       - name: Upload diagnostic artifacts only
         uses: actions/upload-artifact@v4
         with:
