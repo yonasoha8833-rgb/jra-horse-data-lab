@@ -122,3 +122,19 @@ A follow-up diagnostic was run against all 34 archived horse-number crops from t
 The inset rescued selected cases: Tokyo row 6 changed from 7 to 17, Tokyo row 10 from 2 to 12, and Chukyo row 1 from 1 to 11 under the grayscale PSM 10 test. However, it also caused multiple previously readable crops to become blank or incorrect. Its best combined score (21/34) remained below the established 26/34 benchmark. The original-crop grayscale PSM 10 spot benchmark reached 24/34, also below 26/34.
 
 **Conclusion:** a fixed inset is not a safe general crop rule. It can recover leading digits where the glyph is close to the crop boundary, but it clips useful glyph pixels in other rows. Do not adopt it. The next investigation should use the already available source PDF render to measure the colored tile boundary and glyph bounding box separately, then test only geometry derived from visible pixel boundaries; any candidate still remains diagnostic-only until a held-out PDF sample validates it.
+
+
+## Background-tile boundary crop experiment
+
+The next diagnostic derived the crop from the visible tile background instead of using a fixed percentage inset. For each of the 34 archived horse-number crops, it estimated the dominant quantized RGB color (quantization step 16), formed a background mask using Euclidean RGB distance, selected the largest connected background component, and cropped inward by a 3-pixel margin from that component's bounding box. The resulting crop was converted to grayscale, autocontrasted, enlarged 4x, and read with Tesseract PSM 8. This is an image-only diagnostic: the benchmark labels and neighboring rows are not inputs to segmentation or OCR.
+
+| RGB-distance threshold | Tokyo exact | Chukyo exact | Total exact | Notes |
+|---:|---:|---:|---:|---|
+| 15 | 16/18 | 14/16 | 30/34 | no out-of-range candidates |
+| 20 | 16/18 | 14/16 | 30/34 | one Tokyo row returned no candidate |
+| 25 | 15/18 | 14/16 | 29/34 | lower Tokyo accuracy |
+| 30 | 15/18 | 12/16 | 27/34 | one malformed/out-of-range Chukyo candidate |
+
+At thresholds 15 and 20, the same four rows were not exact: Tokyo row 6 (expected 17, read 7) and row 7 (expected 14, read 4); Chukyo row 1 (expected 11, no candidate) and row 12 (expected 1, read 4). All other 30 rows matched the visually checked PDF labels. Threshold 25 changed the Tokyo row 6 result to 4, while threshold 30 also degraded Chukyo and produced an out-of-range string.
+
+The 30/34 result exceeds the previous benchmark best of 26/34 on these same two PDFs. However, this is still a small, two-PDF diagnostic sample. The segmentation threshold is sensitive, and the four unresolved rows remain unresolved; no number is corrected from context. Do not integrate this into the production importer yet. Next, reproduce the result on a separately rendered JRA PDF with independently checked horse-number labels and verify that tile-boundary detection behaves consistently across different row counts, tile colors, and render conditions.
