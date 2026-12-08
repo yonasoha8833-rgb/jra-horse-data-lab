@@ -153,3 +153,18 @@ A further image-only sweep checked whether the 30/34 result depended on the RGB 
 | 16 | 4 px | 17/18 | 11/16 | 28/34 |
 
 The 8-step and 16-step quantization produced identical row outputs, so the best 30/34 result is not dependent on that particular quantization choice. A 2-pixel inset reduced accuracy to 28/34; a 4-pixel inset improved Tokyo but degraded Chukyo, also reaching only 28/34. A coarser 32-step quantization degraded the result to 23/34. The 3-pixel inset is therefore the best shared setting in this limited sample, but it is not yet proven to generalize.
+
+
+## Targeted probe of the four remaining tile-boundary errors
+
+Workflow run [48072459083](https://github.com/yonasoha8833-rgb/jra-horse-data-lab/actions/runs/48072459083) reproduced the shared tile-boundary result: Tokyo 16/18, Chukyo 14/16, total 30/34. The remaining rows were Tokyo 6 and 7, and Chukyo 1 and 12. Their saved crops were visually inspected directly; no neighboring horse numbers or race context were used to generate OCR candidates.
+
+A diagnostic-only follow-up was added in `scripts/benchmark_jra_problem_row_glyphs.py`. It tests whole-tile grayscale/autocontrast at 8x with Tesseract PSM 10, and independently segments foreground glyph components using the dominant quantized background color and connected-component geometry. Component candidates are OCRed left-to-right; the script reports both methods separately and never chooses a winner or changes production data.
+
+A local reproduction on the archived crops found:
+- Tokyo row 7: whole-tile PSM 10 returned `14`, matching the visible tile.
+- Chukyo row 1: whole-tile PSM 10 returned no candidate; the two isolated glyphs returned `1` and `1`, producing diagnostic candidate `11`.
+- Chukyo row 12: whole-tile PSM 10 returned `1`, matching the visible tile.
+- Tokyo row 6: remains unresolved. Whole-tile PSM 10 returned no candidate; the isolated right glyph returned `7`, but the isolated left glyph was not stable at the fixed 8-pixel padding, so no joined candidate is emitted.
+
+Thus, three of the four problem rows have a successful alternative diagnostic candidate, while Tokyo row 6 remains unresolved. These results are not yet independently validated on another PDF and must not be treated as production OCR accuracy. The workflow now runs this targeted probe and stores `diagnostics/problem-row-glyph-probe.json` in the diagnostic artifact. Production OCR, race-data import, horse-number auto-fill, automatic candidate selection, and validation rules remain unchanged.
