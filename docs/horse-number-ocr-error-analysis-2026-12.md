@@ -75,3 +75,18 @@ Remaining Tokyo errors under PSM 8/13 included row 1 (38 instead of 8), row 5 (7
 A further local diagnostic-only spot check tested the red, green, and blue channels separately on the interior crops for Tokyo rows 10, 13, 14, 17, and 18. Each channel was enlarged 8x, thresholded at 100/140/180/220, and read with PSM 8. It recovered row 10 as 12 and row 13 as 18 across multiple settings. For row 14, only the blue channel at threshold 220 returned 11. Row 17 remained malformed (45/46) or unread, and row 18 remained incorrect (7/42/49) or unread. This is not a validated general method and was not applied to the full sample.
 
 **Conclusion:** channel selection can rescue an individual crop, but the useful channel/threshold differs by row. A fixed channel or threshold is not justified. The next diagnostic should record connected-component bounding boxes and compare bright-ink versus dark-ink masks per crop, without choosing a horse number automatically.
+
+## Connected-component experiment on Tokyo problem rows
+
+A targeted diagnostic was run on the saved Tokyo crops for rows 10, 13, 14, and 17. Instead of choosing a bright-ink or dark-ink mask globally, it estimated each tile's dominant background color from a quantized RGB sample, measured per-pixel color distance from that background, restricted the mask to the tile interior, and extracted connected components. Each component was enlarged 8x and OCRed separately with Tesseract PSM 10. Thresholds 50, 70, 90, 110, and 130 were compared. This experiment was local and did not change repository production code.
+
+| Tokyo row | Visually checked number | Component OCR at thresholds 50–90 | Stability |
+|---:|---:|---|---|
+| 10 | 12 | 12 | 12 at all five thresholds |
+| 13 | 18 | 18 at 50; 13 at 70–110 | threshold-sensitive; unresolved |
+| 14 | 11 | 11 | 11 at all five thresholds |
+| 17 | 15 | 15 | 15 at 50–90; second digit unread at 110–130 |
+
+For rows 10, 14, and 17, the two digit components were separated into individual glyphs and PSM 10 returned the visually checked digits at the stated stable thresholds. This directly addresses the earlier failure where the whole-tile OCR lost the leading digit (row 10), collapsed the double `11` (row 14), or misread the `5` in `15` (row 17). Row 13 remains unstable and must not be accepted.
+
+**Interpretation:** adaptive background-color distance plus per-component OCR is a promising targeted diagnostic for these three Tokyo crops. It is not yet a production candidate: it has not been validated across the remaining Tokyo rows, Chukyo, other meetings, or different PDF render conditions. No horse number is inferred from the race field or neighboring rows; only the visible crop is used. The next step is a full 34-crop benchmark using this exact method and strict digit-only/range validation, before considering any code integration.
