@@ -57,6 +57,12 @@ jobs:
           python scripts/benchmark_horse_number_geometry_trim.py \
             --input-root diagnostics \
             --output diagnostics/geometry-trim-full-sample-comparison.json
+      - name: Sweep geometry variations on four unresolved horse-number tiles
+        run: |
+          set -euo pipefail
+          python scripts/benchmark_jra_targeted_geometry_sweep.py \
+            --input-root diagnostics \
+            --output diagnostics/targeted-geometry-sweep.json
       - name: Upload diagnostic artifacts only
         uses: actions/upload-artifact@v4
         with:
