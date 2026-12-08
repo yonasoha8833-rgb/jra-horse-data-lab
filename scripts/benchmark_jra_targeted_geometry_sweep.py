@@ -26,6 +26,7 @@ TARGETS = {
 TOPS = (0.14, 0.176, 0.21)
 BOTTOMS = (0.08, 0.12, 0.16)
 SIDES = (0.04, 0.065, 0.09)
+RANGE_MAX = {"tokyo": 18, "chukyo": 16}
 
 
 def recognize(image: Image.Image, executable: str) -> str:
@@ -79,7 +80,7 @@ def main() -> int:
             y0, y1 = round(height * top), round(height * (1 - bottom))
             candidate = recognize(image.crop((x0, y0, x1, y1)), args.tesseract)
             digits_only = bool(re.fullmatch(r"[0-9]+", candidate))
-            valid = digits_only and 1 <= int(candidate) <= max(TARGETS.values())
+            valid = digits_only and 1 <= int(candidate) <= RANGE_MAX[venue]
             trials.append({
                 "top_fraction": top,
                 "bottom_fraction": bottom,
