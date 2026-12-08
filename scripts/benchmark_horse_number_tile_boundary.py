@@ -100,7 +100,7 @@ def run_tesseract(image, psm: int, tesseract: str) -> str:
              "-c", "tessedit_char_whitelist=0123456789"],
             check=True, capture_output=True, text=True,
         )
-    return completed.stdout.strip().replace("\\n", " ")
+    return completed.stdout.strip().replace("\n", " ")
 
 
 def main() -> int:
