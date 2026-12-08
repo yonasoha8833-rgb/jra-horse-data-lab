@@ -138,3 +138,18 @@ The next diagnostic derived the crop from the visible tile background instead of
 At thresholds 15 and 20, the same four rows were not exact: Tokyo row 6 (expected 17, read 7) and row 7 (expected 14, read 4); Chukyo row 1 (expected 11, no candidate) and row 12 (expected 1, read 4). All other 30 rows matched the visually checked PDF labels. Threshold 25 changed the Tokyo row 6 result to 4, while threshold 30 also degraded Chukyo and produced an out-of-range string.
 
 The 30/34 result exceeds the previous benchmark best of 26/34 on these same two PDFs. However, this is still a small, two-PDF diagnostic sample. The segmentation threshold is sensitive, and the four unresolved rows remain unresolved; no number is corrected from context. Do not integrate this into the production importer yet. Next, reproduce the result on a separately rendered JRA PDF with independently checked horse-number labels and verify that tile-boundary detection behaves consistently across different row counts, tile colors, and render conditions.
+
+
+### Tile-boundary parameter sensitivity
+
+A further image-only sweep checked whether the 30/34 result depended on the RGB quantization and crop inset. With PSM 8, grayscale autocontrast, 4x enlargement, and RGB-distance threshold 15:
+
+| RGB quantization step | Inset margin | Tokyo exact | Chukyo exact | Total exact |
+|---:|---:|---:|---:|---:|
+| 8 | 3 px | 16/18 | 14/16 | 30/34 |
+| 16 | 3 px | 16/18 | 14/16 | 30/34 |
+| 32 | 3 px | 10/18 | 13/16 | 23/34 |
+| 16 | 2 px | 15/18 | 13/16 | 28/34 |
+| 16 | 4 px | 17/18 | 11/16 | 28/34 |
+
+The 8-step and 16-step quantization produced identical row outputs, so the best 30/34 result is not dependent on that particular quantization choice. A 2-pixel inset reduced accuracy to 28/34; a 4-pixel inset improved Tokyo but degraded Chukyo, also reaching only 28/34. A coarser 32-step quantization degraded the result to 23/34. The 3-pixel inset is therefore the best shared setting in this limited sample, but it is not yet proven to generalize.
