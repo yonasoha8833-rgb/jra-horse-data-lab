@@ -1,6 +1,8 @@
 name: Diagnose failed JRA PDFs by track
 
 on:
+  push:
+    branches: ["diagnose/**"]
   workflow_dispatch:
     inputs:
       limit:
