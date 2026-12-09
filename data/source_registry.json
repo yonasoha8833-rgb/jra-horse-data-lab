@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "policy": {
+    "default_status": "review_required",
+    "allow_automated_retrieval_without_terms_review": false,
+    "allow_automatic_merge_into_official_records": false,
+    "allow_inferred_horse_numbers": false
+  },
+  "sources": [
+    {
+      "source_id": "kaggle_takamotoki_jra_horse_racing_dataset",
+      "name": "JRA日本中央競馬会 Horse Racing Dataset",
+      "url": "https://www.kaggle.com/datasets/takamotoki/jra-horse-racing-dataset",
+      "kind": "community_dataset",
+      "potential_fields": ["race_results", "odds", "lap_times", "corner_positions"],
+      "license_status": "unverified_at_source",
+      "license_claim_note": "A third-party downstream site reports CC BY 4.0 for a dataset with this name; verify the original Kaggle dataset card and source lineage before use.",
+      "automated_retrieval_allowed": null,
+      "redistribution_allowed": null,
+      "approved_for_ingestion": false,
+      "status": "review_required"
+    },
+    {
+      "source_id": "kaggle_horse_racing_prediction_competition",
+      "name": "Horse Racing Prediction competition dataset",
+      "url": "https://www.kaggle.com/competitions/horse-racing-prediction/data",
+      "kind": "competition_dataset",
+      "potential_fields": ["historical_features", "race_outcomes"],
+      "license_status": "competition_rules_apply",
+      "automated_retrieval_allowed": false,
+      "redistribution_allowed": false,
+      "approved_for_ingestion": false,
+      "status": "review_required"
+    },
+    {
+      "source_id": "jravan_data_lab",
+      "name": "JRA-VAN Data Lab / JV-Data",
+      "url": "https://jra-van.jp/dlb/",
+      "kind": "licensed_structured_feed",
+      "potential_fields": ["historical_results", "horse_master", "jockey_master", "trainer_master", "workouts", "odds", "bloodlines"],
+      "license_status": "paid_service_terms_and_technical_bridge_required",
+      "automated_retrieval_allowed": false,
+      "redistribution_allowed": false,
+      "approved_for_ingestion": false,
+      "status": "technical_and_contract_review_required"
+    },
+    {
+      "source_id": "netkeiba",
+      "name": "netkeiba",
+      "url": "https://www.netkeiba.com/",
+      "kind": "commercial_reference",
+      "potential_fields": ["race_cards", "historical_results", "horse_profiles", "workout_pages", "odds"],
+      "license_status": "terms_restrict_copying_and_publication",
+      "automated_retrieval_allowed": false,
+      "redistribution_allowed": false,
+      "approved_for_ingestion": false,
+      "status": "permission_or_licensed_feed_required"
+    },
+    {
+      "source_id": "spaia_keiba",
+      "name": "SPAIA競馬",
+      "url": "https://spaia-keiba.com/",
+      "kind": "commercial_reference",
+      "potential_fields": ["workout_features", "pace_features", "course_trends", "predictions"],
+      "license_status": "terms_restrict_reproduction_and_secondary_use",
+      "automated_retrieval_allowed": false,
+      "redistribution_allowed": false,
+      "approved_for_ingestion": false,
+      "status": "permission_or_licensed_feed_required"
+    },
+    {
+      "source_id": "keiba_lab",
+      "name": "競馬ラボ",
+      "url": "https://www.keibalab.jp/",
+      "kind": "commercial_reference",
+      "potential_fields": ["race_information", "horse_information", "workout_reference"],
+      "license_status": "site_faq_restricts_copying_and_reposting",
+      "automated_retrieval_allowed": false,
+      "redistribution_allowed": false,
+      "approved_for_ingestion": false,
+      "status": "reference_only_pending_permission"
+    },
+    {
+      "source_id": "qiita",
+      "name": "Qiita technical articles",
+      "url": "https://qiita.com/",
+      "kind": "technical_reference",
+      "potential_fields": ["parser_methods", "ocr_methods", "statistical_methods"],
+      "license_status": "article_and_code_specific",
+      "automated_retrieval_allowed": null,
+      "redistribution_allowed": null,
+      "approved_for_ingestion": false,
+      "status": "method_reference_only"
+    }
+  ]
+}
