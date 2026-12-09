@@ -39,6 +39,36 @@ jobs:
           python scripts/diagnose_jra_lap_profile_ocr.py \
             --image rendered/chukyo-1.png --profile chukyo_champions_cup_2026 \
             --output-dir diagnostics/chukyo/crops --report diagnostics/chukyo/report.json
+      - name: Run adaptive tile-boundary horse-number benchmark
+        run: |
+          set -euo pipefail
+          python scripts/benchmark_horse_number_tile_boundary.py \
+            --input-root diagnostics \
+            --output diagnostics/horse-number-tile-boundary-benchmark.json
+      - name: Probe unresolved horse-number glyphs
+        run: |
+          set -euo pipefail
+          python scripts/benchmark_jra_problem_row_glyphs.py \
+            --input-root diagnostics \
+            --output diagnostics/problem-row-glyph-probe.json
+      - name: Compare fixed geometry trim across all 34 horse-number tiles
+        run: |
+          set -euo pipefail
+          python scripts/benchmark_horse_number_geometry_trim.py \
+            --input-root diagnostics \
+            --output diagnostics/geometry-trim-full-sample-comparison.json
+      - name: Sweep geometry variations on four unresolved horse-number tiles
+        run: |
+          set -euo pipefail
+          python scripts/benchmark_jra_targeted_geometry_sweep.py \
+            --input-root diagnostics \
+            --output diagnostics/targeted-geometry-sweep.json
+      - name: Sweep contour connectivity and foreground polarity
+        run: |
+          set -euo pipefail
+          python scripts/benchmark_jra_contour_polarity_sweep.py \
+            --input-root diagnostics \
+            --output diagnostics/contour-polarity-sweep.json
       - name: Upload diagnostic artifacts only
         uses: actions/upload-artifact@v4
         with:
