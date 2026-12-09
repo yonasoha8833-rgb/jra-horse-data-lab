@@ -1,21 +1,17 @@
-"""Read-only diagnostics for representative failed official JRA result PDFs.
-
-This script never writes to data/race_results.json and never changes import state.
-"""
+"""Read-only diagnostics for representative failed official JRA result PDFs."""
 from __future__ import annotations
 
 import argparse
-import contextlib
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
-from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
-
-from jra_pdf_parser import download_and_extract
 
 DATA = Path("data/race_results.json")
 OUTPUT = Path("diagnostics/failed-pdf-by-track")
+PER_SOURCE_TIMEOUT_SECONDS = 240
 VENUES = {
     "sapporo": "札幌", "hakodate": "函館", "fukushima": "福島",
     "niigata": "新潟", "tokyo": "東京", "nakayama": "中山",
@@ -23,7 +19,7 @@ VENUES = {
     "kokura": "小倉",
 }
 OFFICIAL_PATH = re.compile(
-    r"^/datafile/seiseki/report/\d{4}/\d+-\d+(?:sapporo|hakodate|fukushima|niigata|tokyo|nakayama|chukyo|kyoto|hanshin|kokura)\d+\.pdf$"
+    r"^/datafile/seiseki/report/\\d{4}/\\d+-\\d+(?:sapporo|hakodate|fukushima|niigata|tokyo|nakayama|chukyo|kyoto|hanshin|kokura)\\d+\\.pdf$"
 )
 
 
@@ -41,7 +37,10 @@ def select_failed_sources(payload: dict, limit: int = 10) -> list[dict]:
             continue
         if not str(item.get("error") or "").startswith("No runner rows recognized"):
             continue
-        match = re.search(r"\d+-\d+(sapporo|hakodate|fukushima|niigata|tokyo|nakayama|chukyo|kyoto|hanshin|kokura)\d+\.pdf$", parsed.path)
+        match = re.search(
+            r"\\d+-\\d+(sapporo|hakodate|fukushima|niigata|tokyo|nakayama|chukyo|kyoto|hanshin|kokura)\\d+\\.pdf$",
+            parsed.path,
+        )
         if not match:
             continue
         venue = match.group(1)
@@ -49,13 +48,29 @@ def select_failed_sources(payload: dict, limit: int = 10) -> list[dict]:
         stamp = str(item.get("last_attempt_utc") or "")
         if previous is None or stamp > str(previous.get("last_attempt_utc") or ""):
             latest[venue] = item
-    ordered = sorted(latest.items(), key=lambda pair: (str(pair[1].get("last_attempt_utc") or ""), pair[0]), reverse=True)
+    ordered = sorted(
+        latest.items(),
+        key=lambda pair: (str(pair[1].get("last_attempt_utc") or ""), pair[0]),
+        reverse=True,
+    )
     return [
-        {"venue": VENUES[venue], "url": item["url"],
-         "last_attempt_utc": item.get("last_attempt_utc"),
-         "attempts": item.get("attempts")}
+        {
+            "venue": VENUES[venue],
+            "url": item["url"],
+            "last_attempt_utc": item.get("last_attempt_utc"),
+            "attempts": item.get("attempts"),
+        }
         for venue, item in ordered[:limit]
     ]
+
+
+def run_one(url: str) -> int:
+    # Child process: parser/OCR hangs are bounded by the parent's timeout.
+    from jra_pdf_parser import download_and_extract
+
+    rows = download_and_extract(url, timeout=45)
+    print(json.dumps({"status": "completed", "accepted_rows": len(rows)}))
+    return 0
 
 
 def main() -> None:
@@ -63,39 +78,86 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=10)
     parser.add_argument("--data", type=Path, default=DATA)
     parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--single-url", help=argparse.SUPPRESS)
     args = parser.parse_args()
+
+    if args.single_url:
+        raise SystemExit(run_one(args.single_url))
+
     payload = json.loads(args.data.read_text(encoding="utf-8"))
     selected = select_failed_sources(payload, args.limit)
     args.output.mkdir(parents=True, exist_ok=True)
-    summaries = []
-    log_path = args.output / "parser-diagnostics.log"
-    with log_path.open("w", encoding="utf-8") as log, contextlib.redirect_stdout(log):
-        for source in selected:
-            result = {
-                **source, "status": "not_started",
-                "accepted_rows": 0, "error": None,
-            }
-            print(f"\n===== DIAGNOSTIC SOURCE {source['url']} =====")
-            try:
-                rows = download_and_extract(source["url"])
-                result.update(status="completed", accepted_rows=len(rows))
-            except (HTTPError, URLError, TimeoutError, ValueError, OSError, RuntimeError) as exc:
-                result.update(status="download_or_parse_error", error=f"{type(exc).__name__}: {exc}")
-                print(f"DIAGNOSTIC ERROR: {result['error']}")
-            except Exception as exc:  # keep one bad PDF from hiding other venue diagnostics
-                result.update(status="unexpected_error", error=f"{type(exc).__name__}: {exc}")
-                print(f"DIAGNOSTIC UNEXPECTED ERROR: {result['error']}")
-            summaries.append(result)
-    report = {
-        "read_only": True,
-        "production_data_modified": False,
-        "selected_count": len(selected),
-        "sources": summaries,
-    }
-    (args.output / "summary.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    summaries: list[dict] = []
+    summary_path = args.output / "summary.json"
+
+    def save_summary() -> None:
+        report = {
+            "read_only": True,
+            "production_data_modified": False,
+            "selected_count": len(selected),
+            "completed_count": len(summaries),
+            "sources": summaries,
+        }
+        summary_path.write_text(
+            json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+            encoding="utf-8",
+        )
+
+    save_summary()
+    for index, source in enumerate(selected, start=1):
+        result = {
+            **source,
+            "status": "running",
+            "accepted_rows": 0,
+            "error": None,
+        }
+        summaries.append(result)
+        save_summary()
+        try:
+            completed = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "scripts.diagnose_failed_jra_pdfs",
+                    "--single-url",
+                    source["url"],
+                ],
+                capture_output=True,
+                text=True,
+                timeout=PER_SOURCE_TIMEOUT_SECONDS,
+                check=False,
+            )
+            log_path = args.output / f"{index:02d}-{source['venue']}.log"
+            log_path.write_text(
+                completed.stdout + "\\n--- STDERR ---\\n" + completed.stderr,
+                encoding="utf-8",
+            )
+            if completed.returncode == 0:
+                lines = [line for line in completed.stdout.splitlines() if line.strip()]
+                parsed = json.loads(lines[-1]) if lines else {}
+                result.update(
+                    status="completed",
+                    accepted_rows=int(parsed.get("accepted_rows", 0)),
+                )
+            else:
+                result.update(
+                    status="process_error",
+                    error=f"child_exit_code={completed.returncode}",
+                )
+        except subprocess.TimeoutExpired as exc:
+            result.update(
+                status="timed_out",
+                error=f"exceeded_{PER_SOURCE_TIMEOUT_SECONDS}_seconds",
+            )
+            (args.output / f"{index:02d}-{source['venue']}.log").write_text(
+                (exc.stdout or "") + "\\n[TIMEOUT] OCR process stopped\\n",
+                encoding="utf-8",
+            )
+        except Exception as exc:
+            result.update(status="unexpected_error", error=f"{type(exc).__name__}: {exc}")
+        save_summary()
+
+    print(summary_path.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
