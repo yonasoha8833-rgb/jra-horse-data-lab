@@ -19,7 +19,7 @@ VENUES = {
     "kokura": "小倉",
 }
 OFFICIAL_PATH = re.compile(
-    r"^/datafile/seiseki/report/\\d{4}/\\d+-\\d+(?:sapporo|hakodate|fukushima|niigata|tokyo|nakayama|chukyo|kyoto|hanshin|kokura)\\d+\\.pdf$"
+    r"^/datafile/seiseki/report/\d{4}/\d+-\d+(?:sapporo|hakodate|fukushima|niigata|tokyo|nakayama|chukyo|kyoto|hanshin|kokura)\d+\.pdf$"
 )
 
 
@@ -38,7 +38,7 @@ def select_failed_sources(payload: dict, limit: int = 10) -> list[dict]:
         if not str(item.get("error") or "").startswith("No runner rows recognized"):
             continue
         match = re.search(
-            r"\\d+-\\d+(sapporo|hakodate|fukushima|niigata|tokyo|nakayama|chukyo|kyoto|hanshin|kokura)\\d+\\.pdf$",
+            r"\d+-\d+(sapporo|hakodate|fukushima|niigata|tokyo|nakayama|chukyo|kyoto|hanshin|kokura)\d+\.pdf$",
             parsed.path,
         )
         if not match:
@@ -99,7 +99,7 @@ def main() -> None:
             "sources": summaries,
         }
         summary_path.write_text(
-            json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+            json.dumps(report, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
 
@@ -129,7 +129,7 @@ def main() -> None:
             )
             log_path = args.output / f"{index:02d}-{source['venue']}.log"
             log_path.write_text(
-                completed.stdout + "\\n--- STDERR ---\\n" + completed.stderr,
+                completed.stdout + "\n--- STDERR ---\n" + completed.stderr,
                 encoding="utf-8",
             )
             if completed.returncode == 0:
@@ -150,7 +150,7 @@ def main() -> None:
                 error=f"exceeded_{PER_SOURCE_TIMEOUT_SECONDS}_seconds",
             )
             (args.output / f"{index:02d}-{source['venue']}.log").write_text(
-                (exc.stdout or "") + "\\n[TIMEOUT] OCR process stopped\\n",
+                (exc.stdout or "") + "\n[TIMEOUT] OCR process stopped\n",
                 encoding="utf-8",
             )
         except Exception as exc:
