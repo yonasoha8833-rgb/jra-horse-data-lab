@@ -1,6 +1,6 @@
 import unittest
 
-from stage_external_csv import stage_rows
+from scripts.stage_external_csv import stage_rows
 
 
 MANIFEST = {
