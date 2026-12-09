@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 REQUIRED_FIELDS = ("date", "track", "race_number", "horse_number", "horse_name")
-DATE_RE = re.compile(r"^\\d{4}-\\d{2}-\\d{2}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ASCII_INT_RE = re.compile(r"^[0-9]+$")
 
 
@@ -177,7 +177,7 @@ def main() -> None:
         rows = list(csv.DictReader(handle))
     result = stage_rows(rows, mapping, manifest)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n",
+    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n",
                            encoding="utf-8")
     print(json.dumps({"accepted": result["accepted_count"],
                       "rejected": result["rejected_count"],
