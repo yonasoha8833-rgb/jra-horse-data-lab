@@ -23,8 +23,8 @@ VENUES = {
     "kokura": "小倉",
 }
 OFFICIAL_PATH = re.compile(
-    r"^/datafile/seiseki/report/\\d{4}/\\d+-\\d+"
-    r"(?:sapporo|hakodate|fukushima|niigata|tokyo|nakayama|chukyo|kyoto|hanshin|kokura)\\d+\\.pdf$"
+    r"^/datafile/seiseki/report/\d{4}/\d+-\d+"
+    r"(?:sapporo|hakodate|fukushima|niigata|tokyo|nakayama|chukyo|kyoto|hanshin|kokura)\d+\.pdf$"
 )
 
 
@@ -42,7 +42,7 @@ def select_failed_sources(payload: dict, limit: int = 10) -> list[dict]:
             continue
         if not str(item.get("error") or "").startswith("No runner rows recognized"):
             continue
-        match = re.search(r"/(sapporo|hakodate|fukushima|niigata|tokyo|nakayama|chukyo|kyoto|hanshin|kokura)\\d+\\.pdf$", parsed.path)
+        match = re.search(r"/(sapporo|hakodate|fukushima|niigata|tokyo|nakayama|chukyo|kyoto|hanshin|kokura)\d+\.pdf$", parsed.path)
         if not match:
             continue
         venue = match.group(1)
@@ -76,7 +76,7 @@ def main() -> None:
                 **source, "status": "not_started",
                 "accepted_rows": 0, "error": None,
             }
-            print(f"\\n===== DIAGNOSTIC SOURCE {source['url']} =====")
+            print(f"\n===== DIAGNOSTIC SOURCE {source['url']} =====")
             try:
                 rows = download_and_extract(source["url"])
                 result.update(status="completed", accepted_rows=len(rows))
@@ -94,7 +94,7 @@ def main() -> None:
         "sources": summaries,
     }
     (args.output / "summary.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
