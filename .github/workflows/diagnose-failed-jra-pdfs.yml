@@ -28,7 +28,7 @@ jobs:
           python -m pip install --disable-pip-version-check Pillow
       - name: Run read-only failed-PDF diagnostics
         run: |
-          python -m unittest tests.test_diagnose_failed_jra_pdfs -v
+          python -m unittest discover -s tests -p 'test_diagnose_failed_jra_pdfs.py' -v
           python scripts/diagnose_failed_jra_pdfs.py --limit "${{ inputs.limit || '10' }}"
       - name: Upload per-track diagnostic report
         if: always()
