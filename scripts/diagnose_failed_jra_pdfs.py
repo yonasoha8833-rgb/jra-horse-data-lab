@@ -23,8 +23,7 @@ VENUES = {
     "kokura": "小倉",
 }
 OFFICIAL_PATH = re.compile(
-    r"^/datafile/seiseki/report/\d{4}/\d+-\d+"
-    r"(?:sapporo|hakodate|fukushima|niigata|tokyo|nakayama|chukyo|kyoto|hanshin|kokura)\d+\.pdf$"
+    r"^/datafile/seiseki/report/\d{4}/\d+-\d+(?:sapporo|hakodate|fukushima|niigata|tokyo|nakayama|chukyo|kyoto|hanshin|kokura)\d+\.pdf$"
 )
 
 
@@ -42,7 +41,7 @@ def select_failed_sources(payload: dict, limit: int = 10) -> list[dict]:
             continue
         if not str(item.get("error") or "").startswith("No runner rows recognized"):
             continue
-        match = re.search(r"/(sapporo|hakodate|fukushima|niigata|tokyo|nakayama|chukyo|kyoto|hanshin|kokura)\d+\.pdf$", parsed.path)
+        match = re.search(r"\d+-(sapporo|hakodate|fukushima|niigata|tokyo|nakayama|chukyo|kyoto|hanshin|kokura)\d+\.pdf$", parsed.path)
         if not match:
             continue
         venue = match.group(1)
