@@ -199,3 +199,17 @@ The script has now been corrected on this PR branch:
 A local reproduction against the four archived crops confirmed that the corrected component filtering can isolate the visible digits in several threshold conditions, including \`11\` for Chukyo row 1 and \`1\` for Chukyo row 12. Tokyo row 6's leading \`1\` remains difficult to OCR in isolation. These local probes are exploratory only; the corrected workflow result is still pending.
 
 Workflow run [48099327285](https://github.com/yonasoha8833-rgb/jra-horse-data-lab/actions/runs/48099327285) verified the corrected script across all 48 masks and completed successfully. The component-join exact-match counts were Tokyo row 6: 0/12, Tokyo row 7: 2/12, Chukyo row 1: 7/12, and Chukyo row 12: 8/12. Artifact inspection confirmed the Chukyo row 1 candidate `11` in seven masks and Chukyo row 12 candidate `1` in eight masks; Tokyo row 7 candidate `14` appeared in two masks. Tokyo row 6 still produced no exact joined candidate. The improvement is promising for the two Chukyo rows but is not enough to approve production adoption: these are repeated parameter variations on the same two source PDFs, not independent validation. The diagnostic remains separate from production: no OCR production change, race-data import, horse-number auto-fill, automatic candidate selection, or validation relaxation.
+
+
+## Held-out JRA source availability check (2026-12-09)
+
+The JRA official [individual horse lap-time PDF index](https://www.jra.go.jp/datafile/seiseki/laptime/2026.html) was checked again on 2026-12-09. It currently lists only two 2026 meeting PDFs:
+
+- 2026-12-06, 4th Chukyo meeting, day 2.
+- 2026-11-29, 5th Tokyo meeting, day 8.
+
+Both are the same meeting sources used for the current 34-row benchmark, so neither qualifies as an independent held-out meeting. JRA's page states that these individual-lap PDFs are generally posted the day after the race and that the eligible races are G1 races excluding J-G1. The index does not currently expose a prior-year lap-time PDF link in its rendered listing. An attempted direct access to a guessed 2025 annual URL was inaccessible; this is not evidence that a 2025 file exists or does not exist.
+
+JRA's separate annual race-results PDF index does expose historical official result sheets, but those are not the same individual-lap PDF layout and cannot validate the calibrated lap-cell crop profile without a separately calibrated profile. They must not be substituted and described as a held-out lap-PDF test.
+
+**Decision:** no independent lap-PDF sample was available from the currently verified official index during this check. Do not claim held-out validation, do not reuse the Tokyo/Chukyo PDFs as independent evidence, and do not change production OCR. Continue looking for a newly posted G1 individual-lap PDF from a different meeting; once available, visually verify its horse-number labels independently and calibrate its page geometry before running the diagnostic-only OCR comparison.
