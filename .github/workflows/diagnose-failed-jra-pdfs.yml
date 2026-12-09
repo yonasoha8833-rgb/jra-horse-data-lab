@@ -1,0 +1,40 @@
+name: Diagnose failed JRA PDFs by track
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Maximum number of tracks to inspect (1-10)"
+        required: true
+        default: "10"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PDF and OCR tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils mupdf-tools tesseract-ocr tesseract-ocr-jpn
+          python -m pip install --disable-pip-version-check Pillow
+      - name: Run read-only failed-PDF diagnostics
+        run: |
+          python -m unittest tests.test_diagnose_failed_jra_pdfs -v
+          python scripts/diagnose_failed_jra_pdfs.py --limit "${{ inputs.limit || '10' }}"
+      - name: Upload per-track diagnostic report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failed-jra-pdf-track-diagnostics
+          path: diagnostics/failed-pdf-by-track/
+          if-no-files-found: ignore
+          retention-days: 7
