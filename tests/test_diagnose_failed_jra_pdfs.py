@@ -25,6 +25,7 @@ class FailedJraPdfDiagnosticsTests(unittest.TestCase):
         selected = select_failed_sources(payload, 10)
         self.assertEqual([row["venue"] for row in selected], ["東京", "京都"])
         self.assertTrue(selected[0]["url"].endswith("2026-2tokyo1.pdf"))
+        self.assertEqual(selected[0]["last_attempt_utc"], "2026-12-01T00:00:00Z")
 
     def test_limit_is_bounded(self):
         with self.assertRaises(ValueError):
