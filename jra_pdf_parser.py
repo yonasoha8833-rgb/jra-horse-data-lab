@@ -1820,6 +1820,11 @@ def _ocr_pdf_text(
                 horse_slot_rows = _ocr_identifier_column_slots(
                     horse_tsv, scale=5, y_offset=float(number_box[1]), allowed=r"(?:[1-9]|1[0-8])"
                 )
+                print(
+                    f"[OCR] identifier_slots page={page_index + 1} side={side} "
+                    f"frame={len(frame_slot_rows)} horse={len(horse_slot_rows)}",
+                    flush=True,
+                )
                 identifier_row_diagnostics = []
                 identifier_rows = []
                 row_diagnostics = []
