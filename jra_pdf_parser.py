@@ -1071,6 +1071,12 @@ def _consensus_horse_number(readings: list[str]) -> int | None:
     return valid[0]
 
 
+def _needs_alternate_horse_ocr(aligned_values: list[int], row_reading: str) -> bool:
+    """Run extra OCR modes only when the column and first row read do not agree."""
+    row_value = _ocr_single_horse_number(row_reading)
+    return len(aligned_values) != 1 or row_value is None or row_value != aligned_values[0]
+
+
 def _select_consensus_horse_number(
     aligned_values: list[int], row_readings: list[str]
 ) -> int | None:
@@ -2008,22 +2014,24 @@ def _ocr_pdf_text(
                                         ["tesseract", str(horse_retry_path), "stdout", "-l", "eng", "--psm", "10", "-c", "tessedit_char_whitelist=0123456789"],
                                         check=True, timeout=15, capture_output=True, text=True,
                                     ).stdout.strip()
-                                    # Always run independent single-row segmentation modes.
-                                    # A lone OCR mode can turn 8 into 5 or drop the leading
-                                    # digit of a two-digit number; require at least two modes
-                                    # to agree, and reject any conflict with the column TSV.
-                                    alternate_readings = []
-                                    for psm in ("8", "13"):
-                                        alternate_readings.append(run_ocr(
-                                            ["tesseract", str(horse_retry_path), "stdout", "-l", "eng",
-                                             "--psm", psm, "-c", "tessedit_char_whitelist=0123456789"],
-                                            check=True, timeout=15, capture_output=True, text=True,
-                                        ).stdout.strip())
-                                    row_readings = [horse_retry_text, *alternate_readings]
                                     aligned = [
                                         value for y, value in horse_slot_rows
                                         if abs(y - center) <= typical_slot_gap * 0.40 and value is not None
                                     ]
+                                    # The full-column TSV and the isolated PSM 10 row
+                                    # are independent reads. If they agree uniquely,
+                                    # accept that two-source consensus without running
+                                    # two more segmentation modes. Conflicts and unreadable
+                                    # cells still receive both alternate modes.
+                                    alternate_readings = []
+                                    if _needs_alternate_horse_ocr(aligned, horse_retry_text):
+                                        for psm in ("8", "13"):
+                                            alternate_readings.append(run_ocr(
+                                                ["tesseract", str(horse_retry_path), "stdout", "-l", "eng",
+                                                 "--psm", psm, "-c", "tessedit_char_whitelist=0123456789"],
+                                                check=True, timeout=15, capture_output=True, text=True,
+                                            ).stdout.strip())
+                                    row_readings = [horse_retry_text, *alternate_readings]
                                     horse_value = _select_consensus_horse_number(aligned, row_readings)
                                     identifier_row_diagnostics.append(
                                         f"identifier_row={row_index + 1} y={center:.1f} "
