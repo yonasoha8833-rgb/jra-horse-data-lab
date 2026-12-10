@@ -149,8 +149,15 @@ def main() -> None:
                 status="timed_out",
                 error=f"exceeded_{PER_SOURCE_TIMEOUT_SECONDS}_seconds",
             )
+            partial_stdout = exc.stdout or ""
+            partial_stderr = exc.stderr or ""
+            if isinstance(partial_stdout, bytes):
+                partial_stdout = partial_stdout.decode("utf-8", errors="replace")
+            if isinstance(partial_stderr, bytes):
+                partial_stderr = partial_stderr.decode("utf-8", errors="replace")
             (args.output / f"{index:02d}-{source['venue']}.log").write_text(
-                (exc.stdout or "") + "\n[TIMEOUT] OCR process stopped\n",
+                partial_stdout + "\n--- PARTIAL STDERR ---\n" + partial_stderr
+                + "\n[TIMEOUT] OCR process stopped\n",
                 encoding="utf-8",
             )
         except Exception as exc:
