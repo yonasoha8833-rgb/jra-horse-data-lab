@@ -478,6 +478,16 @@ def _strict_ocr_finish_time(text: str) -> str | None:
             values.add(f"{minutes}:{seconds:02d}.{tenth}")
     return next(iter(values)) if len(values) == 1 else None
 
+def _unanimous_ocr_finish_time(readings: list[str]) -> str | None:
+    """Return a time only when every baseline crop/mode independently agrees."""
+    if len(readings) < 4:
+        return None
+    values = [_strict_ocr_finish_time(reading) for reading in readings]
+    if any(value is None for value in values) or len(set(values)) != 1:
+        return None
+    return values[0]
+
+
 def _consensus_ocr_finish_time(readings: list[str]) -> str | None:
     """Prefer repeated minute-bearing reads over OCR that clipped the leading minute digit."""
     explicit_counts: dict[str, int] = {}
@@ -2836,6 +2846,7 @@ def _ocr_pdf_text(
                                 time_read_details = []
                                 time_repeat_mark = False
                                 time_crop_bounds = _ocr_finish_time_crop_bounds(panel_image.width)
+                                fallback_time_variants = []
                                 for crop_index, (time_left, time_right) in enumerate(time_crop_bounds):
                                     time_crop_path = temp_dir / (
                                         f"{page.stem}-{side}-time-{row_index}-crop-{crop_index}.png"
@@ -2849,17 +2860,21 @@ def _ocr_pdf_text(
                                         Image.Resampling.LANCZOS,
                                     )
                                     time_crop.save(time_crop_path)
-                                    # Read both the standard crop and a crop shifted just inside
-                                    # the left cell rule. The latter avoids mistaking the vertical
-                                    # border for an extra leading "1"; strict consensus still
-                                    # rejects conflicting or implausible times.
-                                    time_variants = [(f"crop-{crop_index}-gray", time_crop_path)]
-                                    # Add a genuinely different high-resolution pass:
-                                    # local contrast + mild unsharp masking can recover
-                                    # a clipped leading minute/colon without changing
-                                    # the crop boundary. It is still only one OCR vote;
-                                    # the existing strict cross-read consensus remains
-                                    # the sole acceptance gate.
+                                    # Start with both geometric crops and two segmentation
+                                    # modes. Only if these four independent reads do not
+                                    # unanimously agree do we pay for enhanced/thresholded
+                                    # retries. This keeps the strict acceptance gate intact.
+                                    for time_psm in ("7", "8"):
+                                        time_text = run_ocr(
+                                            ["tesseract", str(time_crop_path), "stdout", "-l", "eng",
+                                             "--psm", time_psm, "-c",
+                                             "tessedit_char_whitelist=0123456789:."],
+                                            check=True, timeout=15, capture_output=True, text=True,
+                                        ).stdout.strip()
+                                        time_reads.append(time_text)
+                                        time_read_details.append(
+                                            f"crop-{crop_index}-gray/psm{time_psm}={time_text!r}"
+                                        )
                                     enhanced = ImageEnhance.Contrast(time_crop).enhance(1.35)
                                     enhanced = enhanced.filter(
                                         ImageFilter.UnsharpMask(radius=1.2, percent=125, threshold=3)
@@ -2873,7 +2888,7 @@ def _ocr_pdf_text(
                                         f"crop-{crop_index}-enhanced.png"
                                     )
                                     enhanced.save(enhanced_path)
-                                    time_variants.append((f"crop-{crop_index}-enhanced", enhanced_path))
+                                    fallback_time_variants.append((f"crop-{crop_index}-enhanced", enhanced_path))
                                     for threshold in (120, 170):
                                         variant = time_crop.point(
                                             lambda pixel, cutoff=threshold: (
@@ -2885,10 +2900,12 @@ def _ocr_pdf_text(
                                             f"crop-{crop_index}-threshold-{threshold}.png"
                                         )
                                         variant.save(variant_path)
-                                        time_variants.append(
+                                        fallback_time_variants.append(
                                             (f"crop-{crop_index}-threshold-{threshold}", variant_path)
                                         )
-                                    for variant_name, variant_path in time_variants:
+                                baseline_time = _unanimous_ocr_finish_time(time_reads)
+                                if baseline_time is None:
+                                    for variant_name, variant_path in fallback_time_variants:
                                         for time_psm in ("7", "8"):
                                             time_text = run_ocr(
                                                 ["tesseract", str(variant_path), "stdout", "-l", "eng",
