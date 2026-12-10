@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.diagnose_failed_jra_pdfs import select_failed_sources
+from scripts.diagnose_failed_jra_pdfs import PER_SOURCE_TIMEOUT_SECONDS, select_failed_sources
 
 
 class FailedJraPdfDiagnosticsTests(unittest.TestCase):
@@ -26,6 +26,9 @@ class FailedJraPdfDiagnosticsTests(unittest.TestCase):
         self.assertEqual([row["venue"] for row in selected], ["東京", "京都"])
         self.assertTrue(selected[0]["url"].endswith("2026-2tokyo1.pdf"))
         self.assertEqual(selected[0]["last_attempt_utc"], "2026-12-01T00:00:00Z")
+
+    def test_source_timeout_covers_observed_eight_panel_run_with_headroom(self):
+        self.assertEqual(PER_SOURCE_TIMEOUT_SECONDS, 600)
 
     def test_limit_is_bounded(self):
         with self.assertRaises(ValueError):
