@@ -665,6 +665,13 @@ class JraPdfParserTests(unittest.TestCase):
 
 
 
+    def test_parses_ocr_distance_with_space_as_thousands_separator(self):
+        text = SAMPLE.replace("1，600ｍ", "1 600ｍ")
+        rows = parse_race_text(text)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual({row["distance"] for row in rows}, {1600})
+
+
     def test_parses_ocr_spaced_laps_distance_and_bare_going_label(self):
         text = SAMPLE.replace("晴良", "良").replace("1，600ｍ", "1, 600%%")
         text = text.replace(
