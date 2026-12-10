@@ -23,6 +23,19 @@ JRA_OCR_HEADCOUNT_VERIFIED=2
 
 
 class JraPdfParserTests(unittest.TestCase):
+    def test_unanimous_baseline_finish_time_requires_four_matching_reads(self):
+        self.assertEqual(
+            _unanimous_ocr_finish_time(["1:14.2", "1:14.2", "1:14.2", "1:14.2"]),
+            "1:14.2",
+        )
+        self.assertIsNone(
+            _unanimous_ocr_finish_time(["1:14.2", "1:14.2", "1:14.3", "1:14.2"])
+        )
+        self.assertIsNone(
+            _unanimous_ocr_finish_time(["1:14.2", "1:14.2", "", "1:14.2"])
+        )
+        self.assertIsNone(_unanimous_ocr_finish_time(["1:14.2", "1:14.2"]))
+
     def test_alternate_horse_ocr_only_runs_when_independent_reads_disagree(self):
         self.assertFalse(_needs_alternate_horse_ocr([8], "8"))
         self.assertTrue(_needs_alternate_horse_ocr([8], "5"))
