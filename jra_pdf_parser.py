@@ -1635,6 +1635,26 @@ def _ocr_pdf_text(
         print("Pillow unavailable; cannot safely split JRA result columns")
         return None
 
+    def run_ocr(command, **kwargs):
+        # Tesseract is processing one panel/crop at a time. Limiting OpenMP
+        # avoids CPU oversubscription on small GitHub runners; log each pass
+        # so a timeout identifies the exact expensive OCR stage.
+        env = os.environ.copy()
+        env["OMP_THREAD_LIMIT"] = "1"
+        kwargs["env"] = env
+        label = " ".join(str(part) for part in command[-4:])
+        print(f"[OCR] tesseract_start {label}", flush=True)
+        started = time.monotonic()
+        try:
+            completed = run_ocr(command, **kwargs)
+        except subprocess.TimeoutExpired:
+            elapsed = time.monotonic() - started
+            print(f"[OCR] tesseract_timeout seconds={elapsed:.1f} {label}", flush=True)
+            raise
+        elapsed = time.monotonic() - started
+        print(f"[OCR] tesseract_done seconds={elapsed:.1f} {label}", flush=True)
+        return completed
+
     chunks = []
     for page_index, page in enumerate(pages):
         with Image.open(page) as image:
@@ -1651,7 +1671,7 @@ def _ocr_pdf_text(
                 crop = image.crop(bounds)
                 crop.resize((crop.width * 5 // 3, crop.height * 5 // 3),
                             Image.Resampling.LANCZOS).save(crop_path)
-                result = subprocess.run(
+                result = run_ocr(
                     ["tesseract", str(crop_path), "stdout", "-l", "jpn+eng", "--psm", "6"],
                     check=True, timeout=30, capture_output=True, text=True,
                 )
@@ -1685,7 +1705,7 @@ def _ocr_pdf_text(
                                 (header_crop.width * 2, header_crop.height * 2),
                                 Image.Resampling.LANCZOS,
                             ).save(header_path)
-                            header_result = subprocess.run(
+                            header_result = run_ocr(
                                 ["tesseract", str(header_path), "stdout",
                                  "-l", "jpn+eng", "--psm", "11"],
                                 check=True, timeout=30,
@@ -1737,7 +1757,7 @@ def _ocr_pdf_text(
                 number_crop.save(number_path)
                 # Equal row counts are unsafe: independently OCR both columns
                 # with TSV boxes and require close vertical alignment.
-                panel_tsv = subprocess.run(
+                panel_tsv = run_ocr(
                     ["tesseract", str(crop_path), "stdout", "-l", "jpn+eng", "--psm", "6", "tsv"],
                     check=True, timeout=30, capture_output=True, text=True,
                 ).stdout
@@ -1772,11 +1792,11 @@ def _ocr_pdf_text(
                     )
                 )
                 ImageOps.expand(frame_inner, border=25, fill="black").save(frame_ocr_path)
-                frame_tsv = subprocess.run(
+                frame_tsv = run_ocr(
                     ["tesseract", str(frame_ocr_path), "stdout", "-l", "eng", "--psm", "6", "tsv"],
                     check=True, timeout=30, capture_output=True, text=True,
                 ).stdout
-                horse_tsv = subprocess.run(
+                horse_tsv = run_ocr(
                     ["tesseract", str(horse_path), "stdout", "-l", "eng", "--psm", "6", "tsv"],
                     check=True, timeout=30, capture_output=True, text=True,
                 ).stdout
@@ -1814,7 +1834,7 @@ def _ocr_pdf_text(
                     ]
                     typical_slot_gap = sorted(slot_gaps)[len(slot_gaps) // 2] if slot_gaps else 0
                     if typical_slot_gap > 0:
-                        alternate_horse_tsv = subprocess.run(
+                        alternate_horse_tsv = run_ocr(
                             ["tesseract", str(horse_path), "stdout", "-l", "eng", "--psm", "11", "tsv"],
                             check=True, timeout=30, capture_output=True, text=True,
                         ).stdout
@@ -1841,7 +1861,7 @@ def _ocr_pdf_text(
                                     frame_left, top, frame_right, bottom
                                 ))
                                 ImageOps.expand(frame_crop, border=15, fill="white").save(retry_path)
-                                frame_retry_text = subprocess.run(
+                                frame_retry_text = run_ocr(
                                     ["tesseract", str(retry_path), "stdout", "-l", "eng", "--psm", "10",
                                      "-c", "tessedit_char_whitelist=12345678"],
                                     check=True, timeout=15, capture_output=True, text=True,
@@ -1898,7 +1918,7 @@ def _ocr_pdf_text(
                                 retry_path = temp_dir / f"{page.stem}-{side}-{column}-projected-trailing.png"
                                 row_crop = column_image.crop((x_left, top, x_right, bottom))
                                 ImageOps.expand(row_crop, border=15, fill="white").save(retry_path)
-                                retry_text = subprocess.run(
+                                retry_text = run_ocr(
                                     ["tesseract", str(retry_path), "stdout", "-l", "eng", "--psm", "10",
                                      "-c", f"tessedit_char_whitelist={whitelist}"],
                                     check=True, timeout=15, capture_output=True, text=True,
@@ -1920,7 +1940,7 @@ def _ocr_pdf_text(
                                     y_bottom = min(panel_image.height, y_bottom)
                                     row_path = temp_dir / f"{page.stem}-{side}-projected-trailing-row.png"
                                     panel_image.crop((x_left, y_top, x_right, y_bottom)).save(row_path)
-                                    row_text = subprocess.run(
+                                    row_text = run_ocr(
                                         ["tesseract", str(row_path), "stdout", "-l", "jpn+eng", "--psm", "7"],
                                         check=True, timeout=20, capture_output=True, text=True,
                                     ).stdout.strip()
@@ -1961,7 +1981,7 @@ def _ocr_pdf_text(
                                             min(frame_column_image.height, bottom),
                                         ))
                                         ImageOps.expand(frame_crop, border=15, fill="white").save(retry_path)
-                                        frame_retry_text = subprocess.run(
+                                        frame_retry_text = run_ocr(
                                             ["tesseract", str(retry_path), "stdout", "-l", "eng", "--psm", "10", "-c", "tessedit_char_whitelist=12345678"],
                                             check=True, timeout=15, capture_output=True, text=True,
                                         ).stdout.strip()
@@ -1978,7 +1998,7 @@ def _ocr_pdf_text(
                                         min(horse_column_image.height, bottom),
                                     ))
                                     ImageOps.expand(horse_crop, border=15, fill="white").save(horse_retry_path)
-                                    horse_retry_text = subprocess.run(
+                                    horse_retry_text = run_ocr(
                                         ["tesseract", str(horse_retry_path), "stdout", "-l", "eng", "--psm", "10", "-c", "tessedit_char_whitelist=0123456789"],
                                         check=True, timeout=15, capture_output=True, text=True,
                                     ).stdout.strip()
@@ -1988,7 +2008,7 @@ def _ocr_pdf_text(
                                     # to agree, and reject any conflict with the column TSV.
                                     alternate_readings = []
                                     for psm in ("8", "13"):
-                                        alternate_readings.append(subprocess.run(
+                                        alternate_readings.append(run_ocr(
                                             ["tesseract", str(horse_retry_path), "stdout", "-l", "eng",
                                              "--psm", psm, "-c", "tessedit_char_whitelist=0123456789"],
                                             check=True, timeout=15, capture_output=True, text=True,
@@ -2036,7 +2056,7 @@ def _ocr_pdf_text(
                                 retry_path = temp_dir / f"{page.stem}-{side}-{column}-internal-{slot_index}.png"
                                 row_crop = column_image.crop((x_left, top, x_right, bottom))
                                 ImageOps.expand(row_crop, border=15, fill="white").save(retry_path)
-                                retry_text = subprocess.run(
+                                retry_text = run_ocr(
                                     ["tesseract", str(retry_path), "stdout", "-l", "eng", "--psm", "10",
                                      "-c", f"tessedit_char_whitelist={whitelist}"],
                                     check=True, timeout=15, capture_output=True, text=True,
@@ -2064,7 +2084,7 @@ def _ocr_pdf_text(
                             x_right = int(panel_width * 0.99 * scale)
                             row_path = temp_dir / f"{page.stem}-{side}-internal-row-{slot_index}.png"
                             panel_image.crop((x_left, row_top, x_right, row_bottom)).save(row_path)
-                            row_text = subprocess.run(
+                            row_text = run_ocr(
                                 ["tesseract", str(row_path), "stdout", "-l", "jpn+eng", "--psm", "7"],
                                 check=True, timeout=20, capture_output=True, text=True,
                             ).stdout.strip()
@@ -2118,7 +2138,7 @@ def _ocr_pdf_text(
                                 (horse_left, top, horse_right, bottom)
                             )
                             ImageOps.expand(row_crop, border=15, fill="white").save(retry_path)
-                            retry_text = subprocess.run(
+                            retry_text = run_ocr(
                                 ["tesseract", str(retry_path), "stdout", "-l", "eng", "--psm", "10",
                                  "-c", "tessedit_char_whitelist=0123456789"],
                                 check=True, timeout=15, capture_output=True, text=True,
@@ -2207,7 +2227,7 @@ def _ocr_pdf_text(
                                         (horse_left, top, horse_right, bottom)
                                     )
                                     ImageOps.expand(row_crop, border=15, fill="white").save(retry_path)
-                                    retry_text = subprocess.run(
+                                    retry_text = run_ocr(
                                         ["tesseract", str(retry_path), "stdout", "-l", "eng", "--psm", "10",
                                          "-c", "tessedit_char_whitelist=0123456789"],
                                         check=True, timeout=15, capture_output=True, text=True,
@@ -2236,7 +2256,7 @@ def _ocr_pdf_text(
                                                 f"threshold-{threshold}.png"
                                             )
                                             ImageOps.expand(variant, border=30, fill="white").save(variant_path)
-                                            contrast_readings.append(subprocess.run(
+                                            contrast_readings.append(run_ocr(
                                                 ["tesseract", str(variant_path), "stdout", "-l", "eng",
                                                  "--psm", "10", "-c",
                                                  "tessedit_char_whitelist=0123456789"],
@@ -2290,7 +2310,7 @@ def _ocr_pdf_text(
                                 (frame_left, top, frame_right, bottom)
                             )
                             ImageOps.expand(row_crop, border=15, fill="white").save(retry_path)
-                            retry_text = subprocess.run(
+                            retry_text = run_ocr(
                                 ["tesseract", str(retry_path), "stdout", "-l", "eng", "--psm", "10",
                                  "-c", "tessedit_char_whitelist=12345678"],
                                 check=True, timeout=15, capture_output=True, text=True,
@@ -2377,7 +2397,7 @@ def _ocr_pdf_text(
                                     Image.Resampling.LANCZOS,
                                 )
                                 row_image.save(row_path)
-                                row_result = subprocess.run(
+                                row_result = run_ocr(
                                     ["tesseract", str(row_path), "stdout", "-l", "jpn+eng", "--psm", "7",
                                      "-c", "preserve_interword_spaces=1"],
                                     check=True, timeout=20, capture_output=True, text=True,
@@ -2397,7 +2417,7 @@ def _ocr_pdf_text(
                                     )
                                 )
                                 if needs_result_retry:
-                                    retry_result = subprocess.run(
+                                    retry_result = run_ocr(
                                         ["tesseract", str(row_path), "stdout", "-l", "jpn+eng", "--psm", "6"],
                                         check=True, timeout=20, capture_output=True, text=True,
                                     ).stdout.strip()
@@ -2416,7 +2436,7 @@ def _ocr_pdf_text(
                                 # its line fragments only when the strict runner
                                 # parser can then recognize the printed fields.
                                 if _runner(f"{frame_value}|{horse_value} {row_result}") is None:
-                                    sparse_result = subprocess.run(
+                                    sparse_result = run_ocr(
                                         ["tesseract", str(row_path), "stdout", "-l", "jpn+eng", "--psm", "11"],
                                         check=True, timeout=20, capture_output=True, text=True,
                                     ).stdout.strip()
@@ -2450,7 +2470,7 @@ def _ocr_pdf_text(
                                         enhanced_row_path = temp_dir / f"{page.stem}-{side}-row-{row_index}-enhanced.png"
                                         enhanced_row.save(enhanced_row_path)
                                     for retry_psm in ("7", "6", "11"):
-                                        enhanced_text = subprocess.run(
+                                        enhanced_text = run_ocr(
                                             ["tesseract", str(enhanced_row_path), "stdout", "-l", "jpn+eng",
                                              "--psm", retry_psm],
                                             check=True, timeout=20, capture_output=True, text=True,
@@ -2503,7 +2523,7 @@ def _ocr_pdf_text(
                                         )
                                         expanded_image.save(expanded_path)
                                         for expanded_psm in ("7", "6", "11"):
-                                            expanded_text = subprocess.run(
+                                            expanded_text = run_ocr(
                                                 ["tesseract", str(expanded_path), "stdout", "-l", "jpn+eng",
                                                  "--psm", expanded_psm, "-c",
                                                  "preserve_interword_spaces=1"],
@@ -2539,7 +2559,7 @@ def _ocr_pdf_text(
                                     )
                                     name_path = temp_dir / f"{page.stem}-{side}-name-{row_index}-{psm}.png"
                                     name_image.save(name_path)
-                                    name_readings.append(subprocess.run(
+                                    name_readings.append(run_ocr(
                                         ["tesseract", str(name_path), "stdout", "-l", "jpn", "--psm", psm],
                                         check=True, timeout=15, capture_output=True, text=True,
                                     ).stdout.strip())
@@ -2552,7 +2572,7 @@ def _ocr_pdf_text(
                                     )
                                     demo_path = temp_dir / f"{page.stem}-{side}-demographics-{row_index}-{psm}.png"
                                     demo_image.save(demo_path)
-                                    demographics_readings.append(subprocess.run(
+                                    demographics_readings.append(run_ocr(
                                         ["tesseract", str(demo_path), "stdout", "-l", "jpn", "--psm", psm],
                                         check=True, timeout=15, capture_output=True, text=True,
                                     ).stdout.strip())
@@ -2584,7 +2604,7 @@ def _ocr_pdf_text(
                                                 f"retry-{retry_index}-{psm}.png"
                                             )
                                             retry_image.save(retry_path)
-                                            retry_readings.append(subprocess.run(
+                                            retry_readings.append(run_ocr(
                                                 ["tesseract", str(retry_path), "stdout", "-l", "jpn", "--psm", psm],
                                                 check=True, timeout=15, capture_output=True, text=True,
                                             ).stdout.strip())
@@ -2646,7 +2666,7 @@ def _ocr_pdf_text(
                                                 f"{expanded_name_psm}.png"
                                             )
                                             expanded_name_image.save(expanded_name_path)
-                                            expanded_name_reads.append(subprocess.run(
+                                            expanded_name_reads.append(run_ocr(
                                                 [
                                                     "tesseract", str(expanded_name_path), "stdout",
                                                     "-l", "jpn", "--psm", expanded_name_psm,
@@ -2698,7 +2718,7 @@ def _ocr_pdf_text(
                                         )
                                         variant_image.save(wide_path)
                                         for wide_psm in ("11", "12"):
-                                            wide_readings.append(subprocess.run(
+                                            wide_readings.append(run_ocr(
                                                 ["tesseract", str(wide_path), "stdout", "-l", "jpn",
                                                  "--psm", wide_psm],
                                                 check=True, timeout=15, capture_output=True, text=True,
@@ -2753,7 +2773,7 @@ def _ocr_pdf_text(
                                         )
                                         variant_image.save(spaced_path)
                                         for spaced_psm in ("6", "11"):
-                                            spaced_readings.append(subprocess.run(
+                                            spaced_readings.append(run_ocr(
                                                 [
                                                     "tesseract", str(spaced_path), "stdout",
                                                     "-l", "jpn", "--psm", spaced_psm,
@@ -2856,7 +2876,7 @@ def _ocr_pdf_text(
                                         )
                                     for variant_name, variant_path in time_variants:
                                         for time_psm in ("7", "8"):
-                                            time_text = subprocess.run(
+                                            time_text = run_ocr(
                                                 ["tesseract", str(variant_path), "stdout", "-l", "eng",
                                                  "--psm", time_psm, "-c",
                                                  "tessedit_char_whitelist=0123456789:."],
@@ -2913,7 +2933,7 @@ def _ocr_pdf_text(
                                 if headcount_bottom > headcount_top:
                                     headcount_path = temp_dir / f"{page.stem}-{side}-headcount.png"
                                     panel_image.crop((0, headcount_top, panel_image.width, headcount_bottom)).save(headcount_path)
-                                    headcount_text = subprocess.run(
+                                    headcount_text = run_ocr(
                                         ["tesseract", str(headcount_path), "stdout", "-l", "jpn+eng", "--psm", "11"],
                                         check=True, timeout=15, capture_output=True, text=True,
                                     ).stdout.strip()
@@ -2934,7 +2954,7 @@ def _ocr_pdf_text(
                                             panel_image.crop(
                                                 (0, footer_top, panel_image.width, footer_bottom)
                                             ).save(footer_retry_path)
-                                            footer_retry_text = subprocess.run(
+                                            footer_retry_text = run_ocr(
                                                 ["tesseract", str(footer_retry_path), "stdout", "-l", "jpn+eng", "--psm", "6"],
                                                 check=True, timeout=15, capture_output=True, text=True,
                                             ).stdout.strip()
@@ -2972,7 +2992,7 @@ def _ocr_pdf_text(
                                         label_crop.save(label_path)
                                         label_texts = []
                                         for label_psm in ("6", "11"):
-                                            label_texts.append(subprocess.run(
+                                            label_texts.append(run_ocr(
                                                 ["tesseract", str(label_path), "stdout", "-l", "jpn+eng",
                                                  "--psm", label_psm],
                                                 check=True, timeout=15, capture_output=True, text=True,
