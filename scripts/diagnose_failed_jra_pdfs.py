@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 
 DATA = Path("data/race_results.json")
 OUTPUT = Path("diagnostics/failed-pdf-by-track")
-PER_SOURCE_TIMEOUT_SECONDS = 420
+PER_SOURCE_TIMEOUT_SECONDS = 600
 VENUES = {
     "sapporo": "札幌", "hakodate": "函館", "fukushima": "福島",
     "niigata": "新潟", "tokyo": "東京", "nakayama": "中山",
