@@ -3018,7 +3018,7 @@ def _ocr_pdf_text(
                             panel_image.close()
 
                 debug_dir = os.environ.get("JRA_OCR_DEBUG_DIR")
-                if debug_dir and page == pages[0]:
+                if debug_dir:
                     destination = _ocr_debug_directory(debug_dir, source_url)
                     destination.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(crop_path, destination / f"{page.stem}-{side}.png")
