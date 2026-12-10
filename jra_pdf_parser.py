@@ -200,6 +200,21 @@ def _retry_name_matches_initial_evidence(candidate: str | None, readings: list[s
     return False
 
 
+def _has_valid_ocr_horse_name_evidence(readings: list[str]) -> bool:
+    """Return whether any original row read contains a syntactically valid Japanese name.
+
+    Later crop retries are accepted only when they match an original reading.
+    If every original reading is blank or invalid, those retries cannot possibly
+    be accepted and only consume OCR time.
+    """
+    for reading in readings:
+        value = re.sub(r"\\s+", "", str(reading or ""))
+        value = re.sub(r"^[^ぁ-んァ-ヶー一-龯]+|[^ぁ-んァ-ヶー一-龯]+$", "", value)
+        if re.fullmatch(r"[ぁ-んァ-ヶー一-龯]+", value):
+            return True
+    return False
+
+
 def _consensus_ocr_horse_name(readings: list[str]) -> str | None:
     """Return a Japanese horse name only when independent OCR layouts agree."""
     candidates = []
@@ -2602,7 +2617,7 @@ def _ocr_pdf_text(
                                     ).stdout.strip())
                                 verified_name = _consensus_ocr_horse_name(name_readings)
                                 name_retry_diagnostics = []
-                                if verified_name is None:
+                                if verified_name is None and _has_valid_ocr_horse_name_evidence(name_readings):
                                     # If the normal name cell includes a neighboring glyph,
                                     # independently retry two slightly narrower crops. A retry
                                     # is accepted only when both crop widths each produce a
@@ -2652,7 +2667,7 @@ def _ocr_pdf_text(
                                                 "retry candidate rejected: no exact original-row OCR corroboration"
                                             )
                                 expanded_name_diagnostics = []
-                                if verified_name is None:
+                                if verified_name is None and _has_valid_ocr_horse_name_evidence(name_readings):
                                     # Retry the same printed name cell with a slightly taller
                                     # crop, still bounded strictly between adjacent row centers.
                                     # This addresses glyph clipping at row boundaries without
@@ -2715,7 +2730,7 @@ def _ocr_pdf_text(
                                                     "retry candidate rejected: no exact original-row OCR corroboration"
                                                 )
                                 wide_name_diagnostics = []
-                                if verified_name is None:
+                                if verified_name is None and _has_valid_ocr_horse_name_evidence(name_readings):
                                     # The standard crop can clip the final printed name glyph.
                                     # Retry a slightly wider name-cell crop with sparse-text
                                     # segmentation on grayscale and inverted images. Require all
@@ -2764,7 +2779,7 @@ def _ocr_pdf_text(
                                         f"reads={wide_readings!r} verified={verified_name!r}"
                                     )
                                 spaced_name_diagnostics = []
-                                if verified_name is None:
+                                if verified_name is None and _has_valid_ocr_horse_name_evidence(name_readings):
                                     # Some official PDFs print the name glyphs with unusually
                                     # wide inter-character spacing. Try block segmentation on
                                     # the same bounded name cell; all four independent reads
