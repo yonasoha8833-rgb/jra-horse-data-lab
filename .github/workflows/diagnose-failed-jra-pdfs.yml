@@ -8,7 +8,7 @@ on:
       limit:
         description: "Maximum number of tracks to inspect (1-10)"
         required: true
-        default: "10"
+        default: "1"
         type: string
 
 permissions:
@@ -31,7 +31,7 @@ jobs:
       - name: Run read-only failed-PDF diagnostics
         run: |
           python -m unittest discover -s tests -p 'test_diagnose_failed_jra_pdfs.py' -v
-          python -m scripts.diagnose_failed_jra_pdfs --limit "${{ inputs.limit || '10' }}"
+          python -m scripts.diagnose_failed_jra_pdfs --limit "${{ inputs.limit || '1' }}"
       - name: Upload per-track diagnostic report
         if: always()
         uses: actions/upload-artifact@v4
