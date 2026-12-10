@@ -1626,7 +1626,9 @@ def _ocr_pdf_text(
         return None
     pages = _render_pdf_pages_for_ocr(pdf_path, temp_dir, max_pages=max_pages)
     if not pages:
+        print("[OCR] no_pages_rendered", flush=True)
         return None
+    print(f"[OCR] rendered_pages={len(pages)}", flush=True)
     try:
         from PIL import Image, ImageEnhance, ImageFilter, ImageOps
     except ImportError:
@@ -1644,6 +1646,7 @@ def _ocr_pdf_text(
                 ("right", (max(0, midpoint - overlap), 0, width, height)),
             )
             for side_index, (side, bounds) in enumerate(regions):
+                print(f"[OCR] panel_start page={page_index + 1} side={side}", flush=True)
                 crop_path = temp_dir / f"{page.stem}-{side}.png"
                 crop = image.crop(bounds)
                 crop.resize((crop.width * 5 // 3, crop.height * 5 // 3),
@@ -3036,6 +3039,7 @@ def _ocr_pdf_text(
                         encoding="utf-8",
                     )
 
+                print(f"[OCR] panel_complete page={page_index + 1} side={side}", flush=True)
                 race_number = page_index * 2 + side_index + 1
                 chunks.append(f"第{race_number}競走\n" + "\n".join(clean_lines))
     return "\n".join(chunks)
