@@ -1647,7 +1647,7 @@ def _ocr_pdf_text(
         print(f"[OCR] tesseract_start {label}", flush=True)
         started = time.monotonic()
         try:
-            completed = run_ocr(command, **kwargs)
+            completed = subprocess.run(command, **kwargs)
         except subprocess.TimeoutExpired:
             elapsed = time.monotonic() - started
             print(f"[OCR] tesseract_timeout seconds={elapsed:.1f} {label}", flush=True)
