@@ -1238,6 +1238,55 @@ def _ocr_identifier_column_slots(
     return values
 
 
+def _identifier_alignment_diagnostic(
+    frame_slots: list[tuple[float, int | None]],
+    horse_slots: list[tuple[float, int | None]],
+) -> str:
+    """Describe raw frame/horse OCR positions without repairing or pairing identities."""
+    def median_gap(slots: list[tuple[float, int | None]]) -> float | None:
+        centers = sorted(center for center, _ in slots)
+        gaps = [b - a for a, b in zip(centers, centers[1:]) if b > a]
+        if not gaps:
+            return None
+        ordered = sorted(gaps)
+        return ordered[len(ordered) // 2]
+
+    frame_pitch = median_gap(frame_slots)
+    horse_pitch = median_gap(horse_slots)
+    pitches = [pitch for pitch in (frame_pitch, horse_pitch) if pitch is not None]
+    tolerance = min(pitches) * 0.40 if len(pitches) == 2 else None
+    nearest = []
+    used_horse_indexes = set()
+    for frame_y, frame_value in sorted(frame_slots):
+        if not horse_slots:
+            nearest.append((round(frame_y, 1), frame_value, None, None, None, False))
+            continue
+        index = min(
+            range(len(horse_slots)),
+            key=lambda i: abs(horse_slots[i][0] - frame_y),
+        )
+        horse_y, horse_value = horse_slots[index]
+        delta = round(horse_y - frame_y, 1)
+        within = tolerance is not None and abs(delta) <= tolerance
+        if within:
+            used_horse_indexes.add(index)
+        nearest.append((
+            round(frame_y, 1), frame_value, round(horse_y, 1),
+            horse_value, delta, within,
+        ))
+    unmatched_horses = [
+        (round(y, 1), value) for i, (y, value) in enumerate(horse_slots)
+        if i not in used_horse_indexes
+    ]
+    return (
+        f"frame_slots={[(round(y, 1), v) for y, v in frame_slots]!r} "
+        f"horse_slots={[(round(y, 1), v) for y, v in horse_slots]!r} "
+        f"frame_pitch={frame_pitch!r} horse_pitch={horse_pitch!r} "
+        f"tolerance={tolerance!r} nearest_frame_horse={nearest!r} "
+        f"unmatched_horse_slots={unmatched_horses!r}"
+    )
+
+
 def _unmatched_trailing_identifier_slots(
     existing_rows: list[tuple[float, int | None]],
     alternate_rows: list[tuple[float, int | None]],
@@ -3112,6 +3161,16 @@ def _ocr_pdf_text(
                                 )
                         finally:
                             panel_image.close()
+
+                alignment_diagnostic = _identifier_alignment_diagnostic(
+                    frame_slot_rows, horse_slot_rows
+                )
+                identifier_row_diagnostics.append(alignment_diagnostic)
+                print(
+                    f"[OCR] identifier_alignment page={page_index + 1} side={side} "
+                    f"{alignment_diagnostic}",
+                    flush=True,
+                )
 
                 debug_dir = os.environ.get("JRA_OCR_DEBUG_DIR")
                 if debug_dir and page == pages[0]:
