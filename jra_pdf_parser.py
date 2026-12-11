@@ -1737,6 +1737,23 @@ def _ocr_pdf_text(
         print(f"[OCR] tesseract_done seconds={elapsed:.1f} {label}", flush=True)
         return completed
 
+    diagnostic_image_dir = os.environ.get("JRA_OCR_DIAGNOSTIC_IMAGE_DIR")
+
+    def save_diagnostic_image(page_index: int, side: str, label: str, path: Path) -> None:
+        # Keep only three representative panels in the read-only diagnostic artifact.
+        # These raw crops are for visual inspection and never feed parsing decisions.
+        selected = (
+            (page_index == 0 and side == "left")
+            or (page_index == 1 and side == "right")
+            or (page_index == 6 and side == "right")
+        )
+        if not diagnostic_image_dir or not selected:
+            return
+        target_dir = Path(diagnostic_image_dir)
+        target_dir.mkdir(parents=True, exist_ok=True)
+        target = target_dir / ("page-%02d-%s-%s.png" % (page_index + 1, side, label))
+        shutil.copy2(path, target)
+
     chunks = []
     for page_index, page in enumerate(pages):
         with Image.open(page) as image:
@@ -1753,6 +1770,7 @@ def _ocr_pdf_text(
                 crop = image.crop(bounds)
                 crop.resize((crop.width * 5 // 3, crop.height * 5 // 3),
                             Image.Resampling.LANCZOS).save(crop_path)
+                save_diagnostic_image(page_index, side, "panel", crop_path)
                 # Tesseract can emit plain text and TSV from one recognition
                 # pass. Reuse that single panel recognition for race metadata and
                 # word-box alignment instead of OCRing the same large image twice.
@@ -1845,6 +1863,7 @@ def _ocr_pdf_text(
                 _remove_horizontal_identifier_rules(number_crop)
                 number_path = temp_dir / f"{page.stem}-{side}-numbers.png"
                 number_crop.save(number_path)
+                save_diagnostic_image(page_index, side, "numbers", number_path)
                 # Equal row counts are unsafe: independently OCR both columns
                 # with TSV boxes and require close vertical alignment.
                 panel_tsv = Path(f"{panel_output_base}.tsv").read_text(
@@ -1861,6 +1880,8 @@ def _ocr_pdf_text(
                 horse_path = temp_dir / f"{page.stem}-{side}-horse.png"
                 number_crop.crop((0, 0, split_x, number_crop.height)).save(frame_path)
                 number_crop.crop((split_x, 0, horse_end, number_crop.height)).save(horse_path)
+                save_diagnostic_image(page_index, side, "frame", frame_path)
+                save_diagnostic_image(page_index, side, "horse", horse_path)
                 # Remove the left/right table rules and surrounding blank margin
                 # before OCR. In the full frame strip those borders dominate the
                 # narrow crop and Tesseract can return only footer noise even when
@@ -1881,6 +1902,7 @@ def _ocr_pdf_text(
                     )
                 )
                 ImageOps.expand(frame_inner, border=25, fill="black").save(frame_ocr_path)
+                save_diagnostic_image(page_index, side, "frame-inner", frame_ocr_path)
                 frame_tsv = run_ocr(
                     ["tesseract", str(frame_ocr_path), "stdout", "-l", "eng", "--psm", "6", "tsv"],
                     check=True, timeout=30, capture_output=True, text=True,
