@@ -1257,7 +1257,7 @@ def _identifier_alignment_diagnostic(
     tolerance = min(pitches) * 0.40 if len(pitches) == 2 else None
     nearest = []
     used_horse_indexes = set()
-    for frame_y, frame_value in sorted(frame_slots):
+    for frame_y, frame_value in sorted(frame_slots, key=lambda slot: slot[0]):
         if not horse_slots:
             nearest.append((round(frame_y, 1), frame_value, None, None, None, False))
             continue
