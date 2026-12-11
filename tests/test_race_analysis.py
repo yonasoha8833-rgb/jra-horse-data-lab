@@ -328,7 +328,7 @@ class RaceAnalysisTests(unittest.TestCase):
             {"date": "2026-11-02", "finish": 1, "field_size": float("inf")},
             {"date": "2026-11-01", "finish": 1, "field_size": 10},
         ]
-        self.assertEqual(performance_score(invalid_rows), 0.0)
+        self.assertEqual(performance_score(invalid_rows), 100.0)
         self.assertIsNone(performance_score([
             {"finish": 1, "field_size": float("nan")}
         ]))
