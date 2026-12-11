@@ -2589,28 +2589,32 @@ def _ocr_pdf_text(
                                 demo_left, demo_right = _ocr_runner_demographics_bounds(panel_image.width)
                                 name_crop = panel_image.crop((name_left, y_top, name_right, y_bottom))
                                 demo_crop = panel_image.crop((demo_left, y_top, demo_right, y_bottom))
+                                # Build each identity crop once. The three PSM passes
+                                # are independent OCR readings of the same pixels; repeating
+                                # grayscale/contrast/resize and PNG writes per PSM adds work
+                                # without changing the evidence or acceptance rules.
+                                name_image = ImageOps.autocontrast(ImageOps.grayscale(name_crop))
+                                name_image = name_image.resize(
+                                    (name_image.width * 4, name_image.height * 4),
+                                    Image.Resampling.LANCZOS,
+                                )
+                                name_path = temp_dir / f"{page.stem}-{side}-name-{row_index}.png"
+                                name_image.save(name_path)
                                 name_readings = []
                                 for psm in ("7", "8", "13"):
-                                    name_image = ImageOps.autocontrast(ImageOps.grayscale(name_crop))
-                                    name_image = name_image.resize(
-                                        (name_image.width * 4, name_image.height * 4),
-                                        Image.Resampling.LANCZOS,
-                                    )
-                                    name_path = temp_dir / f"{page.stem}-{side}-name-{row_index}-{psm}.png"
-                                    name_image.save(name_path)
                                     name_readings.append(run_ocr(
                                         ["tesseract", str(name_path), "stdout", "-l", "jpn", "--psm", psm],
                                         check=True, timeout=15, capture_output=True, text=True,
                                     ).stdout.strip())
+                                demo_image = ImageOps.autocontrast(ImageOps.grayscale(demo_crop))
+                                demo_image = demo_image.resize(
+                                    (demo_image.width * 4, demo_image.height * 4),
+                                    Image.Resampling.LANCZOS,
+                                )
+                                demo_path = temp_dir / f"{page.stem}-{side}-demographics-{row_index}.png"
+                                demo_image.save(demo_path)
                                 demographics_readings = []
                                 for psm in ("7", "8", "11"):
-                                    demo_image = ImageOps.autocontrast(ImageOps.grayscale(demo_crop))
-                                    demo_image = demo_image.resize(
-                                        (demo_image.width * 4, demo_image.height * 4),
-                                        Image.Resampling.LANCZOS,
-                                    )
-                                    demo_path = temp_dir / f"{page.stem}-{side}-demographics-{row_index}-{psm}.png"
-                                    demo_image.save(demo_path)
                                     demographics_readings.append(run_ocr(
                                         ["tesseract", str(demo_path), "stdout", "-l", "jpn", "--psm", psm],
                                         check=True, timeout=15, capture_output=True, text=True,
