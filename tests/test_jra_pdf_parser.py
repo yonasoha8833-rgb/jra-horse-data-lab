@@ -1688,6 +1688,15 @@ class IdentifierAlignmentDiagnosticTests(unittest.TestCase):
         self.assertIn("nearest_frame_horse=", diagnostic)
 
 
+    def test_sorts_same_position_slots_without_comparing_nullable_values(self):
+        diagnostic = _identifier_alignment_diagnostic(
+            [(10.0, 1), (10.0, None), (20.0, 2)],
+            [(10.0, None), (10.0, 1), (20.0, 2)],
+        )
+        self.assertIn("(10.0, None)", diagnostic)
+        self.assertIn("(10.0, 1)", diagnostic)
+
+
 if __name__ == "__main__":
     unittest.main()
 
