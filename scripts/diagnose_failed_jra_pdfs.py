@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -114,6 +115,8 @@ def main() -> None:
         summaries.append(result)
         save_summary()
         try:
+            child_env = os.environ.copy()
+            child_env["JRA_OCR_DIAGNOSTIC_IMAGE_DIR"] = str(args.output / "images")
             completed = subprocess.run(
                 [
                     sys.executable,
@@ -126,6 +129,7 @@ def main() -> None:
                 text=True,
                 timeout=PER_SOURCE_TIMEOUT_SECONDS,
                 check=False,
+                env=child_env,
             )
             log_path = args.output / f"{index:02d}-{source['venue']}.log"
             log_path.write_text(
