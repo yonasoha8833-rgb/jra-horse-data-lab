@@ -2641,12 +2641,12 @@ def _ocr_pdf_text(
                                             Image.Resampling.LANCZOS,
                                         )
                                         retry_readings = []
+                                        retry_path = temp_dir / (
+                                            f"{page.stem}-{side}-name-{row_index}-"
+                                            f"retry-{retry_index}.png"
+                                        )
+                                        retry_image.save(retry_path)
                                         for psm in ("7", "8", "13"):
-                                            retry_path = temp_dir / (
-                                                f"{page.stem}-{side}-name-{row_index}-"
-                                                f"retry-{retry_index}-{psm}.png"
-                                            )
-                                            retry_image.save(retry_path)
                                             retry_readings.append(run_ocr(
                                                 ["tesseract", str(retry_path), "stdout", "-l", "jpn", "--psm", psm],
                                                 check=True, timeout=15, capture_output=True, text=True,
@@ -2703,12 +2703,11 @@ def _ocr_pdf_text(
                                             Image.Resampling.LANCZOS,
                                         )
                                         expanded_name_reads = []
+                                        expanded_name_path = temp_dir / (
+                                            f"{page.stem}-{side}-name-{row_index}-expanded.png"
+                                        )
+                                        expanded_name_image.save(expanded_name_path)
                                         for expanded_name_psm in ("7", "8", "13"):
-                                            expanded_name_path = temp_dir / (
-                                                f"{page.stem}-{side}-name-{row_index}-expanded-"
-                                                f"{expanded_name_psm}.png"
-                                            )
-                                            expanded_name_image.save(expanded_name_path)
                                             expanded_name_reads.append(run_ocr(
                                                 [
                                                     "tesseract", str(expanded_name_path), "stdout",
@@ -2894,36 +2893,48 @@ def _ocr_pdf_text(
                                         time_read_details.append(
                                             f"crop-{crop_index}-gray/psm{time_psm}={time_text!r}"
                                         )
-                                    enhanced = ImageEnhance.Contrast(time_crop).enhance(1.35)
-                                    enhanced = enhanced.filter(
-                                        ImageFilter.UnsharpMask(radius=1.2, percent=125, threshold=3)
-                                    )
-                                    enhanced = enhanced.resize(
-                                        (enhanced.width * 2, enhanced.height * 2),
-                                        Image.Resampling.LANCZOS,
-                                    )
-                                    enhanced_path = temp_dir / (
-                                        f"{page.stem}-{side}-time-{row_index}-"
-                                        f"crop-{crop_index}-enhanced.png"
-                                    )
-                                    enhanced.save(enhanced_path)
-                                    fallback_time_variants.append((f"crop-{crop_index}-enhanced", enhanced_path))
-                                    for threshold in (120, 170):
-                                        variant = time_crop.point(
-                                            lambda pixel, cutoff=threshold: (
-                                                255 if pixel >= cutoff else 0
-                                            )
-                                        )
-                                        variant_path = temp_dir / (
-                                            f"{page.stem}-{side}-time-{row_index}-"
-                                            f"crop-{crop_index}-threshold-{threshold}.png"
-                                        )
-                                        variant.save(variant_path)
-                                        fallback_time_variants.append(
-                                            (f"crop-{crop_index}-threshold-{threshold}", variant_path)
-                                        )
                                 baseline_time = _unanimous_ocr_finish_time(time_reads)
                                 if baseline_time is None:
+                                    # Build enhanced/threshold variants only when the four
+                                    # baseline reads disagree. This avoids resizing and writing
+                                    # six unused images for rows whose baseline is unanimous.
+                                    for crop_index, (time_left, time_right) in enumerate(time_crop_bounds):
+                                        time_crop = panel_image.crop((time_left, y_top, time_right, y_bottom))
+                                        time_crop = ImageOps.autocontrast(ImageOps.grayscale(time_crop))
+                                        time_crop = time_crop.resize(
+                                            (time_crop.width * 3, time_crop.height * 3),
+                                            Image.Resampling.LANCZOS,
+                                        )
+                                        enhanced = ImageEnhance.Contrast(time_crop).enhance(1.35)
+                                        enhanced = enhanced.filter(
+                                            ImageFilter.UnsharpMask(radius=1.2, percent=125, threshold=3)
+                                        )
+                                        enhanced = enhanced.resize(
+                                            (enhanced.width * 2, enhanced.height * 2),
+                                            Image.Resampling.LANCZOS,
+                                        )
+                                        enhanced_path = temp_dir / (
+                                            f"{page.stem}-{side}-time-{row_index}-"
+                                            f"crop-{crop_index}-enhanced.png"
+                                        )
+                                        enhanced.save(enhanced_path)
+                                        fallback_time_variants.append(
+                                            (f"crop-{crop_index}-enhanced", enhanced_path)
+                                        )
+                                        for threshold in (120, 170):
+                                            variant = time_crop.point(
+                                                lambda pixel, cutoff=threshold: (
+                                                    255 if pixel >= cutoff else 0
+                                                )
+                                            )
+                                            variant_path = temp_dir / (
+                                                f"{page.stem}-{side}-time-{row_index}-"
+                                                f"crop-{crop_index}-threshold-{threshold}.png"
+                                            )
+                                            variant.save(variant_path)
+                                            fallback_time_variants.append(
+                                                (f"crop-{crop_index}-threshold-{threshold}", variant_path)
+                                            )
                                     for variant_name, variant_path in fallback_time_variants:
                                         for time_psm in ("7", "8"):
                                             time_text = run_ocr(
