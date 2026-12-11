@@ -1703,9 +1703,17 @@ def _ocr_pdf_text(
                 crop = image.crop(bounds)
                 crop.resize((crop.width * 5 // 3, crop.height * 5 // 3),
                             Image.Resampling.LANCZOS).save(crop_path)
+                # Tesseract can emit plain text and TSV from one recognition
+                # pass. Reuse that single panel recognition for race metadata and
+                # word-box alignment instead of OCRing the same large image twice.
+                panel_output_base = temp_dir / f"{page.stem}-{side}-panel"
                 result = run_ocr(
-                    ["tesseract", str(crop_path), "stdout", "-l", "jpn+eng", "--psm", "6"],
+                    ["tesseract", str(crop_path), str(panel_output_base),
+                     "-l", "jpn+eng", "--psm", "6", "txt", "tsv"],
                     check=True, timeout=30, capture_output=True, text=True,
+                )
+                result.stdout = Path(f"{panel_output_base}.txt").read_text(
+                    encoding="utf-8", errors="replace"
                 )
                 # Race headings sit at different vertical positions in the
                 # left and right JRA panels. The full-panel PSM 6 pass can
@@ -1789,10 +1797,9 @@ def _ocr_pdf_text(
                 number_crop.save(number_path)
                 # Equal row counts are unsafe: independently OCR both columns
                 # with TSV boxes and require close vertical alignment.
-                panel_tsv = run_ocr(
-                    ["tesseract", str(crop_path), "stdout", "-l", "jpn+eng", "--psm", "6", "tsv"],
-                    check=True, timeout=30, capture_output=True, text=True,
-                ).stdout
+                panel_tsv = Path(f"{panel_output_base}.tsv").read_text(
+                    encoding="utf-8", errors="replace"
+                )
                 # Split the two narrow identifier columns before OCR. A
                 # combined pass frequently merges neighboring digits (e.g. 5 and 9).
                 split_x = max(1, int(number_crop.width * 0.35))
