@@ -1674,7 +1674,8 @@ def _ocr_pdf_text(
         env = os.environ.copy()
         env["OMP_THREAD_LIMIT"] = "1"
         kwargs["env"] = env
-        label = " ".join(str(part) for part in command[-4:])
+        image_label = Path(str(command[1])).stem if len(command) > 1 else "unknown-image"
+        label = f"image={image_label} " + " ".join(str(part) for part in command[-4:])
         print(f"[OCR] tesseract_start {label}", flush=True)
         started = time.monotonic()
         try:
