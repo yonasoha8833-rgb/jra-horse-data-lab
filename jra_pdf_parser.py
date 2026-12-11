@@ -2418,9 +2418,13 @@ def _ocr_pdf_text(
                         panel_image = Image.open(crop_path)
                         try:
                             scale = 5 / 3
-                            identity_left, identity_right = _ocr_runner_identity_bounds(panel_image.width)
+                            identity_left, _identity_right = _ocr_runner_identity_bounds(panel_image.width)
                             x_left = identity_left
-                            x_right = identity_right
+                            # Include the printed finish-time cell in the same row read.
+                            # The previous identity-only crop ended at 33.5% of panel
+                            # width, while the finish-time cell is near 78%; consequently
+                            # result-retry OCR could never see the runner's finish time.
+                            x_right = min(panel_image.width, int(panel_image.width * 0.84))
                             row_texts = []
                             time_diagnostics = []
                             for row_index, center in enumerate(centers):
