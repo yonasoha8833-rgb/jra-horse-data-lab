@@ -48,6 +48,7 @@ ul{padding-left:22px}
 <h4>脚質×ペース別の実績</h4><p class="muted small">公式ラップとコーナー通過順位がそろうレースのみ集計します。各組み合わせ3走以上を表示します。</p><div id="stylePaceStatus" class="muted small"></div><div id="stylePaceResults" class="small"></div><h4>条件別レース傾向</h4><label class="small">集計条件 <select id="raceConditionDimension"><option value="track">競馬場</option><option value="surface">芝・ダート</option><option value="distance_band">距離帯</option><option value="going">馬場状態</option></select></label><div id="raceConditionResults" class="small"></div></div>
 <h4>JRA公式HTML成績（PDFデータとは別管理）</h4><p id="htmlRaceStatus" class="muted small">公式HTML成績を読み込んでいます…</p><div id="htmlRaceResults" class="small"></div>
 <h4>公式HTML成績から見た前方位置スコア</h4><p class="muted small">JRA公式のコーナー通過順位を出走頭数で補正した参考値です。全頭分の馬番と頭数が確認できるレースのみ採用します。</p><div id="htmlForwardPositionResults" class="small"></div>
+<h4>トラックバイアス（枠番別の実績）</h4><p class="muted small">全出走馬の馬番・枠番・着順・頭数が一致するレースだけを対象に、競馬場・芝ダート・距離帯・馬場状態別で集計します。各枠区分30走かつ10レース以上に達しない条件は表示しません。</p><p id="frameTrackBiasStatus" class="muted small">枠番データを検証しています…</p><div id="frameTrackBiasResults" class="small"></div>
 <h4>JRA公式ラップ分析</h4><p class="muted small">同一レースの全馬で公式ラップが一致して確認できた場合のみ、前半3F・前半5F・後半3Fを表示します。速い・遅いの判定は、条件別の比較データが蓄積するまで行いません。</p><div id="htmlLapSplitResults" class="small"></div>
 <h4>初ブリンカー着用候補（公式記録の連続比較）</h4><p class="muted small">競走馬登録番号またはJRA公式プロフィール識別子で同一馬を確認し、連続する開催日の記録で「非着用→着用」が確認できた場合のみ候補表示します。全履歴を保証できないため初着用の確定判定ではありません。</p><div id="htmlBlinkerChangeResults" class="small"></div>
 <div id="horseResults"></div>
@@ -460,6 +461,74 @@ function renderOfficialHtmlSummaries(records){
  });
 }
 
+function renderFrameTrackBias(records){
+ const status=document.getElementById('frameTrackBiasStatus');
+ const target=document.getElementById('frameTrackBiasResults');
+ if(!status||!target)return;
+ target.replaceChildren();
+ const races=new Map();
+ (records||[]).forEach(row=>{
+  const date=String(row.date||'').trim(),track=String(row.track||'').trim(),race=String(row.race_number||'').trim();
+  if(!date||!track||!race)return;
+  const key=[date,track,race].join('|');
+  if(!races.has(key))races.set(key,[]);
+  races.get(key).push(row);
+ });
+ const grouped=new Map();let completeRaceCount=0,excludedRaceCount=0;
+ const distanceBand=value=>{
+  const distance=Number(value);
+  if(!Number.isFinite(distance)||distance<1000||distance>5000)return null;
+  return distance<=1400?'短距離（1000〜1400m）':distance<=1800?'マイル（1401〜1800m）':distance<=2200?'中距離（1801〜2200m）':'長距離（2201〜5000m）';
+ };
+ races.forEach(rows=>{
+  const fieldValues=rows.map(r=>Number(r.field_size));
+  if(!fieldValues.length||fieldValues.some(v=>!Number.isInteger(v)||v<9)||fieldValues.some(v=>v!==fieldValues[0])||rows.length!==fieldValues[0]){excludedRaceCount++;return;}
+  const fieldSize=fieldValues[0],byNumber=new Map();
+  for(const row of rows){
+   const number=Number(row.horse_number),frame=Number(row.frame),finish=Number(row.finish);
+   if(!Number.isInteger(number)||number<1||number>fieldSize||byNumber.has(number)||
+      !Number.isInteger(frame)||frame<1||frame>8||
+      !Number.isInteger(finish)||finish<1||finish>fieldSize){excludedRaceCount++;return;}
+   byNumber.set(number,row);
+  }
+  if(byNumber.size!==fieldSize||Array.from({length:fieldSize},(_,i)=>i+1).some(n=>!byNumber.has(n))){excludedRaceCount++;return;}
+  const meta=rows[0],band=distanceBand(meta.distance),surface=String(meta.surface||'').trim(),going=String(meta.going||'').trim();
+  if(!band||!surface||!going){excludedRaceCount++;return;}
+  completeRaceCount++;
+  byNumber.forEach(row=>{
+   const frame=Number(row.frame),finish=Number(row.finish);
+   const frameBand=frame<=2?'内枠':frame<=6?'中枠':'外枠';
+   const key=[meta.track,surface,band,going,frameBand].join('|');
+   if(!grouped.has(key))grouped.set(key,{track:meta.track,surface,distanceBand:band,going,frameBand,starts:0,races:new Set(),wins:0,top3:0,score:0});
+   const item=grouped.get(key);item.starts++;item.races.add([row.date,row.track,row.race_number].join('|'));
+   if(finish===1)item.wins++;if(finish<=3)item.top3++;
+   item.score+=100*(fieldSize-finish)/(fieldSize-1);
+  });
+ });
+ const eligible=[...grouped.values()].filter(g=>g.starts>=30&&g.races.size>=10)
+  .sort((a,b)=>a.track.localeCompare(b.track,'ja')||a.surface.localeCompare(b.surface,'ja')||a.distanceBand.localeCompare(b.distanceBand,'ja')||a.going.localeCompare(b.going,'ja')||['内枠','中枠','外枠'].indexOf(a.frameBand)-['内枠','中枠','外枠'].indexOf(b.frameBand));
+ status.textContent='検証対象 '+races.size+'レース ／ 完全な枠番データ '+completeRaceCount+'レース ／ 除外 '+excludedRaceCount+'レース ／ 基準到達 '+eligible.length+'条件';
+ if(!eligible.length){
+  const note=document.createElement('p');note.className='muted small';
+  note.textContent='現時点では表示基準（各枠区分30走・10レース以上）を満たす条件がありません。枠番が欠けたレースや頭数が一致しないレースは補完せず除外しています。';
+  target.append(note);return;
+ }
+ const table=document.createElement('table');table.style.width='100%';table.style.borderCollapse='collapse';
+ const header=document.createElement('tr');
+ ['条件','枠区分','出走数','勝率','複勝率','平均着順指数'].forEach(label=>{const th=document.createElement('th');th.textContent=label;th.style.textAlign='left';th.style.padding='6px';header.append(th);});
+ table.append(header);
+ eligible.forEach(g=>{
+  const tr=document.createElement('tr');
+  const values=[[g.track,g.surface,g.distanceBand,g.going].join('・'),g.frameBand,String(g.starts),(g.wins/g.starts*100).toFixed(1)+'%',(g.top3/g.starts*100).toFixed(1)+'%',(g.score/g.starts).toFixed(1)+'点'];
+  values.forEach(value=>{const td=document.createElement('td');td.textContent=value;td.style.padding='6px';td.style.borderTop='1px solid #40516a';tr.append(td);});
+  table.append(tr);
+ });
+ target.append(table);
+ const note=document.createElement('p');note.className='muted small';note.textContent='記述統計であり、枠順の因果効果や次走の有利不利を保証しません。条件差・開催時期・標本の偏りに注意してください。';
+ target.append(note);
+}
+
+
 function renderRaceSummaries(records){
  const target=document.getElementById('raceResults');
  const status=document.getElementById('raceSummaryStatus');
@@ -763,6 +832,7 @@ Promise.all([
  horseRecords=Array.isArray(d.records)?d.records.map(row=>({...row})):[];
  // Add independently validated JRA official HTML rows to the browser analysis dataset.
  // Only exact race + horse number + horse name matches may enrich an existing PDF row.
+ const pdfBaseRows=horseRecords.slice();
  const htmlRecords=Array.isArray(htmlData.records)?htmlData.records:[];
  const normalizeHorseIdentity=value=>String(value||'').normalize('NFKC').replace(/\s+/g,'');
  const htmlIdentityKey=row=>[row.date,row.track,row.race_number,row.horse_number,normalizeHorseIdentity(row.horse_name)].join('|');
@@ -817,6 +887,7 @@ Promise.all([
  });
  relativeLast3fSummaries=window.JraHorseScoring.summarizeRelativeLast3f(horseRecords);
  renderRaceSummaries(horseRecords);
+ renderFrameTrackBias(pdfBaseRows);
  renderStylePacePerformance(horseRecords);
  renderRaceConditionSummaries(horseRecords);
  document.getElementById('raceConditionDimension').addEventListener('change',()=>renderRaceConditionSummaries(horseRecords));
