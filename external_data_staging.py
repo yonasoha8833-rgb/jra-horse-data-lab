@@ -357,6 +357,8 @@ def build_dataset_compatibility_audit(
     return {
         "official_results": summarize_record_coverage(official),
         "graded_replay_results": summarize_record_coverage(replay),
+        "official_class_coverage": summarize_class_coverage(official),
+        "graded_replay_class_coverage": summarize_class_coverage(replay),
         "strict_race_join_possible_replay_rows": sum(
             all(_text(row.get(field)) for field in ("date", "track", "race_number"))
             for row in replay
