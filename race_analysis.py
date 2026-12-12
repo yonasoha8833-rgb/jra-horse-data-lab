@@ -1910,11 +1910,11 @@ def summarize_lap_pace_conditions(
 
     grouped: dict[tuple[str, str, str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for (date, track, race_number), rows in races.items():
-        lap_vectors = {
-            tuple(parsed)
-            for row in rows
-            if (parsed := parse_lap_times(row.get("race_lap_times"))) is not None
-        }
+        raw_laps = [row.get("race_lap_times") for row in rows if row.get("race_lap_times") is not None]
+        parsed_laps = [parse_lap_times(value) for value in raw_laps]
+        if not parsed_laps or any(value is None for value in parsed_laps):
+            continue
+        lap_vectors = {tuple(value) for value in parsed_laps}
         if len(lap_vectors) != 1:
             continue
         laps = list(next(iter(lap_vectors)))
