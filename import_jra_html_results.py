@@ -32,6 +32,15 @@ def _race_key(row: dict[str, Any]) -> tuple:
     return row.get("date"), row.get("track"), row.get("race_number")
 
 
+def is_obstacle_race(rows: list[dict[str, Any]]) -> bool:
+    """Exclude obstacle races from the flat-racing analysis dataset."""
+    return any(
+        str(row.get("surface") or "") == "障害"
+        or "障害" in str(row.get("race_class") or "")
+        for row in rows
+    )
+
+
 def prioritize_catalog_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Try newest dated official result pages first; preserve catalog order for ties."""
     def date_key(item: dict[str, Any]) -> str:
@@ -278,13 +287,19 @@ def main() -> None:
     failures = {_canonical_url(x["url"]): {**x, "url": _canonical_url(x["url"])}
                 for x in previous.get("import_failures", [])
                 if isinstance(x, dict) and x.get("url")}
-    records = [r for r in old_records if _canonical_url(r.get("source_url", "")) in processed]
+    skipped_obstacles = {
+        _canonical_url(url) for url in previous.get("skipped_obstacle_sources", [])
+        if isinstance(url, str)
+    }
+    records = [r for r in old_records if _canonical_url(r.get("source_url", "")) in processed
+               and str(r.get("surface") or "") != "障害"
+               and "障害" not in str(r.get("race_class") or "")]
     attempted = 0
     skipped_permanent_failures = 0
     for item in prioritize_catalog_items(catalog.get("items", [])):
         raw_url = item.get("url")
         url = _canonical_url(raw_url) if raw_url else None
-        if not url or url in processed or attempted >= args.limit:
+        if not url or url in processed or url in skipped_obstacles or attempted >= args.limit:
             continue
         previous_failure = failures.get(url, {})
         if _is_permanent_jra_parameter_error(previous_failure.get("error")):
@@ -295,6 +310,10 @@ def main() -> None:
             fetched = fetch_and_parse_result(url)
             if not fetched:
                 raise ValueError("No official runner table recognized")
+            if is_obstacle_race(fetched):
+                skipped_obstacles.add(url)
+                failures.pop(url, None)
+                continue
             apply_verified_catalog_class(item, fetched)
             accepted, rejected = validate_complete_races(fetched)
             if rejected or len(accepted) != len(fetched):
@@ -326,6 +345,7 @@ def main() -> None:
         "source": "JRA official result HTML pages",
         "processed_sources": sorted(processed),
         "import_failures": sorted(failures.values(), key=lambda x: x["url"]),
+        "skipped_obstacle_sources": sorted(skipped_obstacles),
         "last_import_attempted": attempted,
         "skipped_permanent_failures": skipped_permanent_failures,
         "record_count": len(records),

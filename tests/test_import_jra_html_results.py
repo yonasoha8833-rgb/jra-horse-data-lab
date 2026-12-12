@@ -6,6 +6,7 @@ from import_jra_html_results import (
     apply_catalog_classes_to_existing_records,
     prioritize_catalog_items,
     _is_permanent_jra_parameter_error,
+    is_obstacle_race,
     compare_sources,
     validate_complete_races,
 )
@@ -103,6 +104,12 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
             )
         )
         self.assertFalse(_is_permanent_jra_parameter_error("TimeoutError: timed out"))
+
+    def test_excludes_obstacle_races_but_keeps_flat_races(self):
+        self.assertTrue(is_obstacle_race([runner(surface="障害")]))
+        self.assertTrue(is_obstacle_race([runner(race_class="障害3歳以上未勝利")]))
+        self.assertFalse(is_obstacle_race([runner(surface="芝")]))
+        self.assertFalse(is_obstacle_race([runner(surface="ダート")]))
 
     def test_accepts_only_complete_warning_free_race_table(self):
         rows = [
