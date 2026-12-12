@@ -24,7 +24,7 @@ def _text(value: Any) -> str:
 
 def normalize_horse_name(value: Any) -> str:
     """Normalize typography and whitespace only; do not remove meaningful symbols."""
-    return re.sub(r"\\s+", "", unicodedata.normalize("NFKC", _text(value)))
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", _text(value)))
 
 
 def validate_external_record(record: dict[str, Any]) -> dict[str, Any]:
@@ -231,7 +231,7 @@ def main() -> None:
         raise SystemExit("Input JSON must contain an array")
     result = stage_records(source)
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Staged {result['record_count']} external records in {args.output}")
 
 
