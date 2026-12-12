@@ -2456,22 +2456,77 @@ def _ocr_pdf_text(
                 # and exact 1..N horse numbers, so a missed real runner is rejected.
                 frame_slot_rows = _trim_trailing_identifier_outliers(frame_slot_rows)
                 horse_slot_rows = _trim_trailing_identifier_outliers(horse_slot_rows)
+                # Re-read the printed horse-number cell independently at every
+                # detected frame-row Y position. Frame OCR supplies only the row
+                # coordinate; its value is never used to calculate a horse number.
+                # A horse number is retained only when at least two distinct Tesseract
+                # segmentation modes read the same literal digits from that cell.
+                frame_centers_for_horse = sorted(
+                    (center, value) for center, value in frame_slot_rows
+                    if value is not None
+                )
+                frame_y_gaps = [
+                    later[0] - earlier[0]
+                    for earlier, later in zip(frame_centers_for_horse, frame_centers_for_horse[1:])
+                    if later[0] > earlier[0]
+                ]
+                independent_horse_rows = []
+                if len(frame_centers_for_horse) >= 2 and frame_y_gaps:
+                    frame_y_gap = sorted(frame_y_gaps)[len(frame_y_gaps) // 2]
+                    with Image.open(horse_path) as horse_column_image:
+                        for row_index, (center, _frame_value) in enumerate(frame_centers_for_horse):
+                            local_center = int((center - number_box[1]) * 5)
+                            half_height = max(2, min(55, int(frame_y_gap * 5 * 0.30)))
+                            top = max(0, local_center - half_height)
+                            bottom = min(
+                                horse_column_image.height, local_center + half_height + 1
+                            )
+                            row_crop = horse_column_image.crop(
+                                (0, top, horse_column_image.width, bottom)
+                            )
+                            ImageOps.expand(row_crop, border=20, fill="white").save(
+                                temp_dir / f"{page.stem}-{side}-horse-independent-row-{row_index}.png"
+                            )
+                            row_path = temp_dir / (
+                                f"{page.stem}-{side}-horse-independent-row-{row_index}.png"
+                            )
+                            readings = []
+                            for row_psm in ("7", "10", "11"):
+                                reading = run_ocr(
+                                    ["tesseract", str(row_path), "stdout", "-l", "eng",
+                                     "--psm", row_psm,
+                                     "-c", "tessedit_char_whitelist=0123456789"],
+                                    check=True, timeout=15, capture_output=True, text=True,
+                                ).stdout.strip()
+                                digits = re.sub(r"\\s+", "", reading)
+                                readings.append(
+                                    int(digits) if re.fullmatch(r"(?:[1-9]|1[0-8])", digits)
+                                    else None
+                                )
+                            valid_reads = [value for value in readings if value is not None]
+                            consensus = (
+                                valid_reads[0]
+                                if len(valid_reads) >= 2
+                                and len(set(valid_reads)) == 1
+                                else None
+                            )
+                            independent_horse_rows.append((center, consensus))
+                            identifier_row_diagnostics.append(
+                                f"horse_independent_row={row_index + 1} y={center:.1f} "
+                                f"readings={readings!r} accepted={consensus}"
+                            )
+                if independent_horse_rows:
+                    # Preserve unreadable rows as None. Never fill them from frame
+                    # allocation, neighboring horse numbers, or race field size.
+                    horse_slot_rows = independent_horse_rows
                 frame_rows = _deduplicate_identifier_slots([
                     (center, value) for center, value in frame_slot_rows if value is not None
                 ])
                 horse_rows = _deduplicate_identifier_slots([
                     (center, value) for center, value in horse_slot_rows if value is not None
                 ])
-                # Preserve the ordinary aligned-column result when no inference is needed.
+                # Pair only values independently observed in their own printed cells.
                 identifier_rows = _pair_identifier_columns(frame_rows, horse_rows)
-                # If a complete frame column is available, fill unreadable horse
-                # digits only when the remaining numbers and JRA frame allocation
-                # identify every missing row uniquely.
-                inferred_from_frames = _infer_identifier_pairs_from_complete_frame_column(
-                    frame_rows, horse_slot_rows
-                )
-                if inferred_from_frames:
-                    identifier_rows = inferred_from_frames
                 # When the horse-number column proves a complete 1..N field,
                 # derive frame numbers from the official JRA allocation. The
                 # neighboring narrow column can be shifted or read as another
