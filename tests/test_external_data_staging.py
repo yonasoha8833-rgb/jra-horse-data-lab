@@ -222,6 +222,47 @@ sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2
             with self.assertRaisesRegex(ValueError, "must not be empty"):
                 read_external_input(path)
 
+    def test_validates_race_lap_arrays_and_race_level_closing_times(self):
+        row = external(
+            race_lap_times=[12.1, 11.8, 12.0, 12.4, 11.9],
+            race_last3f=35.1,
+            race_last4f=47.2,
+            corner_positions="3-3-2-2",
+        )
+        self.assertEqual(validate_external_record(row)["race_lap_times"], row["race_lap_times"])
+        for laps in ([12.0, float("nan"), 11.0, 12.0],
+                     [12.0, 41.0, 11.0, 12.0],
+                     [12.0, 11.0, 12.0],
+                     "12.0-11.0-12.0-12.0"):
+            with self.subTest(laps=laps):
+                with self.assertRaises(ValueError):
+                    validate_external_record(external(race_lap_times=laps))
+        for value in (float("nan"), float("inf"), 61.0):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    validate_external_record(external(race_last3f=value))
+
+    def test_csv_parses_race_lap_times_as_json_array(self):
+        content = """source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,race_lap_times,race_last3f,corner_positions
+sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テストホース,"[12.1,11.8,12.0,12.4]",35.9,3-3-2-2
+"""
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "records.csv"
+            path.write_text(content, encoding="utf-8")
+            record = read_external_input(path)[0]
+        self.assertEqual(record["race_lap_times"], [12.1, 11.8, 12.0, 12.4])
+        self.assertEqual(record["race_last3f"], "35.9")
+
+    def test_csv_rejects_malformed_race_lap_json(self):
+        content = """source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,race_lap_times
+sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テストホース,not-json
+"""
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "records.csv"
+            path.write_text(content, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "race_lap_times must be a JSON array"):
+                read_external_input(path)
+
 
 if __name__ == "__main__":
     unittest.main()

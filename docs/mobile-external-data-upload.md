@@ -9,7 +9,7 @@
 - 1ファイル5MB以下
 - 必須項目：`source_id`、`source_url`（HTTPS）、`retrieved_at`（ISO-8601）、`license_status`、`date`、`track`、`race_number`、`horse_name`
 - `license_status` は `approved` / `review_required` / `restricted` / `unknown`
-- 任意項目：`horse_number`、`horse_registration_number`、`distance`、`individual_last3f` など
+- 任意項目：`horse_number`、`horse_registration_number`、`distance`、`individual_last3f`、`race_last3f`、`race_last4f`、`race_lap_times`（CSVではJSON配列形式）、`corner_positions`、`surface`、`going`、`race_class` など
 
 CSVの列名は上記の内部項目名と完全一致させてください。見本は [`external-data-record-template.csv`](external-data-record-template.csv) です。空欄の任意項目は未設定として扱います。提供元ごとに異なる列名の自動推測・自動変換は行いません。
 

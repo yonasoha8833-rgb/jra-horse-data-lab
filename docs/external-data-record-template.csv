@@ -1,2 +1,2 @@
-source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_number,horse_name,horse_registration_number,distance,individual_last3f
-sample-provider,https://provider.example/race-record,2026-12-12T09:00:00+09:00,review_required,2025-10-05,東京,11,3,実際の馬名に置き換える,,1600,
+source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_number,horse_name,horse_registration_number,distance,individual_last3f,race_last3f,race_last4f,race_lap_times,corner_positions,surface,going,race_class
+sample-provider,https://provider.example/race-record,2026-12-12T09:00:00+09:00,review_required,2025-10-05,東京,11,3,実際の馬名に置き換える,,1600,,35.1,47.2,"[12.1,11.8,12.0,12.4]",3-3-2-2,芝,良,3歳以上1勝クラス
