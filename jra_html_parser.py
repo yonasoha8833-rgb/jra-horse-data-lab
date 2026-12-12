@@ -232,6 +232,29 @@ def _race_metadata(page_text: str) -> dict[str, Any]:
     return result
 
 
+def is_obstacle_result_page(html: str) -> bool:
+    """Identify official obstacle result pages before runner-table parsing.
+
+    Some JRA obstacle tables use merged cells that do not map to the flat-race
+    column layout. Their explicit obstacle course metadata and average-1F
+    header are sufficient to exclude the page without guessing runner data.
+    """
+    if not isinstance(html, str) or not html.strip():
+        return False
+    parser = _TableParser()
+    parser.feed(html)
+    page_text = " ".join(parser.text_parts)
+    metadata = _race_metadata(page_text)
+    has_average_1f_header = any(
+        any("平均1F" in _normalize(" ".join(cell.text).strip()) for cell in row)
+        for table in parser.tables
+        for row in table[:3]
+    )
+    return metadata.get("surface") == "障害" or (
+        has_average_1f_header and "障害" in page_text
+    )
+
+
 def parse_result_html(html: str, *, source_url: str = "") -> list[dict[str, Any]]:
     """Parse all runner rows from one JRA official race-result HTML page."""
     if not isinstance(html, str) or not html.strip():
