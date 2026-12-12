@@ -291,7 +291,10 @@
       distance_band: "distance_band",
       going: "going",
       surface_going: "surface_going",
-      track_surface_distance: "track_surface_distance"
+      track_surface_distance: "track_surface_distance",
+      race_class: "race_class",
+      race_class_surface_distance: "race_class_surface_distance",
+      race_class_distance_band: "race_class_distance_band"
     };
     const results = [];
     for (const [identity, rows] of horses.entries()) {
@@ -303,6 +306,14 @@
         const distance = numeric(row.distance);
         if (row.track && row.surface && distance !== null && Number.isInteger(distance)) {
           item.track_surface_distance = row.track + " " + row.surface + " " + distance + "m";
+        }
+        const raceClass = String(row.race_class || "").trim();
+        if (raceClass) {
+          item.race_class = raceClass;
+          if (row.surface && distance !== null && Number.isInteger(distance)) {
+            item.race_class_surface_distance = raceClass + "・" + row.surface + "・" + distance + "m";
+          }
+          if (band) item.race_class_distance_band = raceClass + "・" + band;
         }
         return item;
       });
@@ -476,17 +487,30 @@
       if (horseSummary) {
         const track = String(target.track || "").trim();
         const candidates = [];
-        if (track && surface && exactDistance !== null) {
-          candidates.push(["競馬場・芝ダート・距離", "track_surface_distance",
-            track + " " + surface + " " + exactDistance + "m"]);
+        const raceClass = String(target.race_class || "").trim();
+        if (raceClass) {
+          // When a target class is supplied, never fall back to mixed-class
+          // conditions. Use only records with the exact same verified class.
+          if (surface && exactDistance !== null) {
+            candidates.push(["クラス・芝ダート・同距離", "race_class_surface_distance",
+              raceClass + "・" + surface + "・" + exactDistance + "m"]);
+          }
+          if (band) candidates.push(["クラス・距離帯", "race_class_distance_band",
+            raceClass + "・" + band]);
+          candidates.push(["クラス", "race_class", raceClass]);
+        } else {
+          if (track && surface && exactDistance !== null) {
+            candidates.push(["競馬場・芝ダート・距離", "track_surface_distance",
+              track + " " + surface + " " + exactDistance + "m"]);
+          }
+          if (surface && going) {
+            candidates.push(["芝ダート・馬場状態", "surface_going", surface + "・" + going]);
+          }
+          if (band) candidates.push(["距離帯", "distance_band", band]);
+          if (going) candidates.push(["馬場状態", "going", going]);
+          if (track) candidates.push(["競馬場", "track", track]);
+          if (surface) candidates.push(["芝ダート", "surface", surface]);
         }
-        if (surface && going) {
-          candidates.push(["芝ダート・馬場状態", "surface_going", surface + "・" + going]);
-        }
-        if (band) candidates.push(["距離帯", "distance_band", band]);
-        if (going) candidates.push(["馬場状態", "going", going]);
-        if (track) candidates.push(["競馬場", "track", track]);
-        if (surface) candidates.push(["芝ダート", "surface", surface]);
 
         let selected = null;
         for (const [label, dimension, condition] of candidates) {
