@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       source_file:
-        description: "JSON file path inside data/external-staging-input/"
+        description: "CSV or JSON file path inside data/external-staging-input/"
         required: true
-        default: "data/external-staging-input/records.json"
+        default: "data/external-staging-input/records.csv"
         type: string
 
 permissions:
@@ -34,8 +34,8 @@ jobs:
 
           root = Path("data/external-staging-input").resolve()
           source = Path(sys.argv[1]).resolve(strict=True)
-          if not source.is_relative_to(root) or source.suffix != ".json":
-              raise SystemExit("Input must resolve to a JSON file under data/external-staging-input/")
+          if not source.is_relative_to(root) or source.suffix.lower() not in {".json", ".csv"}:
+              raise SystemExit("Input must resolve to a CSV or JSON file under data/external-staging-input/")
           if source.stat().st_size > 5_000_000:
               raise SystemExit("Input file exceeds 5 MB")
           PY
