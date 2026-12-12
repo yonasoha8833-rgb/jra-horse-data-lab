@@ -5,6 +5,7 @@ import argparse
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+from typing import Any
 
 from jra_pdf_parser import (
     _complete_ocr_records,
