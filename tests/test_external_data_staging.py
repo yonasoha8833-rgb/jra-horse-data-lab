@@ -1,0 +1,119 @@
+import unittest
+
+from external_data_staging import (
+    build_match_report,
+    normalize_horse_name,
+    stage_records,
+    validate_external_record,
+)
+
+
+def external(**overrides):
+    row = {
+        "source_id": "sample-provider",
+        "source_url": "https://example.test/race/2025-10-05/tokyo/11",
+        "retrieved_at": "2026-12-12T08:00:00Z",
+        "license_status": "review_required",
+        "date": "2025-10-05",
+        "track": "東京",
+        "race_number": 11,
+        "horse_number": 3,
+        "horse_name": "テスト ホース",
+        "individual_last3f": 33.4,
+    }
+    row.update(overrides)
+    return row
+
+
+class ExternalDataStagingTests(unittest.TestCase):
+    def test_normalizes_width_and_whitespace_only(self):
+        self.assertEqual(normalize_horse_name("ﾃｽﾄ　ﾎｰｽ"), "テストホース")
+        self.assertNotEqual(normalize_horse_name("A・B"), normalize_horse_name("AB"))
+
+    def test_validates_and_preserves_external_record(self):
+        row = external()
+        self.assertEqual(validate_external_record(row), row)
+        staged = stage_records([row])
+        self.assertEqual(staged["record_count"], 1)
+        self.assertEqual(staged["records"][0]["source_url"], row["source_url"])
+        self.assertEqual(staged["dataset_type"], "external_race_data_staging")
+
+    def test_rejects_missing_provenance(self):
+        for field in ("source_id", "source_url", "retrieved_at", "license_status"):
+            with self.subTest(field=field):
+                row = external()
+                row.pop(field)
+                with self.assertRaisesRegex(ValueError, "Missing required fields"):
+                    validate_external_record(row)
+
+    def test_rejects_invalid_license_status_and_non_https_url(self):
+        with self.assertRaisesRegex(ValueError, "license_status"):
+            validate_external_record(external(license_status="maybe"))
+        with self.assertRaisesRegex(ValueError, "HTTPS"):
+            validate_external_record(external(source_url="http://example.test/x"))
+
+    def test_rejects_invalid_race_and_individual_time(self):
+        for changes in (
+            {"date": "2025-02-30"},
+            {"track": "不明"},
+            {"race_number": 13},
+            {"horse_number": 19},
+            {"distance": 700},
+            {"individual_last3f": 61.0},
+        ):
+            with self.subTest(changes=changes):
+                with self.assertRaises(ValueError):
+                    validate_external_record(external(**changes))
+
+    def test_exact_candidate_requires_race_and_horse_identity(self):
+        official = [{
+            "date": "2025-10-05", "track": "東京", "race_number": "11",
+            "horse_number": 3, "horse_name": "テストホース",
+        }]
+        report = build_match_report([external()], official)
+        self.assertEqual(report[0]["match_status"], "exact_candidate")
+        self.assertFalse(report[0]["eligible_for_production_review"])
+
+    def test_name_only_never_matches(self):
+        official = [{
+            "date": "2025-10-05", "track": "東京", "race_number": 11,
+            "horse_name": "テスト ホース",
+        }]
+        report = build_match_report([external(horse_number=None)], official)
+        self.assertEqual(report[0]["match_status"], "insufficient_horse_identity")
+
+    def test_ambiguous_candidates_are_not_auto_merged(self):
+        official = [
+            {"date": "2025-10-05", "track": "東京", "race_number": 11,
+             "horse_number": 3, "horse_name": "テストホース"},
+            {"date": "2025-10-05", "track": "東京", "race_number": 11,
+             "horse_number": 3, "horse_name": "テスト ホース"},
+        ]
+        report = build_match_report([external()], official)
+        self.assertEqual(report[0]["match_status"], "ambiguous")
+        self.assertEqual(report[0]["candidate_count"], 2)
+
+    def test_exact_registration_number_is_preferred(self):
+        official = [{
+            "date": "2025-10-05", "track": "東京", "race_number": 11,
+            "horse_registration_number": "2020-12345",
+            "horse_number": 8, "horse_name": "別名",
+        }]
+        report = build_match_report(
+            [external(horse_registration_number="2020-12345")], official
+        )
+        self.assertEqual(report[0]["match_status"], "exact_candidate")
+
+    def test_license_approval_is_separate_from_match(self):
+        official = [{
+            "date": "2025-10-05", "track": "東京", "race_number": 11,
+            "horse_number": 3, "horse_name": "テストホース",
+        }]
+        report = build_match_report(
+            [external(license_status="approved")], official
+        )
+        self.assertTrue(report[0]["eligible_for_production_review"])
+
+
+if __name__ == "__main__":
+    unittest.main()
