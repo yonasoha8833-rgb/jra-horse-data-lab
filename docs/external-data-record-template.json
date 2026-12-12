@@ -1,0 +1,16 @@
+[
+  {
+    "source_id": "replace-with-provider-and-dataset-id",
+    "source_url": "https://provider.example/path/to/source-record",
+    "retrieved_at": "2026-12-12T09:00:00+09:00",
+    "license_status": "review_required",
+    "date": "2025-10-05",
+    "track": "東京",
+    "race_number": 11,
+    "horse_number": 3,
+    "horse_name": "実際の馬名に置き換える",
+    "horse_registration_number": null,
+    "distance": 1600,
+    "individual_last3f": null
+  }
+]
