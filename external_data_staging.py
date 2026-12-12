@@ -11,6 +11,7 @@ import io
 from collections import defaultdict
 from datetime import datetime
 import json
+import math
 from pathlib import Path
 import re
 import unicodedata
@@ -69,8 +70,8 @@ def validate_external_record(record: dict[str, Any]) -> dict[str, Any]:
             last3f = float(record["individual_last3f"])
         except (TypeError, ValueError) as exc:
             raise ValueError("individual_last3f must be numeric") from exc
-        if not 20 <= last3f <= 60:
-            raise ValueError("individual_last3f must be within 20-60 seconds")
+        if not math.isfinite(last3f) or not 20 <= last3f <= 60:
+            raise ValueError("individual_last3f must be a finite value within 20-60 seconds")
     return dict(record)
 
 
