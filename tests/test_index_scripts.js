@@ -14,6 +14,15 @@ test('index inline scripts parse without syntax errors', () => {
   }
 });
 
+test('external data audit UI accepts local JSON and reports lap coverage without uploading', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /id="externalAuditFile" type="file" accept="\.json,application\/json"/);
+  assert.match(html, /file\.text\(\)/);
+  assert.match(html, /valid_race_lap_array_record_count/);
+  assert.match(html, /license_status/);
+  assert.match(html, /本番データへの反映は行いません/);
+});
+
 test('official HTML table distinguishes blinkers true, false, and unknown', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.match(html, /row\.blinkers===true\?'着用':row\.blinkers===false\?'非着用':'未取得'/);
