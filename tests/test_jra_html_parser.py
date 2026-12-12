@@ -231,5 +231,16 @@ class JraHtmlParserTests(unittest.TestCase):
                 fetch_result_html(url)
 
 
+    def test_detects_obstacle_heading_outside_table_text(self):
+        html = (
+            "<html><body>"
+            "<h1>イルミネーションジャンプステークス</h1>"
+            "<p>障害3歳以上</p>"
+            "<table><tr><th>平均1F</th></tr></table>"
+            "</body></html>"
+        )
+        self.assertTrue(is_obstacle_result_page(html))
+
+
 if __name__ == "__main__":
     unittest.main()

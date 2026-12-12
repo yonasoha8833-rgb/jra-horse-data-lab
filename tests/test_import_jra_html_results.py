@@ -8,6 +8,7 @@ from import_jra_html_results import (
     _is_permanent_jra_parameter_error,
     is_obstacle_race,
     compare_sources,
+    deduplicate_runner_rows,
     validate_complete_races,
 )
 
@@ -225,6 +226,23 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
         result = compare_sources(html, pdf)
         self.assertEqual(result["matched_count"], 0)
         self.assertEqual(result["html_only_count"], 1)
+
+
+    def test_deduplicates_matching_runners_across_sources_and_keeps_provenance(self):
+        first = runner(source_url="https://www.jra.go.jp/first", race_class="3歳以上2勝クラス")
+        second = runner(source_url="https://www.jra.go.jp/second", race_class=None)
+        rows = deduplicate_runner_rows([first, second])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["race_class"], "3歳以上2勝クラス")
+        self.assertEqual(rows[0]["source_urls"], [
+            "https://www.jra.go.jp/first", "https://www.jra.go.jp/second"
+        ])
+
+    def test_rejects_conflicting_cross_source_runner_values(self):
+        first = runner(source_url="https://www.jra.go.jp/first", finish=1)
+        second = runner(source_url="https://www.jra.go.jp/second", finish=2)
+        with self.assertRaisesRegex(ValueError, "finish conflict"):
+            deduplicate_runner_rows([first, second])
 
 
 if __name__ == "__main__":

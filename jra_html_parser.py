@@ -250,8 +250,8 @@ def is_obstacle_result_page(html: str) -> bool:
         for table in parser.tables
         for row in table[:3]
     )
-    has_obstacle_class = re.search(r"障害\\s*(?:2歳|3歳|4歳|一般)", page_text) is not None
-    has_jump_race_name = "ジャンプ" in page_text and "障害" in page_text
+    has_obstacle_class = re.search(r"障害\s*(?:2歳|3歳|4歳|一般)", html) is not None
+    has_jump_race_name = "ジャンプ" in html and "障害" in html
     return metadata.get("surface") == "障害" or has_obstacle_class or has_jump_race_name or (
         has_average_1f_header and "障害" in page_text
     )

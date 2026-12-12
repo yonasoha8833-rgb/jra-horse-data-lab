@@ -114,6 +114,42 @@ def _runner_key(row: dict[str, Any]) -> tuple:
     return (*_race_key(row), row.get("horse_number"))
 
 
+def deduplicate_runner_rows(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Collapse cross-source copies only when runner facts agree exactly.
+
+    Keep every contributing source URL. Missing metadata may be enriched by a
+    second official source, but conflicting non-empty values fail closed.
+    """
+    unique: dict[tuple, dict[str, Any]] = {}
+    for row in records:
+        key = (*_race_key(row), row.get("horse_number"))
+        existing = unique.get(key)
+        if existing is None:
+            copied = dict(row)
+            sources = set(row.get("source_urls", []))
+            if row.get("source_url"):
+                sources.add(row["source_url"])
+            copied["source_urls"] = sorted(sources)
+            unique[key] = copied
+            continue
+        if existing.get("horse_name") != row.get("horse_name"):
+            raise ValueError(f"Cross-source horse-name conflict for runner {key}")
+        for field, value in row.items():
+            if field in {"source_url", "source_urls"} or value in (None, ""):
+                continue
+            current = existing.get(field)
+            if current in (None, ""):
+                existing[field] = value
+            elif current != value:
+                raise ValueError(f"Cross-source {field} conflict for runner {key}")
+        sources = set(existing.get("source_urls", []))
+        sources.update(row.get("source_urls", []))
+        if row.get("source_url"):
+            sources.add(row["source_url"])
+        existing["source_urls"] = sorted(sources)
+    return list(unique.values())
+
+
 def validate_complete_races(records: list[dict]) -> tuple[list[dict], list[dict]]:
     """Accept only complete, warning-free race tables."""
     groups: dict[tuple, list[dict]] = {}
@@ -291,6 +327,26 @@ def main() -> None:
         _canonical_url(url) for url in previous.get("skipped_obstacle_sources", [])
         if isinstance(url, str)
     }
+    # One-time migration: JRA can label obstacle courses as 芝. Recheck retained
+    # long-distance turf pages with missing class metadata against raw HTML.
+    if previous.get("obstacle_detection_version", 0) < 1:
+        suspect_sources = {
+            source for source, rows in old_by_source.items()
+            if source in processed and any(
+                row.get("race_class") in (None, "")
+                and row.get("surface") == "芝"
+                and isinstance(row.get("distance"), int)
+                and row.get("distance") >= 3000
+                for row in rows
+            )
+        }
+        for source in sorted(suspect_sources):
+            html = fetch_result_html(source)
+            if is_obstacle_result_page(html):
+                processed.discard(source)
+                skipped_obstacles.add(source)
+                failures.pop(source, None)
+        previous["obstacle_detection_version"] = 1
     records = [r for r in old_records if _canonical_url(r.get("source_url", "")) in processed
                and str(r.get("surface") or "") != "障害"
                and "障害" not in str(r.get("race_class") or "")]
@@ -335,8 +391,7 @@ def main() -> None:
                 "error": error_text,
                 "permanent": _is_permanent_jra_parameter_error(error_text),
             }
-    unique = {(_canonical_url(r.get("source_url", "")), r.get("race_number"), r.get("horse_number")): r for r in records}
-    records = list(unique.values())
+    records = deduplicate_runner_rows(records)
     for row in records:
         if row.get("source_url"):
             row["source_url"] = _canonical_url(row["source_url"])
@@ -351,6 +406,7 @@ def main() -> None:
         "processed_sources": sorted(processed),
         "import_failures": sorted(failures.values(), key=lambda x: x["url"]),
         "skipped_obstacle_sources": sorted(skipped_obstacles),
+        "obstacle_detection_version": previous.get("obstacle_detection_version", 1),
         "last_import_attempted": attempted,
         "skipped_permanent_failures": skipped_permanent_failures,
         "record_count": len(records),
