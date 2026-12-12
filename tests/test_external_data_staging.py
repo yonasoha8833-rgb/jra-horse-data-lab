@@ -243,12 +243,9 @@ sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2
                     validate_external_record(external(race_last3f=value))
 
     def test_csv_parses_race_lap_times_as_json_array(self):
-        content = (
-            "source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,race_lap_times,race_last3f,corner_positions\\n"
-            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テストホース,\\"[12.1;11.8;12.0;12.4]\\",35.9,3-3-2-2\\n"
-        )
-        # CSV fields use JSON arrays; semicolons are not valid JSON separators.
-        content = content.replace("[12.1;11.8;12.0;12.4]", "[12.1,11.8,12.0,12.4]")
+        content = """source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,race_lap_times,race_last3f,corner_positions
+sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テストホース,"[12.1,11.8,12.0,12.4]",35.9,3-3-2-2
+"""
         with TemporaryDirectory() as directory:
             path = Path(directory) / "records.csv"
             path.write_text(content, encoding="utf-8")
@@ -257,10 +254,9 @@ sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2
         self.assertEqual(record["race_last3f"], "35.9")
 
     def test_csv_rejects_malformed_race_lap_json(self):
-        content = (
-            "source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,race_lap_times\\n"
-            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テストホース,not-json\\n"
-        )
+        content = """source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,race_lap_times
+sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テストホース,not-json
+"""
         with TemporaryDirectory() as directory:
             path = Path(directory) / "records.csv"
             path.write_text(content, encoding="utf-8")
