@@ -8,6 +8,7 @@ from import_jra_html_results import (
     _is_permanent_jra_parameter_error,
     is_obstacle_race,
     compare_sources,
+    deduplicate_runner_rows,
     validate_complete_races,
 )
 
