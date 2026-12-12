@@ -37,6 +37,30 @@ jobs:
         run: python discover_jra_html_catalog.py --max-seeds 5 --max-new 48
       - name: Import separate JRA HTML sidecar
         run: python import_jra_html_results.py --limit 6
+      - name: Verify flat-race-only sidecar
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          data = json.loads(Path("data/jra_html_results.json").read_text(encoding="utf-8"))
+          records = data.get("records", [])
+          obstacles = [row for row in records if str(row.get("surface") or "") == "障害" or "障害" in str(row.get("race_class") or "")]
+          classes = {}
+          for row in records:
+              label = row.get("race_class") or "(クラス不明)"
+              classes[label] = classes.get(label, 0) + 1
+          print(json.dumps({
+              "record_count": len(records),
+              "processed_sources": len(data.get("processed_sources", [])),
+              "import_failures": len(data.get("import_failures", [])),
+              "skipped_obstacle_sources": len(data.get("skipped_obstacle_sources", [])),
+              "obstacle_rows": len(obstacles),
+              "race_classes": classes,
+          }, ensure_ascii=False))
+          if obstacles:
+              raise SystemExit("Obstacle rows found in flat-race sidecar")
+          PY
       - name: Commit sidecar only
         run: |
           git config user.name "github-actions[bot]"
