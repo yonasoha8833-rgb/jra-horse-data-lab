@@ -83,6 +83,13 @@ class JraHtmlParserTests(unittest.TestCase):
         html = html.replace("推定上り", "平均1F")
         self.assertTrue(is_obstacle_result_page(html))
 
+    def test_identifies_obstacle_class_even_when_course_surface_is_turf(self):
+        html = SAMPLE_HTML.replace("3歳以上1勝クラス", "イルミネーションジャンプステークス")
+        html = html.replace("芝・右 外", "芝・右")
+        html = html.replace("芝重", "芝良")
+        html = html.replace("</h2>", "</h2><p>障害3歳以上 オープン</p>")
+        self.assertTrue(is_obstacle_result_page(html))
+
     def test_does_not_classify_flat_average_1f_page_as_obstacle(self):
         html = SAMPLE_HTML.replace("推定上り", "平均1F")
         self.assertFalse(is_obstacle_result_page(html))
