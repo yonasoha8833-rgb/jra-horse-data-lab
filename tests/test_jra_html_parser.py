@@ -83,6 +83,20 @@ class JraHtmlParserTests(unittest.TestCase):
         self.assertEqual(rows[0]["individual_last3f"], 34.2)
         self.assertEqual(rows[1]["individual_last3f"], 34.3)
 
+    def test_accepts_official_result_table_without_individual_last3f_column(self):
+        # JRA obstacle results use an average-1F column and may omit runner
+        # individual last-3F values. The parser must not copy race-level values.
+        html = SAMPLE_HTML.replace("<th>推定上り</th>", "<th>平均1F</th>")
+        html = html.replace("<td>34.2</td>", "<td>13.6</td>")
+        html = html.replace("<td>34.3</td>", "<td>13.6</td>")
+        html = html.replace("<td>35.1</td>", "<td>13.6</td>")
+        rows = parse_result_html(html)
+        self.assertEqual(len(rows), 3)
+        self.assertTrue(all(row["individual_last3f"] is None for row in rows))
+        self.assertEqual(rows[0]["race_last3f"], 34.5)
+        self.assertEqual(rows[0]["horse_number"], 6)
+        self.assertEqual(rows[0]["horse_name"], "ミラキュラスアース")
+
     def test_rejects_non_jra_horse_profile_link(self):
         html = SAMPLE_HTML.replace("/JRADB/accessU.html?CNAME=pw01dud102023107074%2F0E", "https://example.com/JRADB/accessU.html?CNAME=pw01dud102023107074%2F0E")
         rows = parse_result_html(html, source_url="https://www.jra.go.jp/JRADB/accessS.html?CNAME=test")
