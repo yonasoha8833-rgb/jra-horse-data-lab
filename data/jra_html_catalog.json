@@ -2,6 +2,22 @@
   "source": "JRA official accessS result pages validated by the live HTML smoke test",
   "items": [
     {
+      "label": "2026-12-06 阪神 8R（3歳以上2勝クラス・ダート1800m）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020820261206%2FCA"
+    },
+    {
+      "label": "2026-12-06 阪神 9R（3歳以上2勝クラス・芝1800m）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020920261206%2F7F"
+    },
+    {
+      "label": "2026-12-06 阪神 12R（3歳以上2勝クラス・芝1400m）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605021220261206%2FDE"
+    },
+    {
+      "label": "2026-12-06 中山 12R（3歳以上1勝クラス・ダート1800m）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605021220261206%2F00"
+    },
+    {
       "label": "2026-11-29 京都 4R（3歳以上1勝クラス・ダート1400m）",
       "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605080420261129%2FCE"
     },
