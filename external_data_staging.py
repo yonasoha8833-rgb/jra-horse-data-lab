@@ -24,7 +24,7 @@ def _text(value: Any) -> str:
 
 def normalize_horse_name(value: Any) -> str:
     """Normalize typography and whitespace only; do not remove meaningful symbols."""
-    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", _text(value)))
+    return re.sub(r"\\s+", "", unicodedata.normalize("NFKC", _text(value)))
 
 
 def validate_external_record(record: dict[str, Any]) -> dict[str, Any]:
@@ -139,6 +139,72 @@ def build_match_report(
     return report
 
 
+def summarize_record_coverage(records: Iterable[dict[str, Any]]) -> dict[str, Any]:
+    """Count field coverage and strict matching readiness without inferring values."""
+    rows = list(records)
+    fields = (
+        "date", "track", "race_number", "race_class", "horse_number",
+        "horse_name", "horse_registration_number", "individual_last3f",
+        "corner_positions", "distance", "surface", "going",
+    )
+    counts = {
+        field: sum(row.get(field) is not None and row.get(field) != "" for row in rows)
+        for field in fields
+    }
+    race_ready = sum(
+        all(_text(row.get(field)) for field in ("date", "track", "race_number"))
+        for row in rows
+    )
+    horse_ready = sum(
+        bool(_text(row.get("horse_registration_number")))
+        or bool(_text(row.get("horse_name")) and _text(row.get("horse_number")))
+        for row in rows
+    )
+    return {
+        "record_count": len(rows),
+        "field_counts": counts,
+        "race_identity_ready_count": race_ready,
+        "horse_identity_ready_count": horse_ready,
+        "strict_join_ready_count": sum(
+            all(_text(row.get(field)) for field in ("date", "track", "race_number"))
+            and (
+                bool(_text(row.get("horse_registration_number")))
+                or bool(_text(row.get("horse_name")) and _text(row.get("horse_number")))
+            )
+            for row in rows
+        ),
+        "race_class_values": dict(sorted({
+            _text(row.get("race_class")): sum(
+                _text(other.get("race_class")) == _text(row.get("race_class"))
+                for other in rows
+            )
+            for row in rows if _text(row.get("race_class"))
+        }.items())),
+    }
+
+
+def build_dataset_compatibility_audit(
+    official_records: Iterable[dict[str, Any]],
+    replay_records: Iterable[dict[str, Any]],
+) -> dict[str, Any]:
+    """Compare available join fields; never alter either input dataset."""
+    official = list(official_records)
+    replay = list(replay_records)
+    return {
+        "official_results": summarize_record_coverage(official),
+        "graded_replay_results": summarize_record_coverage(replay),
+        "strict_race_join_possible_replay_rows": sum(
+            all(_text(row.get(field)) for field in ("date", "track", "race_number"))
+            for row in replay
+        ),
+        "notes": [
+            "Coverage counts are based only on stored non-empty fields.",
+            "Missing race numbers, class labels, and identifiers are not inferred.",
+            "This audit is read-only; it does not merge or overwrite records.",
+        ],
+    }
+
+
 def stage_records(records: Iterable[dict[str, Any]]) -> dict[str, Any]:
     """Validate and wrap source records; no network access or production writes."""
     staged = [validate_external_record(row) for row in records]
@@ -165,7 +231,7 @@ def main() -> None:
         raise SystemExit("Input JSON must contain an array")
     result = stage_records(source)
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
     print(f"Staged {result['record_count']} external records in {args.output}")
 
 
