@@ -923,7 +923,7 @@ Promise.all([
  });
  relativeLast3fSummaries=window.JraHorseScoring.summarizeRelativeLast3f(horseRecords);
  renderRaceSummaries(horseRecords);
- renderFrameTrackBias(horseRecords);
+ renderFrameTrackBias(pdfBaseRows);
  renderStylePacePerformance(horseRecords);
  renderRaceConditionSummaries(horseRecords);
  document.getElementById('raceConditionDimension').addEventListener('change',()=>renderRaceConditionSummaries(horseRecords));
