@@ -47,6 +47,40 @@ class ExternalDataStagingTests(unittest.TestCase):
         self.assertEqual(audit["strict_race_join_possible_replay_rows"], 0)
         self.assertEqual(audit["graded_replay_results"]["field_counts"]["race_number"], 0)
 
+    def test_coverage_report_counts_lap_and_position_fields_without_inference(self):
+        records = [
+            {
+                "date": "2025-01-05", "track": "中山", "race_number": 11,
+                "race_class": "3歳以上1勝クラス",
+                "race_lap_times": [12.0, 11.8, 12.1, 12.3],
+                "race_last3f": 36.2, "race_last4f": 48.1,
+                "individual_last3f": 34.5, "corner_positions": "2-2-2-2",
+            },
+            {
+                "date": "2025-01-12", "track": "中京", "race_number": 10,
+                "race_class": "3歳以上2勝クラス",
+                "race_lap_times": [12.0, float("nan"), 12.1, 12.3],
+                "race_last3f": None, "individual_last3f": None,
+            },
+            {
+                "date": "2025-01-19", "track": "東京", "race_number": 9,
+                "race_class": "3歳以上1勝クラス",
+                "race_lap_times": None, "race_last4f": 47.8,
+                "corner_3": "4",
+            },
+        ]
+        audit = build_dataset_compatibility_audit([], records)
+        coverage = audit["graded_replay_results"]
+        self.assertEqual(coverage["field_counts"]["race_lap_times"], 2)
+        self.assertEqual(coverage["field_counts"]["race_last3f"], 1)
+        self.assertEqual(coverage["field_counts"]["race_last4f"], 1)
+        self.assertEqual(coverage["lap_analysis_coverage"]["valid_race_lap_array_record_count"], 1)
+        self.assertEqual(coverage["lap_analysis_coverage"]["race_closing_3f_or_4f_record_count"], 2)
+        self.assertEqual(coverage["lap_analysis_coverage"]["individual_last3f_record_count"], 1)
+        self.assertEqual(coverage["lap_analysis_coverage"]["corner_position_record_count"], 2)
+        self.assertEqual(coverage["lap_analysis_coverage"]["complete_pace_record_count"], 1)
+        self.assertEqual(coverage["lap_analysis_coverage"]["lap_array_length_counts"], {"4": 1})
+
     def test_normalizes_width_and_whitespace_only(self):
         self.assertEqual(normalize_horse_name("ﾃｽﾄ　ﾎｰｽ"), "テストホース")
         self.assertNotEqual(normalize_horse_name("A・B"), normalize_horse_name("AB"))
