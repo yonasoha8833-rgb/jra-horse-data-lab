@@ -6,6 +6,8 @@ this module never merges or overwrites official records.
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 from collections import defaultdict
 from datetime import datetime
 import json
@@ -221,15 +223,53 @@ def stage_records(records: Iterable[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def read_external_input(path: str | Path) -> list[dict[str, Any]]:
+    """Read canonical JSON or CSV staging records; never infer provider fields."""
+    source_path = Path(path)
+    suffix = source_path.suffix.lower()
+    raw = source_path.read_bytes()
+    if suffix == ".json":
+        rows = json.loads(raw.decode("utf-8-sig"))
+        if not isinstance(rows, list):
+            raise ValueError("Input JSON must contain an array")
+        return rows
+    if suffix != ".csv":
+        raise ValueError("Input file must use .json or .csv extension")
+
+    try:
+        decoded = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        decoded = raw.decode("cp932")
+    reader = csv.DictReader(io.StringIO(decoded, newline=""))
+    if not reader.fieldnames:
+        raise ValueError("CSV must include a header row")
+    required = {"source_id", "source_url", "retrieved_at", "license_status",
+                "date", "track", "race_number", "horse_name"}
+    missing = sorted(required - set(reader.fieldnames))
+    if missing:
+        raise ValueError("CSV is missing required columns: " + ", ".join(missing))
+    rows = []
+    for row in reader:
+        cleaned = {}
+        for key, value in row.items():
+            if key is None:
+                continue
+            value = value.strip() if isinstance(value, str) else value
+            cleaned[key] = None if value == "" else value
+        rows.append(cleaned)
+    return rows
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", required=True, help="JSON file containing an array of external records")
+    parser.add_argument("--input", required=True, help="Canonical JSON array or CSV with header row")
     parser.add_argument("--output", required=True, help="Separate staging JSON output path")
     args = parser.parse_args()
-    source = json.loads(Path(args.input).read_text(encoding="utf-8"))
-    if not isinstance(source, list):
-        raise SystemExit("Input JSON must contain an array")
-    result = stage_records(source)
+    try:
+        source = read_external_input(args.input)
+        result = stage_records(source)
+    except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SystemExit(f"Input validation failed: {exc}") from exc
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Staged {result['record_count']} external records in {args.output}")
