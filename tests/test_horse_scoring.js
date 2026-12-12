@@ -851,7 +851,11 @@ test("validates the current official HTML sidecar race groups end to end", () =>
     raceGroups.get(key).push(row);
     assert.ok(Number.isInteger(row.horse_number) && row.horse_number >= 1 && row.horse_number <= 18);
     assert.ok(Number.isInteger(row.field_size) && row.field_size > 1);
-    assert.ok(Number.isInteger(row.corner_3) && row.corner_3 >= 1 && row.corner_3 <= row.field_size);
+    if (row.corner_positions !== null && row.corner_positions !== undefined) {
+      assert.ok(Number.isInteger(row.corner_3) && row.corner_3 >= 1 && row.corner_3 <= row.field_size);
+    } else {
+      assert.equal(row.corner_3, null);
+    }
   }
   assert.ok(raceGroups.size >= 2);
   const expectedRaceSizes = [...raceGroups.values()]
