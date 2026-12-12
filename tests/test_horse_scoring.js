@@ -686,6 +686,39 @@ test("uses the first recorded checkpoint without assigning a corner number", () 
   assert.equal(Object.hasOwn(summaries[0], "average_early_position"), false);
 });
 
+test("separates same-named horses by official JRA profile ID and reports early-position rates", () => {
+  const rows = [];
+  for (let raceNumber = 1; raceNumber <= 2; raceNumber += 1) {
+    rows.push(
+      { horse_name: "同名馬", horse_profile_id: "pw01horseA/AA",
+        date: "2026-11-0" + raceNumber, track: "東京", race_number: raceNumber,
+        horse_number: 1, field_size: 8, corner_positions: "1-1-1-1" },
+      { horse_name: "同名馬", horse_profile_id: "pw01horseB/BB",
+        date: "2026-11-0" + raceNumber, track: "東京", race_number: raceNumber,
+        horse_number: 2, field_size: 8, corner_positions: "5-5-5-5" },
+      { horse_name: "相手馬", horse_profile_id: "pw01horseC/CC",
+        date: "2026-11-0" + raceNumber, track: "東京", race_number: raceNumber,
+        horse_number: 3, field_size: 8, corner_positions: "8-8-8-8" },
+      ...[4, 5, 6, 7, 8].map(number => ({
+        horse_name: "その他" + number, horse_profile_id: "pw01other" + number + "/XX",
+        date: "2026-11-0" + raceNumber, track: "東京", race_number: raceNumber,
+        horse_number: number, field_size: 8, corner_positions: number + "-" + number
+      }))
+    );
+  }
+  const summaries = summarizeForwardPosition(rows, { minStarts: 2 });
+  const sameNamed = summaries.filter(item => item.horse_name === "同名馬");
+  assert.equal(sameNamed.length, 2);
+  const leader = sameNamed.find(item => item.horse_profile_id === "pw01horseA/AA");
+  const midfield = sameNamed.find(item => item.horse_profile_id === "pw01horseB/BB");
+  assert.equal(leader.identity_basis, "official_horse_profile_id");
+  assert.equal(leader.front_quartile_rate, 1);
+  assert.equal(leader.leader_rate, 1);
+  assert.equal(leader.metric_basis, "first_recorded_checkpoint_position");
+  assert.equal(midfield.front_quartile_rate, 0);
+  assert.equal(midfield.leader_rate, 0);
+});
+
 test("does not fall back to the legacy corner_3 field when official checkpoint text is absent", () => {
   const rows = [
     { horse_name: "先行馬", date: "2026-11-01", track: "東京", race_number: 1,

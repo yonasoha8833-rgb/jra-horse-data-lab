@@ -633,26 +633,32 @@
       if (invalid || byNumber.size !== fieldSize) continue;
 
       for (const row of byNumber.values()) {
-        // JRA's result table lists recorded corner checkpoints in source order.
-        // The number of checkpoints varies by course, so never label the first
-        // token as a specific corner (or fall back to the legacy corner_3 field).
+        // The first listed checkpoint varies by course; it is not assumed to be
+        // the first corner or a measured early-speed split.
         const checkpointText = String(row.corner_positions || "").trim();
         const firstCheckpoint = checkpointText.match(/^(\d{1,2})(?:-\d{1,2}){1,3}$/);
         const position = firstCheckpoint ? Number(firstCheckpoint[1]) : null;
         if (!Number.isInteger(position) || position < 1 || position > fieldSize) continue;
         const registration = registrationNumber(row.horse_registration_number);
+        const profileId = horseProfileId(row.horse_profile_id);
         const name = String(row.horse_name || "").trim();
-        if (!registration && !name) continue;
-        const identity = registration ? "registration:" + registration : "name:" + name;
+        if (!registration && !profileId && !name) continue;
+        const identity = registration ? "registration:" + registration
+          : profileId ? "profile_id:" + profileId : "name:" + name;
+        const identityBasis = registration ? "official_registration_number"
+          : profileId ? "official_horse_profile_id" : "horse_name_only";
         if (!samples.has(identity)) {
           samples.set(identity, { horse_name: name, horse_registration_number: registration,
-            identity_basis: registration ? "official_registration_number" : "horse_name_only",
+            horse_profile_id: profileId, identity_basis: identityBasis,
             positions: [] });
         }
+        const frontThreshold = Math.ceil(fieldSize * 0.25);
         samples.get(identity).positions.push({
           date: String(row.date || ""),
           position,
           field_size: fieldSize,
+          is_front_quartile: position <= frontThreshold,
+          is_leader: position === 1,
           score: 100 * (fieldSize - position) / (fieldSize - 1)
         });
       }
@@ -664,13 +670,21 @@
         const ordered = item.positions.slice().sort((a, b) => b.date.localeCompare(a.date));
         const averagePosition = ordered.reduce((sum, sample) => sum + sample.position, 0) / ordered.length;
         const averageScore = ordered.reduce((sum, sample) => sum + sample.score, 0) / ordered.length;
+        const frontCount = ordered.filter(sample => sample.is_front_quartile).length;
+        const leaderCount = ordered.filter(sample => sample.is_leader).length;
         return {
           horse_name: item.horse_name,
           horse_registration_number: item.horse_registration_number,
+          horse_profile_id: item.horse_profile_id,
           identity_basis: item.identity_basis,
           sample_count: ordered.length,
           average_first_recorded_position: Number(averagePosition.toFixed(2)),
           average_forward_position_score: Number(averageScore.toFixed(1)),
+          front_quartile_count: frontCount,
+          front_quartile_rate: Number((frontCount / ordered.length).toFixed(4)),
+          leader_count: leaderCount,
+          leader_rate: Number((leaderCount / ordered.length).toFixed(4)),
+          metric_basis: "first_recorded_checkpoint_position",
           recent_samples: ordered
         };
       })
