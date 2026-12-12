@@ -42,6 +42,39 @@ def prioritize_catalog_items(items: list[dict[str, Any]]) -> list[dict[str, Any]
     return sorted(items, key=date_key, reverse=True)
 
 
+def apply_verified_catalog_class(item: dict[str, Any], rows: list[dict[str, Any]]) -> bool:
+    """Fill a missing class only when the catalog label exactly identifies this race.
+
+    Catalog labels are verified against the official JRA result page.
+    The date, venue, and race number must agree with every parsed runner row.
+    Existing parser values are never overwritten.
+    """
+    label = str(item.get("label") or "")
+    match = re.search(
+        r"(?P<date>20\d{2}-\d{2}-\d{2})\s+"
+        r"(?P<track>札幌|函館|福島|新潟|東京|中山|中京|京都|阪神|小倉)\s+"
+        r"(?P<race>\d{1,2})R\s*[（(](?P<class>[^）)]+?クラス)",
+        label,
+    )
+    if not match or not rows:
+        return False
+    expected = (
+        match.group("date"), match.group("track"), int(match.group("race"))
+    )
+    if any(_race_key(row) != expected for row in rows):
+        return False
+    race_class = match.group("class").strip()
+    if not re.fullmatch(r"(?:2歳|3歳|4歳|3歳以上|4歳以上)(?:新馬|未勝利|1勝クラス|2勝クラス|3勝クラス)", race_class):
+        return False
+    if any(row.get("race_class") not in (None, "", race_class) for row in rows):
+        return False
+    for row in rows:
+        if row.get("race_class") in (None, ""):
+            row["race_class"] = race_class
+            row["race_class_source"] = "verified_catalog_label"
+    return True
+
+
 def _runner_key(row: dict[str, Any]) -> tuple:
     return (*_race_key(row), row.get("horse_number"))
 
@@ -236,6 +269,7 @@ def main() -> None:
             fetched = fetch_and_parse_result(url)
             if not fetched:
                 raise ValueError("No official runner table recognized")
+            apply_verified_catalog_class(item, fetched)
             accepted, rejected = validate_complete_races(fetched)
             if rejected or len(accepted) != len(fetched):
                 raise ValueError("Official table failed complete-field validation")
