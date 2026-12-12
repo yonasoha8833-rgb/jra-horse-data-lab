@@ -32,6 +32,16 @@ def _race_key(row: dict[str, Any]) -> tuple:
     return row.get("date"), row.get("track"), row.get("race_number")
 
 
+def prioritize_catalog_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Try newest dated official result pages first; preserve catalog order for ties."""
+    def date_key(item: dict[str, Any]) -> str:
+        source = f"{item.get('label', '')} {item.get('url', '')}"
+        match = re.search(r"(20\d{2})[-/]?(\d{2})[-/]?(\d{2})", source)
+        return "".join(match.groups()) if match else ""
+
+    return sorted(items, key=date_key, reverse=True)
+
+
 def _runner_key(row: dict[str, Any]) -> tuple:
     return (*_race_key(row), row.get("horse_number"))
 
@@ -212,7 +222,7 @@ def main() -> None:
     records = [r for r in old_records if _canonical_url(r.get("source_url", "")) in processed]
     attempted = 0
     skipped_permanent_failures = 0
-    for item in catalog.get("items", []):
+    for item in prioritize_catalog_items(catalog.get("items", [])):
         raw_url = item.get("url")
         url = _canonical_url(raw_url) if raw_url else None
         if not url or url in processed or attempted >= args.limit:
