@@ -19,7 +19,7 @@ def decode_jra_html(body: bytes, content_type: str = "") -> str:
     """Decode JRA HTML using its declared charset, with Shift_JIS/CP932 fallback."""
     header = content_type or ""
     prefix = body[:2048].decode("ascii", errors="ignore")
-    match = re.search(r"charset\\s*=\\s*[\"']?([A-Za-z0-9._-]+)", header + " " + prefix, re.I)
+    match = re.search(r"charset\s*=\s*["']?([A-Za-z0-9._-]+)", header + " " + prefix, re.I)
     encodings = [match.group(1)] if match else []
     encodings.extend(("utf-8-sig", "cp932"))
     tried = set()
