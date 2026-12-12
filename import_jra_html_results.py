@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
-from jra_html_parser import fetch_and_parse_result
+from jra_html_parser import fetch_result_html, is_obstacle_result_page, parse_result_html
 
 CATALOG = Path("data/jra_html_catalog.json")
 OUTPUT = Path("data/jra_html_results.json")
@@ -307,7 +307,12 @@ def main() -> None:
             continue
         attempted += 1
         try:
-            fetched = fetch_and_parse_result(url)
+            html = fetch_result_html(url)
+            if is_obstacle_result_page(html):
+                skipped_obstacles.add(url)
+                failures.pop(url, None)
+                continue
+            fetched = parse_result_html(html, source_url=url)
             if not fetched:
                 raise ValueError("No official runner table recognized")
             if is_obstacle_race(fetched):

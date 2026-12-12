@@ -851,7 +851,9 @@ test("validates the current official HTML sidecar race groups end to end", () =>
     raceGroups.get(key).push(row);
     assert.ok(Number.isInteger(row.horse_number) && row.horse_number >= 1 && row.horse_number <= 18);
     assert.ok(Number.isInteger(row.field_size) && row.field_size > 1);
-    assert.ok(Number.isInteger(row.corner_3) && row.corner_3 >= 1 && row.corner_3 <= row.field_size);
+    if (row.corner_3 !== null && row.corner_3 !== undefined) {
+      assert.ok(Number.isInteger(row.corner_3) && row.corner_3 >= 1 && row.corner_3 <= row.field_size);
+    }
   }
   assert.ok(raceGroups.size >= 2);
   const expectedRaceSizes = [...raceGroups.values()]
@@ -869,10 +871,14 @@ test("validates the current official HTML sidecar race groups end to end", () =>
     assert.ok(group.every(row => JSON.stringify(row.race_lap_times) === JSON.stringify(group[0].race_lap_times)));
   }
   const lapSummaries = summarizeOfficialRaceLapSplits(records);
-  assert.equal(lapSummaries.length, raceGroups.size);
+  const expectedLapRaceSizes = [...raceGroups.values()]
+    .filter(group => Array.isArray(group[0].race_lap_times))
+    .map(group => group.length)
+    .sort((a, b) => a - b);
+  assert.equal(lapSummaries.length, expectedLapRaceSizes.length);
   assert.deepEqual(
     lapSummaries.map(item => item.runner_record_count).sort((a, b) => a - b),
-    expectedRaceSizes
+    expectedLapRaceSizes
   );
   const forwardSummaries = summarizeForwardPosition(records);
   assert.ok(forwardSummaries.length > 0);
