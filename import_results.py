@@ -19,6 +19,24 @@ OUTPUT = Path("data/race_results.json")
 HTML_SIDE_CAR = Path("data/jra_html_results.json")
 
 
+def is_obstacle_race_record(row: dict) -> bool:
+    """Identify explicit obstacle-race metadata without inferring from distance or time."""
+    surface = str(row.get("surface") or "").strip()
+    race_class = str(row.get("race_class") or "").strip()
+    race_name = str(row.get("race_name") or "").strip()
+    return (
+        surface == "障害"
+        or "障害" in race_class
+        or "障害" in race_name
+        or "ジャンプ" in race_name
+    )
+
+
+def filter_flat_race_records(records: list[dict]) -> list[dict]:
+    """Keep only records not explicitly identified as obstacle races."""
+    return [row for row in records if not is_obstacle_race_record(row)]
+
+
 def _official_pdf_identity_conflicts(row: dict) -> bool:
     """Detect saved OCR identity that contradicts a canonical JRA PDF URL."""
     source = str(row.get("source_url") or "").strip()
@@ -35,12 +53,13 @@ def _official_pdf_identity_conflicts(row: dict) -> bool:
 
 def sanitize_existing_records(records: list[dict]) -> list[dict]:
     """Revalidate legacy OCR rows before retaining them in the cumulative dataset."""
+    flat_records = filter_flat_race_records(records)
     ordinary = [
-        row for row in records
+        row for row in flat_records
         if row.get("extraction_status") != "ocr_fallback_basic_fields"
     ]
     legacy_ocr = [
-        row for row in records
+        row for row in flat_records
         if row.get("extraction_status") == "ocr_fallback_basic_fields"
     ]
     identity_consistent_ocr = [
@@ -285,7 +304,13 @@ def main() -> None:
                 }
                 print(f"WARNING: {message}: {url}")
                 continue
-            records.extend(extracted)
+            flat_extracted = filter_flat_race_records(extracted)
+            if not flat_extracted:
+                processed.add(url)
+                failures_by_url.pop(url, None)
+                print(f"Skipped obstacle-only PDF source: {url}")
+                continue
+            records.extend(flat_extracted)
             processed.add(url)
             failures_by_url.pop(url, None)
             print(f"Imported {len(extracted)} runner rows from {url}")
