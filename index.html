@@ -34,6 +34,14 @@ ul{padding-left:22px}
 <div id="items"></div>
 </section>
 <section class="panel">
+<h2>外部データ・ラップ品質チェック</h2>
+<p class="muted small">承認済みまたは利用条件を確認中のJSONデータを端末内で読み込み、項目の充足状況だけを集計します。ファイルは送信・保存されず、公式データにも取り込みません。障害競走は対象外です。</p>
+<label class="small" for="externalAuditFile">外部データJSON（配列、または records を含むJSON）</label>
+<input id="externalAuditFile" type="file" accept=".json,application/json">
+<p id="externalAuditStatus" class="muted small" aria-live="polite">JSONファイルを選択してください。</p>
+<div id="externalAuditResults" class="small"></div>
+</section>
+<section class="panel">
 <h2>馬名検索・過去成績</h2>
 <p id="horseStatus" class="muted">馬別成績データを読み込んでいます…</p>
 <div class="controls">
@@ -103,6 +111,54 @@ fetch('./data/catalog.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Erro
  render();
 }).catch(e=>{status.textContent='データを読み込めませんでした。時間をおいて再読み込みしてください。';count.textContent='';});
 
+const externalAuditFile=document.getElementById('externalAuditFile');
+const externalAuditStatus=document.getElementById('externalAuditStatus');
+const externalAuditResults=document.getElementById('externalAuditResults');
+function externalAuditValue(value,min,max){
+ return typeof value==='number'&&Number.isFinite(value)&&value>=min&&value<=max;
+}
+function renderExternalAudit(rows){
+ const validRows=rows.filter(row=>row&&typeof row==='object'&&!Array.isArray(row));
+ const lapRows=validRows.filter(row=>Array.isArray(row.race_lap_times)&&row.race_lap_times.length>=4&&row.race_lap_times.length<=25&&row.race_lap_times.every(value=>externalAuditValue(value,8,40)));
+ const closingRows=validRows.filter(row=>externalAuditValue(row.race_last3f,20,60)||externalAuditValue(row.race_last4f,20,60));
+ const individualRows=validRows.filter(row=>externalAuditValue(row.individual_last3f,20,60));
+ const positionRows=validRows.filter(row=>['corner_positions','corner_3','corner_4'].some(field=>row[field]!==null&&row[field]!==undefined&&String(row[field]).trim()!==''));
+ const raceKeys=new Set(validRows.filter(row=>['date','track','race_number'].every(field=>row[field]!==null&&row[field]!==undefined&&String(row[field]).trim()!=='')).map(row=>[row.date,row.track,row.race_number].join('|')));
+ const licenses={approved:0,review_required:0,restricted:0,unknown:0,missing:0};
+ validRows.forEach(row=>{const status=String(row.license_status||'');if(Object.hasOwn(licenses,status))licenses[status]++;else licenses.missing++;});
+ const lines=[
+  ['読み込んだレコード',validRows.length+'件'],
+  ['レース識別情報が揃った異なるレース',raceKeys.size+'レース'],
+  ['有効なレースラップ配列',lapRows.length+'件'],
+  ['ラップ配列の区間数',lapRows.length?[...new Set(lapRows.map(row=>row.race_lap_times.length))].sort((a,b)=>a-b).join('・')+'区間':'—'],
+  ['レース上がり3F/4F',closingRows.length+'件'],
+  ['個別上がり3F',individualRows.length+'件'],
+  ['コーナー位置',positionRows.length+'件'],
+  ['ラップ配列＋レース上がりが両方ある記録',validRows.filter(row=>lapRows.includes(row)&&closingRows.includes(row)).length+'件'],
+  ['利用条件：approved',licenses.approved+'件'],
+  ['利用条件：review_required',licenses.review_required+'件'],
+  ['利用条件：restricted',licenses.restricted+'件'],
+  ['利用条件：unknown',licenses.unknown+'件'],
+  ['利用条件：未設定・不明値',licenses.missing+'件']
+ ];
+ externalAuditResults.replaceChildren();
+ lines.forEach(([label,value])=>{const p=document.createElement('p');p.textContent=label+'：'+value;externalAuditResults.append(p);});
+ const note=document.createElement('p');note.className='muted';note.textContent='各件数はレコード単位です。ラップ配列は4〜25区間、各ラップ8〜40秒、上がり3F/4Fと個別上がりは20〜60秒の有限数値のみ集計します。レース数は日付・競馬場・レース番号が全てある記録だけを重複除外して数えます。欠損値の補完・公式データとの自動照合・本番データへの反映は行いません。';
+ externalAuditResults.append(note);
+}
+externalAuditFile.addEventListener('change',async()=>{
+ externalAuditResults.replaceChildren();
+ const file=externalAuditFile.files&&externalAuditFile.files[0];
+ if(!file){externalAuditStatus.textContent='JSONファイルを選択してください。';return;}
+ if(file.size>10*1024*1024){externalAuditStatus.textContent='ファイルは10MB以下にしてください。';return;}
+ try{
+  const parsed=JSON.parse(await file.text());
+  const rows=Array.isArray(parsed)?parsed:(parsed&&Array.isArray(parsed.records)?parsed.records:null);
+  if(!rows)throw new Error('JSONはレコード配列、または records 配列を含む形式にしてください。');
+  renderExternalAudit(rows);
+  externalAuditStatus.textContent=file.name+' を端末内で確認しました（'+rows.length+'レコード）。';
+ }catch(error){externalAuditStatus.textContent='読み込みできません：'+error.message;}
+});
 const horseStatus=document.getElementById('horseStatus');
 const horseKeyword=document.getElementById('horseKeyword');
 const horseTrack=document.getElementById('horseTrack');
