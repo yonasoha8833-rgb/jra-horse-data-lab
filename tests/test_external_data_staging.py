@@ -177,5 +177,51 @@ class ExternalDataStagingTests(unittest.TestCase):
         self.assertIsNone(record["horse_number"])
 
 
+    def test_csv_rejects_duplicate_headers(self):
+        content = (
+            "source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,horse_name\\n"
+            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テスト,別名\\n"
+        )
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "records.csv"
+            path.write_text(content, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicates"):
+                read_external_input(path)
+
+    def test_csv_rejects_unknown_columns_instead_of_guessing(self):
+        content = (
+            "source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,上がり3F\\n"
+            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テスト,33.4\\n"
+        )
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "records.csv"
+            path.write_text(content, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "unknown columns"):
+                read_external_input(path)
+
+    def test_csv_rejects_rows_with_too_few_or_too_many_values(self):
+        header = "source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name\\n"
+        for row in (
+            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11\\n",
+            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テスト,extra\\n",
+        ):
+            with self.subTest(row=row), TemporaryDirectory() as directory:
+                path = Path(directory) / "records.csv"
+                path.write_text(header + row, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "expected"):
+                    read_external_input(path)
+
+    def test_csv_rejects_empty_header_names(self):
+        content = (
+            "source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,\\n"
+            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テスト,\\n"
+        )
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "records.csv"
+            path.write_text(content, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "must not be empty"):
+                read_external_input(path)
+
+
 if __name__ == "__main__":
     unittest.main()
