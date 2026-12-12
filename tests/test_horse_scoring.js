@@ -528,6 +528,65 @@ test("rejects same-source duplicate runner rows in relative last-3F scoring", ()
   assert.deepEqual(summarizeRelativeLast3f(rows, { minConditionStarts: 1 }), []);
 });
 
+test("keeps horse-specific last-3F comparisons separate by exact race class", () => {
+  const raceRows = [];
+  const horseRows = [];
+  for (let index = 0; index < 6; index += 1) {
+    const raceClass = index < 3 ? "1勝クラス" : "2勝クラス";
+    const date = "2026-11-" + String(index + 1).padStart(2, "0");
+    const base = {
+      date, track: "東京", race_number: 1, surface: "芝", distance: 1600,
+      going: "良", race_class: raceClass, field_size: 3
+    };
+    const targetTime = index < 3 ? 33 : 36;
+    raceRows.push(
+      { ...base, horse_name: "クラス比較対象馬", horse_registration_number: "2020-12345",
+        horse_number: 1, finish: 1, individual_last3f: targetTime },
+      { ...base, horse_name: "相手馬A", horse_registration_number: "2021-12345",
+        horse_number: 2, finish: 2, individual_last3f: 34 },
+      { ...base, horse_name: "相手馬B", horse_registration_number: "2022-12345",
+        horse_number: 3, finish: 3, individual_last3f: 35 }
+    );
+    horseRows.push({
+      date, track: "東京", race_number: 1, surface: "芝", distance: 1600,
+      going: "良", race_class: raceClass, horse_name: "クラス比較対象馬",
+      horse_registration_number: "2020-12345", horse_number: 1,
+      finish: 1, field_size: 10, individual_last3f: targetTime,
+      source_url: "horse-record-" + index + ".pdf"
+    });
+  }
+
+  const summary = summarizeRelativeLast3f(raceRows)
+    .find(item => item.horse_registration_number === "2020-12345");
+  assert.equal(summary.conditions.race_class.length, 2);
+  assert.equal(summary.conditions.race_class_surface_distance.length, 2);
+  assert.equal(summary.conditions.race_class.find(item =>
+    item.condition === "1勝クラス").sample_count, 3);
+  assert.equal(summary.conditions.race_class.find(item =>
+    item.condition === "2勝クラス").sample_count, 3);
+  assert.equal(summary.conditions.race_class_surface_distance.find(item =>
+    item.condition === "1勝クラス・芝・1600m").average_relative_score, 100);
+  assert.equal(summary.conditions.race_class_surface_distance.find(item =>
+    item.condition === "2勝クラス・芝・1600m").average_relative_score, 0);
+
+  const oneWin = integratedHorsePerformanceScore(
+    horseRows, raceRows,
+    { track: "東京", surface: "芝", distance: 1600, going: "良", race_class: "1勝クラス" },
+    { horseRegistrationNumber: "2020-12345", minConditionStarts: 3 }
+  );
+  const twoWin = integratedHorsePerformanceScore(
+    horseRows, raceRows,
+    { track: "東京", surface: "芝", distance: 1600, going: "良", race_class: "2勝クラス" },
+    { horseRegistrationNumber: "2020-12345", minConditionStarts: 3 }
+  );
+  assert.equal(oneWin.relative_last3f_sample_count, 3);
+  assert.equal(oneWin.relative_last3f_condition, "クラス・芝ダート・同距離");
+  assert.equal(oneWin.relative_last3f_raw_score, 100);
+  assert.equal(twoWin.relative_last3f_sample_count, 3);
+  assert.equal(twoWin.relative_last3f_condition, "クラス・芝ダート・同距離");
+  assert.equal(twoWin.relative_last3f_raw_score, 0);
+});
+
 test("exposes Python-compatible relative last-3F diagnostics and condition times", () => {
   const rows = [];
   for (let race = 1; race <= 3; race += 1) {
