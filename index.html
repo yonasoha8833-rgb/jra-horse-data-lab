@@ -49,6 +49,8 @@ ul{padding-left:22px}
 <h4>JRA公式HTML成績（PDFデータとは別管理）</h4><p id="htmlRaceStatus" class="muted small">公式HTML成績を読み込んでいます…</p><div id="htmlRaceResults" class="small"></div>
 <h4>公式HTML成績から見た前方位置スコア</h4><p class="muted small">JRA公式のコーナー通過順位を出走頭数で補正した参考値です。全頭分の馬番と頭数が確認できるレースのみ採用します。</p><div id="htmlForwardPositionResults" class="small"></div>
 <h4>トラックバイアス（枠番別の実績）</h4><p class="muted small">全出走馬の馬番・枠番・着順・頭数が一致するレースだけを対象に、競馬場・芝ダート・距離帯・馬場状態別で集計します。各枠区分30走かつ10レース以上に達しない条件は表示しません。</p><p id="frameTrackBiasStatus" class="muted small">枠番データを検証しています…</p><div id="frameTrackBiasResults" class="small"></div>
+
+<h4>クラス・条件別ラップ比較</h4><p class="muted small">1勝・2勝クラスなどを競馬場、芝ダート、距離帯、馬場状態で分け、レース全体の前後半ラップを比較します。各条件3レース以上。馬個別の上がり3Fとは別指標です。</p><p id="lapConditionStatus" class="muted small">条件別ラップを集計しています…</p><div id="lapConditionResults" class="small"></div>
 <h4>JRA公式ラップ分析</h4><p class="muted small">同一レースの全馬で公式ラップが一致して確認できた場合のみ、前半3F・前半5F・後半3Fを表示します。速い・遅いの判定は、条件別の比較データが蓄積するまで行いません。</p><div id="htmlLapSplitResults" class="small"></div>
 <h4>初ブリンカー着用候補（公式記録の連続比較）</h4><p class="muted small">競走馬登録番号またはJRA公式プロフィール識別子で同一馬を確認し、連続する開催日の記録で「非着用→着用」が確認できた場合のみ候補表示します。全履歴を保証できないため初着用の確定判定ではありません。</p><div id="htmlBlinkerChangeResults" class="small"></div>
 <div id="horseResults"></div>
@@ -570,6 +572,65 @@ function renderRaceSummaries(records){
 }
 
 
+
+function renderLapPaceConditionSummaries(records){
+ const status=document.getElementById('lapConditionStatus'),target=document.getElementById('lapConditionResults');
+ if(!status||!target)return;
+ target.replaceChildren();
+ const races=new Map();
+ records.forEach(row=>{
+  const date=String(row.date||'').trim(),track=String(row.track||'').trim(),number=String(row.race_number||'').trim();
+  if(!date||!track||!number)return;
+  const key=[date,track,number].join('|');
+  if(!races.has(key))races.set(key,[]);
+  races.get(key).push(row);
+ });
+ const groups=new Map();let valid=0;
+ races.forEach(rows=>{
+  const lapValues=rows.filter(r=>r.race_lap_times!==null&&r.race_lap_times!==undefined&&r.race_lap_times!=='').map(r=>{
+   const value=r.race_lap_times;
+   return Array.isArray(value)?value.map(Number):typeof value==='string'?value.trim().split(/[\\s,、/|‐-‒–—-]+/).map(Number):null;
+  });
+  if(!lapValues.length||lapValues.some(v=>!v||v.some(n=>!Number.isFinite(n)||n<8||n>40)))return;
+  const signature=lapValues[0].join(',');
+  if(lapValues.some(v=>v.join(',')!==signature))return;
+  const metadata=rows.map(r=>({
+   raceClass:String(r.race_class||r.class||'').trim(),
+   surface:String(r.surface||'').trim(),
+   going:String(r.going||'').trim(),
+   distance:Number(r.distance)
+  }));
+  if(metadata.some(m=>!m.raceClass||!m.surface||!m.going||!Number.isInteger(m.distance)))return;
+  const meta=metadata[0],metaKey=[meta.raceClass,meta.surface,meta.going,meta.distance].join('|');
+  if(metadata.some(m=>[m.raceClass,m.surface,m.going,m.distance].join('|')!==metaKey))return;
+  const laps=lapValues[0];
+  if(meta.distance<1000||meta.distance>5000||meta.distance%200!==0||laps.length!==meta.distance/200)return;
+  const half=Math.floor(laps.length/2),first=laps.slice(0,half),second=laps.slice(half);
+  const balance=second.reduce((a,b)=>a+b,0)/second.length-first.reduce((a,b)=>a+b,0)/first.length;
+  const shape=balance>=.3?'前半速い':balance<=-.3?'後半速い':'ほぼ均等';
+  const band=meta.distance<1400?'短距離':meta.distance<1800?'マイル':meta.distance<2200?'中距離':meta.distance<2800?'中長距離':'長距離';
+  const key=[rows[0].track,meta.raceClass,meta.surface,band,meta.going].join('|');
+  if(!groups.has(key))groups.set(key,{track:rows[0].track,raceClass:meta.raceClass,surface:meta.surface,distanceBand:band,going:meta.going,samples:[]});
+  groups.get(key).samples.push({first3: laps.slice(0,3).reduce((a,b)=>a+b,0),last3:laps.slice(-3).reduce((a,b)=>a+b,0),first5:laps.length>=5?laps.slice(0,5).reduce((a,b)=>a+b,0):null,last5:laps.length>=5?laps.slice(-5).reduce((a,b)=>a+b,0):null,shape});
+  valid++;
+ });
+ status.textContent='条件照合済みラップレース '+valid+'件 ／ 各条件3レース以上';
+ const items=[...groups.values()].filter(g=>g.samples.length>=3).sort((a,b)=>a.track.localeCompare(b.track,'ja')||a.raceClass.localeCompare(b.raceClass,'ja'));
+ if(!items.length){const p=document.createElement('p');p.className='muted';p.textContent='表示条件を満たすデータがまだありません。クラス・馬場・距離の情報と公式ラップがそろったレースを蓄積します。';target.append(p);return;}
+ const table=document.createElement('table');table.style.width='100%';table.style.borderCollapse='collapse';
+ const head=document.createElement('tr');['条件','レース','前半3F平均','後半3F平均','ペース傾向'].forEach(v=>{const th=document.createElement('th');th.textContent=v;th.style.textAlign='left';th.style.padding='5px 3px';head.append(th);});table.append(head);
+ items.forEach(g=>{
+  const avg=k=>g.samples.reduce((s,x)=>s+x[k],0)/g.samples.length;
+  const counts={};g.samples.forEach(s=>counts[s.shape]=(counts[s.shape]||0)+1);
+  const shape=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v+'件').join('・');
+  const tr=document.createElement('tr');
+  const values=[g.track+' '+g.raceClass+' '+g.surface+' '+g.distanceBand+' '+g.going,g.samples.length+'R',avg('first3').toFixed(2)+'秒',avg('last3').toFixed(2)+'秒',shape];
+  values.forEach(v=>{const td=document.createElement('td');td.textContent=v;td.style.padding='6px 3px';td.style.borderTop='1px solid #40516a';tr.append(td);});table.append(tr);
+ });
+ target.append(table);
+ const note=document.createElement('p');note.className='muted small';note.textContent='レース単位で重複をまとめ、ラップ値または条件情報が食い違うレースは除外。平均はレース全体の区間時計であり、馬個別の末脚評価・能力判定ではありません。';target.append(note);
+}
+
 function renderStylePacePerformance(records){
  const target=document.getElementById('stylePaceResults');
  const status=document.getElementById('stylePaceStatus');
@@ -887,6 +948,7 @@ Promise.all([
  });
  relativeLast3fSummaries=window.JraHorseScoring.summarizeRelativeLast3f(horseRecords);
  renderRaceSummaries(horseRecords);
+  renderLapPaceConditionSummaries(horseRecords);
  renderFrameTrackBias(pdfBaseRows);
  renderStylePacePerformance(horseRecords);
  renderRaceConditionSummaries(horseRecords);
