@@ -114,6 +114,39 @@ def _runner_key(row: dict[str, Any]) -> tuple:
     return (*_race_key(row), row.get("horse_number"))
 
 
+def deduplicate_runner_rows(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Collapse cross-source copies only when runner facts agree exactly.
+
+    Keep every contributing source URL. Missing metadata may be enriched by a
+    second official source, but conflicting non-empty values fail closed.
+    """
+    unique: dict[tuple, dict[str, Any]] = {}
+    for row in records:
+        key = (*_race_key(row), row.get("horse_number"))
+        existing = unique.get(key)
+        if existing is None:
+            copied = dict(row)
+            sources = [row.get("source_url")] if row.get("source_url") else []
+            copied["source_urls"] = sorted(set(sources))
+            unique[key] = copied
+            continue
+        if existing.get("horse_name") != row.get("horse_name"):
+            raise ValueError(f"Cross-source horse-name conflict for runner {key}")
+        for field, value in row.items():
+            if field in {"source_url", "source_urls"} or value in (None, ""):
+                continue
+            current = existing.get(field)
+            if current in (None, ""):
+                existing[field] = value
+            elif current != value:
+                raise ValueError(f"Cross-source {field} conflict for runner {key}")
+        sources = set(existing.get("source_urls", []))
+        if row.get("source_url"):
+            sources.add(row["source_url"])
+        existing["source_urls"] = sorted(sources)
+    return list(unique.values())
+
+
 def validate_complete_races(records: list[dict]) -> tuple[list[dict], list[dict]]:
     """Accept only complete, warning-free race tables."""
     groups: dict[tuple, list[dict]] = {}
@@ -355,8 +388,7 @@ def main() -> None:
                 "error": error_text,
                 "permanent": _is_permanent_jra_parameter_error(error_text),
             }
-    unique = {(_canonical_url(r.get("source_url", "")), r.get("race_number"), r.get("horse_number")): r for r in records}
-    records = list(unique.values())
+    records = deduplicate_runner_rows(records)
     for row in records:
         if row.get("source_url"):
             row["source_url"] = _canonical_url(row["source_url"])
