@@ -240,22 +240,41 @@ def read_external_input(path: str | Path) -> list[dict[str, Any]]:
         decoded = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
         decoded = raw.decode("cp932")
-    reader = csv.DictReader(io.StringIO(decoded, newline=""))
-    if not reader.fieldnames:
-        raise ValueError("CSV must include a header row")
+
     required = {"source_id", "source_url", "retrieved_at", "license_status",
                 "date", "track", "race_number", "horse_name"}
-    missing = sorted(required - set(reader.fieldnames))
+    allowed = required | {
+        "horse_number", "horse_registration_number", "individual_last3f",
+        "corner_positions", "distance", "surface", "going", "race_class",
+    }
+    reader = csv.reader(io.StringIO(decoded, newline=""))
+    try:
+        headers = next(reader)
+    except StopIteration:
+        raise ValueError("CSV must include a header row")
+    if not headers or any(not header.strip() for header in headers):
+        raise ValueError("CSV headers must not be empty")
+    if len(headers) != len(set(headers)):
+        raise ValueError("CSV headers must not contain duplicates")
+    missing = sorted(required - set(headers))
     if missing:
         raise ValueError("CSV is missing required columns: " + ", ".join(missing))
+    unknown = sorted(set(headers) - allowed)
+    if unknown:
+        raise ValueError("CSV contains unknown columns: " + ", ".join(unknown))
+
     rows = []
-    for row in reader:
-        cleaned = {}
-        for key, value in row.items():
-            if key is None:
-                continue
-            value = value.strip() if isinstance(value, str) else value
-            cleaned[key] = None if value == "" else value
+    for line_number, values in enumerate(reader, start=2):
+        if not values:
+            continue
+        if len(values) != len(headers):
+            raise ValueError(
+                f"CSV row {line_number} has {len(values)} values; expected {len(headers)}"
+            )
+        cleaned = {
+            key: (value.strip() if value.strip() else None)
+            for key, value in zip(headers, values)
+        }
         rows.append(cleaned)
     return rows
 
