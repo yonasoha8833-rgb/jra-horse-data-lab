@@ -75,6 +75,32 @@ def apply_verified_catalog_class(item: dict[str, Any], rows: list[dict[str, Any]
     return True
 
 
+def apply_catalog_classes_to_existing_records(
+    catalog_items: list[dict[str, Any]], records: list[dict[str, Any]]
+) -> int:
+    """Backfill missing class labels on retained rows using exact catalog identity."""
+    items_by_url = {
+        _canonical_url(str(item.get("url"))): item
+        for item in catalog_items
+        if item.get("url")
+    }
+    rows_by_url: dict[str, list[dict[str, Any]]] = {}
+    for row in records:
+        source = row.get("source_url")
+        if source:
+            rows_by_url.setdefault(_canonical_url(str(source)), []).append(row)
+
+    updated = 0
+    for source, rows in rows_by_url.items():
+        item = items_by_url.get(source)
+        if item and apply_verified_catalog_class(item, rows):
+            updated += sum(
+                1 for row in rows
+                if row.get("race_class_source") == "verified_catalog_label"
+            )
+    return updated
+
+
 def _runner_key(row: dict[str, Any]) -> tuple:
     return (*_race_key(row), row.get("horse_number"))
 
@@ -290,6 +316,9 @@ def main() -> None:
     for row in records:
         if row.get("source_url"):
             row["source_url"] = _canonical_url(row["source_url"])
+    # Apply newly verified catalog metadata to retained records too; normal
+    # import skipping must not prevent safe metadata backfills.
+    apply_catalog_classes_to_existing_records(catalog.get("items", []), records)
     pdf = json.loads(PDF_INPUT.read_text(encoding="utf-8")) if PDF_INPUT.exists() else {}
     comparison = compare_sources(records, pdf.get("records", []))
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
