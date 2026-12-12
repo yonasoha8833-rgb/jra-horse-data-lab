@@ -1,9 +1,12 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from external_data_staging import (
     build_match_report,
     build_dataset_compatibility_audit,
     normalize_horse_name,
+    read_external_input,
     stage_records,
     validate_external_record,
 )
@@ -131,6 +134,47 @@ class ExternalDataStagingTests(unittest.TestCase):
             [external(license_status="approved")], official
         )
         self.assertTrue(report[0]["eligible_for_production_review"])
+
+
+    def test_reads_canonical_csv_and_preserves_japanese_fields(self):
+        header = "source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_number,horse_name,individual_last3f\n"
+        row = "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,3,テストホース,33.4\n"
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "records.csv"
+            path.write_text(header + row, encoding="utf-8-sig")
+            records = read_external_input(path)
+        self.assertEqual(records[0]["track"], "東京")
+        self.assertEqual(records[0]["horse_name"], "テストホース")
+        self.assertEqual(stage_records(records)["record_count"], 1)
+
+    def test_reads_cp932_csv_export(self):
+        content = (
+            "source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name\n"
+            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テストホース\n"
+        )
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "records.csv"
+            path.write_bytes(content.encode("cp932"))
+            records = read_external_input(path)
+        self.assertEqual(records[0]["horse_name"], "テストホース")
+
+    def test_csv_requires_canonical_columns_and_does_not_guess(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "records.csv"
+            path.write_text("date,track,horse_name\n2025-10-05,東京,テストホース\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "missing required columns"):
+                read_external_input(path)
+
+    def test_csv_blank_optional_values_become_null(self):
+        content = (
+            "source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,horse_number\n"
+            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テストホース,\n"
+        )
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "records.csv"
+            path.write_text(content, encoding="utf-8")
+            record = read_external_input(path)[0]
+        self.assertIsNone(record["horse_number"])
 
 
 if __name__ == "__main__":
