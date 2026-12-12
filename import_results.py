@@ -5,6 +5,7 @@ import argparse
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+from typing import Any
 
 from jra_pdf_parser import (
     _complete_ocr_records,
@@ -15,6 +16,7 @@ from jra_pdf_parser import (
 
 CATALOG = Path("data/catalog.json")
 OUTPUT = Path("data/race_results.json")
+HTML_SIDE_CAR = Path("data/jra_html_results.json")
 
 
 def _official_pdf_identity_conflicts(row: dict) -> bool:
@@ -141,6 +143,91 @@ def build_quality_report(records: list[dict]) -> dict:
     }
 
 
+
+def enrich_pdf_records_from_html(
+    pdf_records: list[dict], html_records: list[dict]
+) -> tuple[list[dict], dict]:
+    """Enrich PDF rows only from one exact official HTML runner match."""
+    def race_runner_key(row: dict) -> tuple:
+        return (row.get("date"), row.get("track"), row.get("race_number"), row.get("horse_number"))
+
+    def normalized_name(value: Any) -> str:
+        return "".join(str(value or "").split())
+
+    indexed: dict[tuple, list[dict]] = {}
+    for row in html_records:
+        key = race_runner_key(row)
+        if all(value is not None and value != "" for value in key):
+            indexed.setdefault(key, []).append(row)
+
+    fields = (
+        "surface", "distance", "going", "race_class", "race_last3f",
+        "race_last4f", "race_lap_times", "individual_last3f",
+        "corner_positions", "corner_3", "corner_4", "horse_profile_id",
+        "jockey", "weight_carried", "body_weight", "body_weight_change",
+        "trainer", "popularity", "blinkers", "field_size",
+    )
+    enriched = conflicts = unmatched = 0
+    output = []
+    for original in pdf_records:
+        row = dict(original)
+        candidates = indexed.get(race_runner_key(row), [])
+        if len(candidates) != 1 or not normalized_name(row.get("horse_name")):
+            unmatched += 1
+            output.append(row)
+            continue
+        source = candidates[0]
+        if normalized_name(row.get("horse_name")) != normalized_name(source.get("horse_name")):
+            unmatched += 1
+            output.append(row)
+            continue
+        changed_fields = []
+        conflict_fields = []
+        for field in fields:
+            incoming = source.get(field)
+            if incoming is None or incoming == "" or incoming == []:
+                continue
+            current = row.get(field)
+            if current is None or current == "" or current == []:
+                row[field] = incoming
+                changed_fields.append(field)
+            elif current != incoming:
+                conflict_fields.append(field)
+        if changed_fields:
+            urls = row.get("html_enrichment_source_urls", [])
+            if not isinstance(urls, list):
+                urls = []
+            source_url = str(source.get("source_url") or "").strip()
+            if source_url and source_url not in urls:
+                urls.append(source_url)
+            row["html_enrichment_source_urls"] = urls
+            row["html_enriched_fields"] = sorted(
+                set(row.get("html_enriched_fields", [])) | set(changed_fields)
+            )
+            enriched += 1
+        if conflict_fields:
+            row["html_enrichment_conflicts"] = sorted(
+                set(row.get("html_enrichment_conflicts", [])) | set(conflict_fields)
+            )
+            conflicts += 1
+        output.append(row)
+    return output, {
+        "html_runner_rows": len(html_records),
+        "pdf_rows_matched_and_enriched": enriched,
+        "pdf_rows_unmatched": unmatched,
+        "pdf_rows_with_conflicts": conflicts,
+    }
+
+
+def load_official_html_records(path: Path = HTML_SIDE_CAR) -> list[dict]:
+    """Load the separate official HTML sidecar when available."""
+    if not path.exists():
+        return []
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    records = payload.get("records", [])
+    return records if isinstance(records, list) else []
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=1,
@@ -219,15 +306,20 @@ def main() -> None:
         unique[key] = row
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    quality_report = build_quality_report(list(unique.values()))
+    html_records = load_official_html_records()
+    enriched_records, html_enrichment_report = enrich_pdf_records_from_html(
+        list(unique.values()), html_records
+    )
+    quality_report = build_quality_report(enriched_records)
     OUTPUT.write_text(json.dumps({
         "source": "JRA official result PDFs listed in data/catalog.json",
+        "html_enrichment_report": html_enrichment_report,
         "processed_sources": sorted(processed),
         "import_failures": sorted(failures_by_url.values(), key=lambda item: item["url"]),
         "last_import_attempted": attempted,
         "record_count": len(unique),
         "quality_report": quality_report,
-        "records": list(unique.values()),
+        "records": enriched_records,
         "notes": [
             "finish is based on the order of recognized official result rows",
             "race_last3f is the race-level closing 3F, not an individual horse figure",
