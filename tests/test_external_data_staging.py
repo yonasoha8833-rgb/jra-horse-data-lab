@@ -81,6 +81,9 @@ class ExternalDataStagingTests(unittest.TestCase):
             {"horse_number": 19},
             {"distance": 700},
             {"individual_last3f": 61.0},
+            {"individual_last3f": float("nan")},
+            {"individual_last3f": float("inf")},
+            {"individual_last3f": float("-inf")},
         ):
             with self.subTest(changes=changes):
                 with self.assertRaises(ValueError):
