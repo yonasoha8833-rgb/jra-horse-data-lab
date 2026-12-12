@@ -162,6 +162,38 @@ class ExternalDataStagingTests(unittest.TestCase):
         )
         self.assertEqual(report[0]["match_status"], "exact_candidate")
 
+    def test_registration_match_reports_identity_and_value_conflicts(self):
+        official = [{
+            "date": "2025-10-05", "track": "東京", "race_number": 11,
+            "horse_registration_number": "2020-12345",
+            "horse_number": 8, "horse_name": "公式馬名",
+            "distance": 1600, "going": "良",
+        }]
+        report = build_match_report(
+            [external(
+                horse_registration_number="2020-12345",
+                horse_number=3, horse_name="外部馬名",
+                distance=1800, going="稍重", license_status="approved",
+            )],
+            official,
+        )[0]
+        self.assertEqual(report["match_status"], "identity_conflict")
+        self.assertEqual(report["identity_conflicts"], ["horse_name", "horse_number"])
+        self.assertEqual(report["value_conflicts"], ["distance", "going"])
+        self.assertFalse(report["eligible_for_production_review"])
+
+    def test_value_conflict_blocks_production_review_even_when_identity_matches(self):
+        official = [{
+            "date": "2025-10-05", "track": "東京", "race_number": 11,
+            "horse_number": 3, "horse_name": "テストホース", "distance": 1600,
+        }]
+        report = build_match_report(
+            [external(license_status="approved", distance=1800)], official
+        )[0]
+        self.assertEqual(report["match_status"], "exact_candidate")
+        self.assertEqual(report["value_conflicts"], ["distance"])
+        self.assertFalse(report["eligible_for_production_review"])
+
     def test_license_approval_is_separate_from_match(self):
         official = [{
             "date": "2025-10-05", "track": "東京", "race_number": 11,
