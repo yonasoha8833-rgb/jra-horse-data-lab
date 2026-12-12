@@ -1971,3 +1971,60 @@ def summarize_lap_pace_conditions(
             "interpretation": "同一条件のレース全体ラップ平均。個々の馬の上がり時計・能力を示す値ではありません。",
         })
     return sorted(results, key=lambda item: (item["track"], item["race_class"], item["surface"], item["distance_band"], item["going"]))
+
+
+def summarize_first_time_blinkers(
+    records: Iterable[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Identify observed blinkers transitions using exact horse profile IDs.
+
+    A runner is flagged only when an earlier recorded start explicitly has
+    blinkers=False and a later start has blinkers=True. The result means
+    first observed change in the supplied history, not proof of lifetime
+    first use. Horses without a stable profile ID or a known prior status
+    are not flagged.
+    """
+    histories: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in records:
+        profile_id = _horse_profile_id(row.get("horse_profile_id"))
+        date = str(row.get("date") or "").strip()
+        blinkers = row.get("blinkers")
+        if profile_id and date and isinstance(blinkers, bool):
+            histories[profile_id].append(row)
+
+    findings = []
+    for profile_id, rows in histories.items():
+        ordered = sorted(
+            rows,
+            key=lambda row: (
+                str(row.get("date") or ""),
+                int(_number(row.get("race_number")) or 0),
+            ),
+        )
+        previous_status: bool | None = None
+        previous_date: str | None = None
+        for row in ordered:
+            status = row.get("blinkers")
+            if status is True and previous_status is False:
+                findings.append({
+                    "horse_profile_id": profile_id,
+                    "horse_name": str(row.get("horse_name") or ""),
+                    "date": str(row.get("date") or ""),
+                    "track": row.get("track"),
+                    "race_number": row.get("race_number"),
+                    "first_time_blinkers": True,
+                    "classification": "first_observed_change",
+                    "previous_record_date": previous_date,
+                    "previous_blinkers": False,
+                    "current_blinkers": True,
+                })
+            previous_status = status
+            previous_date = str(row.get("date") or "")
+    return sorted(
+        findings,
+        key=lambda item: (
+            item["date"], item["track"] or "", item["race_number"] or 0,
+            item["horse_name"],
+        ),
+        reverse=True,
+    )

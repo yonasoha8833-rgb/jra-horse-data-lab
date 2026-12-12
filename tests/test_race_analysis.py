@@ -1433,3 +1433,36 @@ class RaceAnalysisTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FirstTimeBlinkersTests(unittest.TestCase):
+    def test_flags_only_confirmed_false_to_true_transition(self):
+        from race_analysis import summarize_first_time_blinkers
+        records = [
+            {"horse_profile_id": "horse-1", "horse_name": "馬A",
+             "date": "2026-11-01", "blinkers": False},
+            {"horse_profile_id": "horse-1", "horse_name": "馬A",
+             "date": "2026-12-01", "track": "東京", "race_number": 8,
+             "blinkers": True},
+            {"horse_profile_id": "horse-2", "horse_name": "馬B",
+             "date": "2026-12-01", "blinkers": True},
+            {"horse_profile_id": "horse-3", "horse_name": "馬C",
+             "date": "2026-11-01", "blinkers": True},
+            {"horse_profile_id": "horse-3", "horse_name": "馬C",
+             "date": "2026-12-01", "blinkers": True},
+        ]
+        result = summarize_first_time_blinkers(records)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["horse_profile_id"], "horse-1")
+        self.assertEqual(result[0]["classification"], "first_observed_change")
+        self.assertEqual(result[0]["previous_record_date"], "2026-11-01")
+
+    def test_does_not_match_horses_by_name_or_guess_missing_status(self):
+        from race_analysis import summarize_first_time_blinkers
+        records = [
+            {"horse_name": "同名馬", "date": "2026-11-01", "blinkers": False},
+            {"horse_name": "同名馬", "date": "2026-12-01", "blinkers": True},
+            {"horse_profile_id": "horse-4", "date": "2026-11-01", "blinkers": None},
+            {"horse_profile_id": "horse-4", "date": "2026-12-01", "blinkers": True},
+        ]
+        self.assertEqual(summarize_first_time_blinkers(records), [])
