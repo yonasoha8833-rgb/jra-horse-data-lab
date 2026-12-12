@@ -1,0 +1,2 @@
+source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_number,horse_name,horse_registration_number,distance,individual_last3f
+sample-provider,https://provider.example/race-record,2026-12-12T09:00:00+09:00,review_required,2025-10-05,東京,11,3,実際の馬名に置き換える,,1600,

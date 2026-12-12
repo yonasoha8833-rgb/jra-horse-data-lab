@@ -1,0 +1,56 @@
+name: Validate external race data upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_file:
+        description: "CSV or JSON file path inside data/external-staging-input/"
+        required: true
+        default: "data/external-staging-input/records.csv"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-stage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate input path
+        env:
+          SOURCE_FILE: ${{ inputs.source_file }}
+        run: |
+          python - "$SOURCE_FILE" <<'PY'
+          from pathlib import Path
+          import sys
+
+          root = Path("data/external-staging-input").resolve()
+          source = Path(sys.argv[1]).resolve(strict=True)
+          if not source.is_relative_to(root) or source.suffix.lower() not in {".json", ".csv"}:
+              raise SystemExit("Input must resolve to a CSV or JSON file under data/external-staging-input/")
+          if source.stat().st_size > 5_000_000:
+              raise SystemExit("Input file exceeds 5 MB")
+          PY
+
+      - name: Validate records into isolated staging output
+        env:
+          SOURCE_FILE: ${{ inputs.source_file }}
+        run: |
+          mkdir -p output
+          python external_data_staging.py --input "$SOURCE_FILE" --output output/external-race-staging.json
+
+      - name: Upload isolated staging result
+        uses: actions/upload-artifact@v4
+        with:
+          name: external-race-staging-${{ github.run_number }}
+          path: output/external-race-staging.json
+          if-no-files-found: error
+          retention-days: 14

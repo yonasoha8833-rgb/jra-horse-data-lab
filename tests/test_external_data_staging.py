@@ -1,0 +1,227 @@
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from external_data_staging import (
+    build_match_report,
+    build_dataset_compatibility_audit,
+    normalize_horse_name,
+    read_external_input,
+    stage_records,
+    validate_external_record,
+)
+
+
+def external(**overrides):
+    row = {
+        "source_id": "sample-provider",
+        "source_url": "https://example.test/race/2025-10-05/tokyo/11",
+        "retrieved_at": "2026-12-12T08:00:00Z",
+        "license_status": "review_required",
+        "date": "2025-10-05",
+        "track": "東京",
+        "race_number": 11,
+        "horse_number": 3,
+        "horse_name": "テスト ホース",
+        "individual_last3f": 33.4,
+    }
+    row.update(overrides)
+    return row
+
+
+class ExternalDataStagingTests(unittest.TestCase):
+    def test_compatibility_audit_counts_missing_join_fields_without_inference(self):
+        official = [
+            {"date": "2025-01-05", "track": "中山", "race_number": 11,
+             "horse_number": 2, "horse_name": "サンプル", "individual_last3f": None},
+        ]
+        replay = [
+            {"date": "2025-01-05", "track": "中山", "horse_number": 2,
+             "horse_name": "サンプル", "individual_last3f": 34.6,
+             "corner_positions": "3-3-3-3"},
+        ]
+        audit = build_dataset_compatibility_audit(official, replay)
+        self.assertEqual(audit["official_results"]["race_identity_ready_count"], 1)
+        self.assertEqual(audit["official_results"]["field_counts"]["individual_last3f"], 0)
+        self.assertEqual(audit["graded_replay_results"]["field_counts"]["individual_last3f"], 1)
+        self.assertEqual(audit["strict_race_join_possible_replay_rows"], 0)
+        self.assertEqual(audit["graded_replay_results"]["field_counts"]["race_number"], 0)
+
+    def test_normalizes_width_and_whitespace_only(self):
+        self.assertEqual(normalize_horse_name("ﾃｽﾄ　ﾎｰｽ"), "テストホース")
+        self.assertNotEqual(normalize_horse_name("A・B"), normalize_horse_name("AB"))
+
+    def test_validates_and_preserves_external_record(self):
+        row = external()
+        self.assertEqual(validate_external_record(row), row)
+        staged = stage_records([row])
+        self.assertEqual(staged["record_count"], 1)
+        self.assertEqual(staged["records"][0]["source_url"], row["source_url"])
+        self.assertEqual(staged["dataset_type"], "external_race_data_staging")
+
+    def test_rejects_missing_provenance(self):
+        for field in ("source_id", "source_url", "retrieved_at", "license_status"):
+            with self.subTest(field=field):
+                row = external()
+                row.pop(field)
+                with self.assertRaisesRegex(ValueError, "Missing required fields"):
+                    validate_external_record(row)
+
+    def test_rejects_invalid_license_status_and_non_https_url(self):
+        with self.assertRaisesRegex(ValueError, "license_status"):
+            validate_external_record(external(license_status="maybe"))
+        with self.assertRaisesRegex(ValueError, "HTTPS"):
+            validate_external_record(external(source_url="http://example.test/x"))
+
+    def test_rejects_invalid_race_and_individual_time(self):
+        for changes in (
+            {"date": "2025-02-30"},
+            {"track": "不明"},
+            {"race_number": 13},
+            {"horse_number": 19},
+            {"distance": 700},
+            {"individual_last3f": 61.0},
+            {"individual_last3f": float("nan")},
+            {"individual_last3f": float("inf")},
+            {"individual_last3f": float("-inf")},
+        ):
+            with self.subTest(changes=changes):
+                with self.assertRaises(ValueError):
+                    validate_external_record(external(**changes))
+
+    def test_exact_candidate_requires_race_and_horse_identity(self):
+        official = [{
+            "date": "2025-10-05", "track": "東京", "race_number": "11",
+            "horse_number": 3, "horse_name": "テストホース",
+        }]
+        report = build_match_report([external()], official)
+        self.assertEqual(report[0]["match_status"], "exact_candidate")
+        self.assertFalse(report[0]["eligible_for_production_review"])
+
+    def test_name_only_never_matches(self):
+        official = [{
+            "date": "2025-10-05", "track": "東京", "race_number": 11,
+            "horse_name": "テスト ホース",
+        }]
+        report = build_match_report([external(horse_number=None)], official)
+        self.assertEqual(report[0]["match_status"], "insufficient_horse_identity")
+
+    def test_ambiguous_candidates_are_not_auto_merged(self):
+        official = [
+            {"date": "2025-10-05", "track": "東京", "race_number": 11,
+             "horse_number": 3, "horse_name": "テストホース"},
+            {"date": "2025-10-05", "track": "東京", "race_number": 11,
+             "horse_number": 3, "horse_name": "テスト ホース"},
+        ]
+        report = build_match_report([external()], official)
+        self.assertEqual(report[0]["match_status"], "ambiguous")
+        self.assertEqual(report[0]["candidate_count"], 2)
+
+    def test_exact_registration_number_is_preferred(self):
+        official = [{
+            "date": "2025-10-05", "track": "東京", "race_number": 11,
+            "horse_registration_number": "2020-12345",
+            "horse_number": 8, "horse_name": "別名",
+        }]
+        report = build_match_report(
+            [external(horse_registration_number="2020-12345")], official
+        )
+        self.assertEqual(report[0]["match_status"], "exact_candidate")
+
+    def test_license_approval_is_separate_from_match(self):
+        official = [{
+            "date": "2025-10-05", "track": "東京", "race_number": 11,
+            "horse_number": 3, "horse_name": "テストホース",
+        }]
+        report = build_match_report(
+            [external(license_status="approved")], official
+        )
+        self.assertTrue(report[0]["eligible_for_production_review"])
+
+
+    def test_reads_canonical_csv_and_preserves_japanese_fields(self):
+        header = "source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_number,horse_name,individual_last3f\n"
+        row = "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,3,テストホース,33.4\n"
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "records.csv"
+            path.write_text(header + row, encoding="utf-8-sig")
+            records = read_external_input(path)
+        self.assertEqual(records[0]["track"], "東京")
+        self.assertEqual(records[0]["horse_name"], "テストホース")
+        self.assertEqual(stage_records(records)["record_count"], 1)
+
+    def test_reads_cp932_csv_export(self):
+        content = (
+            "source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name\n"
+            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テストホース\n"
+        )
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "records.csv"
+            path.write_bytes(content.encode("cp932"))
+            records = read_external_input(path)
+        self.assertEqual(records[0]["horse_name"], "テストホース")
+
+    def test_csv_requires_canonical_columns_and_does_not_guess(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "records.csv"
+            path.write_text("date,track,horse_name\n2025-10-05,東京,テストホース\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "missing required columns"):
+                read_external_input(path)
+
+    def test_csv_blank_optional_values_become_null(self):
+        content = (
+            "source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,horse_number\n"
+            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テストホース,\n"
+        )
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "records.csv"
+            path.write_text(content, encoding="utf-8")
+            record = read_external_input(path)[0]
+        self.assertIsNone(record["horse_number"])
+
+
+    def test_csv_rejects_duplicate_headers(self):
+        content = """source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,horse_name
+sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テスト,別名
+"""
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "records.csv"
+            path.write_text(content, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicates"):
+                read_external_input(path)
+
+    def test_csv_rejects_unknown_columns_instead_of_guessing(self):
+        content = """source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,上がり3F
+sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テスト,33.4
+"""
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "records.csv"
+            path.write_text(content, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "unknown columns"):
+                read_external_input(path)
+
+    def test_csv_rejects_rows_with_too_few_or_too_many_values(self):
+        header = "source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name\n"
+        for row in (
+            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11\n",
+            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テスト,extra\n",
+        ):
+            with self.subTest(row=row), TemporaryDirectory() as directory:
+                path = Path(directory) / "records.csv"
+                path.write_text(header + row, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "expected"):
+                    read_external_input(path)
+
+    def test_csv_rejects_empty_header_names(self):
+        content = """source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,
+sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テスト,
+"""
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "records.csv"
+            path.write_text(content, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "must not be empty"):
+                read_external_input(path)
+
+
+if __name__ == "__main__":
+    unittest.main()
