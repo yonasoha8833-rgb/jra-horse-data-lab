@@ -636,7 +636,7 @@
         // The first listed checkpoint varies by course; it is not assumed to be
         // the first corner or a measured early-speed split.
         const checkpointText = String(row.corner_positions || "").trim();
-        const firstCheckpoint = checkpointText.match(/^(\\d{1,2})(?:-\\d{1,2}){1,3}$/);
+        const firstCheckpoint = checkpointText.match(/^(\d{1,2})(?:-\d{1,2}){1,3}$/);
         const position = firstCheckpoint ? Number(firstCheckpoint[1]) : null;
         if (!Number.isInteger(position) || position < 1 || position > fieldSize) continue;
         const registration = registrationNumber(row.horse_registration_number);
