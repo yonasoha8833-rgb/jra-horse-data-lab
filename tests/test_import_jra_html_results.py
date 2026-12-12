@@ -2,6 +2,7 @@ import unittest
 
 from import_jra_html_results import (
     _canonical_url,
+    apply_verified_catalog_class,
     prioritize_catalog_items,
     _is_permanent_jra_parameter_error,
     compare_sources,
@@ -25,6 +26,25 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
         newer = {"label": "2026-12-06 中京 2R", "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=new"}
         undated = {"label": "undated", "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=unknown"}
         self.assertEqual(prioritize_catalog_items([older, newer, undated]), [newer, older, undated])
+
+    def test_fills_missing_class_only_for_exact_catalog_race_identity(self):
+        rows = [runner(date="2026-12-06", track="阪神", race_number=9, race_class=None)]
+        item = {"label": "2026-12-06 阪神 9R（3歳以上2勝クラス・芝1800m）"}
+        self.assertTrue(apply_verified_catalog_class(item, rows))
+        self.assertEqual(rows[0]["race_class"], "3歳以上2勝クラス")
+        self.assertEqual(rows[0]["race_class_source"], "verified_catalog_label")
+
+    def test_does_not_apply_catalog_class_to_mismatched_race(self):
+        rows = [runner(date="2026-12-06", track="阪神", race_number=8, race_class=None)]
+        item = {"label": "2026-12-06 阪神 9R（3歳以上2勝クラス・芝1800m）"}
+        self.assertFalse(apply_verified_catalog_class(item, rows))
+        self.assertIsNone(rows[0]["race_class"])
+
+    def test_does_not_overwrite_conflicting_parser_class(self):
+        rows = [runner(date="2026-12-06", track="阪神", race_number=9, race_class="3歳以上1勝クラス")]
+        item = {"label": "2026-12-06 阪神 9R（3歳以上2勝クラス・芝1800m）"}
+        self.assertFalse(apply_verified_catalog_class(item, rows))
+        self.assertEqual(rows[0]["race_class"], "3歳以上1勝クラス")
 
     def test_canonical_url_normalizes_cname_slash_encoding_and_fragment(self):
         encoded = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F02#contents"
