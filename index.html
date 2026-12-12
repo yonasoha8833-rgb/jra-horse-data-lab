@@ -832,6 +832,7 @@ Promise.all([
  // Add independently validated JRA official HTML rows to the browser analysis dataset.
  // Only exact race + horse number + horse name matches may enrich an existing PDF row.
  const htmlRecords=Array.isArray(htmlData.records)?htmlData.records:[];
+ const pdfBaseRows=horseRecords.slice();
  const normalizeHorseIdentity=value=>String(value||'').normalize('NFKC').replace(/\s+/g,'');
  const htmlIdentityKey=row=>[row.date,row.track,row.race_number,row.horse_number,normalizeHorseIdentity(row.horse_name)].join('|');
  const existingHtmlKeys=new Set(horseRecords.map(htmlIdentityKey));
@@ -855,6 +856,43 @@ Promise.all([
    existingHtmlKeys.add(key);
    htmlAdded++;
   }
+ });
+ // Fill only race-wide metadata when both official tables are independently complete.
+ // Horse names are not used for this race-level join; no runner-level values are copied.
+ const raceKey=row=>[row.date||'',row.track||'',String(row.race_number||'')].join('|');
+ const htmlRaceGroups=new Map(),pdfRaceGroups=new Map();
+ htmlRecords.forEach(row=>{const key=raceKey(row);if(!row.date||!row.track||!row.race_number)return;if(!htmlRaceGroups.has(key))htmlRaceGroups.set(key,[]);htmlRaceGroups.get(key).push(row);});
+ pdfBaseRows.forEach(row=>{const key=raceKey(row);if(!row.date||!row.track||!row.race_number)return;if(!pdfRaceGroups.has(key))pdfRaceGroups.set(key,[]);pdfRaceGroups.get(key).push(row);});
+ const raceMetadataFields=['surface','distance','going','race_class','race_last3f','race_last4f','race_lap_times'];
+ let htmlRaceMetadataEnrichedRows=0,htmlRaceMetadataConflicts=0;
+ htmlRaceGroups.forEach((htmlRows,key)=>{
+  const pdfRows=pdfRaceGroups.get(key);
+  if(!pdfRows||!htmlRows.length)return;
+  const htmlSizes=htmlRows.map(r=>Number(r.field_size)),pdfSizes=pdfRows.map(r=>Number(r.field_size));
+  const size=htmlSizes[0];
+  const isComplete=(rows,sizes)=>Number.isInteger(size)&&size>=9&&
+   sizes.length===rows.length&&sizes.every(v=>v===size)&&rows.length===size&&
+   rows.every(r=>Number.isInteger(Number(r.horse_number))&&Number(r.horse_number)>=1&&Number(r.horse_number)<=size)&&
+   new Set(rows.map(r=>Number(r.horse_number))).size===size;
+  if(!isComplete(htmlRows,htmlSizes)||!isComplete(pdfRows,pdfSizes))return;
+  const metadata={};
+  raceMetadataFields.forEach(field=>{
+   const values=htmlRows.map(row=>row[field]);
+   if(values.some(value=>value===null||value===undefined||value===''))return;
+   const canonical=JSON.stringify(values[0]);
+   if(!values.every(value=>JSON.stringify(value)===canonical))return;
+   metadata[field]=values[0];
+  });
+  Object.entries(metadata).forEach(([field,value])=>{
+   const existing=pdfRows.map(row=>row[field]).filter(v=>v!==null&&v!==undefined&&v!=='');
+   if(existing.some(v=>JSON.stringify(v)!==JSON.stringify(value))){htmlRaceMetadataConflicts++;return;}
+   pdfRows.forEach(row=>{
+    if(row[field]===null||row[field]===undefined||row[field]===''){
+     row[field]=Array.isArray(value)?value.slice():value;
+     htmlRaceMetadataEnrichedRows++;
+    }
+   });
+  });
  });
  const replayRecords=Array.isArray(replayData.records)?replayData.records:[];
  let replayMatched=0,replayAdded=0,replayAmbiguous=0;
@@ -895,7 +933,7 @@ Promise.all([
  const quality=d.quality_report&&typeof d.quality_report==='object'?d.quality_report:{};
  quality.records_with_individual_last3f=horseRecords.filter(r=>r.individual_last3f!=null).length;
  quality.records_missing_individual_last3f=horseRecords.filter(r=>r.individual_last3f==null).length;
- importMeta.textContent='収録出走記録 '+horseRecords.length+'件 ／ JRA公式HTML追加 '+htmlAdded+'件・既存行への厳密照合 '+htmlEnriched+'件 ／ 年度別PDF '+(Array.isArray(d.processed_sources)?d.processed_sources.length:0)+'件 ／ 重賞PDF '+(Array.isArray(replayData.processed_sources)?replayData.processed_sources.length:0)+'件 ／ 重賞PDFの個別上がり '+replayRecords.filter(r=>r.individual_last3f!=null).length+'件（既存記録へ反映 '+replayMatched+'件・重賞PDF単独 '+replayAdded+'件・照合候補複数 '+replayAmbiguous+'件）'+(window.__importFailures.length?' ／ 年度別PDF失敗 '+window.__importFailures.length+'件':'')+(Number(quality.warning_race_count)?' ／ 要確認レース '+Number(quality.warning_race_count)+'件':'');
+ importMeta.textContent='収録出走記録 '+horseRecords.length+'件 ／ JRA公式HTML追加 '+htmlAdded+'件・既存行への厳密照合 '+htmlEnriched+'件・レース共通情報の補完 '+htmlRaceMetadataEnrichedRows+'項目・競合 '+htmlRaceMetadataConflicts+'件 ／ 年度別PDF '+(Array.isArray(d.processed_sources)?d.processed_sources.length:0)+'件 ／ 重賞PDF '+(Array.isArray(replayData.processed_sources)?replayData.processed_sources.length:0)+'件 ／ 重賞PDFの個別上がり '+replayRecords.filter(r=>r.individual_last3f!=null).length+'件（既存記録へ反映 '+replayMatched+'件・重賞PDF単独 '+replayAdded+'件・照合候補複数 '+replayAmbiguous+'件）'+(window.__importFailures.length?' ／ 年度別PDF失敗 '+window.__importFailures.length+'件':'')+(Number(quality.warning_race_count)?' ／ 要確認レース '+Number(quality.warning_race_count)+'件':'');
  horseStatus.after(importMeta);
  const qualityDetails=document.createElement('details');qualityDetails.className='small';
  const qualitySummary=document.createElement('summary');qualitySummary.textContent='データ品質の詳細を表示';qualityDetails.append(qualitySummary);
