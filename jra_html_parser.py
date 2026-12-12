@@ -251,7 +251,11 @@ def parse_result_html(html: str, *, source_url: str = "") -> list[dict[str, Any]
                 _column(normalized, "着順") is not None
                 and _column(normalized, "馬番") is not None
                 and _column(normalized, "馬名") is not None
-                and _column(normalized, "推定上り", "推定上がり", "上り（600", "上り(600", "上り") is not None
+                and _column(normalized, "タイム") is not None
+                # Flat-race result tables usually include the runner's estimated
+                # last 3F. JRA obstacle-race tables may instead expose "平均1F"
+                # and omit that column; accept the official runner identity and
+                # finish-time columns, leaving individual_last3f explicitly null.
             ):
                 header_index = index
                 headers = normalized
