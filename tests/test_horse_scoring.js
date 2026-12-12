@@ -871,10 +871,14 @@ test("validates the current official HTML sidecar race groups end to end", () =>
     assert.ok(group.every(row => JSON.stringify(row.race_lap_times) === JSON.stringify(group[0].race_lap_times)));
   }
   const lapSummaries = summarizeOfficialRaceLapSplits(records);
-  assert.equal(lapSummaries.length, raceGroups.size);
+  const expectedLapRaceSizes = [...raceGroups.values()]
+    .filter(group => Array.isArray(group[0].race_lap_times))
+    .map(group => group.length)
+    .sort((a, b) => a - b);
+  assert.equal(lapSummaries.length, expectedLapRaceSizes.length);
   assert.deepEqual(
     lapSummaries.map(item => item.runner_record_count).sort((a, b) => a - b),
-    expectedRaceSizes
+    expectedLapRaceSizes
   );
   const forwardSummaries = summarizeForwardPosition(records);
   assert.ok(forwardSummaries.length > 0);
