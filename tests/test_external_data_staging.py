@@ -73,7 +73,7 @@ class ExternalDataStagingTests(unittest.TestCase):
         coverage = audit["graded_replay_results"]
         self.assertEqual(coverage["field_counts"]["race_lap_times"], 2)
         self.assertEqual(coverage["field_counts"]["race_last3f"], 1)
-        self.assertEqual(coverage["field_counts"]["race_last4f"], 1)
+        self.assertEqual(coverage["field_counts"]["race_last4f"], 2)
         self.assertEqual(coverage["lap_analysis_coverage"]["valid_race_lap_array_record_count"], 1)
         self.assertEqual(coverage["lap_analysis_coverage"]["race_closing_3f_or_4f_record_count"], 2)
         self.assertEqual(coverage["lap_analysis_coverage"]["individual_last3f_record_count"], 1)
