@@ -1777,3 +1777,111 @@ def summarize_horse_condition_profiles(
             },
         })
     return profiles
+
+
+
+def summarize_frame_track_bias(
+    records: Iterable[dict[str, Any]],
+    *,
+    min_starts: int = 30,
+    min_races: int = 10,
+) -> list[dict[str, Any]]:
+    """Summarize official frame-number performance only from complete race fields.
+
+    Groups are separated by track, surface, distance band, and going. Frame
+    bands are fixed to JRA frame numbers (1-2 inner, 3-6 middle, 7-8 outer).
+    A race is accepted only when every declared runner has a unique, valid
+    horse number and a valid frame number. Small samples are suppressed.
+    This is descriptive evidence, not a prediction or a claim of causal bias.
+    """
+    if min_starts < 1 or min_races < 1:
+        raise ValueError("minimum starts and races must be at least 1")
+
+    races: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
+    for row in records:
+        date = str(row.get("date") or "").strip()
+        track = str(row.get("track") or "").strip()
+        race_number = str(row.get("race_number") or "").strip()
+        if date and track and race_number:
+            races[(date, track, race_number)].append(row)
+
+    grouped: dict[tuple[str, str, str, str, str], list[dict[str, Any]]] = defaultdict(list)
+    for (date, track, race_number), rows in races.items():
+        field_values = [_number(row.get("field_size")) for row in rows]
+        if not field_values or any(
+            value is None or not value.is_integer() or value < 9
+            for value in field_values
+        ):
+            continue
+        field_size = int(field_values[0])
+        if any(int(value) != field_size for value in field_values) or len(rows) != field_size:
+            continue
+
+        by_horse_number: dict[int, dict[str, Any]] = {}
+        valid_race = True
+        for row in rows:
+            horse_number = _number(row.get("horse_number"))
+            frame_number = _number(row.get("frame"))
+            finish = _number(row.get("finish"))
+            if (
+                horse_number is None or not horse_number.is_integer()
+                or not 1 <= horse_number <= field_size
+                or int(horse_number) in by_horse_number
+                or frame_number is None or not frame_number.is_integer()
+                or not 1 <= frame_number <= 8
+                or finish is None or not finish.is_integer()
+                or not 1 <= finish <= field_size
+            ):
+                valid_race = False
+                break
+            by_horse_number[int(horse_number)] = row
+        if not valid_race or set(by_horse_number) != set(range(1, field_size + 1)):
+            continue
+
+        metadata = rows[0]
+        surface = str(metadata.get("surface") or "").strip()
+        going = str(metadata.get("going") or "").strip()
+        band = distance_band(metadata.get("distance"))
+        if not surface or not going or not band:
+            continue
+        race_id = (date, track, race_number)
+        for row in by_horse_number.values():
+            frame = int(_number(row.get("frame")))
+            frame_band = "内枠" if frame <= 2 else "中枠" if frame <= 6 else "外枠"
+            finish = int(_number(row.get("finish")))
+            score = 100.0 * (field_size - finish) / (field_size - 1)
+            grouped[(track, surface, band, going, frame_band)].append({
+                "race_id": race_id,
+                "finish": finish,
+                "score": score,
+                "win": finish == 1,
+                "top3": finish <= 3,
+            })
+
+    summaries = []
+    for (track, surface, band, going, frame_band), samples in grouped.items():
+        race_count = len({sample["race_id"] for sample in samples})
+        if len(samples) < min_starts or race_count < min_races:
+            continue
+        summaries.append({
+            "track": track,
+            "surface": surface,
+            "distance_band": band,
+            "going": going,
+            "frame_band": frame_band,
+            "starts": len(samples),
+            "races": race_count,
+            "wins": sum(sample["win"] for sample in samples),
+            "top3": sum(sample["top3"] for sample in samples),
+            "win_rate": round(sum(sample["win"] for sample in samples) / len(samples), 4),
+            "top3_rate": round(sum(sample["top3"] for sample in samples) / len(samples), 4),
+            "average_finish_score": round(mean(sample["score"] for sample in samples), 1),
+            "interpretation": "公式枠番と着順の記述統計。少数標本や条件差の影響があり、次走の有利不利を保証しません。",
+        })
+    return sorted(
+        summaries,
+        key=lambda item: (
+            item["track"], item["surface"], item["distance_band"],
+            item["going"], ("内枠", "中枠", "外枠").index(item["frame_band"]),
+        ),
+    )
