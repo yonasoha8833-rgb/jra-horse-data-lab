@@ -322,27 +322,38 @@ def summarize_class_coverage(records: Iterable[dict[str, Any]]) -> dict[str, dic
             )
             for row in rows
         )
+        field_counts = {
+            field: sum(row.get(field) is not None and row.get(field) != "" for row in rows)
+            for field in coverage_fields
+        }
+        closing_count = sum(
+            any(
+                isinstance(row.get(field), (int, float))
+                and not isinstance(row.get(field), bool)
+                and math.isfinite(row[field]) and 20 <= row[field] <= 60
+                for field in ("race_last3f", "race_last4f")
+            )
+            for row in rows
+        )
+        position_count = sum(
+            any(_text(row.get(field)) for field in ("corner_positions", "corner_3", "corner_4"))
+            for row in rows
+        )
+        denominator = len(rows)
         report[race_class] = {
-            "record_count": len(rows),
+            "record_count": denominator,
             "distinct_race_count": len(race_keys),
-            "field_counts": {
-                field: sum(row.get(field) is not None and row.get(field) != "" for row in rows)
-                for field in coverage_fields
+            "field_counts": field_counts,
+            "field_coverage_percentages": {
+                field: round(count / denominator * 100, 1)
+                for field, count in field_counts.items()
             },
             "valid_lap_array_record_count": valid_lap_count,
-            "race_closing_3f_or_4f_record_count": sum(
-                any(
-                    isinstance(row.get(field), (int, float))
-                    and not isinstance(row.get(field), bool)
-                    and math.isfinite(row[field]) and 20 <= row[field] <= 60
-                    for field in ("race_last3f", "race_last4f")
-                )
-                for row in rows
-            ),
-            "position_record_count": sum(
-                any(_text(row.get(field)) for field in ("corner_positions", "corner_3", "corner_4"))
-                for row in rows
-            ),
+            "valid_lap_array_coverage_percentage": round(valid_lap_count / denominator * 100, 1),
+            "race_closing_3f_or_4f_record_count": closing_count,
+            "race_closing_3f_or_4f_coverage_percentage": round(closing_count / denominator * 100, 1),
+            "position_record_count": position_count,
+            "position_coverage_percentage": round(position_count / denominator * 100, 1),
         }
     return report
 
