@@ -18,3 +18,10 @@ test('official HTML table distinguishes blinkers true, false, and unknown', () =
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.match(html, /row\.blinkers===true\?'着用':row\.blinkers===false\?'非着用':'未取得'/);
 });
+
+
+test('lap condition comparisons keep exact distances separate', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /\[rows\[0\]\.track,meta\.raceClass,meta\.surface,meta\.distance,band,meta\.going\]\.join\('\|'\)/);
+  assert.match(html, /g\.distance\+'m（'\+g\.distanceBand\+'） '/);
+});
