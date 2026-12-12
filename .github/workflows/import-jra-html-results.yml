@@ -36,7 +36,7 @@ jobs:
       - name: Discover sibling official result pages from catalog seeds
         run: python discover_jra_html_catalog.py --max-seeds 5 --max-new 48
       - name: Import separate JRA HTML sidecar
-        run: python import_jra_html_results.py --limit 4
+        run: python import_jra_html_results.py --limit 6
       - name: Commit sidecar only
         run: |
           git config user.name "github-actions[bot]"
