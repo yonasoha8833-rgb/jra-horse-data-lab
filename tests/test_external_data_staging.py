@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 from external_data_staging import (
     build_match_report,
     build_dataset_compatibility_audit,
+    summarize_class_coverage,
     normalize_horse_name,
     read_external_input,
     stage_records,
@@ -80,6 +81,33 @@ class ExternalDataStagingTests(unittest.TestCase):
         self.assertEqual(coverage["lap_analysis_coverage"]["corner_position_record_count"], 2)
         self.assertEqual(coverage["lap_analysis_coverage"]["complete_pace_record_count"], 1)
         self.assertEqual(coverage["lap_analysis_coverage"]["lap_array_length_counts"], {"4": 1})
+
+    def test_class_coverage_counts_distinct_races_and_fields_separately(self):
+        records = [
+            {"date": "2025-01-05", "track": "中山", "race_number": 11,
+             "race_class": "3歳以上1勝クラス", "race_lap_times": [12.0, 12.1, 12.2, 12.3],
+             "race_last3f": 36.2, "corner_positions": "2-2-2-2"},
+            {"date": "2025-01-05", "track": "中山", "race_number": 11,
+             "race_class": "3歳以上1勝クラス", "individual_last3f": 34.5},
+            {"date": "2025-01-12", "track": "中京", "race_number": 10,
+             "race_class": "3歳以上2勝クラス", "race_last4f": 47.8,
+             "corner_3": 4},
+            {"race_class": "3歳以上1勝クラス", "race_lap_times": [12.0, 12.1, 12.2, 12.3]},
+            {"date": "2025-01-19", "track": "東京", "race_number": 9,
+             "race_lap_times": [12.0, 12.1, 12.2, 12.3]},
+        ]
+        report = summarize_class_coverage(records)
+        one_win = report["3歳以上1勝クラス"]
+        two_win = report["3歳以上2勝クラス"]
+        self.assertEqual(one_win["record_count"], 3)
+        self.assertEqual(one_win["distinct_race_count"], 1)
+        self.assertEqual(one_win["valid_lap_array_record_count"], 2)
+        self.assertEqual(one_win["race_closing_3f_or_4f_record_count"], 1)
+        self.assertEqual(one_win["position_record_count"], 1)
+        self.assertEqual(two_win["record_count"], 1)
+        self.assertEqual(two_win["distinct_race_count"], 1)
+        self.assertEqual(two_win["field_counts"]["race_last4f"], 1)
+        self.assertNotIn("race_class", report)
 
     def test_normalizes_width_and_whitespace_only(self):
         self.assertEqual(normalize_horse_name("ﾃｽﾄ　ﾎｰｽ"), "テストホース")
