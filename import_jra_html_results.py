@@ -126,8 +126,10 @@ def deduplicate_runner_rows(records: list[dict[str, Any]]) -> list[dict[str, Any
         existing = unique.get(key)
         if existing is None:
             copied = dict(row)
-            sources = [row.get("source_url")] if row.get("source_url") else []
-            copied["source_urls"] = sorted(set(sources))
+            sources = set(row.get("source_urls", []))
+            if row.get("source_url"):
+                sources.add(row["source_url"])
+            copied["source_urls"] = sorted(sources)
             unique[key] = copied
             continue
         if existing.get("horse_name") != row.get("horse_name"):
@@ -141,6 +143,7 @@ def deduplicate_runner_rows(records: list[dict[str, Any]]) -> list[dict[str, Any
             elif current != value:
                 raise ValueError(f"Cross-source {field} conflict for runner {key}")
         sources = set(existing.get("source_urls", []))
+        sources.update(row.get("source_urls", []))
         if row.get("source_url"):
             sources.add(row["source_url"])
         existing["source_urls"] = sorted(sources)
