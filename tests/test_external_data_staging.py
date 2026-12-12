@@ -38,8 +38,8 @@ class ExternalDataStagingTests(unittest.TestCase):
         ]
         replay = [
             {"date": "2025-01-05", "track": "中山", "horse_number": 2,
-             "horse_name": "サンプル", "individual_last3f": 34.6,
-             "corner_positions": "3-3-3-3"},
+             "horse_name": "サンプル", "race_class": "3歳以上1勝クラス",
+             "individual_last3f": 34.6, "corner_positions": "3-3-3-3"},
         ]
         audit = build_dataset_compatibility_audit(official, replay)
         self.assertEqual(audit["official_results"]["race_identity_ready_count"], 1)
