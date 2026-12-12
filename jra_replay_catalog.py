@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from html.parser import HTMLParser
 import json
+import codecs
 import re
 from datetime import date
 from pathlib import Path
@@ -12,6 +13,26 @@ from urllib.request import Request, urlopen
 BASE = "https://www.jra.go.jp/datafile/seiseki/replay/"
 OUTPUT = Path("data/replay_catalog.json")
 MAX_HTML_BYTES = 5 * 1024 * 1024
+
+
+def decode_jra_html(body: bytes, content_type: str = "") -> str:
+    """Decode JRA HTML using its declared charset, with Shift_JIS/CP932 fallback."""
+    header = content_type or ""
+    prefix = body[:2048].decode("ascii", errors="ignore")
+    match = re.search(r"""charset\s*=\s*["']?([A-Za-z0-9._-]+)""", header + " " + prefix, re.I)
+    encodings = [match.group(1)] if match else []
+    encodings.extend(("utf-8-sig", "cp932"))
+    tried = set()
+    for encoding in encodings:
+        if encoding.lower() in tried:
+            continue
+        tried.add(encoding.lower())
+        try:
+            codecs.lookup(encoding)
+            return body.decode(encoding, errors="strict")
+        except (LookupError, UnicodeDecodeError):
+            continue
+    return body.decode("cp932", errors="replace")
 
 
 def read_limited_html(response, max_bytes: int = MAX_HTML_BYTES) -> bytes:
@@ -103,7 +124,7 @@ def fetch_result_pdf_url(result_url: str) -> str | None:
         final_url = response.geturl()
     if "pdf" in content_type or body.startswith(b"%PDF-"):
         return final_url
-    return find_pdf_link(body.decode("utf-8", errors="replace"), final_url)
+    return find_pdf_link(decode_jra_html(body, content_type), final_url)
 
 def parse_listing_html(html: str, *, year: int, listing_url: str) -> list[dict]:
     parser = _ListingParser(year)
@@ -162,7 +183,7 @@ def fetch_year(year: int) -> list[dict]:
     listing_url = urljoin(BASE, page)
     request = Request(listing_url, headers={"User-Agent": "JRA-Horse-Data-Lab/1.0"})
     with urlopen(request, timeout=30) as response:
-        html = read_limited_html(response).decode("utf-8", errors="replace")
+        html = decode_jra_html(read_limited_html(response), response.headers.get("Content-Type", ""))
     items = parse_listing_html(html, year=year, listing_url=listing_url)
     resolved = []
     for item in items:

@@ -1,7 +1,7 @@
 import io
 import unittest
 
-from jra_replay_catalog import parse_listing_html, read_limited_html
+from jra_replay_catalog import decode_jra_html, parse_listing_html, read_limited_html
 
 
 class FakeResponse(io.BytesIO):
@@ -11,6 +11,30 @@ class FakeResponse(io.BytesIO):
 
 
 class JraReplayCatalogTests(unittest.TestCase):
+    def test_decodes_shift_jis_jra_listing_and_finds_result_link(self):
+        html = """<table><tbody><tr>
+        <td class="date">10月5日日曜</td>
+        <td class="race"><span>GⅡ</span>毎日王冠</td>
+        <td class="place">東京</td><td class="age">3歳以上</td>
+        <td class="course"><span>芝</span>1,800<span>メートル</span></td>
+        <td class="winner">レーベンスティール</td><td class="jockey">津村明秀</td>
+        <td class="result"><a href="/JRADB/accessS.html?CNAME=example" class="link">レース結果</a></td>
+        </tr></tbody></table>"""
+        decoded = decode_jra_html(html.encode("cp932"))
+        rows = parse_listing_html(
+            decoded, year=2025,
+            listing_url="https://www.jra.go.jp/datafile/seiseki/replay/2025/jyusyo.html",
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["race_metadata"]["track"], "東京")
+        self.assertEqual(rows[0]["result_url"],
+                         "https://www.jra.go.jp/JRADB/accessS.html?CNAME=example")
+
+    def test_prefers_declared_html_charset(self):
+        html = "<p>東京競馬場</p>".encode("cp932")
+        self.assertEqual(decode_jra_html(html, "text/html; charset=Shift_JIS"),
+                         "<p>東京競馬場</p>")
+
     def test_reads_html_within_limit(self):
         self.assertEqual(read_limited_html(FakeResponse(b"<html/>", {"Content-Length": "7"}), 10), b"<html/>")
 
