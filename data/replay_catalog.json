@@ -4,6 +4,1827 @@
     2025,
     2026
   ],
-  "item_count": 0,
-  "items": []
+  "item_count": 140,
+  "items": [
+    {
+      "label": "2025-01-05 GⅢ中山金杯 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/001.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-01-05",
+        "race_name": "GⅢ中山金杯",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/001.pdf"
+    },
+    {
+      "label": "2025-01-05 GⅢ京都金杯 中京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/002.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-01-05",
+        "race_name": "GⅢ京都金杯",
+        "track": "中京",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/002.pdf"
+    },
+    {
+      "label": "2025-01-12 GⅢフェアリーS 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/003.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-01-12",
+        "race_name": "GⅢフェアリーS",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/003.pdf"
+    },
+    {
+      "label": "2025-01-13 GⅢシンザン記念 中京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/004.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-01-13",
+        "race_name": "GⅢシンザン記念",
+        "track": "中京",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/004.pdf"
+    },
+    {
+      "label": "2025-01-19 GⅢ京成杯 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/005.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-01-19",
+        "race_name": "GⅢ京成杯",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/005.pdf"
+    },
+    {
+      "label": "2025-01-19 GⅡ日経新春杯 中京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/006.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-01-19",
+        "race_name": "GⅡ日経新春杯",
+        "track": "中京",
+        "surface": "芝",
+        "distance": 2200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/006.pdf"
+    },
+    {
+      "label": "2025-01-25 GⅢ小倉牝馬S 小倉",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/007.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-01-25",
+        "race_name": "GⅢ小倉牝馬S",
+        "track": "小倉",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/007.pdf"
+    },
+    {
+      "label": "2025-01-26 GⅡアメリカJCC 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/008.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-01-26",
+        "race_name": "GⅡアメリカJCC",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 2200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/008.pdf"
+    },
+    {
+      "label": "2025-01-26 GⅡプロキオンS 中京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/009.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-01-26",
+        "race_name": "GⅡプロキオンS",
+        "track": "中京",
+        "surface": "ダート",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/009.pdf"
+    },
+    {
+      "label": "2025-02-02 GⅢ根岸S 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/010.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-02-02",
+        "race_name": "GⅢ根岸S",
+        "track": "東京",
+        "surface": "ダート",
+        "distance": 1400
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/010.pdf"
+    },
+    {
+      "label": "2025-02-02 GⅢシルクロードS 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/011.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-02-02",
+        "race_name": "GⅢシルクロードS",
+        "track": "京都",
+        "surface": "芝",
+        "distance": 1200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/011.pdf"
+    },
+    {
+      "label": "2025-02-09 GⅢ東京新聞杯 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/012.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-02-09",
+        "race_name": "GⅢ東京新聞杯",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/012.pdf"
+    },
+    {
+      "label": "2025-02-09 GⅢきさらぎ賞 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/013.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-02-09",
+        "race_name": "GⅢきさらぎ賞",
+        "track": "京都",
+        "surface": "芝",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/013.pdf"
+    },
+    {
+      "label": "2025-02-15 GⅢクイーンC 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/014.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-02-15",
+        "race_name": "GⅢクイーンC",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/014.pdf"
+    },
+    {
+      "label": "2025-02-15 J・GⅢ小倉ジャンプS 小倉",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/015.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-02-15",
+        "race_name": "J・GⅢ小倉ジャンプS",
+        "track": "小倉",
+        "surface": "障害",
+        "distance": 3390
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/015.pdf"
+    },
+    {
+      "label": "2025-02-16 GⅢ共同通信杯 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/016.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-02-16",
+        "race_name": "GⅢ共同通信杯",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/016.pdf"
+    },
+    {
+      "label": "2025-02-16 GⅡ京都記念 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/017.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-02-16",
+        "race_name": "GⅡ京都記念",
+        "track": "京都",
+        "surface": "芝",
+        "distance": 2200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/017.pdf"
+    },
+    {
+      "label": "2025-02-22 GⅢダイヤモンドS 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/018.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-02-22",
+        "race_name": "GⅢダイヤモンドS",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 3400
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/018.pdf"
+    },
+    {
+      "label": "2025-02-22 GⅢ阪急杯 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/019.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-02-22",
+        "race_name": "GⅢ阪急杯",
+        "track": "京都",
+        "surface": "芝",
+        "distance": 1400
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/019.pdf"
+    },
+    {
+      "label": "2025-02-23 GⅢ小倉大賞典 小倉",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/020.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-02-23",
+        "race_name": "GⅢ小倉大賞典",
+        "track": "小倉",
+        "surface": "芝",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/020.pdf"
+    },
+    {
+      "label": "2025-02-23 GⅠフェブラリーS 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/feb.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-02-23",
+        "race_name": "GⅠフェブラリーS",
+        "track": "東京",
+        "surface": "ダート",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/feb.pdf"
+    },
+    {
+      "label": "2025-03-01 GⅢオーシャンS 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/021.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-03-01",
+        "race_name": "GⅢオーシャンS",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 1200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/021.pdf"
+    },
+    {
+      "label": "2025-03-02 GⅡ中山記念 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/022.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-03-02",
+        "race_name": "GⅡ中山記念",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/022.pdf"
+    },
+    {
+      "label": "2025-03-02 GⅡチューリップ賞 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/023.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-03-02",
+        "race_name": "GⅡチューリップ賞",
+        "track": "阪神",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/023.pdf"
+    },
+    {
+      "label": "2025-03-08 GⅢ中山牝馬S 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/024.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-03-08",
+        "race_name": "GⅢ中山牝馬S",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/024.pdf"
+    },
+    {
+      "label": "2025-03-08 GⅡフィリーズレビュー 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/025.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-03-08",
+        "race_name": "GⅡフィリーズレビュー",
+        "track": "阪神",
+        "surface": "芝",
+        "distance": 1400
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/025.pdf"
+    },
+    {
+      "label": "2025-03-09 GⅡ弥生賞 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/026.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-03-09",
+        "race_name": "GⅡ弥生賞",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/026.pdf"
+    },
+    {
+      "label": "2025-03-15 J・GⅡ阪神スプリングジャンプ 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/027.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-03-15",
+        "race_name": "J・GⅡ阪神スプリングジャンプ",
+        "track": "阪神",
+        "surface": "障害",
+        "distance": 3900
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/027.pdf"
+    },
+    {
+      "label": "2025-03-16 GⅡスプリングS 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/028.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-03-16",
+        "race_name": "GⅡスプリングS",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/028.pdf"
+    },
+    {
+      "label": "2025-03-16 GⅡ金鯱賞 中京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/029.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-03-16",
+        "race_name": "GⅡ金鯱賞",
+        "track": "中京",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/029.pdf"
+    },
+    {
+      "label": "2025-03-22 GⅢフラワーC 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/030.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-03-22",
+        "race_name": "GⅢフラワーC",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/030.pdf"
+    },
+    {
+      "label": "2025-03-22 GⅢファルコンS 中京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/031.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-03-22",
+        "race_name": "GⅢファルコンS",
+        "track": "中京",
+        "surface": "芝",
+        "distance": 1400
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/031.pdf"
+    },
+    {
+      "label": "2025-03-23 GⅡ阪神大賞典 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/032.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-03-23",
+        "race_name": "GⅡ阪神大賞典",
+        "track": "阪神",
+        "surface": "芝",
+        "distance": 3000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/032.pdf"
+    },
+    {
+      "label": "2025-03-23 GⅢ愛知杯 中京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/033.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-03-23",
+        "race_name": "GⅢ愛知杯",
+        "track": "中京",
+        "surface": "芝",
+        "distance": 1400
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/033.pdf"
+    },
+    {
+      "label": "2025-03-29 GⅡ日経賞 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/034.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-03-29",
+        "race_name": "GⅡ日経賞",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 2500
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/034.pdf"
+    },
+    {
+      "label": "2025-03-29 GⅢ毎日杯 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/035.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-03-29",
+        "race_name": "GⅢ毎日杯",
+        "track": "阪神",
+        "surface": "芝",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/035.pdf"
+    },
+    {
+      "label": "2025-03-30 GⅢマーチS 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/036.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-03-30",
+        "race_name": "GⅢマーチS",
+        "track": "中山",
+        "surface": "ダート",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/036.pdf"
+    },
+    {
+      "label": "2025-03-30 GⅠ高松宮記念 中京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/takamatsu.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-03-30",
+        "race_name": "GⅠ高松宮記念",
+        "track": "中京",
+        "surface": "芝",
+        "distance": 1200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/takamatsu.pdf"
+    },
+    {
+      "label": "2025-04-05 GⅢダービー卿チャレンジT 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/037.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-04-05",
+        "race_name": "GⅢダービー卿チャレンジT",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/037.pdf"
+    },
+    {
+      "label": "2025-04-05 GⅢチャーチルダウンズC 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/038.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-04-05",
+        "race_name": "GⅢチャーチルダウンズC",
+        "track": "阪神",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/038.pdf"
+    },
+    {
+      "label": "2025-04-06 GⅠ大阪杯 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/osaka.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-04-06",
+        "race_name": "GⅠ大阪杯",
+        "track": "阪神",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/osaka.pdf"
+    },
+    {
+      "label": "2025-04-12 GⅡニュージーランドT 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/039.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-04-12",
+        "race_name": "GⅡニュージーランドT",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/039.pdf"
+    },
+    {
+      "label": "2025-04-12 GⅡ阪神牝馬S 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/040.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-04-12",
+        "race_name": "GⅡ阪神牝馬S",
+        "track": "阪神",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/040.pdf"
+    },
+    {
+      "label": "2025-04-13 GⅠ桜花賞 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/ouka.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-04-13",
+        "race_name": "GⅠ桜花賞",
+        "track": "阪神",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/ouka.pdf"
+    },
+    {
+      "label": "2025-04-19 GⅢアンタレスS 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/041.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-04-19",
+        "race_name": "GⅢアンタレスS",
+        "track": "阪神",
+        "surface": "ダート",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/041.pdf"
+    },
+    {
+      "label": "2025-04-19 J・GⅠ中山グランドジャンプ 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/ngj.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-04-19",
+        "race_name": "J・GⅠ中山グランドジャンプ",
+        "track": "中山",
+        "surface": "障害",
+        "distance": 4260
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/ngj.pdf"
+    },
+    {
+      "label": "2025-04-20 GⅢ福島牝馬S 福島",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/042.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-04-20",
+        "race_name": "GⅢ福島牝馬S",
+        "track": "福島",
+        "surface": "芝",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/042.pdf"
+    },
+    {
+      "label": "2025-04-20 GⅠ皐月賞 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/satsuki.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-04-20",
+        "race_name": "GⅠ皐月賞",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/satsuki.pdf"
+    },
+    {
+      "label": "2025-04-26 GⅡ青葉賞 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/043.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-04-26",
+        "race_name": "GⅡ青葉賞",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 2400
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/043.pdf"
+    },
+    {
+      "label": "2025-04-27 GⅡフローラS 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/044.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-04-27",
+        "race_name": "GⅡフローラS",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/044.pdf"
+    },
+    {
+      "label": "2025-04-27 GⅡマイラーズC 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/045.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-04-27",
+        "race_name": "GⅡマイラーズC",
+        "track": "京都",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/045.pdf"
+    },
+    {
+      "label": "2025-05-03 GⅡ京王杯スプリングC 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/046.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-05-03",
+        "race_name": "GⅡ京王杯スプリングC",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 1400
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/046.pdf"
+    },
+    {
+      "label": "2025-05-03 GⅢユニコーンS 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/047.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-05-03",
+        "race_name": "GⅢユニコーンS",
+        "track": "京都",
+        "surface": "ダート",
+        "distance": 1900
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/047.pdf"
+    },
+    {
+      "label": "2025-05-04 GⅠ天皇賞（春） 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/haruten.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-05-04",
+        "race_name": "GⅠ天皇賞（春）",
+        "track": "京都",
+        "surface": "芝",
+        "distance": 3200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/haruten.pdf"
+    },
+    {
+      "label": "2025-05-10 GⅢエプソムC 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/048.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-05-10",
+        "race_name": "GⅢエプソムC",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/048.pdf"
+    },
+    {
+      "label": "2025-05-10 GⅡ京都新聞杯 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/049.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-05-10",
+        "race_name": "GⅡ京都新聞杯",
+        "track": "京都",
+        "surface": "芝",
+        "distance": 2200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/049.pdf"
+    },
+    {
+      "label": "2025-05-11 GⅠNHKマイルC 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/nmc.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-05-11",
+        "race_name": "GⅠNHKマイルC",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/nmc.pdf"
+    },
+    {
+      "label": "2025-05-17 J・GⅡ京都ハイジャンプ 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/050.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-05-17",
+        "race_name": "J・GⅡ京都ハイジャンプ",
+        "track": "京都",
+        "surface": "障害",
+        "distance": 3930
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/050.pdf"
+    },
+    {
+      "label": "2025-05-17 GⅢ新潟大賞典 新潟",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/051.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-05-17",
+        "race_name": "GⅢ新潟大賞典",
+        "track": "新潟",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/051.pdf"
+    },
+    {
+      "label": "2025-05-18 GⅠヴィクトリアマイル 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/victoria.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-05-18",
+        "race_name": "GⅠヴィクトリアマイル",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/victoria.pdf"
+    },
+    {
+      "label": "2025-05-24 GⅢ平安S 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/052.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-05-24",
+        "race_name": "GⅢ平安S",
+        "track": "京都",
+        "surface": "ダート",
+        "distance": 1900
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/052.pdf"
+    },
+    {
+      "label": "2025-05-25 GⅠオークス 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/oaks.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-05-25",
+        "race_name": "GⅠオークス",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 2400
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/oaks.pdf"
+    },
+    {
+      "label": "2025-05-31 GⅢ葵S 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/053.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-05-31",
+        "race_name": "GⅢ葵S",
+        "track": "京都",
+        "surface": "芝",
+        "distance": 1200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/053.pdf"
+    },
+    {
+      "label": "2025-06-01 GⅡ目黒記念 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/054.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-06-01",
+        "race_name": "GⅡ目黒記念",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 2500
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/054.pdf"
+    },
+    {
+      "label": "2025-06-01 GⅠ日本ダービー 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/derby.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-06-01",
+        "race_name": "GⅠ日本ダービー",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 2400
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/derby.pdf"
+    },
+    {
+      "label": "2025-06-08 GⅠ安田記念 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/yasuda.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-06-08",
+        "race_name": "GⅠ安田記念",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/yasuda.pdf"
+    },
+    {
+      "label": "2025-06-14 J・GⅢ東京ジャンプS 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/055.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-06-14",
+        "race_name": "J・GⅢ東京ジャンプS",
+        "track": "東京",
+        "surface": "障害",
+        "distance": 3110
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/055.pdf"
+    },
+    {
+      "label": "2025-06-14 GⅢ函館スプリントS 函館",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/056.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-06-14",
+        "race_name": "GⅢ函館スプリントS",
+        "track": "函館",
+        "surface": "芝",
+        "distance": 1200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/056.pdf"
+    },
+    {
+      "label": "2025-06-15 GⅠ宝塚記念 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/takara.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-06-15",
+        "race_name": "GⅠ宝塚記念",
+        "track": "阪神",
+        "surface": "芝",
+        "distance": 2200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/takara.pdf"
+    },
+    {
+      "label": "2025-06-22 GⅢ府中牝馬S 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/057.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-06-22",
+        "race_name": "GⅢ府中牝馬S",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/057.pdf"
+    },
+    {
+      "label": "2025-06-22 GⅢしらさぎS 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/058.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-06-22",
+        "race_name": "GⅢしらさぎS",
+        "track": "阪神",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/058.pdf"
+    },
+    {
+      "label": "2025-06-29 GⅢラジオNIKKEI賞 福島",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/059.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-06-29",
+        "race_name": "GⅢラジオNIKKEI賞",
+        "track": "福島",
+        "surface": "芝",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/059.pdf"
+    },
+    {
+      "label": "2025-06-29 GⅢ函館記念 函館",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/060.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-06-29",
+        "race_name": "GⅢ函館記念",
+        "track": "函館",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/060.pdf"
+    },
+    {
+      "label": "2025-07-06 GⅢ北九州記念 小倉",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/061.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-07-06",
+        "race_name": "GⅢ北九州記念",
+        "track": "小倉",
+        "surface": "芝",
+        "distance": 1200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/061.pdf"
+    },
+    {
+      "label": "2025-07-13 GⅢ七夕賞 福島",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/062.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-07-13",
+        "race_name": "GⅢ七夕賞",
+        "track": "福島",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/062.pdf"
+    },
+    {
+      "label": "2025-07-20 GⅢ小倉記念 小倉",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/063.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-07-20",
+        "race_name": "GⅢ小倉記念",
+        "track": "小倉",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/063.pdf"
+    },
+    {
+      "label": "2025-07-20 GⅢ函館2歳S 函館",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/064.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-07-20",
+        "race_name": "GⅢ函館2歳S",
+        "track": "函館",
+        "surface": "芝",
+        "distance": 1200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/064.pdf"
+    },
+    {
+      "label": "2025-07-27 GⅢ関屋記念 新潟",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/065.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-07-27",
+        "race_name": "GⅢ関屋記念",
+        "track": "新潟",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/065.pdf"
+    },
+    {
+      "label": "2025-07-27 GⅢ東海S 中京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/066.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-07-27",
+        "race_name": "GⅢ東海S",
+        "track": "中京",
+        "surface": "ダート",
+        "distance": 1400
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/066.pdf"
+    },
+    {
+      "label": "2025-08-03 GⅢアイビスサマーダッシュ 新潟",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/067.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-08-03",
+        "race_name": "GⅢアイビスサマーダッシュ",
+        "track": "新潟",
+        "surface": "芝",
+        "distance": 1000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/067.pdf"
+    },
+    {
+      "label": "2025-08-03 GⅢクイーンS 札幌",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/068.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-08-03",
+        "race_name": "GⅢクイーンS",
+        "track": "札幌",
+        "surface": "芝",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/068.pdf"
+    },
+    {
+      "label": "2025-08-09 GⅢエルムS 札幌",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/069.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-08-09",
+        "race_name": "GⅢエルムS",
+        "track": "札幌",
+        "surface": "ダート",
+        "distance": 1700
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/069.pdf"
+    },
+    {
+      "label": "2025-08-10 GⅢレパードS 新潟",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/070.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-08-10",
+        "race_name": "GⅢレパードS",
+        "track": "新潟",
+        "surface": "ダート",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/070.pdf"
+    },
+    {
+      "label": "2025-08-10 GⅢCBC賞 中京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/071.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-08-10",
+        "race_name": "GⅢCBC賞",
+        "track": "中京",
+        "surface": "芝",
+        "distance": 1200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/071.pdf"
+    },
+    {
+      "label": "2025-08-16 J・GⅢ新潟ジャンプS 新潟",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/072.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-08-16",
+        "race_name": "J・GⅢ新潟ジャンプS",
+        "track": "新潟",
+        "surface": "障害",
+        "distance": 3250
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/072.pdf"
+    },
+    {
+      "label": "2025-08-17 GⅢ中京記念 中京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/073.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-08-17",
+        "race_name": "GⅢ中京記念",
+        "track": "中京",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/073.pdf"
+    },
+    {
+      "label": "2025-08-17 GⅡ札幌記念 札幌",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/074.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-08-17",
+        "race_name": "GⅡ札幌記念",
+        "track": "札幌",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/074.pdf"
+    },
+    {
+      "label": "2025-08-24 GⅢ新潟2歳S 新潟",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/075.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-08-24",
+        "race_name": "GⅢ新潟2歳S",
+        "track": "新潟",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/075.pdf"
+    },
+    {
+      "label": "2025-08-24 GⅢキーンランドC 札幌",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/076.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-08-24",
+        "race_name": "GⅢキーンランドC",
+        "track": "札幌",
+        "surface": "芝",
+        "distance": 1200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/076.pdf"
+    },
+    {
+      "label": "2025-08-31 GⅢ新潟記念 新潟",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/077.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-08-31",
+        "race_name": "GⅢ新潟記念",
+        "track": "新潟",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/077.pdf"
+    },
+    {
+      "label": "2025-08-31 GⅢ中京2歳S 中京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/078.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-08-31",
+        "race_name": "GⅢ中京2歳S",
+        "track": "中京",
+        "surface": "芝",
+        "distance": 1400
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/078.pdf"
+    },
+    {
+      "label": "2025-09-06 GⅢ京成杯オータムH 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/079.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-09-06",
+        "race_name": "GⅢ京成杯オータムH",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/079.pdf"
+    },
+    {
+      "label": "2025-09-06 GⅢ札幌2歳S 札幌",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/080.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-09-06",
+        "race_name": "GⅢ札幌2歳S",
+        "track": "札幌",
+        "surface": "芝",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/080.pdf"
+    },
+    {
+      "label": "2025-09-07 GⅡ紫苑S 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/081.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-09-07",
+        "race_name": "GⅡ紫苑S",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/081.pdf"
+    },
+    {
+      "label": "2025-09-07 GⅡセントウルS 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/082.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-09-07",
+        "race_name": "GⅡセントウルS",
+        "track": "阪神",
+        "surface": "芝",
+        "distance": 1200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/082.pdf"
+    },
+    {
+      "label": "2025-09-13 GⅢチャレンジC 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/083.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-09-13",
+        "race_name": "GⅢチャレンジC",
+        "track": "阪神",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/083.pdf"
+    },
+    {
+      "label": "2025-09-14 GⅡローズS 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/084.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-09-14",
+        "race_name": "GⅡローズS",
+        "track": "阪神",
+        "surface": "芝",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/084.pdf"
+    },
+    {
+      "label": "2025-09-15 GⅡセントライト記念 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/085.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-09-15",
+        "race_name": "GⅡセントライト記念",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 2200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/085.pdf"
+    },
+    {
+      "label": "2025-09-20 J・GⅢ阪神ジャンプS 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/086.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-09-20",
+        "race_name": "J・GⅢ阪神ジャンプS",
+        "track": "阪神",
+        "surface": "障害",
+        "distance": 3140
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/086.pdf"
+    },
+    {
+      "label": "2025-09-21 GⅡオールカマー 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/087.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-09-21",
+        "race_name": "GⅡオールカマー",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 2200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/087.pdf"
+    },
+    {
+      "label": "2025-09-21 GⅡ神戸新聞杯 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/088.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-09-21",
+        "race_name": "GⅡ神戸新聞杯",
+        "track": "阪神",
+        "surface": "芝",
+        "distance": 2400
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/088.pdf"
+    },
+    {
+      "label": "2025-09-27 GⅢシリウスS 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/089.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-09-27",
+        "race_name": "GⅢシリウスS",
+        "track": "阪神",
+        "surface": "ダート",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/089.pdf"
+    },
+    {
+      "label": "2025-09-28 GⅠスプリンターズS 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/sprint.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-09-28",
+        "race_name": "GⅠスプリンターズS",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 1200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/sprint.pdf"
+    },
+    {
+      "label": "2025-10-05 GⅡ毎日王冠 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/090.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-10-05",
+        "race_name": "GⅡ毎日王冠",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/090.pdf"
+    },
+    {
+      "label": "2025-10-05 GⅡ京都大賞典 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/091.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-10-05",
+        "race_name": "GⅡ京都大賞典",
+        "track": "京都",
+        "surface": "芝",
+        "distance": 2400
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/091.pdf"
+    },
+    {
+      "label": "2025-10-11 GⅢサウジアラビアロイヤルC 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/092.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-10-11",
+        "race_name": "GⅢサウジアラビアロイヤルC",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/092.pdf"
+    },
+    {
+      "label": "2025-10-12 GⅡアイルランドT 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/093.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-10-12",
+        "race_name": "GⅡアイルランドT",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/093.pdf"
+    },
+    {
+      "label": "2025-10-13 GⅡスワンS 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/094.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-10-13",
+        "race_name": "GⅡスワンS",
+        "track": "京都",
+        "surface": "芝",
+        "distance": 1400
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/094.pdf"
+    },
+    {
+      "label": "2025-10-18 GⅡ富士S 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/095.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-10-18",
+        "race_name": "GⅡ富士S",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/095.pdf"
+    },
+    {
+      "label": "2025-10-19 J・GⅡ東京ハイジャンプ 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/096.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-10-19",
+        "race_name": "J・GⅡ東京ハイジャンプ",
+        "track": "東京",
+        "surface": "障害",
+        "distance": 3110
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/096.pdf"
+    },
+    {
+      "label": "2025-10-19 GⅠ秋華賞 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/shuka.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-10-19",
+        "race_name": "GⅠ秋華賞",
+        "track": "京都",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/shuka.pdf"
+    },
+    {
+      "label": "2025-10-25 GⅢアルテミスS 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/097.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-10-25",
+        "race_name": "GⅢアルテミスS",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/097.pdf"
+    },
+    {
+      "label": "2025-10-26 GⅠ菊花賞 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/kikka.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-10-26",
+        "race_name": "GⅠ菊花賞",
+        "track": "京都",
+        "surface": "芝",
+        "distance": 3000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/kikka.pdf"
+    },
+    {
+      "label": "2025-11-01 GⅢファンタジーS 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/098.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-11-01",
+        "race_name": "GⅢファンタジーS",
+        "track": "京都",
+        "surface": "芝",
+        "distance": 1400
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/098.pdf"
+    },
+    {
+      "label": "2025-11-02 GⅠ天皇賞（秋） 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/akiten.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-11-02",
+        "race_name": "GⅠ天皇賞（秋）",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/akiten.pdf"
+    },
+    {
+      "label": "2025-11-08 GⅡ京王杯2歳S 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/099.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-11-08",
+        "race_name": "GⅡ京王杯2歳S",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 1400
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/099.pdf"
+    },
+    {
+      "label": "2025-11-08 J・GⅢ京都ジャンプS 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/100.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-11-08",
+        "race_name": "J・GⅢ京都ジャンプS",
+        "track": "京都",
+        "surface": "障害",
+        "distance": 3170
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/100.pdf"
+    },
+    {
+      "label": "2025-11-09 GⅡアルゼンチン共和国杯 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/101.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-11-09",
+        "race_name": "GⅡアルゼンチン共和国杯",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 2500
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/101.pdf"
+    },
+    {
+      "label": "2025-11-09 GⅢみやこS 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/102.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-11-09",
+        "race_name": "GⅢみやこS",
+        "track": "京都",
+        "surface": "ダート",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/102.pdf"
+    },
+    {
+      "label": "2025-11-15 GⅢ武蔵野S 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/103.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-11-15",
+        "race_name": "GⅢ武蔵野S",
+        "track": "東京",
+        "surface": "ダート",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/103.pdf"
+    },
+    {
+      "label": "2025-11-15 GⅡデイリー杯2歳S 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/104.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-11-15",
+        "race_name": "GⅡデイリー杯2歳S",
+        "track": "京都",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/104.pdf"
+    },
+    {
+      "label": "2025-11-16 GⅠエリザベス女王杯 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/eliza.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-11-16",
+        "race_name": "GⅠエリザベス女王杯",
+        "track": "京都",
+        "surface": "芝",
+        "distance": 2200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/eliza.pdf"
+    },
+    {
+      "label": "2025-11-22 GⅢ福島記念 福島",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/105.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-11-22",
+        "race_name": "GⅢ福島記念",
+        "track": "福島",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/105.pdf"
+    },
+    {
+      "label": "2025-11-23 GⅠマイルチャンピオンシップ 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/mile.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-11-23",
+        "race_name": "GⅠマイルチャンピオンシップ",
+        "track": "京都",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/mile.pdf"
+    },
+    {
+      "label": "2025-11-24 GⅡ東スポ杯2歳S 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/106.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-11-24",
+        "race_name": "GⅡ東スポ杯2歳S",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/106.pdf"
+    },
+    {
+      "label": "2025-11-29 GⅢ京都2歳S 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/107.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-11-29",
+        "race_name": "GⅢ京都2歳S",
+        "track": "京都",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/107.pdf"
+    },
+    {
+      "label": "2025-11-30 GⅢ京阪杯 京都",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/108.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-11-30",
+        "race_name": "GⅢ京阪杯",
+        "track": "京都",
+        "surface": "芝",
+        "distance": 1200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/108.pdf"
+    },
+    {
+      "label": "2025-11-30 GⅠジャパンC 東京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/jc.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-11-30",
+        "race_name": "GⅠジャパンC",
+        "track": "東京",
+        "surface": "芝",
+        "distance": 2400
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/jc.pdf"
+    },
+    {
+      "label": "2025-12-06 GⅡステイヤーズS 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/109.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-12-06",
+        "race_name": "GⅡステイヤーズS",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 3600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/109.pdf"
+    },
+    {
+      "label": "2025-12-06 GⅢ鳴尾記念 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/110.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-12-06",
+        "race_name": "GⅢ鳴尾記念",
+        "track": "阪神",
+        "surface": "芝",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/110.pdf"
+    },
+    {
+      "label": "2025-12-07 GⅠチャンピオンズC 中京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/jcd.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-12-07",
+        "race_name": "GⅠチャンピオンズC",
+        "track": "中京",
+        "surface": "ダート",
+        "distance": 1800
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/jcd.pdf"
+    },
+    {
+      "label": "2025-12-13 GⅢ中日新聞杯 中京",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/111.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-12-13",
+        "race_name": "GⅢ中日新聞杯",
+        "track": "中京",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/111.pdf"
+    },
+    {
+      "label": "2025-12-14 GⅢカペラS 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/112.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-12-14",
+        "race_name": "GⅢカペラS",
+        "track": "中山",
+        "surface": "ダート",
+        "distance": 1200
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/112.pdf"
+    },
+    {
+      "label": "2025-12-14 GⅠ阪神ジュベナイルF 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/hjf.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-12-14",
+        "race_name": "GⅠ阪神ジュベナイルF",
+        "track": "阪神",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/hjf.pdf"
+    },
+    {
+      "label": "2025-12-20 GⅢターコイズS 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/113.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-12-20",
+        "race_name": "GⅢターコイズS",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/113.pdf"
+    },
+    {
+      "label": "2025-12-21 GⅠ朝日杯フューチュリティS 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/afs.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-12-21",
+        "race_name": "GⅠ朝日杯フューチュリティS",
+        "track": "阪神",
+        "surface": "芝",
+        "distance": 1600
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/afs.pdf"
+    },
+    {
+      "label": "2025-12-27 GⅡ阪神C 阪神",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/114.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-12-27",
+        "race_name": "GⅡ阪神C",
+        "track": "阪神",
+        "surface": "芝",
+        "distance": 1400
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/114.pdf"
+    },
+    {
+      "label": "2025-12-27 J・GⅠ中山大障害 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/daishogai.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-12-27",
+        "race_name": "J・GⅠ中山大障害",
+        "track": "中山",
+        "surface": "障害",
+        "distance": 4100
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/daishogai.pdf"
+    },
+    {
+      "label": "2025-12-27 GⅠホープフルS 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/hopeful.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-12-27",
+        "race_name": "GⅠホープフルS",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 2000
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/hopeful.pdf"
+    },
+    {
+      "label": "2025-12-28 GⅠ有馬記念 中山",
+      "result_url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/arima.pdf",
+      "year": 2025,
+      "race_metadata": {
+        "date": "2025-12-28",
+        "race_name": "GⅠ有馬記念",
+        "track": "中山",
+        "surface": "芝",
+        "distance": 2500
+      },
+      "url": "https://www.jra.go.jp/datafile/seiseki/replay/2025/pdf/arima.pdf"
+    }
+  ]
 }
