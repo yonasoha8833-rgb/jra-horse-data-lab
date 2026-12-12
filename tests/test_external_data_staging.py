@@ -178,10 +178,9 @@ class ExternalDataStagingTests(unittest.TestCase):
 
 
     def test_csv_rejects_duplicate_headers(self):
-        content = (
-            "source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,horse_name\\n"
-            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テスト,別名\\n"
-        )
+        content = """source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,horse_name
+sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テスト,別名
+"""
         with TemporaryDirectory() as directory:
             path = Path(directory) / "records.csv"
             path.write_text(content, encoding="utf-8")
@@ -189,10 +188,9 @@ class ExternalDataStagingTests(unittest.TestCase):
                 read_external_input(path)
 
     def test_csv_rejects_unknown_columns_instead_of_guessing(self):
-        content = (
-            "source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,上がり3F\\n"
-            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テスト,33.4\\n"
-        )
+        content = """source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,上がり3F
+sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テスト,33.4
+"""
         with TemporaryDirectory() as directory:
             path = Path(directory) / "records.csv"
             path.write_text(content, encoding="utf-8")
@@ -200,10 +198,10 @@ class ExternalDataStagingTests(unittest.TestCase):
                 read_external_input(path)
 
     def test_csv_rejects_rows_with_too_few_or_too_many_values(self):
-        header = "source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name\\n"
+        header = "source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name\n"
         for row in (
-            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11\\n",
-            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テスト,extra\\n",
+            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11\n",
+            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テスト,extra\n",
         ):
             with self.subTest(row=row), TemporaryDirectory() as directory:
                 path = Path(directory) / "records.csv"
@@ -212,10 +210,9 @@ class ExternalDataStagingTests(unittest.TestCase):
                     read_external_input(path)
 
     def test_csv_rejects_empty_header_names(self):
-        content = (
-            "source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,\\n"
-            "sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テスト,\\n"
-        )
+        content = """source_id,source_url,retrieved_at,license_status,date,track,race_number,horse_name,
+sample-provider,https://example.test/race,2026-12-12T08:00:00Z,review_required,2025-10-05,東京,11,テスト,
+"""
         with TemporaryDirectory() as directory:
             path = Path(directory) / "records.csv"
             path.write_text(content, encoding="utf-8")
