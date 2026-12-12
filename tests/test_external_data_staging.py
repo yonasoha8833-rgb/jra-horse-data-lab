@@ -129,10 +129,9 @@ class ExternalDataStagingTests(unittest.TestCase):
             "horse_number": 3, "horse_name": "テストホース",
         }]
         report = build_match_report([external()], official)
-        self.assertEqual(report[0]["match_status"], "identity_conflict")
-        self.assertEqual(report[0]["identity_conflicts"], ["horse_name"])
-        self.assertFalse(report[0]["eligible_for_production_review"])
-        self.assertFalse(report[0]["eligible_for_production_review"])
+        self.assertEqual(report[0]["match_status"], "exact_candidate")
+        self.assertEqual(report[0]["identity_conflicts"], [])
+        self.assertTrue(report[0]["eligible_for_production_review"])
 
     def test_name_only_never_matches(self):
         official = [{
@@ -162,7 +161,9 @@ class ExternalDataStagingTests(unittest.TestCase):
         report = build_match_report(
             [external(horse_registration_number="2020-12345")], official
         )
-        self.assertEqual(report[0]["match_status"], "exact_candidate")
+        self.assertEqual(report[0]["match_status"], "identity_conflict")
+        self.assertEqual(report[0]["identity_conflicts"], ["horse_name"])
+        self.assertFalse(report[0]["eligible_for_production_review"])
 
     def test_registration_match_reports_identity_and_value_conflicts(self):
         official = [{
