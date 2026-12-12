@@ -3,6 +3,7 @@ import unittest
 from import_jra_html_results import (
     _canonical_url,
     apply_verified_catalog_class,
+    apply_catalog_classes_to_existing_records,
     prioritize_catalog_items,
     _is_permanent_jra_parameter_error,
     compare_sources,
@@ -33,6 +34,41 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
         self.assertTrue(apply_verified_catalog_class(item, rows))
         self.assertEqual(rows[0]["race_class"], "3歳以上2勝クラス")
         self.assertEqual(rows[0]["race_class_source"], "verified_catalog_label")
+
+    def test_backfills_existing_records_without_refetching_source(self):
+        source = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F09"
+        rows = [
+            runner(date="2026-12-06", track="阪神", race_number=9,
+                   horse_number=1, race_class=None, source_url=source),
+            runner(date="2026-12-06", track="阪神", race_number=9,
+                   horse_number=2, race_class="", source_url=source),
+        ]
+        items = [{
+            "url": source,
+            "label": "2026-12-06 阪神 9R（3歳以上2勝クラス・芝1800m）",
+        }]
+        changed = apply_catalog_classes_to_existing_records(items, rows)
+        self.assertEqual(changed, 2)
+        self.assertEqual({row["race_class"] for row in rows}, {"3歳以上2勝クラス"})
+        self.assertEqual(
+            {row["race_class_source"] for row in rows},
+            {"verified_catalog_label"},
+        )
+
+    def test_existing_record_backfill_never_overwrites_conflicting_class(self):
+        source = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F09"
+        rows = [
+            runner(date="2026-12-06", track="阪神", race_number=9,
+                   race_class="3歳以上1勝クラス", source_url=source),
+        ]
+        items = [{
+            "url": source,
+            "label": "2026-12-06 阪神 9R（3歳以上2勝クラス・芝1800m）",
+        }]
+        changed = apply_catalog_classes_to_existing_records(items, rows)
+        self.assertEqual(changed, 0)
+        self.assertEqual(rows[0]["race_class"], "3歳以上1勝クラス")
+        self.assertNotIn("race_class_source", rows[0])
 
     def test_does_not_apply_catalog_class_to_mismatched_race(self):
         rows = [runner(date="2026-12-06", track="阪神", race_number=8, race_class=None)]
