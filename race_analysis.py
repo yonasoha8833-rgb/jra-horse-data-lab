@@ -1885,3 +1885,89 @@ def summarize_frame_track_bias(
             item["going"], ("内枠", "中枠", "外枠").index(item["frame_band"]),
         ),
     )
+
+
+def summarize_lap_pace_conditions(
+    records: Iterable[dict[str, Any]],
+    *,
+    min_races: int = 3,
+) -> list[dict[str, Any]]:
+    """Compare official race-lap profiles within matching race conditions.
+
+    Each race is counted once. Conflicting lap vectors or condition metadata,
+    incomplete race identity, invalid distance/splits, and missing race class
+    are excluded. These are descriptive race-level benchmarks, not horse-level
+    speed estimates or predictions.
+    """
+    if min_races < 1:
+        raise ValueError("min_races must be at least 1")
+
+    races: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
+    for row in records:
+        identity = tuple(str(row.get(key) or "").strip() for key in ("date", "track", "race_number"))
+        if all(identity):
+            races[identity].append(row)
+
+    grouped: dict[tuple[str, str, str, str, str], list[dict[str, Any]]] = defaultdict(list)
+    for (date, track, race_number), rows in races.items():
+        raw_laps = [row.get("race_lap_times") for row in rows if row.get("race_lap_times") is not None]
+        parsed_laps = [parse_lap_times(value) for value in raw_laps]
+        if not parsed_laps or any(value is None for value in parsed_laps):
+            continue
+        lap_vectors = {tuple(value) for value in parsed_laps}
+        if len(lap_vectors) != 1:
+            continue
+        laps = list(next(iter(lap_vectors)))
+        metadata = []
+        for row in rows:
+            race_class = str(row.get("race_class") or row.get("class") or "").strip()
+            surface = str(row.get("surface") or "").strip()
+            going = str(row.get("going") or "").strip()
+            distance = _number(row.get("distance"))
+            if not race_class or not surface or not going or distance is None:
+                continue
+            if not distance.is_integer():
+                continue
+            metadata.append((race_class, surface, going, int(distance)))
+        if not metadata or len(set(metadata)) != 1:
+            continue
+        race_class, surface, going, distance = metadata[0]
+        pace = summarize_race_pace(laps, distance)
+        band = distance_band(distance)
+        if pace is None or not band:
+            continue
+        grouped[(track, race_class, surface, band, going)].append({
+            "date": date,
+            "race_number": race_number,
+            "first_3f_seconds": pace["first_3f_seconds"],
+            "last_3f_seconds": pace["last_3f_seconds"],
+            "first_5f_seconds": pace["first_5f_seconds"],
+            "last_5f_seconds": pace["last_5f_seconds"],
+            "pace_balance": pace["second_minus_first_seconds_per_200m"],
+            "pace_shape": pace["pace_shape"],
+        })
+
+    results = []
+    for (track, race_class, surface, band, going), samples in grouped.items():
+        if len(samples) < min_races:
+            continue
+        shapes = defaultdict(int)
+        for sample in samples:
+            shapes[sample["pace_shape"]] += 1
+        results.append({
+            "track": track,
+            "race_class": race_class,
+            "surface": surface,
+            "distance_band": band,
+            "going": going,
+            "race_count": len(samples),
+            "average_first_3f_seconds": round(mean(s["first_3f_seconds"] for s in samples), 2),
+            "average_last_3f_seconds": round(mean(s["last_3f_seconds"] for s in samples), 2),
+            "average_first_5f_seconds": round(mean(s["first_5f_seconds"] for s in samples if s["first_5f_seconds"] is not None), 2) if any(s["first_5f_seconds"] is not None for s in samples) else None,
+            "average_last_5f_seconds": round(mean(s["last_5f_seconds"] for s in samples if s["last_5f_seconds"] is not None), 2) if any(s["last_5f_seconds"] is not None for s in samples) else None,
+            "average_pace_balance": round(mean(s["pace_balance"] for s in samples), 2),
+            "pace_shape_counts": dict(sorted(shapes.items())),
+            "races": samples,
+            "interpretation": "同一条件のレース全体ラップ平均。個々の馬の上がり時計・能力を示す値ではありません。",
+        })
+    return sorted(results, key=lambda item: (item["track"], item["race_class"], item["surface"], item["distance_band"], item["going"]))

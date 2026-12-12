@@ -1,6 +1,6 @@
 import unittest
 
-from race_analysis import analyze_race_scenario, classify_running_style, parse_corner_positions, distance_band, filter_records, parse_lap_times, performance_score, condition_adjusted_performance_score, integrated_condition_last3f_score, integrated_horse_performance_score, recent_form_summary, summarize_race_pace, summarize_conditions, summarize_distance_bands, summarize_horses, summarize_races, summarize_race_conditions, summarize_horse_condition_profiles, summarize_relative_last3f, summarize_running_style_pace_performance, summarize_forward_position
+from race_analysis import analyze_race_scenario, classify_running_style, parse_corner_positions, distance_band, filter_records, parse_lap_times, performance_score, condition_adjusted_performance_score, integrated_condition_last3f_score, integrated_horse_performance_score, recent_form_summary, summarize_race_pace, summarize_conditions, summarize_distance_bands, summarize_horses, summarize_races, summarize_race_conditions, summarize_horse_condition_profiles, summarize_relative_last3f, summarize_running_style_pace_performance, summarize_forward_position, summarize_lap_pace_conditions
 
 
 class RaceAnalysisTests(unittest.TestCase):
@@ -1398,6 +1398,37 @@ class RaceAnalysisTests(unittest.TestCase):
                 [{"finish": 1, "field_size": 10}], [], {},
                 distance_weight=float("nan"),
             )
+
+    def test_summarize_lap_pace_conditions_groups_class_and_counts_each_race_once(self):
+        rows = []
+        laps = [12.0, 11.5, 11.8, 12.2, 12.4, 12.6, 12.8, 12.5]
+        for race_number in (1, 2, 3):
+            base = {
+                "date": f"2026-11-0{race_number}", "track": "東京",
+                "race_number": race_number, "race_class": "2勝クラス",
+                "surface": "芝", "distance": 1600, "going": "良",
+                "race_lap_times": laps,
+            }
+            rows.extend([{**base, "horse_number": 1}, {**base, "horse_number": 2}])
+        # A duplicate runner row must not inflate the number of races.
+        rows.append({**rows[0]})
+        result = summarize_lap_pace_conditions(rows, min_races=3)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["race_count"], 3)
+        self.assertEqual(result[0]["race_class"], "2勝クラス")
+        self.assertEqual(result[0]["average_first_3f_seconds"], 35.3)
+        self.assertEqual(result[0]["average_last_3f_seconds"], 37.9)
+
+    def test_summarize_lap_pace_conditions_excludes_conflicting_laps_and_classes(self):
+        base = {
+            "date": "2026-11-01", "track": "東京", "race_number": 1,
+            "race_class": "1勝クラス", "surface": "芝", "distance": 1600,
+            "going": "良", "race_lap_times": [12.0, 11.5, 11.8, 12.2, 12.4, 12.6, 12.8, 12.5],
+        }
+        conflicting = {**base, "horse_number": 2, "race_lap_times": [12.1, 11.5, 11.8, 12.2, 12.4, 12.6, 12.8, 12.5]}
+        self.assertEqual(summarize_lap_pace_conditions([base, conflicting]), [])
+        conflicting_class = {**base, "horse_number": 2, "race_class": "2勝クラス"}
+        self.assertEqual(summarize_lap_pace_conditions([base, conflicting_class]), [])
 
 
 if __name__ == "__main__":
