@@ -2132,7 +2132,7 @@ def _ocr_pdf_text(
                                     # cells still receive both alternate modes.
                                     alternate_readings = []
                                     if _needs_alternate_horse_ocr(aligned, horse_retry_text):
-                                        for psm in ("8", "13"):
+                                        for psm in ("7", "11"):
                                             alternate_readings.append(run_ocr(
                                                 ["tesseract", str(horse_retry_path), "stdout", "-l", "eng",
                                                  "--psm", psm, "-c", "tessedit_char_whitelist=0123456789"],
