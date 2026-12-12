@@ -5,22 +5,25 @@
 ## 対応形式
 
 - UTF-8のJSON配列（JSONオブジェクトの配列）
+- CSV（1行目は列名）。UTF-8 / UTF-8 BOM / CP932に対応
 - 1ファイル5MB以下
 - 必須項目：`source_id`、`source_url`（HTTPS）、`retrieved_at`（ISO-8601）、`license_status`、`date`、`track`、`race_number`、`horse_name`
 - `license_status` は `approved` / `review_required` / `restricted` / `unknown`
 - 任意項目：`horse_number`、`horse_registration_number`、`distance`、`individual_last3f` など
+
+CSVの列名は上記の内部項目名と完全一致させてください。空欄の任意項目は未設定として扱います。提供元ごとに異なる列名の自動推測・自動変換は行いません。
 
 項目名を合わせただけで、netkeiba・JRA-VAN等の元データを自動変換できるわけではありません。提供元の正式な出力仕様を確認してから変換してください。利用条件が未確認のデータは `review_required` または `unknown` にしてください。
 
 ## Android / GitHubブラウザーでの操作
 
 1. リポジトリの「Add file」→「Upload files」を開きます。
-2. 変換済みJSONを `data/external-staging-input/records.json` としてアップロードし、専用ブランチにコミットします。
+2. CSVまたはJSONを `data/external-staging-input/records.csv`（または `records.json`）としてアップロードし、専用ブランチにコミットします。
 3. Actionsタブで「Validate external race data upload」を選びます。
 4. 「Run workflow」で、アップロードしたJSONのパスを入力して実行します。
 5. 完了した実行を開き、Artifactsから `external-race-staging-*.zip` をダウンロードします。中のJSONが検査済み仮データです。
 
-ワークフローは、指定パスが `data/external-staging-input/` 配下のJSONであることを確認します。入力データを自動で本番へ取り込む処理はありません。
+ワークフローは、指定パスが `data/external-staging-input/` 配下のCSVまたはJSONであることを確認します。入力データを自動で本番へ取り込む処理はありません。
 
 ## 注意
 
