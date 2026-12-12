@@ -2527,16 +2527,9 @@ def _ocr_pdf_text(
                 ])
                 # Pair only values independently observed in their own printed cells.
                 identifier_rows = _pair_identifier_columns(frame_rows, horse_rows)
-                # When the horse-number column proves a complete 1..N field,
-                # derive frame numbers from the official JRA allocation. The
-                # neighboring narrow column can be shifted or read as another
-                # table field (for example, finish position), so a non-empty
-                # but inconsistent pair must not override the complete column.
-                inferred_identifier_rows = _infer_identifier_pairs_from_complete_horse_column(
-                    horse_rows
-                )
-                if inferred_identifier_rows:
-                    identifier_rows = inferred_identifier_rows
+                # Keep only frame and horse digits independently read from
+                # their own printed cells. No identifier is synthesized from
+                # field order, frame allocation, or the other identifier column.
                 # OCR complete runner rows only after identifier pairs are valid.
                 row_diagnostics = []
                 if len(identifier_rows) >= 2:
