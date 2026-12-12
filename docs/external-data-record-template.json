@@ -11,6 +11,13 @@
     "horse_name": "実際の馬名に置き換える",
     "horse_registration_number": null,
     "distance": 1600,
-    "individual_last3f": null
+    "individual_last3f": null,
+    "race_last3f": 35.1,
+    "race_last4f": 47.2,
+    "race_lap_times": [12.1, 11.8, 12.0, 12.4],
+    "corner_positions": "3-3-2-2",
+    "surface": "芝",
+    "going": "良",
+    "race_class": "3歳以上1勝クラス"
   }
 ]
