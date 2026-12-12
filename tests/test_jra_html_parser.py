@@ -5,6 +5,7 @@ from unittest.mock import patch
 from jra_html_parser import (
     fetch_and_parse_result,
     fetch_result_html,
+    is_obstacle_result_page,
     parse_result_html,
     read_limited_html,
 )
@@ -75,6 +76,16 @@ class JraHtmlParserTests(unittest.TestCase):
         self.assertEqual(rows[0]["finish_time_seconds"], 94.4)
         self.assertEqual(rows[0]["field_size"], 3)
 
+
+    def test_identifies_obstacle_result_page_from_course_and_average_1f_header(self):
+        html = SAMPLE_HTML.replace("芝重", "障害良")
+        html = html.replace("芝・右 外", "障害・右")
+        html = html.replace("推定上り", "平均1F")
+        self.assertTrue(is_obstacle_result_page(html))
+
+    def test_does_not_classify_flat_average_1f_page_as_obstacle(self):
+        html = SAMPLE_HTML.replace("推定上り", "平均1F")
+        self.assertFalse(is_obstacle_result_page(html))
 
     def test_accepts_official_result_header_named_agari_without_estimated_prefix(self):
         html = SAMPLE_HTML.replace("推定上り", "上り（600メートル）")
