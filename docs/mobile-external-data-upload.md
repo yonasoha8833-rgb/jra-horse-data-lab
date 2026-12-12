@@ -11,9 +11,9 @@
 - `license_status` は `approved` / `review_required` / `restricted` / `unknown`
 - 任意項目：`horse_number`、`horse_registration_number`、`distance`、`individual_last3f` など
 
-CSVの列名は上記の内部項目名と完全一致させてください。空欄の任意項目は未設定として扱います。提供元ごとに異なる列名の自動推測・自動変換は行いません。
+CSVの列名は上記の内部項目名と完全一致させてください。見本は [`external-data-record-template.csv`](external-data-record-template.csv) です。空欄の任意項目は未設定として扱います。提供元ごとに異なる列名の自動推測・自動変換は行いません。
 
-項目名を合わせただけで、netkeiba・JRA-VAN等の元データを自動変換できるわけではありません。提供元の正式な出力仕様を確認してから変換してください。利用条件が未確認のデータは `review_required` または `unknown` にしてください。
+項目名を合わせただけで、netkeiba・JRA-VAN等の元データを自動変換できるわけではありません。JRA-VANのJV-Dataは固定長レコード仕様であり、公式FAQでもCSV出力は対応ソフトのテキストエクスポート機能を使う案内です。出力ソフトごとに列構成が異なるため、この見本形式への変換は別途必要です。提供元の正式な出力仕様を確認してから変換してください。利用条件が未確認のデータは `review_required` または `unknown` にしてください。
 
 ## Android / GitHubブラウザーでの操作
 
