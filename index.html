@@ -609,7 +609,7 @@ function renderLapPaceConditionSummaries(records){
   const balance=second.reduce((a,b)=>a+b,0)/second.length-first.reduce((a,b)=>a+b,0)/first.length;
   const shape=balance>=.3?'前半速い':balance<=-.3?'後半速い':'ほぼ均等';
   const band=meta.distance<1400?'短距離':meta.distance<1800?'マイル':meta.distance<2200?'中距離':meta.distance<2800?'中長距離':'長距離';
-  const key=[rows[0].track,meta.raceClass,meta.surface,band,meta.going].join('|');
+  const key=[rows[0].track,meta.raceClass,meta.surface,meta.distance,band,meta.going].join('|');
   if(!groups.has(key))groups.set(key,{track:rows[0].track,raceClass:meta.raceClass,surface:meta.surface,distanceBand:band,going:meta.going,samples:[]});
   groups.get(key).samples.push({first3: laps.slice(0,3).reduce((a,b)=>a+b,0),last3:laps.slice(-3).reduce((a,b)=>a+b,0),first5:laps.length>=5?laps.slice(0,5).reduce((a,b)=>a+b,0):null,last5:laps.length>=5?laps.slice(-5).reduce((a,b)=>a+b,0):null,shape});
   valid++;
@@ -624,7 +624,7 @@ function renderLapPaceConditionSummaries(records){
   const counts={};g.samples.forEach(s=>counts[s.shape]=(counts[s.shape]||0)+1);
   const shape=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v+'件').join('・');
   const tr=document.createElement('tr');
-  const values=[g.track+' '+g.raceClass+' '+g.surface+' '+g.distanceBand+' '+g.going,g.samples.length+'R',avg('first3').toFixed(2)+'秒',avg('last3').toFixed(2)+'秒',shape];
+  const values=[g.track+' '+g.raceClass+' '+g.surface+' '+g.distance+'m（'+g.distanceBand+'） '+g.going,g.samples.length+'R',avg('first3').toFixed(2)+'秒',avg('last3').toFixed(2)+'秒',shape];
   values.forEach(v=>{const td=document.createElement('td');td.textContent=v;td.style.padding='6px 3px';td.style.borderTop='1px solid #40516a';tr.append(td);});table.append(tr);
  });
  target.append(table);
