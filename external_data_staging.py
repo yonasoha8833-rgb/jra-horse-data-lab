@@ -102,17 +102,24 @@ def build_match_report(
     external_records: Iterable[dict[str, Any]],
     official_records: Iterable[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    """Report exact/ambiguous candidates; never auto-merge records.
+    """Report exact/ambiguous candidates and conflicts; never auto-merge.
 
-    Race identity requires exact date, track and race number. Horse identity
-    requires a matching registration number, or both matching normalized name
-    and horse number. Name-only matches are deliberately not accepted.
+    Race identity is exact date/track/race number. Horse identity prefers an
+    exact registration number; otherwise it requires exact normalized name and
+    horse number. Conflicting secondary identity fields remain visible and block
+    production review even when the registration number matches.
     """
     official_by_race: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for row in official_records:
         if all(_text(row.get(k)) for k in ("date", "track", "race_number")):
             official_by_race[_race_key(row)].append(row)
 
+    identity_fields = ("horse_name", "horse_number", "horse_registration_number")
+    value_fields = (
+        "distance", "surface", "going", "race_class",
+        "individual_last3f", "race_last3f", "race_last4f",
+        "race_lap_times", "corner_positions",
+    )
     report = []
     for external in external_records:
         race_key = _race_key(external)
@@ -134,10 +141,32 @@ def build_match_report(
             if identity_match:
                 candidates.append(official)
 
+        identity_conflicts = []
+        value_conflicts = []
         if len(candidates) == 1:
-            status = "exact_candidate"
-        elif len(candidates) > 1:
+            official = candidates[0]
+            for field in identity_fields:
+                ext_value = _text(external.get(field))
+                off_value = _text(official.get(field))
+                if ext_value and off_value:
+                    equal = (
+                        normalize_horse_name(ext_value) == normalize_horse_name(off_value)
+                        if field == "horse_name" else ext_value == off_value
+                    )
+                    if not equal:
+                        identity_conflicts.append(field)
+            for field in value_fields:
+                ext_value, off_value = external.get(field), official.get(field)
+                if ext_value is not None and ext_value != "" and off_value is not None and off_value != "":
+                    if ext_value != off_value:
+                        value_conflicts.append(field)
+
+        if len(candidates) > 1:
             status = "ambiguous"
+        elif len(candidates) == 1 and identity_conflicts:
+            status = "identity_conflict"
+        elif len(candidates) == 1:
+            status = "exact_candidate"
         elif not race_rows:
             status = "race_not_found"
         elif not number and not registration:
@@ -153,9 +182,13 @@ def build_match_report(
             "match_status": status,
             "candidate_count": len(candidates),
             "candidate_horse_numbers": sorted({_text(row.get("horse_number")) for row in candidates}),
+            "identity_conflicts": identity_conflicts,
+            "value_conflicts": value_conflicts,
             "license_status": _text(external.get("license_status")),
             "eligible_for_production_review": _text(external.get("license_status")) == "approved"
-                and status == "exact_candidate",
+                and status == "exact_candidate"
+                and not identity_conflicts
+                and not value_conflicts,
         })
     return report
 
