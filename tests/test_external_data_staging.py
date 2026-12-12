@@ -2,6 +2,7 @@ import unittest
 
 from external_data_staging import (
     build_match_report,
+    build_dataset_compatibility_audit,
     normalize_horse_name,
     stage_records,
     validate_external_record,
@@ -26,6 +27,23 @@ def external(**overrides):
 
 
 class ExternalDataStagingTests(unittest.TestCase):
+    def test_compatibility_audit_counts_missing_join_fields_without_inference(self):
+        official = [
+            {"date": "2025-01-05", "track": "中山", "race_number": 11,
+             "horse_number": 2, "horse_name": "サンプル", "individual_last3f": None},
+        ]
+        replay = [
+            {"date": "2025-01-05", "track": "中山", "horse_number": 2,
+             "horse_name": "サンプル", "individual_last3f": 34.6,
+             "corner_positions": "3-3-3-3"},
+        ]
+        audit = build_dataset_compatibility_audit(official, replay)
+        self.assertEqual(audit["official_results"]["race_identity_ready_count"], 1)
+        self.assertEqual(audit["official_results"]["field_counts"]["individual_last3f"], 0)
+        self.assertEqual(audit["graded_replay_results"]["field_counts"]["individual_last3f"], 1)
+        self.assertEqual(audit["strict_race_join_possible_replay_rows"], 0)
+        self.assertEqual(audit["graded_replay_results"]["field_counts"]["race_number"], 0)
+
     def test_normalizes_width_and_whitespace_only(self):
         self.assertEqual(normalize_horse_name("ﾃｽﾄ　ﾎｰｽ"), "テストホース")
         self.assertNotEqual(normalize_horse_name("A・B"), normalize_horse_name("AB"))
