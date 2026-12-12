@@ -18,7 +18,7 @@ test('external data audit UI accepts local JSON and reports lap coverage without
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.match(html, /id="externalAuditFile" type="file" accept="\.json,application\/json"/);
   assert.match(html, /file\.text\(\)/);
-  assert.match(html, /valid_race_lap_array_record_count/);
+  assert.match(html, /valid_lap_array_record_count/);
   assert.match(html, /license_status/);
   assert.match(html, /本番データへの反映は行いません/);
 });
