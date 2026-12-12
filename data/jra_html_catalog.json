@@ -396,6 +396,30 @@
     {
       "label": "JRA official result page discovered from 2026-11-29 東京 7R（3歳以上1勝クラス・ダート1400m）",
       "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605090720261130%2F37"
+    },
+    {
+      "label": "2026-12-06 中京 2R（3歳以上1勝クラス・ダート1200m）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604020220261206%2FC7"
+    },
+    {
+      "label": "2026-12-06 中京 3R（3歳以上1勝クラス・ダート1800m）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604020320261206%2F7C"
+    },
+    {
+      "label": "2026-12-06 中京 6R（3歳以上1勝クラス・ダート1400m）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604020620261206%2F9B"
+    },
+    {
+      "label": "2026-12-06 中京 9R（3歳以上1勝クラス・芝2200m）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604020920261206%2FBA"
+    },
+    {
+      "label": "2026-12-06 中京 10R（3歳以上2勝クラス・芝1600m）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604021020261206%2FD0"
+    },
+    {
+      "label": "2026-12-06 中京 12R（3歳以上2勝クラス・ダート1400m）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde0107202604021220261206%2F3A"
     }
   ]
 }

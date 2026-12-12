@@ -2,6 +2,7 @@ import unittest
 
 from import_jra_html_results import (
     _canonical_url,
+    prioritize_catalog_items,
     _is_permanent_jra_parameter_error,
     compare_sources,
     validate_complete_races,
@@ -19,6 +20,12 @@ def runner(**overrides):
 
 
 class ImportJraHtmlResultsTests(unittest.TestCase):
+    def test_catalog_import_priority_prefers_newest_race_date(self):
+        older = {"label": "2026-11-29 京都 4R", "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=old"}
+        newer = {"label": "2026-12-06 中京 2R", "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=new"}
+        undated = {"label": "undated", "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=unknown"}
+        self.assertEqual(prioritize_catalog_items([older, newer, undated]), [newer, older, undated])
+
     def test_canonical_url_normalizes_cname_slash_encoding_and_fragment(self):
         encoded = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F02#contents"
         unencoded = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official/02"
