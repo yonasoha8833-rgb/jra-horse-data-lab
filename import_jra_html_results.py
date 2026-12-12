@@ -291,6 +291,26 @@ def main() -> None:
         _canonical_url(url) for url in previous.get("skipped_obstacle_sources", [])
         if isinstance(url, str)
     }
+    # One-time migration: JRA can label obstacle courses as 芝. Recheck retained
+    # long-distance turf pages with missing class metadata against raw HTML.
+    if previous.get("obstacle_detection_version", 0) < 1:
+        suspect_sources = {
+            source for source, rows in old_by_source.items()
+            if source in processed and any(
+                row.get("race_class") in (None, "")
+                and row.get("surface") == "芝"
+                and isinstance(row.get("distance"), int)
+                and row.get("distance") >= 3000
+                for row in rows
+            )
+        }
+        for source in sorted(suspect_sources):
+            html = fetch_result_html(source)
+            if is_obstacle_result_page(html):
+                processed.discard(source)
+                skipped_obstacles.add(source)
+                failures.pop(source, None)
+        previous["obstacle_detection_version"] = 1
     records = [r for r in old_records if _canonical_url(r.get("source_url", "")) in processed
                and str(r.get("surface") or "") != "障害"
                and "障害" not in str(r.get("race_class") or "")]
@@ -351,6 +371,7 @@ def main() -> None:
         "processed_sources": sorted(processed),
         "import_failures": sorted(failures.values(), key=lambda x: x["url"]),
         "skipped_obstacle_sources": sorted(skipped_obstacles),
+        "obstacle_detection_version": previous.get("obstacle_detection_version", 1),
         "last_import_attempted": attempted,
         "skipped_permanent_failures": skipped_permanent_failures,
         "record_count": len(records),
