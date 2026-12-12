@@ -72,6 +72,24 @@ def validate_external_record(record: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("individual_last3f must be numeric") from exc
         if not math.isfinite(last3f) or not 20 <= last3f <= 60:
             raise ValueError("individual_last3f must be a finite value within 20-60 seconds")
+    for field in ("race_last3f", "race_last4f"):
+        if record.get(field) is not None:
+            try:
+                value = float(record[field])
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"{field} must be numeric") from exc
+            if not math.isfinite(value) or not 20 <= value <= 60:
+                raise ValueError(f"{field} must be a finite value within 20-60 seconds")
+    if record.get("race_lap_times") is not None:
+        laps = record["race_lap_times"]
+        if not isinstance(laps, list) or not 4 <= len(laps) <= 25:
+            raise ValueError("race_lap_times must be a list containing 4-25 lap values")
+        try:
+            lap_values = [float(value) for value in laps]
+        except (TypeError, ValueError) as exc:
+            raise ValueError("race_lap_times must contain numeric values") from exc
+        if any(not math.isfinite(value) or not 8 <= value <= 40 for value in lap_values):
+            raise ValueError("race_lap_times values must be finite and within 8-40 seconds")
     return dict(record)
 
 
@@ -246,7 +264,8 @@ def read_external_input(path: str | Path) -> list[dict[str, Any]]:
                 "date", "track", "race_number", "horse_name"}
     allowed = required | {
         "horse_number", "horse_registration_number", "individual_last3f",
-        "corner_positions", "distance", "surface", "going", "race_class",
+        "race_last3f", "race_last4f", "race_lap_times", "corner_positions",
+        "distance", "surface", "going", "race_class",
     }
     reader = csv.reader(io.StringIO(decoded, newline=""))
     try:
@@ -276,6 +295,11 @@ def read_external_input(path: str | Path) -> list[dict[str, Any]]:
             key: (value.strip() if value.strip() else None)
             for key, value in zip(headers, values)
         }
+        if cleaned.get("race_lap_times") is not None:
+            try:
+                cleaned["race_lap_times"] = json.loads(cleaned["race_lap_times"])
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"CSV row {line_number} race_lap_times must be a JSON array") from exc
         rows.append(cleaned)
     return rows
 
