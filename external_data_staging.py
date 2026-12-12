@@ -286,6 +286,67 @@ def summarize_record_coverage(records: Iterable[dict[str, Any]]) -> dict[str, An
     }
 
 
+
+def summarize_class_coverage(records: Iterable[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Report stored field coverage by exact race-class label, without inference.
+
+    Runner-record counts and distinct race counts are kept separate. Rows with
+    missing race identity still contribute to field counts, but never to the
+    distinct-race count.
+    """
+    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in records:
+        race_class = _text(row.get("race_class"))
+        if race_class:
+            grouped[race_class].append(row)
+
+    report = {}
+    coverage_fields = (
+        "race_lap_times", "race_last3f", "race_last4f",
+        "individual_last3f", "corner_positions", "corner_3", "corner_4",
+        "distance", "surface", "going", "horse_registration_number",
+    )
+    for race_class, rows in sorted(grouped.items()):
+        race_keys = {
+            _race_key(row)
+            for row in rows
+            if all(_text(row.get(field)) for field in ("date", "track", "race_number"))
+        }
+        valid_lap_count = sum(
+            isinstance(row.get("race_lap_times"), list)
+            and 4 <= len(row["race_lap_times"]) <= 25
+            and all(
+                isinstance(value, (int, float)) and not isinstance(value, bool)
+                and math.isfinite(value) and 8 <= value <= 40
+                for value in row["race_lap_times"]
+            )
+            for row in rows
+        )
+        report[race_class] = {
+            "record_count": len(rows),
+            "distinct_race_count": len(race_keys),
+            "field_counts": {
+                field: sum(row.get(field) is not None and row.get(field) != "" for row in rows)
+                for field in coverage_fields
+            },
+            "valid_lap_array_record_count": valid_lap_count,
+            "race_closing_3f_or_4f_record_count": sum(
+                any(
+                    isinstance(row.get(field), (int, float))
+                    and not isinstance(row.get(field), bool)
+                    and math.isfinite(row[field]) and 20 <= row[field] <= 60
+                    for field in ("race_last3f", "race_last4f")
+                )
+                for row in rows
+            ),
+            "position_record_count": sum(
+                any(_text(row.get(field)) for field in ("corner_positions", "corner_3", "corner_4"))
+                for row in rows
+            ),
+        }
+    return report
+
+
 def build_dataset_compatibility_audit(
     official_records: Iterable[dict[str, Any]],
     replay_records: Iterable[dict[str, Any]],
