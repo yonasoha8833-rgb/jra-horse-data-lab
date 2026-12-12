@@ -47,6 +47,8 @@ class ExternalDataStagingTests(unittest.TestCase):
         self.assertEqual(audit["graded_replay_results"]["field_counts"]["individual_last3f"], 1)
         self.assertEqual(audit["strict_race_join_possible_replay_rows"], 0)
         self.assertEqual(audit["graded_replay_results"]["field_counts"]["race_number"], 0)
+        self.assertIn("3歳以上1勝クラス", audit["graded_replay_class_coverage"])
+        self.assertEqual(audit["graded_replay_class_coverage"]["3歳以上1勝クラス"]["record_count"], 1)
 
     def test_coverage_report_counts_lap_and_position_fields_without_inference(self):
         records = [
