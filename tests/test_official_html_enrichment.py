@@ -1,0 +1,64 @@
+import unittest
+
+from import_results import enrich_pdf_records_from_html
+
+
+class OfficialHtmlEnrichmentTests(unittest.TestCase):
+    def setUp(self):
+        self.pdf = {
+            "date": "2026-04-26",
+            "track": "東京",
+            "race_number": 2,
+            "horse_number": 12,
+            "horse_name": "サトノフェンサー",
+            "distance": None,
+            "going": "重",
+            "individual_last3f": None,
+        }
+        self.html = {
+            "date": "2026-04-26",
+            "track": "東京",
+            "race_number": 2,
+            "horse_number": 12,
+            "horse_name": "サトノフェンサー",
+            "distance": 1600,
+            "surface": "ダート",
+            "going": "重",
+            "individual_last3f": 36.8,
+            "race_class": "3歳未勝利",
+            "source_url": "https://www.jra.go.jp/JRADB/accessS.html?test",
+        }
+
+    def test_exact_official_match_fills_only_missing_fields(self):
+        rows, report = enrich_pdf_records_from_html([self.pdf], [self.html])
+        self.assertEqual(rows[0]["distance"], 1600)
+        self.assertEqual(rows[0]["surface"], "ダート")
+        self.assertEqual(rows[0]["individual_last3f"], 36.8)
+        self.assertEqual(rows[0]["going"], "重")
+        self.assertEqual(rows[0]["html_enriched_fields"], [
+            "distance", "individual_last3f", "race_class", "surface"
+        ])
+        self.assertEqual(rows[0]["html_enrichment_source_urls"], [self.html["source_url"]])
+        self.assertEqual(report["pdf_rows_matched_and_enriched"], 1)
+
+    def test_horse_name_mismatch_is_not_enriched(self):
+        wrong = {**self.html, "horse_name": "別の馬"}
+        rows, report = enrich_pdf_records_from_html([self.pdf], [wrong])
+        self.assertIsNone(rows[0]["distance"])
+        self.assertEqual(report["pdf_rows_unmatched"], 1)
+
+    def test_existing_conflicting_value_is_never_overwritten(self):
+        pdf = {**self.pdf, "distance": 1800}
+        rows, report = enrich_pdf_records_from_html([pdf], [self.html])
+        self.assertEqual(rows[0]["distance"], 1800)
+        self.assertIn("distance", rows[0]["html_enrichment_conflicts"])
+        self.assertEqual(report["pdf_rows_with_conflicts"], 1)
+
+    def test_ambiguous_html_runner_matches_are_rejected(self):
+        rows, report = enrich_pdf_records_from_html([self.pdf], [self.html, self.html])
+        self.assertIsNone(rows[0]["distance"])
+        self.assertEqual(report["pdf_rows_unmatched"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
