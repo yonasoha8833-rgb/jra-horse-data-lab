@@ -1,0 +1,173 @@
+"""Safely stage external racing records without modifying production datasets.
+
+External records retain provenance and licensing status. Matching is report-only:
+this module never merges or overwrites official records.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import defaultdict
+from datetime import datetime
+import json
+from pathlib import Path
+import re
+import unicodedata
+from typing import Any, Iterable
+
+LICENSE_STATUSES = {"approved", "review_required", "restricted", "unknown"}
+VALID_TRACKS = {"札幌", "函館", "福島", "新潟", "東京", "中山", "中京", "京都", "阪神", "小倉"}
+
+
+def _text(value: Any) -> str:
+    return str(value).strip() if value is not None else ""
+
+
+def normalize_horse_name(value: Any) -> str:
+    """Normalize typography and whitespace only; do not remove meaningful symbols."""
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", _text(value)))
+
+
+def validate_external_record(record: dict[str, Any]) -> dict[str, Any]:
+    """Validate provenance and core identity fields while preserving source values."""
+    if not isinstance(record, dict):
+        raise ValueError("External record must be an object")
+    required = ("source_id", "source_url", "retrieved_at", "license_status",
+                "date", "track", "race_number", "horse_name")
+    missing = [key for key in required if not _text(record.get(key))]
+    if missing:
+        raise ValueError("Missing required fields: " + ", ".join(missing))
+    status = _text(record["license_status"])
+    if status not in LICENSE_STATUSES:
+        raise ValueError(f"Invalid license_status: {status}")
+    url = _text(record["source_url"])
+    if not url.startswith("https://"):
+        raise ValueError("source_url must use HTTPS")
+    try:
+        datetime.fromisoformat(_text(record["retrieved_at"]).replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError("retrieved_at must be an ISO-8601 timestamp") from exc
+    try:
+        datetime.strptime(_text(record["date"]), "%Y-%m-%d")
+    except ValueError as exc:
+        raise ValueError("date must use YYYY-MM-DD") from exc
+    if _text(record["track"]) not in VALID_TRACKS:
+        raise ValueError("track must be a recognized JRA racecourse")
+    race_number = record["race_number"]
+    if isinstance(race_number, bool) or not str(race_number).isdigit() or not 1 <= int(race_number) <= 12:
+        raise ValueError("race_number must be an integer from 1 to 12")
+    if not normalize_horse_name(record["horse_name"]):
+        raise ValueError("horse_name must not be empty")
+    for key, low, high in (("horse_number", 1, 18), ("distance", 800, 5000)):
+        value = record.get(key)
+        if value is not None:
+            if isinstance(value, bool) or not str(value).isdigit() or not low <= int(value) <= high:
+                raise ValueError(f"{key} must be an integer from {low} to {high}")
+    if record.get("individual_last3f") is not None:
+        try:
+            last3f = float(record["individual_last3f"])
+        except (TypeError, ValueError) as exc:
+            raise ValueError("individual_last3f must be numeric") from exc
+        if not 20 <= last3f <= 60:
+            raise ValueError("individual_last3f must be within 20-60 seconds")
+    return dict(record)
+
+
+def _race_key(record: dict[str, Any]) -> tuple[str, str, str]:
+    date, track, race_number = (_text(record.get(k)) for k in ("date", "track", "race_number"))
+    return date, track, race_number
+
+
+def build_match_report(
+    external_records: Iterable[dict[str, Any]],
+    official_records: Iterable[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Report exact/ambiguous candidates; never auto-merge records.
+
+    Race identity requires exact date, track and race number. Horse identity
+    requires a matching registration number, or both matching normalized name
+    and horse number. Name-only matches are deliberately not accepted.
+    """
+    official_by_race: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
+    for row in official_records:
+        if all(_text(row.get(k)) for k in ("date", "track", "race_number")):
+            official_by_race[_race_key(row)].append(row)
+
+    report = []
+    for external in external_records:
+        race_key = _race_key(external)
+        race_rows = official_by_race.get(race_key, [])
+        registration = _text(external.get("horse_registration_number"))
+        name = normalize_horse_name(external.get("horse_name"))
+        number = _text(external.get("horse_number"))
+        candidates = []
+        for official in race_rows:
+            official_registration = _text(official.get("horse_registration_number"))
+            if registration and official_registration:
+                identity_match = registration == official_registration
+            else:
+                identity_match = bool(
+                    name and number
+                    and name == normalize_horse_name(official.get("horse_name"))
+                    and number == _text(official.get("horse_number"))
+                )
+            if identity_match:
+                candidates.append(official)
+
+        if len(candidates) == 1:
+            status = "exact_candidate"
+        elif len(candidates) > 1:
+            status = "ambiguous"
+        elif not race_rows:
+            status = "race_not_found"
+        elif not number and not registration:
+            status = "insufficient_horse_identity"
+        else:
+            status = "horse_not_found"
+
+        report.append({
+            "source_id": _text(external.get("source_id")),
+            "source_url": _text(external.get("source_url")),
+            "race_key": {"date": race_key[0], "track": race_key[1], "race_number": race_key[2]},
+            "horse_name": _text(external.get("horse_name")),
+            "match_status": status,
+            "candidate_count": len(candidates),
+            "candidate_horse_numbers": sorted({_text(row.get("horse_number")) for row in candidates}),
+            "license_status": _text(external.get("license_status")),
+            "eligible_for_production_review": _text(external.get("license_status")) == "approved"
+                and status == "exact_candidate",
+        })
+    return report
+
+
+def stage_records(records: Iterable[dict[str, Any]]) -> dict[str, Any]:
+    """Validate and wrap source records; no network access or production writes."""
+    staged = [validate_external_record(row) for row in records]
+    return {
+        "schema_version": 1,
+        "dataset_type": "external_race_data_staging",
+        "record_count": len(staged),
+        "records": staged,
+        "notes": [
+            "Staging only: records are not merged into official production datasets.",
+            "License status is an operator-supplied review label, not legal advice.",
+            "Matching reports are candidates only and require human review.",
+        ],
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", required=True, help="JSON file containing an array of external records")
+    parser.add_argument("--output", required=True, help="Separate staging JSON output path")
+    args = parser.parse_args()
+    source = json.loads(Path(args.input).read_text(encoding="utf-8"))
+    if not isinstance(source, list):
+        raise SystemExit("Input JSON must contain an array")
+    result = stage_records(source)
+    Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Staged {result['record_count']} external records in {args.output}")
+
+
+if __name__ == "__main__":
+    main()
