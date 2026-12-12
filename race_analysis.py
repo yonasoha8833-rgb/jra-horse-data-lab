@@ -1777,3 +1777,12 @@ def summarize_horse_condition_profiles(
             },
         })
     return profiles
+
+
+
+    records: Iterable[dict[str, Any]],
+    *,
+    min_starts: int = 30,
+    min_races: int = 10,
+) -> list[dict[str, Any]]:
+    """Summarize official frame-number performance only from complete race fields.
