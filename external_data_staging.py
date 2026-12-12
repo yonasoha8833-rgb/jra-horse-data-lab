@@ -166,12 +166,43 @@ def summarize_record_coverage(records: Iterable[dict[str, Any]]) -> dict[str, An
     fields = (
         "date", "track", "race_number", "race_class", "horse_number",
         "horse_name", "horse_registration_number", "individual_last3f",
-        "corner_positions", "distance", "surface", "going",
+        "race_last3f", "race_last4f", "race_lap_times", "corner_positions",
+        "distance", "surface", "going",
     )
     counts = {
         field: sum(row.get(field) is not None and row.get(field) != "" for row in rows)
         for field in fields
     }
+    valid_lap_rows = [
+        row for row in rows
+        if isinstance(row.get("race_lap_times"), list)
+        and 4 <= len(row["race_lap_times"]) <= 25
+        and all(
+            isinstance(value, (int, float)) and not isinstance(value, bool)
+            and math.isfinite(value) and 8 <= value <= 40
+            for value in row["race_lap_times"]
+        )
+    ]
+    closing_time_rows = [
+        row for row in rows
+        if any(
+            isinstance(row.get(field), (int, float))
+            and not isinstance(row.get(field), bool)
+            and math.isfinite(row[field]) and 20 <= row[field] <= 60
+            for field in ("race_last3f", "race_last4f")
+        )
+    ]
+    individual_finishing_rows = [
+        row for row in rows
+        if isinstance(row.get("individual_last3f"), (int, float))
+        and not isinstance(row.get("individual_last3f"), bool)
+        and math.isfinite(row["individual_last3f"])
+        and 20 <= row["individual_last3f"] <= 60
+    ]
+    position_rows = [
+        row for row in rows
+        if any(_text(row.get(field)) for field in ("corner_positions", "corner_3", "corner_4"))
+    ]
     race_ready = sum(
         all(_text(row.get(field)) for field in ("date", "track", "race_number"))
         for row in rows
@@ -184,6 +215,24 @@ def summarize_record_coverage(records: Iterable[dict[str, Any]]) -> dict[str, An
     return {
         "record_count": len(rows),
         "field_counts": counts,
+        "lap_analysis_coverage": {
+            "valid_race_lap_array_record_count": len(valid_lap_rows),
+            "race_closing_3f_or_4f_record_count": len(closing_time_rows),
+            "individual_last3f_record_count": len(individual_finishing_rows),
+            "corner_position_record_count": len(position_rows),
+            "complete_pace_record_count": sum(
+                row in valid_lap_rows
+                and row in closing_time_rows
+                for row in rows
+            ),
+            "lap_array_length_counts": dict(sorted({
+                str(length): sum(
+                    row in valid_lap_rows and len(row["race_lap_times"]) == length
+                    for row in rows
+                )
+                for length in {len(row["race_lap_times"]) for row in valid_lap_rows}
+            }.items())),
+        },
         "race_identity_ready_count": race_ready,
         "horse_identity_ready_count": horse_ready,
         "strict_join_ready_count": sum(
