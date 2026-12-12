@@ -174,22 +174,58 @@ def enrich_pdf_records_from_html(
         return "".join(str(value or "").split())
 
     indexed: dict[tuple, list[dict]] = {}
-    for row in html_records:
-        key = race_runner_key(row)
+    class_candidates: dict[tuple, set[str]] = {}
+    class_source_urls: dict[tuple, set[str]] = {}
+    for source_row in html_records:
+        key = race_runner_key(source_row)
         if all(value is not None and value != "" for value in key):
-            indexed.setdefault(key, []).append(row)
+            indexed.setdefault(key, []).append(source_row)
+        race_key = key[:3]
+        race_class = str(source_row.get("race_class") or "").strip()
+        if all(value is not None and value != "" for value in race_key) and race_class:
+            class_candidates.setdefault(race_key, set()).add(race_class)
+            source_url = str(source_row.get("source_url") or "").strip()
+            if source_url:
+                class_source_urls.setdefault(race_key, set()).add(source_url)
+
+    unique_race_classes = {
+        key: next(iter(values))
+        for key, values in class_candidates.items()
+        if len(values) == 1
+    }
+    ambiguous_race_class_keys = {
+        key for key, values in class_candidates.items() if len(values) > 1
+    }
 
     fields = (
-        "surface", "distance", "going", "race_class", "race_last3f",
+        "surface", "distance", "going", "race_last3f",
         "race_last4f", "race_lap_times", "individual_last3f",
         "corner_positions", "corner_3", "corner_4", "horse_profile_id",
         "jockey", "weight_carried", "body_weight", "body_weight_change",
         "trainer", "popularity", "blinkers", "field_size",
     )
     enriched = conflicts = unmatched = 0
+    race_class_filled = race_class_conflicts = ambiguous_race_class_rows = 0
     output = []
     for original in pdf_records:
         row = dict(original)
+        race_key = race_runner_key(row)[:3]
+        if all(value is not None and value != "" for value in race_key):
+            verified_class = unique_race_classes.get(race_key)
+            current_class = str(row.get("race_class") or "").strip()
+            if verified_class and not current_class:
+                row["race_class"] = verified_class
+                row["race_class_source"] = "exact_official_html_race_key"
+                row["race_class_source_urls"] = sorted(class_source_urls.get(race_key, set()))
+                race_class_filled += 1
+            elif verified_class and current_class and current_class != verified_class:
+                row["html_race_class_conflicts"] = sorted(
+                    set(row.get("html_race_class_conflicts", [])) | {verified_class}
+                )
+                race_class_conflicts += 1
+            elif race_key in ambiguous_race_class_keys and not current_class:
+                ambiguous_race_class_rows += 1
+
         candidates = indexed.get(race_runner_key(row), [])
         if len(candidates) != 1 or not normalized_name(row.get("horse_name")):
             unmatched += 1
@@ -235,6 +271,10 @@ def enrich_pdf_records_from_html(
         "pdf_rows_matched_and_enriched": enriched,
         "pdf_rows_unmatched": unmatched,
         "pdf_rows_with_conflicts": conflicts,
+        "pdf_rows_with_race_class_filled_by_exact_race_key": race_class_filled,
+        "pdf_rows_with_race_class_conflicts": race_class_conflicts,
+        "pdf_rows_with_ambiguous_race_class": ambiguous_race_class_rows,
+        "ambiguous_official_html_race_class_key_count": len(ambiguous_race_class_keys),
     }
 
 
