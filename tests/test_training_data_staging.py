@@ -81,7 +81,7 @@ class TrainingDataStagingTests(unittest.TestCase):
                 writer = csv.DictWriter(handle, fieldnames=list(row))
                 writer.writeheader()
                 writer.writerow(row)
-            with self.assertRaisesRegex(ValueError, "Unknown CSV columns"):
+            with self.assertRaisesRegex(ValueError, "unknown columns"):
                 read_training_input(path)
 
     def test_reports_duplicate_candidates_without_deduplicating_records(self):
