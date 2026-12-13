@@ -57,6 +57,7 @@ ul{padding-left:22px}
 <h4>JRA公式HTML成績（PDFデータとは別管理）</h4><p id="htmlRaceStatus" class="muted small">公式HTML成績を読み込んでいます…</p><div id="htmlRaceResults" class="small"></div>
 <h4>公式HTML成績から見た前方位置スコア</h4><p class="muted small">JRA公式のコーナー通過順位を出走頭数で補正した参考値です。全頭分の馬番と頭数が確認できるレースのみ採用します。</p><div id="htmlForwardPositionResults" class="small"></div>
 <h4>個別上がり3F・馬別推移（同一レース内相対指数）</h4><p class="muted small">同一レース内で3頭以上の個別上がり3Fを比較できた走だけを対象に、競走馬登録番号または形式確認済みのJRA公式プロフィールIDで馬を識別します。条件別の3走以上を表示し、障害競走と馬名のみの仮識別は除外します。</p><div id="relativeLast3fSummaryResults" class="small"></div>
+<h4>個別上がり3F×先行位置の馬別照合</h4><p class="muted small">同じ登録番号またはJRA公式プロフィールIDで照合でき、上がり3Fと先行位置の双方に各3走以上ある馬のみ表示します。両指標は別々の標本数であり、同一レースで両方確認できた走数を意味しません。平地競走のみ。</p><div id="combinedHorsePaceProfileResults" class="small"></div>
 <h4>トラックバイアス（枠番別の実績）</h4><p class="muted small">全出走馬の馬番・枠番・着順・頭数が一致するレースだけを対象に、競馬場・芝ダート・距離帯・馬場状態別で集計します。各枠区分30走かつ10レース以上に達しない条件は表示しません。</p><p id="frameTrackBiasStatus" class="muted small">枠番データを検証しています…</p><div id="frameTrackBiasResults" class="small"></div>
 
 <h4>クラス・条件別ラップ比較</h4><p class="muted small">1勝・2勝クラスなどを競馬場、芝ダート、距離帯、馬場状態で分け、レース全体の前後半ラップを比較します。各条件3レース以上。馬個別の上がり3Fとは別指標です。</p><p id="lapConditionStatus" class="muted small">条件別ラップを集計しています…</p><div id="lapConditionResults" class="small"></div>
@@ -403,6 +404,54 @@ function renderRelativeLast3fSummary(){
  target.append(table);
  const note=document.createElement('p');note.className='muted small';
  note.textContent='相対指数は各レース内の個別上がり3F順位を0〜100点に換算したものです。異なるレース間の秒数や走破速度を直接比較する指標ではありません。条件別平均は同一条件3走以上のみ表示し、欠損値・馬名だけの識別は補完しません。';
+ target.append(note);
+}
+
+function renderCombinedHorsePaceProfile(records){
+ const target=document.getElementById('combinedHorsePaceProfileResults');
+ if(!target)return;
+ target.replaceChildren();
+ const forward=window.JraHorseScoring.summarizeForwardPosition(records,{minStarts:3})
+  .filter(item=>item.identity_basis!=='horse_name_only');
+ const forwardByIdentity=new Map(forward.map(item=>[
+  item.identity_basis==='official_registration_number'
+   ?'registration:'+item.horse_registration_number
+   :'profile:'+item.horse_profile_id,item
+ ]));
+ const rows=relativeLast3fSummaries.filter(item=>item.identity_verified).map(item=>{
+  const key=item.identity_basis==='official_registration_number'
+   ?'registration:'+item.horse_registration_number
+   :'profile:'+item.horse_profile_id;
+  const position=forwardByIdentity.get(key);
+  return position?{last3f:item,position}:null;
+ }).filter(Boolean);
+ if(!rows.length){
+  const empty=document.createElement('p');empty.className='muted small';
+  empty.textContent='上がり3Fと先行位置の両方で、同一の公式識別子による3走以上の記録がそろった馬はまだありません。';
+  target.append(empty);return;
+ }
+ rows.sort((a,b)=>b.last3f.average_relative_score-a.last3f.average_relative_score);
+ const table=document.createElement('table');table.style.width='100%';table.style.borderCollapse='collapse';
+ const header=document.createElement('tr');
+ ['馬名','上がり3F相対指数','上がり比較走数','先行位置スコア','位置確認走数','序盤→3角持続','3角確認走数','識別方法'].forEach(label=>{
+  const th=document.createElement('th');th.textContent=label;th.style.textAlign='left';th.style.padding='6px';th.style.borderBottom='1px solid #40516a';header.append(th);
+ });
+ table.append(header);
+ rows.forEach(({last3f,position})=>{
+  const values=[last3f.horse_name,last3f.average_relative_score.toFixed(1)+' / 100',
+   String(last3f.comparable_starts)+'走',position.average_forward_position_score.toFixed(1)+' / 100',
+   String(position.sample_count)+'走',
+   position.position_retention_score===null?'未算出':position.position_retention_score.toFixed(1)+' / 100',
+   String(position.third_corner_sample_count)+'走',
+   last3f.identity_basis==='official_registration_number'
+    ?'登録番号 '+last3f.horse_registration_number:'JRAプロフィールID '+last3f.horse_profile_id];
+  const tr=document.createElement('tr');
+  values.forEach(value=>{const td=document.createElement('td');td.textContent=value;td.style.padding='6px';td.style.borderTop='1px solid #40516a';tr.append(td);});
+  table.append(tr);
+ });
+ target.append(table);
+ const note=document.createElement('p');note.className='muted small';
+ note.textContent='上がり3F相対指数は各レース内順位、先行位置スコアは最初に記録された通過地点を頭数補正した値です。序盤→3角持続は明示された3角順位がある走だけで算出します。各指標の標本数は別々に表示し、同一走での因果関係・勝率・個別テン速度を示しません。';
  target.append(note);
 }
 
@@ -1232,6 +1281,7 @@ Promise.all([
  });
  relativeLast3fSummaries=window.JraHorseScoring.summarizeRelativeLast3f(horseRecords);
  renderRelativeLast3fSummary();
+ renderCombinedHorsePaceProfile(horseRecords);
  renderRaceSummaries(horseRecords);
   renderLapPaceConditionSummaries(horseRecords);
  renderRacePacePositionSummary(horseRecords);

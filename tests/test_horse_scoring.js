@@ -1170,3 +1170,18 @@ test("invalid JRA profile IDs are not treated as verified horse identity", () =>
   assert.equal(target.identity_basis, "horse_name_only");
   assert.equal(target.identity_verified, false);
 });
+
+
+test("forward position summaries exclude obstacle races", () => {
+  const rows = [];
+  for (let horseNumber = 1; horseNumber <= 3; horseNumber += 1) {
+    rows.push({
+      date: "2026-11-01", track: "東京", race_number: 1,
+      race_class: "障害未勝利", race_type: "障害", surface: "障害",
+      horse_name: "障害馬" + horseNumber, horse_number: horseNumber,
+      horse_profile_id: "pw-horse-" + horseNumber + "/AA",
+      field_size: 3, corner_positions: "1-1-1-1"
+    });
+  }
+  assert.deepEqual(summarizeForwardPosition(rows), []);
+});

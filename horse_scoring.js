@@ -642,6 +642,9 @@
 
     const samples = new Map();
     for (const rows of races.values()) {
+      if (rows.some(row => /障害/.test(
+        String(row.race_class || "") + String(row.race_type || "") + String(row.surface || "")
+      ))) continue;
       const fieldSize = numeric(rows[0] && rows[0].field_size);
       if (!Number.isInteger(fieldSize) || fieldSize < minRaceRunners
           || rows.some(row => numeric(row.field_size) !== fieldSize)) continue;
