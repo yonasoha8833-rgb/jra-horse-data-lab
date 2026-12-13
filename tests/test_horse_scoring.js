@@ -1031,7 +1031,7 @@ test("summarizes 1-win and 2-win class pace only after three complete flat races
   assert.equal(summaries[0].average_first3f, 34);
   assert.equal(summaries[0].average_final3f, 38);
   assert.equal(summaries[0].pace_pattern_counts["前半3F優勢"], 3);
-  assert.equal(summaries[0].forward_position_rate, 1);
+  assert.equal(summaries[0].forward_position_rate, 1 / 3);
   assert.equal(summaries[0].forward_position_sample_count, 9);
 });
 
