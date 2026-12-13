@@ -1,0 +1,2 @@
+source_id,source_url,retrieved_at,license_status,training_date,horse_name,horse_profile_id,horse_registration_number,training_center,course_type,track_condition,workout_type,rider,partner_position,source_record_id,cumulative_6f_seconds,cumulative_5f_seconds,cumulative_4f_seconds,cumulative_3f_seconds,cumulative_2f_seconds,cumulative_1f_seconds
+authorized-provider-export,https://provider.example/workout/123,2026-12-13T09:00:00+09:00,review_required,2026-12-10,実際の馬名に置き換える,pw01dud10-2023/107074-0E,,栗東,坂路,良,単走,,,,,52.1,38.4,25.1,12.3
