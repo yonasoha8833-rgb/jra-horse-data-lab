@@ -2,6 +2,8 @@ name: Import JRA official HTML results
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
   push:
     branches: [main]
     paths:
@@ -23,7 +25,7 @@ permissions:
 jobs:
   import:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -34,9 +36,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: Discover sibling official result pages from catalog seeds
+        if: github.event_name != 'schedule'
         run: python discover_jra_html_catalog.py --max-seeds 5 --max-new 48
       - name: Import separate JRA HTML sidecar
-        run: python import_jra_html_results.py --limit 6
+        run: python import_jra_html_results.py --limit 12
       - name: Verify flat-race-only sidecar
         run: |
           python - <<'PY'
