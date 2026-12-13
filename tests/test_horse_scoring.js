@@ -14,7 +14,8 @@ const {
   summarizeClassPaceConditions,
   summarizeHorseConditionPersistence,
   summarizeHorseProfileIdentityAudit,
-  summarizeObservedBlinkerChanges
+  summarizeObservedBlinkerChanges,
+  summarizeBlinkerForwardHistory
 } = require("../horse_scoring.js");
 
 function buildFourFactorFixture() {
