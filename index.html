@@ -516,7 +516,7 @@ function renderOfficialClassCoverage(records){
  }
  const table=document.createElement('table');table.style.width='100%';table.style.borderCollapse='collapse';
  const header=document.createElement('tr');
- ['クラス','記録頭数','異なるレース数','有効ラップ','レース上がり3F/4F','個別上がり3F','位置データ','登録番号'].forEach(label=>{
+ ['クラス','記録頭数','異なるレース数','有効ラップ','レース上がり3F/4F','個別上がり3F','位置データ','公式プロフィールID','登録番号'].forEach(label=>{
   const th=document.createElement('th');th.textContent=label;th.style.textAlign='left';th.style.padding='5px';th.style.borderBottom='1px solid #40516a';header.append(th);
  });
  table.append(header);
@@ -528,15 +528,16 @@ function renderOfficialClassCoverage(records){
   const closing=rows.filter(row=>validNumber(row.race_last3f,20,60)||validNumber(row.race_last4f,20,60)).length;
   const individual=rows.filter(row=>validNumber(row.individual_last3f,20,60)).length;
   const positions=rows.filter(row=>['corner_positions','corner_3','corner_4'].some(field=>row[field]!==null&&row[field]!==undefined&&String(row[field]).trim()!=='')).length;
+  const profiles=rows.filter(row=>/^[A-Za-z0-9]+\/[A-Za-z0-9]+$/.test(String(row.horse_profile_id||'').trim())).length;
   const registrations=rows.filter(row=>/^\d{4}-\d{5}$/.test(String(row.horse_registration_number||'').trim())).length;
-  const values=[className,String(rows.length),String(raceKeys.size),cell(lap,rows.length),cell(closing,rows.length),cell(individual,rows.length),cell(positions,rows.length),cell(registrations,rows.length)];
+  const values=[className,String(rows.length),String(raceKeys.size),cell(lap,rows.length),cell(closing,rows.length),cell(individual,rows.length),cell(positions,rows.length),cell(profiles,rows.length),cell(registrations,rows.length)];
   const tr=document.createElement('tr');
   values.forEach(value=>{const td=document.createElement('td');td.textContent=value;td.style.padding='5px';td.style.borderTop='1px solid #40516a';tr.append(td);});
   table.append(tr);
  });
  const wrap=document.createElement('div');wrap.style.overflowX='auto';wrap.append(table);target.append(wrap);
  const note=document.createElement('p');note.className='muted small';
- note.textContent='割合の分母は各クラスの出走馬記録数です。異なるレース数は日付・競馬場・レース番号がそろう場合だけ数えます。ラップ・上がり・位置・登録番号は各記録に明示された値だけを数え、推測や自動補完は行いません。';
+ note.textContent='割合の分母は各クラスの出走馬記録数です。異なるレース数は日付・競馬場・レース番号がそろう場合だけ数えます。ラップ・上がり・位置・公式プロフィールID・登録番号は各記録に明示された値だけを数え、推測や自動補完は行いません。';
  target.append(note);
 }
 
