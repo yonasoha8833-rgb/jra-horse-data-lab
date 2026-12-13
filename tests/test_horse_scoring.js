@@ -11,6 +11,7 @@ const {
   summarizeForwardPosition,
   summarizeOfficialRaceLapSplits,
   summarizeRacePacePosition,
+  summarizeClassPaceConditions,
   summarizeObservedBlinkerChanges
 } = require("../horse_scoring.js");
 
@@ -1000,5 +1001,53 @@ test("does not create pace-position scenarios from incomplete fields, inconsiste
     race_lap_times: number === 3 ? [12, 11, 11, 12, 12, 12, 13, 12] : base.race_lap_times
   }));
   assert.deepEqual(summarizeRacePacePosition(inconsistent), []);
+});
+
+
+
+test("summarizes 1-win and 2-win class pace only after three complete flat races per exact condition", () => {
+  const rows = [];
+  const addRace = (date, raceNumber, raceClass, surface, distance, going, laps) => {
+    for (let horseNumber = 1; horseNumber <= 3; horseNumber += 1) {
+      rows.push({
+        date, track: "京都", race_number: raceNumber, race_class: raceClass,
+        surface, distance, going, horse_number: horseNumber, field_size: 3,
+        horse_name: "馬" + horseNumber,
+        horse_registration_number: "2020-1234" + horseNumber,
+        race_lap_times: laps.slice(),
+        corner_positions: horseNumber + "-" + horseNumber + "-" + horseNumber + "-" + horseNumber
+      });
+    }
+  };
+  addRace("2026-10-01", 1, "3歳以上1勝クラス", "芝", 1600, "良", [12,11,11,12,12,12,13,13]);
+  addRace("2026-10-02", 2, "3歳以上1勝クラス", "芝", 1600, "良", [12,11,11,12,12,12,13,13]);
+  addRace("2026-10-03", 3, "3歳以上1勝クラス", "芝", 1600, "良", [12,11,11,12,12,12,13,13]);
+  addRace("2026-10-04", 4, "3歳以上2勝クラス", "芝", 1600, "良", [12,11,11,12,12,12,13,13]);
+  addRace("2026-10-05", 5, "3歳以上2勝クラス", "芝", 1600, "良", [12,11,11,12,12,12,13,13]);
+  const summaries = summarizeClassPaceConditions(rows);
+  assert.equal(summaries.length, 1);
+  assert.equal(summaries[0].race_class, "3歳以上1勝クラス");
+  assert.equal(summaries[0].race_count, 3);
+  assert.equal(summaries[0].average_first3f, 34);
+  assert.equal(summaries[0].average_final3f, 38);
+  assert.equal(summaries[0].pace_pattern_counts["前半3F優勢"], 3);
+  assert.equal(summaries[0].forward_position_rate, 1);
+  assert.equal(summaries[0].forward_position_sample_count, 9);
+});
+
+test("does not aggregate obstacle, incomplete-field, or conflicting-lap races for class pace", () => {
+  const base = { date: "2026-10-01", track: "京都", race_number: 1,
+    race_class: "3歳以上1勝クラス", surface: "芝", distance: 1600, going: "良",
+    field_size: 3, race_lap_times: [12,11,11,12,12,12,13,13] };
+  const incomplete = [1,2].map(number => ({...base, horse_number:number,
+    horse_name:"馬"+number, horse_registration_number:"2020-1234"+number}));
+  const obstacle = [1,2,3].map(number => ({...base, race_class:"障害1勝クラス",
+    horse_number:number, horse_name:"馬"+number, horse_registration_number:"2020-1234"+number}));
+  const conflicting = [1,2,3].map(number => ({...base, horse_number:number,
+    horse_name:"馬"+number, horse_registration_number:"2020-1234"+number,
+    race_lap_times:number===3?[12,11,11,12,12,12,13,12]:base.race_lap_times}));
+  assert.deepEqual(summarizeClassPaceConditions(incomplete), []);
+  assert.deepEqual(summarizeClassPaceConditions(obstacle), []);
+  assert.deepEqual(summarizeClassPaceConditions(conflicting), []);
 });
 
