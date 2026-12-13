@@ -706,6 +706,53 @@ test("accepts hyphenated JRA profile IDs for observed blinker changes", () => {
   assert.equal(result[0].horse_profile_id, "pw01dud10-2023/107074-0E");
 });
 
+
+
+test("joins first-blinker candidates to complete verified pre-change forward-position history only", () => {
+  const rows = [];
+  const addRace = (date, raceNumber, targetPosition) => {
+    for (let horseNumber = 1; horseNumber <= 3; horseNumber += 1) {
+      const target = horseNumber === 1;
+      const position = target ? targetPosition : horseNumber;
+      rows.push({
+        date, track: "東京", race_number: raceNumber,
+        race_class: "3歳以上1勝クラス", surface: "芝", distance: 1600,
+        horse_number: horseNumber, field_size: 3,
+        horse_name: target ? "初ブリンカー候補" : "相手馬" + horseNumber,
+        horse_profile_id: target ? "pw-target/ID-01" : "pw-other-" + horseNumber + "/ID",
+        corner_positions: [position, position, position, position].join("-"),
+        corner_3: position,
+        blinkers: target ? false : null
+      });
+    }
+  };
+  addRace("2026-08-01", 1, 1);
+  addRace("2026-09-01", 2, 1);
+  rows.push({
+    date: "2026-11-01", track: "東京", race_number: 4,
+    horse_name: "初ブリンカー候補", horse_profile_id: "pw-target/ID-01",
+    blinkers: true
+  });
+
+  const result = summarizeBlinkerForwardHistory(rows);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].prior_forward_position_sample_count, 2);
+  assert.equal(result[0].prior_front_quartile_rate, 1);
+  assert.equal(result[0].prior_leader_rate, 1);
+  assert.equal(result[0].prior_position_status, "暫定（着用前3走未満）");
+  assert.equal(result[0].observed_change_date, "2026-11-01");
+});
+
+test("does not join blinker forward history by horse name or include post-change starts", () => {
+  const rows = [
+    { date: "2026-08-01", track: "東京", race_number: 1, horse_name: "同名馬",
+      blinkers: false, horse_number: 1, field_size: 3, corner_positions: "1-1-1-1" },
+    { date: "2026-09-01", track: "東京", race_number: 1, horse_name: "同名馬",
+      blinkers: true, horse_number: 1, field_size: 3, corner_positions: "1-1-1-1" }
+  ];
+  assert.deepEqual(summarizeBlinkerForwardHistory(rows), []);
+});
+
 test("does not infer a blinker change across unknown or ambiguous history", () => {
   const { summarizeObservedBlinkerChanges } = require("../horse_scoring.js");
   const rows = [

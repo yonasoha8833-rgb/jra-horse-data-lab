@@ -509,7 +509,7 @@ function renderObservedBlinkerChanges(records){
   empty.textContent='公式成績に競走馬登録番号またはJRA公式プロフィール識別子がないため、同一馬の履歴を照合できません。馬名だけで推測せず、判定を保留しています。';
   target.append(empty);return;
  }
- const changes=window.JraHorseScoring.summarizeObservedBlinkerChanges(records);
+ const changes=window.JraHorseScoring.summarizeBlinkerForwardHistory(records);
  if(!changes.length){
   const empty=document.createElement('p');empty.className='muted small';
   const history=new Map();
@@ -528,7 +528,10 @@ function renderObservedBlinkerChanges(records){
  }
  changes.forEach(item=>{
   const line=document.createElement('p');line.className='item small';
-  line.textContent=item.horse_name+'：'+item.previous_date+'（非着用）→ '+item.observed_change_date+'（着用）／ '+item.status+'。'+item.warning;
+  const prior=item.prior_forward_position_sample_count
+   ? '着用前の位置実績 '+item.prior_forward_position_sample_count+'走・前方25%率 '+(item.prior_front_quartile_rate*100).toFixed(1)+'%・先頭率 '+(item.prior_leader_rate*100).toFixed(1)+'%・最初の記録地点平均 '+item.prior_average_first_recorded_position+'位・'+item.prior_position_status
+   : '着用前の位置実績：'+item.prior_position_status;
+  line.textContent=item.horse_name+'：'+item.previous_date+'（非着用）→ '+item.observed_change_date+'（着用）／ '+item.status+'。'+prior+'。'+item.warning;
   target.append(line);
  });
 }
