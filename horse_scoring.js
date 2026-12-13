@@ -677,13 +677,23 @@
             positions: [] });
         }
         const frontThreshold = Math.ceil(fieldSize * 0.25);
+        const thirdCorner = numeric(row.corner_3);
+        const validThirdCorner = Number.isInteger(thirdCorner)
+          && thirdCorner >= 1 && thirdCorner <= fieldSize ? thirdCorner : null;
+        const firstScore = 100 * (fieldSize - position) / (fieldSize - 1);
+        const thirdCornerScore = validThirdCorner === null ? null
+          : 100 * (fieldSize - validThirdCorner) / (fieldSize - 1);
         samples.get(identity).positions.push({
           date: String(row.date || ""),
           position,
+          third_corner_position: validThirdCorner,
           field_size: fieldSize,
           is_front_quartile: position <= frontThreshold,
           is_leader: position === 1,
-          score: 100 * (fieldSize - position) / (fieldSize - 1)
+          score: firstScore,
+          third_corner_score: thirdCornerScore,
+          position_retention_score: thirdCornerScore === null ? null
+            : (firstScore + thirdCornerScore) / 2
         });
       }
     }
@@ -696,6 +706,13 @@
         const averageScore = ordered.reduce((sum, sample) => sum + sample.score, 0) / ordered.length;
         const frontCount = ordered.filter(sample => sample.is_front_quartile).length;
         const leaderCount = ordered.filter(sample => sample.is_leader).length;
+        const retentionSamples = ordered.filter(sample => sample.position_retention_score !== null);
+        const averageRetention = retentionSamples.length
+          ? retentionSamples.reduce((sum, sample) => sum + sample.position_retention_score, 0)
+            / retentionSamples.length : null;
+        const averageThirdCorner = retentionSamples.length
+          ? retentionSamples.reduce((sum, sample) => sum + sample.third_corner_position, 0)
+            / retentionSamples.length : null;
         return {
           horse_name: item.horse_name,
           horse_registration_number: item.horse_registration_number,
@@ -708,7 +725,13 @@
           front_quartile_rate: Number((frontCount / ordered.length).toFixed(4)),
           leader_count: leaderCount,
           leader_rate: Number((leaderCount / ordered.length).toFixed(4)),
+          third_corner_sample_count: retentionSamples.length,
+          average_third_corner_position: averageThirdCorner === null
+            ? null : Number(averageThirdCorner.toFixed(2)),
+          position_retention_score: averageRetention === null
+            ? null : Number(averageRetention.toFixed(1)),
           metric_basis: "first_recorded_checkpoint_position",
+          retention_metric_basis: "first_checkpoint_and_explicit_corner_3",
           recent_samples: ordered
         };
       })
