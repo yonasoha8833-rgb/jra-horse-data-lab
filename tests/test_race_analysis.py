@@ -322,6 +322,18 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(performance_score(rows), 66.7)
         self.assertIsNone(performance_score([{"finish": 1}]))
 
+    def test_performance_score_rejects_non_finite_numeric_values(self):
+        invalid_rows = [
+            {"date": "2026-11-03", "finish": float("nan"), "field_size": 10},
+            {"date": "2026-11-02", "finish": 1, "field_size": float("inf")},
+            {"date": "2026-11-01", "finish": 1, "field_size": 10},
+        ]
+        self.assertEqual(performance_score(invalid_rows), 100.0)
+        self.assertIsNone(performance_score([
+            {"finish": 1, "field_size": float("nan")}
+        ]))
+
+
 
     def test_condition_summary_requires_minimum_sample_and_ignores_unknowns(self):
         rows = [

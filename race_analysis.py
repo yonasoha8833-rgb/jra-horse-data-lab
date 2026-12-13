@@ -17,9 +17,10 @@ def _number(value: Any) -> float | None:
     if value is None or value == "":
         return None
     try:
-        return float(value)
-    except (TypeError, ValueError):
+        parsed = float(value)
+    except (TypeError, ValueError, OverflowError):
         return None
+    return parsed if isfinite(parsed) else None
 
 
 def _individual_last3f(row: dict[str, Any]) -> float | None:
