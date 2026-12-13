@@ -926,7 +926,7 @@
       const key = [classes[0], surfaces[0], distances[0], goings[0], track].join("|");
       if (!groups.has(key)) groups.set(key, {
         race_class: classes[0], surface: surfaces[0], distance: distances[0],
-        going: goings[0], track, races: []
+        going: goings[0], track: rows[0].track, races: []
       });
       const positions = positionByRace.get(raceKey) || [];
       const forwardCount = positions.filter(item => item.position_context === "序盤前方").length;
