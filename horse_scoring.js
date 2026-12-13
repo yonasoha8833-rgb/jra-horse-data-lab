@@ -971,9 +971,28 @@
     if (!Number.isInteger(minStarts) || minStarts < 2) {
       throw new RangeError("minStarts must be an integer of at least 2");
     }
+    const raceConditions = new Map();
+    for (const row of records || []) {
+      const raceKey = [String(row.date || "").trim(), String(row.track || "").trim(),
+        String(row.race_number || "").trim()].join("|");
+      if (raceKey === "||") continue;
+      if (!raceConditions.has(raceKey)) raceConditions.set(raceKey, []);
+      raceConditions.get(raceKey).push(row);
+    }
+    const consistentRaceKeys = new Set();
+    for (const [raceKey, rows] of raceConditions.entries()) {
+      const fields = [
+        new Set(rows.map(row => String(row.race_class || "").trim()).filter(Boolean)),
+        new Set(rows.map(row => String(row.surface || "").trim()).filter(Boolean)),
+        new Set(rows.map(row => String(row.going || "").trim()).filter(Boolean)),
+        new Set(rows.map(row => numeric(row.distance)).filter(value => value !== null))
+      ];
+      if (fields.every(values => values.size === 1)) consistentRaceKeys.add(raceKey);
+    }
     const runnerRows = summarizeRacePacePosition(records);
     const groups = new Map();
     for (const row of runnerRows) {
+      if (!consistentRaceKeys.has(row.race_key)) continue;
       const raceClass = String(row.race_class || "").trim();
       if (!/1勝クラス|2勝クラス/.test(raceClass) || /障害/.test(raceClass)) continue;
       const surface = String(row.surface || "").trim();
@@ -1010,9 +1029,6 @@
       .map(group => {
         const starts = group.starts.slice().sort((a,b) => b.date.localeCompare(a.date));
         const retention = starts.filter(item => item.position_retention_score !== null);
-        const front = starts.filter(item => item.first_recorded_position <= Math.ceil(
-          (item.first_recorded_position + Math.max(0, 0)) / 1
-        ));
         const paceCounts = { "前半3F優勢": 0, "前後半の差が小さい": 0, "後半3F優勢": 0 };
         starts.forEach(item => { paceCounts[item.pace_pattern] += 1; });
         return {
