@@ -1050,6 +1050,59 @@
         || b.start_count-a.start_count || a.horse_name.localeCompare(b.horse_name,"ja"));
   }
 
+  function summarizeHorseProfileIdentityAudit(records) {
+    const classes = new Map();
+    const validProfileId = value => {
+      const candidate = String(value || "").trim();
+      return /^[A-Za-z0-9]+\/[A-Za-z0-9]+$/.test(candidate) ? candidate : null;
+    };
+    for (const row of records || []) {
+      const raceClass = String(row.race_class || "").trim();
+      if (!/1勝クラス|2勝クラス/.test(raceClass) || /障害/.test(raceClass)) continue;
+      if (!classes.has(raceClass)) classes.set(raceClass, {
+        runnerRecords: 0, validProfileRecords: 0, invalidOrMissingProfileRecords: 0,
+        profiles: new Map()
+      });
+      const group = classes.get(raceClass);
+      group.runnerRecords += 1;
+      const profileId = validProfileId(row.horse_profile_id);
+      if (!profileId) {
+        group.invalidOrMissingProfileRecords += 1;
+        continue;
+      }
+      group.validProfileRecords += 1;
+      if (!group.profiles.has(profileId)) group.profiles.set(profileId, {
+        records: 0, names: new Set()
+      });
+      const profile = group.profiles.get(profileId);
+      profile.records += 1;
+      const name = String(row.horse_name || "").normalize("NFKC").replace(/\s+/g, "").trim();
+      if (name) profile.names.add(name);
+    }
+    return Array.from(classes.entries()).sort(([a], [b]) => a.localeCompare(b, "ja"))
+      .map(([race_class, group]) => {
+        const conflicts = Array.from(group.profiles.entries())
+          .filter(([, profile]) => profile.names.size > 1)
+          .map(([profile_id, profile]) => ({
+            horse_profile_id: profile_id,
+            horse_names: Array.from(profile.names).sort((a, b) => a.localeCompare(b, "ja")),
+            record_count: profile.records
+          }));
+        return {
+          race_class,
+          runner_record_count: group.runnerRecords,
+          valid_profile_id_record_count: group.validProfileRecords,
+          missing_or_invalid_profile_id_record_count: group.invalidOrMissingProfileRecords,
+          distinct_profile_id_count: group.profiles.size,
+          repeated_profile_record_count: group.validProfileRecords - group.profiles.size,
+          profile_id_name_conflict_count: conflicts.length,
+          profile_id_name_conflicts: conflicts,
+          records_per_profile_average: group.profiles.size
+            ? Number((group.validProfileRecords / group.profiles.size).toFixed(2)) : null
+        };
+      });
+  }
+
   function summarizeObservedBlinkerChanges(records) {
     const horses = new Map();
     for (const row of records || []) {
@@ -1108,6 +1161,7 @@
     summarizeRacePacePosition,
     summarizeClassPaceConditions,
     summarizeHorseConditionPersistence,
+    summarizeHorseProfileIdentityAudit,
     summarizeObservedBlinkerChanges,
     integratedHorsePerformanceScore
   };

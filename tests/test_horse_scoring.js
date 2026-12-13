@@ -13,6 +13,7 @@ const {
   summarizeRacePacePosition,
   summarizeClassPaceConditions,
   summarizeHorseConditionPersistence,
+  summarizeHorseProfileIdentityAudit,
   summarizeObservedBlinkerChanges
 } = require("../horse_scoring.js");
 
@@ -1099,3 +1100,35 @@ test("requires repeated same condition and official horse identity for persisten
   assert.deepEqual(summarizeHorseConditionPersistence(rows), []);
 });
 
+
+
+test("audits distinct official horse profile IDs separately from runner records", () => {
+  const rows = [
+    { race_class: "3歳以上1勝クラス", horse_profile_id: "ABC/001", horse_name: "馬A" },
+    { race_class: "3歳以上1勝クラス", horse_profile_id: "ABC/001", horse_name: "馬A" },
+    { race_class: "3歳以上1勝クラス", horse_profile_id: "ABC/002", horse_name: "馬B" },
+    { race_class: "3歳以上1勝クラス", horse_profile_id: "bad id", horse_name: "馬C" },
+    { race_class: "3歳以上1勝クラス", horse_name: "馬D" },
+    { race_class: "3歳以上2勝クラス", horse_profile_id: "XYZ/001", horse_name: "馬A" },
+    { race_class: "障害1勝クラス", horse_profile_id: "OBS/001", horse_name: "障害馬" }
+  ];
+  const audit = summarizeHorseProfileIdentityAudit(rows);
+  const oneWin = audit.find(item => item.race_class === "3歳以上1勝クラス");
+  assert.equal(oneWin.runner_record_count, 5);
+  assert.equal(oneWin.valid_profile_id_record_count, 3);
+  assert.equal(oneWin.distinct_profile_id_count, 2);
+  assert.equal(oneWin.repeated_profile_record_count, 1);
+  assert.equal(oneWin.missing_or_invalid_profile_id_record_count, 2);
+  assert.equal(oneWin.profile_id_name_conflict_count, 0);
+  assert.equal(audit.some(item => item.race_class.includes("障害")), false);
+});
+
+test("flags one official profile ID associated with conflicting horse names", () => {
+  const audit = summarizeHorseProfileIdentityAudit([
+    { race_class: "3歳以上2勝クラス", horse_profile_id: "ABC/009", horse_name: "馬A" },
+    { race_class: "3歳以上2勝クラス", horse_profile_id: "ABC/009", horse_name: "馬B" }
+  ]);
+  assert.equal(audit[0].distinct_profile_id_count, 1);
+  assert.equal(audit[0].profile_id_name_conflict_count, 1);
+  assert.deepEqual(audit[0].profile_id_name_conflicts[0].horse_names, ["馬A", "馬B"]);
+});
