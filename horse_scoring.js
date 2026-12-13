@@ -846,6 +846,7 @@
           race_class: row.race_class || null,
           surface: row.surface || null,
           distance: numeric(row.distance),
+          going: row.going || null,
           horse_name: name,
           horse_registration_number: registration,
           horse_profile_id: profileId,
@@ -964,6 +965,91 @@
         || a.going.localeCompare(b.going, "ja") || a.track.localeCompare(b.track, "ja"));
   }
 
+
+  function summarizeHorseConditionPersistence(records, options) {
+    const settings = options || {};
+    const minStarts = settings.minStarts === undefined ? 2 : settings.minStarts;
+    if (!Number.isInteger(minStarts) || minStarts < 2) {
+      throw new RangeError("minStarts must be an integer of at least 2");
+    }
+    const raceConditions = new Map();
+    for (const row of records || []) {
+      const raceKey = [String(row.date || "").trim(), String(row.track || "").trim(),
+        String(row.race_number || "").trim()].join("|");
+      if (raceKey === "||") continue;
+      if (!raceConditions.has(raceKey)) raceConditions.set(raceKey, []);
+      raceConditions.get(raceKey).push(row);
+    }
+    const consistentRaceKeys = new Set();
+    for (const [raceKey, rows] of raceConditions.entries()) {
+      const fields = [
+        new Set(rows.map(row => String(row.race_class || "").trim()).filter(Boolean)),
+        new Set(rows.map(row => String(row.surface || "").trim()).filter(Boolean)),
+        new Set(rows.map(row => String(row.going || "").trim()).filter(Boolean)),
+        new Set(rows.map(row => numeric(row.distance)).filter(value => value !== null))
+      ];
+      if (fields.every(values => values.size === 1)) consistentRaceKeys.add(raceKey);
+    }
+    const runnerRows = summarizeRacePacePosition(records);
+    const groups = new Map();
+    for (const row of runnerRows) {
+      if (!consistentRaceKeys.has(row.race_key)) continue;
+      const raceClass = String(row.race_class || "").trim();
+      if (!/1勝クラス|2勝クラス/.test(raceClass) || /障害/.test(raceClass)) continue;
+      const surface = String(row.surface || "").trim();
+      const going = String(row.going || "").trim();
+      const distance = numeric(row.distance);
+      if (!surface || !going || distance === null) continue;
+      const identity = row.horse_registration_number
+        ? "registration:" + row.horse_registration_number
+        : row.horse_profile_id ? "profile_id:" + row.horse_profile_id : null;
+      if (!identity) continue;
+      const condition = [raceClass, row.track, surface, distance, going].join("|");
+      const key = [condition, identity].join("::");
+      if (!groups.has(key)) groups.set(key, {
+        race_class: raceClass, track: row.track, surface, distance, going,
+        horse_name: row.horse_name,
+        horse_registration_number: row.horse_registration_number || null,
+        horse_profile_id: row.horse_profile_id || null,
+        identity_basis: row.identity_basis,
+        starts: []
+      });
+      const third = row.third_corner_position;
+      const retention = third === null ? null
+        : (100 * (row.field_size - row.first_recorded_position) / (row.field_size - 1)
+          + 100 * (row.field_size - third) / (row.field_size - 1)) / 2;
+      groups.get(key).starts.push({
+        race_key: row.race_key, date: row.date, pace_pattern: row.pace_pattern,
+        first_recorded_position: row.first_recorded_position,
+        third_corner_position: third,
+        position_retention_score: retention === null ? null : Number(retention.toFixed(1))
+      });
+    }
+    return Array.from(groups.values())
+      .filter(group => group.starts.length >= minStarts)
+      .map(group => {
+        const starts = group.starts.slice().sort((a,b) => b.date.localeCompare(a.date));
+        const retention = starts.filter(item => item.position_retention_score !== null);
+        const paceCounts = { "前半3F優勢": 0, "前後半の差が小さい": 0, "後半3F優勢": 0 };
+        starts.forEach(item => { paceCounts[item.pace_pattern] += 1; });
+        return {
+          race_class: group.race_class, track: group.track, surface: group.surface,
+          distance: group.distance, going: group.going, horse_name: group.horse_name,
+          horse_registration_number: group.horse_registration_number,
+          horse_profile_id: group.horse_profile_id, identity_basis: group.identity_basis,
+          start_count: starts.length, retention_sample_count: retention.length,
+          average_position_retention_score: retention.length
+            ? Number((retention.reduce((sum,item)=>sum+item.position_retention_score,0)/retention.length).toFixed(1))
+            : null,
+          pace_pattern_counts: paceCounts,
+          recent_samples: starts,
+          warning: "同一条件で観測された位置傾向の記述統計です。少数標本であり、将来の先行力・展開適合・勝率を予測するものではありません。"
+        };
+      })
+      .sort((a,b) => (b.average_position_retention_score ?? -1) - (a.average_position_retention_score ?? -1)
+        || b.start_count-a.start_count || a.horse_name.localeCompare(b.horse_name,"ja"));
+  }
+
   function summarizeObservedBlinkerChanges(records) {
     const horses = new Map();
     for (const row of records || []) {
@@ -1021,6 +1107,7 @@
     summarizeOfficialRaceLapSplits,
     summarizeRacePacePosition,
     summarizeClassPaceConditions,
+    summarizeHorseConditionPersistence,
     summarizeObservedBlinkerChanges,
     integratedHorsePerformanceScore
   };
