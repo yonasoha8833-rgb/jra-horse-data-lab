@@ -790,6 +790,49 @@ test("does not fall back to the legacy corner_3 field when official checkpoint t
   assert.deepEqual(summarizeForwardPosition(rows), []);
 });
 
+test("adds a separate early-to-third-corner position retention score only with explicit corner 3", () => {
+  const rows = [];
+  for (const raceNumber of [1, 2]) {
+    for (const [horseNumber, name, registration, first, third] of [
+      [1, "先行維持馬", "2020-12345", 1, 2],
+      [2, "位置後退馬", "2021-12345", 2, 8],
+      [3, "後方馬", "2022-12345", 3, 3]
+    ]) {
+      rows.push({
+        date: `2026-11-0${raceNumber}`, track: "東京", race_number: raceNumber,
+        horse_number: horseNumber, horse_name: name,
+        horse_registration_number: registration, field_size: 3,
+        corner_positions: `${first}-${first}-${first}-${first}`,
+        corner_3: third
+      });
+    }
+  }
+  const summaries = summarizeForwardPosition(rows, { minStarts: 2 });
+  const front = summaries.find(item => item.horse_name === "先行維持馬");
+  const fade = summaries.find(item => item.horse_name === "位置後退馬");
+  assert.equal(front.third_corner_sample_count, 2);
+  assert.equal(front.position_retention_score, 75);
+  assert.equal(front.average_third_corner_position, 2);
+  assert.equal(fade.position_retention_score, 0);
+  assert.equal(front.recent_samples[0].third_corner_position, 2);
+});
+
+test("does not infer third-corner position when corner_3 is missing", () => {
+  const rows = [];
+  for (const [horseNumber, name, first] of [
+    [1, "前方馬", 1], [2, "中団馬", 2], [3, "後方馬", 3]
+  ]) {
+    rows.push({
+      date: "2026-11-01", track: "東京", race_number: 1,
+      horse_number: horseNumber, horse_name: name, field_size: 3,
+      corner_positions: `${first}-${first}-${first}-${first}`
+    });
+  }
+  const summaries = summarizeForwardPosition(rows);
+  assert.ok(summaries.every(item => item.position_retention_score === null));
+  assert.ok(summaries.every(item => item.third_corner_sample_count === 0));
+});
+
 test("does not infer forward position from incomplete or duplicated race fields", () => {
   const rows = [
     { horse_name: "対象馬", date: "2026-11-01", track: "東京", race_number: 1,
