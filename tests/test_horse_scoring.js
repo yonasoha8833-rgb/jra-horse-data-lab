@@ -795,7 +795,7 @@ test("adds a separate early-to-third-corner position retention score only with e
   for (const raceNumber of [1, 2]) {
     for (const [horseNumber, name, registration, first, third] of [
       [1, "先行維持馬", "2020-12345", 1, 2],
-      [2, "位置後退馬", "2021-12345", 2, 8],
+      [2, "位置後退馬", "2021-12345", 2, 3],
       [3, "後方馬", "2022-12345", 3, 3]
     ]) {
       rows.push({
@@ -813,7 +813,7 @@ test("adds a separate early-to-third-corner position retention score only with e
   assert.equal(front.third_corner_sample_count, 2);
   assert.equal(front.position_retention_score, 75);
   assert.equal(front.average_third_corner_position, 2);
-  assert.equal(fade.position_retention_score, 0);
+  assert.equal(fade.position_retention_score, 25);
   assert.equal(front.recent_samples[0].third_corner_position, 2);
 });
 
