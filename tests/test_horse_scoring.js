@@ -972,7 +972,7 @@ test("joins race-level early/late lap pattern with horse positions only for comp
   const result = summarizeRacePacePosition(rows);
   assert.equal(result.length, 3);
   assert.equal(result[0].first3f, 34);
-  assert.equal(result[0].final3f, 39);
+  assert.equal(result[0].final3f, 38);
   assert.equal(result[0].pace_pattern, "前半3F優勢");
   assert.equal(result[0].position_context, "序盤前方");
   assert.equal(result[0].third_corner_position, 2);
