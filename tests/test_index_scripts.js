@@ -64,6 +64,12 @@ test('combined individual last-3F and forward-position view joins only verified 
   assert.match(html, /identity_basis!=='horse_name_only'/);
   assert.match(html, /registration:'\+item\.horse_registration_number/);
   assert.match(html, /profile:'\+item\.horse_profile_id/);
+  assert.match(html, /classRecords=\(records\|\|\[\]\)\.filter\(row=>String\(row\.race_class\|\|''\)\.trim\(\)===raceClass\)/);
+  assert.match(html, /summarizeForwardPosition\(classRecords,\{minStarts:3\}\)/);
+  assert.match(html, /item\.conditions\.race_class/);
+  assert.match(html, /condition\.condition===raceClass&&condition\.sample_count>=3/);
+  assert.match(html, /\['クラス','馬名','上がり3F相対指数'/);
   assert.match(html, /renderCombinedHorsePaceProfile\(horseRecords\);/);
-  assert.match(html, /標本数は別々/);
+  assert.match(html, /標本数は指標ごとに別集計/);
+  assert.match(html, /障害競走は除外します/);
 });
