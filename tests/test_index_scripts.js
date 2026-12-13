@@ -65,11 +65,14 @@ test('combined individual last-3F and forward-position view joins only verified 
   assert.match(html, /registration:'\+item\.horse_registration_number/);
   assert.match(html, /profile:'\+item\.horse_profile_id/);
   assert.match(html, /classRecords=\(records\|\|\[\]\)\.filter\(row=>String\(row\.race_class\|\|''\)\.trim\(\)===raceClass\)/);
-  assert.match(html, /summarizeRelativeLast3f\(classRecords,\{minConditionStarts:2\}\)/);\n  assert.match(html, /summarizeForwardPosition\(classRecords,\{minStarts:2\}\)/);
+  assert.match(html, /summarizeRelativeLast3f\(classRecords,\{minConditionStarts:2\}\)/);
+  assert.match(html, /summarizeForwardPosition\(classRecords,\{minStarts:2\}\)/);
   assert.match(html, /item\.conditions\.race_class/);
   assert.match(html, /condition\.condition===raceClass&&condition\.sample_count>=2/);
   assert.match(html, /\['クラス','馬名','上がり3F相対指数'/);
   assert.match(html, /renderCombinedHorsePaceProfile\(horseRecords\);/);
-  assert.match(html, /各2走以上ある馬を参考表示/);\n  assert.match(html, /2走の数値は標本が少ない暫定値/);\n  assert.match(html, /走数は指標ごとに別集計/);
+  assert.match(html, /各2走以上ある馬を参考表示/);
+  assert.match(html, /2走の数値は標本が少ない暫定値/);
+  assert.match(html, /走数は指標ごとに別集計/);
   assert.match(html, /障害競走は除外します/);
 });
