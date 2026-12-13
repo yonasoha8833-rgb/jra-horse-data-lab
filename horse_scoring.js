@@ -30,7 +30,7 @@
 
   function horseProfileId(value) {
     const candidate = String(value || "").trim();
-    return /^[A-Za-z0-9]+\/[A-Za-z0-9]+$/.test(candidate) ? candidate : null;
+    return /^[A-Za-z0-9-]+\/[A-Za-z0-9-]+$/.test(candidate) ? candidate : null;
   }
 
 
