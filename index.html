@@ -181,7 +181,7 @@ function horseIdentityKey(row){
  const profileId=String(row.horse_profile_id||'').trim();
  const name=String(row.horse_name||'馬名不明').trim();
  if(registration)return '登録番号:'+registration;
- if(/^[A-Za-z0-9]+\/[A-Za-z0-9]+$/.test(profileId))return 'JRAプロフィールID:'+profileId;
+ if(/^[A-Za-z0-9-]+\/[A-Za-z0-9-]+$/.test(profileId))return 'JRAプロフィールID:'+profileId;
  return '馬名:'+name;
 }
 function appendRecentForm(card,rows){
@@ -503,7 +503,7 @@ function renderObservedBlinkerChanges(records){
  const target=document.getElementById('htmlBlinkerChangeResults');
  if(!target)return;
  target.replaceChildren();
- const verified=records.filter(row=>/^[0-9]{4}-[0-9]{5}$/.test(String(row.horse_registration_number||''))||/^[A-Za-z0-9]+\/[A-Za-z0-9]+$/.test(String(row.horse_profile_id||'')));
+ const verified=records.filter(row=>/^[0-9]{4}-[0-9]{5}$/.test(String(row.horse_registration_number||''))||/^[A-Za-z0-9-]+\/[A-Za-z0-9-]+$/.test(String(row.horse_profile_id||'')));
  if(!verified.length){
   const empty=document.createElement('p');empty.className='muted small';
   empty.textContent='公式成績に競走馬登録番号またはJRA公式プロフィール識別子がないため、同一馬の履歴を照合できません。馬名だけで推測せず、判定を保留しています。';
@@ -516,7 +516,7 @@ function renderObservedBlinkerChanges(records){
   verified.forEach(row=>{
    const profile=String(row.horse_profile_id||'').trim();
    const registration=String(row.horse_registration_number||'').trim();
-   const key=/^[A-Za-z0-9]+\/[A-Za-z0-9]+$/.test(profile)?'jra-profile:'+profile:'registration:'+registration;
+   const key=/^[A-Za-z0-9-]+\/[A-Za-z0-9-]+$/.test(profile)?'jra-profile:'+profile:'registration:'+registration;
    const date=String(row.date||'');
    if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date))return;
    if(!history.has(key))history.set(key,new Set());
@@ -635,7 +635,7 @@ function renderOfficialClassCoverage(records){
   const closing=rows.filter(row=>validNumber(row.race_last3f,20,60)||validNumber(row.race_last4f,20,60)).length;
   const individual=rows.filter(row=>validNumber(row.individual_last3f,20,60)).length;
   const positions=rows.filter(row=>['corner_positions','corner_3','corner_4'].some(field=>row[field]!==null&&row[field]!==undefined&&String(row[field]).trim()!=='')).length;
-  const profiles=rows.filter(row=>/^[A-Za-z0-9]+\/[A-Za-z0-9]+$/.test(String(row.horse_profile_id||'').trim())).length;
+  const profiles=rows.filter(row=>/^[A-Za-z0-9-]+\/[A-Za-z0-9-]+$/.test(String(row.horse_profile_id||'').trim())).length;
   const registrations=rows.filter(row=>/^\d{4}-\d{5}$/.test(String(row.horse_registration_number||'').trim())).length;
   const values=[className,String(rows.length),String(raceKeys.size),cell(lap,rows.length),cell(closing,rows.length),cell(individual,rows.length),cell(positions,rows.length),cell(profiles,rows.length),cell(registrations,rows.length)];
   const tr=document.createElement('tr');
@@ -1175,7 +1175,7 @@ function renderHorses(){
  horseStatus.textContent=matched.length+'件の出走記録（全'+horseRecords.length+'件）'+(duplicatesRemoved?' ／ 重複 '+duplicatesRemoved+'件を集計から除外':'')+(failures?' ／ 取り込み失敗 '+failures+'件':'');
  if(!matched.length){const p=document.createElement('p');p.className='muted';p.textContent='該当する馬はいません。';horseResults.append(p);return;}
  const grouped=new Map();
- matched.forEach(r=>{const name=r.horse_name||'馬名不明';const registration=String(r.horse_registration_number||'').trim();const profileId=String(r.horse_profile_id||'').trim();const key=horseIdentityKey(r);if(!grouped.has(key))grouped.set(key,{name:name,registration:registration,profileId:/^[A-Za-z0-9]+\/[A-Za-z0-9]+$/.test(profileId)?profileId:'',rows:[]});grouped.get(key).rows.push(r);});
+ matched.forEach(r=>{const name=r.horse_name||'馬名不明';const registration=String(r.horse_registration_number||'').trim();const profileId=String(r.horse_profile_id||'').trim();const key=horseIdentityKey(r);if(!grouped.has(key))grouped.set(key,{name:name,registration:registration,profileId:/^[A-Za-z0-9-]+\/[A-Za-z0-9-]+$/.test(profileId)?profileId:'',rows:[]});grouped.get(key).rows.push(r);});
  const verifiedGroups=[...grouped.values()].filter(item=>item.registration||item.profileId).length;
  const provisionalGroups=grouped.size-verifiedGroups;
  const identityNote=document.createElement('p');identityNote.className='muted small';
