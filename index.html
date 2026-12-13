@@ -60,6 +60,7 @@ ul{padding-left:22px}
 
 <h4>クラス・条件別ラップ比較</h4><p class="muted small">1勝・2勝クラスなどを競馬場、芝ダート、距離帯、馬場状態で分け、レース全体の前後半ラップを比較します。各条件3レース以上。馬個別の上がり3Fとは別指標です。</p><p id="lapConditionStatus" class="muted small">条件別ラップを集計しています…</p><div id="lapConditionResults" class="small"></div>
 <h4>JRA公式ラップ分析</h4><p class="muted small">同一レースの全馬で公式ラップが一致して確認できた場合のみ、前半3F・前半5F・後半3Fを表示します。速い・遅いの判定は、条件別の比較データが蓄積するまで行いません。</p><div id="htmlLapSplitResults" class="small"></div>
+<h4>レースペース×各馬の位置</h4><p class="muted small">全出走馬・ラップ一致・通過順位を確認できる平地競走のみ表示。前後半ラップはレース全体、位置は各馬の記録です。個別テン速度や単独の展開適性とは区別します。</p><div id="racePacePositionResults" class="small"></div>
 <h4>初ブリンカー着用候補（公式記録の連続比較）</h4><p class="muted small">競走馬登録番号またはJRA公式プロフィール識別子で同一馬を確認し、連続する開催日の記録で「非着用→着用」が確認できた場合のみ候補表示します。全履歴を保証できないため初着用の確定判定ではありません。</p><div id="htmlBlinkerChangeResults" class="small"></div>
 <div id="horseResults"></div>
 <p class="muted small">能力指数は出走頭数で着順を0〜100点に換算し、直近5走を重み付けした参考値です。速度指数や勝率予測ではありません。</p>
@@ -421,6 +422,39 @@ function renderObservedBlinkerChanges(records){
   line.textContent=item.horse_name+'：'+item.previous_date+'（非着用）→ '+item.observed_change_date+'（着用）／ '+item.status+'。'+item.warning;
   target.append(line);
  });
+}
+
+
+function renderRacePacePositionSummary(records){
+ const target=document.getElementById('racePacePositionResults');
+ if(!target)return;
+ target.replaceChildren();
+ const summaries=window.JraHorseScoring.summarizeRacePacePosition(records).slice(0,30);
+ if(!summaries.length){
+  const empty=document.createElement('p');empty.className='muted small';
+  empty.textContent='ラップ・全出走馬・通過順位がそろった平地競走はまだありません。';
+  target.append(empty);return;
+ }
+ const table=document.createElement('table');table.style.width='100%';table.style.borderCollapse='collapse';
+ const header=document.createElement('tr');
+ ['開催日・競馬場・R','クラス','馬名','前半3F','後半3F','ラップ傾向','序盤位置','3角位置'].forEach(label=>{
+  const th=document.createElement('th');th.textContent=label;th.style.textAlign='left';th.style.padding='5px';header.append(th);
+ });
+ table.append(header);
+ summaries.forEach(item=>{
+  const tr=document.createElement('tr');
+  const values=[item.date+'・'+item.track+'・'+item.race_number+'R',item.race_class||'—',
+   item.horse_name,item.first3f.toFixed(1)+'秒',item.final3f.toFixed(1)+'秒',
+   item.pace_pattern+'（差 '+(item.first3f_minus_final3f>0?'+':'')+item.first3f_minus_final3f.toFixed(1)+'秒）',
+   item.position_context+' '+item.first_recorded_position+'/'+item.field_size,
+   item.third_corner_position===null?'未取得':item.third_corner_position+'/'+item.field_size];
+  values.forEach(value=>{const td=document.createElement('td');td.textContent=value;td.style.padding='5px';td.style.borderTop='1px solid #40516a';tr.append(td);});
+  table.append(tr);
+ });
+ target.append(table);
+ const note=document.createElement('p');note.className='muted small';
+ note.textContent='前後半差は前半3F合計−後半3F合計。±0.5秒未満を差小として表示。これはレース内の記述的な比較で、距離・コースをまたぐ速い遅いの評価ではありません。3角位置が未取得の馬は補完していません。';
+ target.append(note);
 }
 
 function renderOfficialLapSplitSummary(records){
@@ -1005,6 +1039,7 @@ Promise.all([
  relativeLast3fSummaries=window.JraHorseScoring.summarizeRelativeLast3f(horseRecords);
  renderRaceSummaries(horseRecords);
   renderLapPaceConditionSummaries(horseRecords);
+ renderRacePacePositionSummary(horseRecords);
  renderFrameTrackBias(pdfBaseRows);
  renderStylePacePerformance(horseRecords);
  renderRaceConditionSummaries(horseRecords);
