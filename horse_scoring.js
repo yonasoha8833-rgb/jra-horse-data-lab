@@ -846,6 +846,7 @@
           race_class: row.race_class || null,
           surface: row.surface || null,
           distance: numeric(row.distance),
+          going: row.going || null,
           horse_name: name,
           horse_registration_number: registration,
           horse_profile_id: profileId,
