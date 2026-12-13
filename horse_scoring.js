@@ -1060,7 +1060,7 @@
     const classes = new Map();
     const validProfileId = value => {
       const candidate = String(value || "").trim();
-      return /^[A-Za-z0-9-]+\\/[A-Za-z0-9-]+$/.test(candidate) ? candidate : null;
+      return /^[A-Za-z0-9-]+\/[A-Za-z0-9-]+$/.test(candidate) ? candidate : null;
     };
     for (const row of records || []) {
       const raceClass = String(row.race_class || "").trim();
@@ -1114,7 +1114,7 @@
     for (const row of records || []) {
       const registration = registrationNumber(row.horse_registration_number);
       const profileId = String(row.horse_profile_id || "").trim();
-      const verifiedProfileId = /^[A-Za-z0-9-]+\\/[A-Za-z0-9-]+$/.test(profileId) ? profileId : null;
+      const verifiedProfileId = /^[A-Za-z0-9-]+\/[A-Za-z0-9-]+$/.test(profileId) ? profileId : null;
       const identity = verifiedProfileId ? "jra-profile:" + verifiedProfileId
         : registration ? "registration:" + registration : null;
       const date = String(row.date || "").trim();
