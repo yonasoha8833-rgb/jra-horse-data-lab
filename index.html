@@ -411,35 +411,46 @@ function renderCombinedHorsePaceProfile(records){
  const target=document.getElementById('combinedHorsePaceProfileResults');
  if(!target)return;
  target.replaceChildren();
- const forward=window.JraHorseScoring.summarizeForwardPosition(records,{minStarts:3})
-  .filter(item=>item.identity_basis!=='horse_name_only');
- const forwardByIdentity=new Map(forward.map(item=>[
-  item.identity_basis==='official_registration_number'
-   ?'registration:'+item.horse_registration_number
-   :'profile:'+item.horse_profile_id,item
- ]));
- const rows=relativeLast3fSummaries.filter(item=>item.identity_verified).map(item=>{
-  const key=item.identity_basis==='official_registration_number'
-   ?'registration:'+item.horse_registration_number
-   :'profile:'+item.horse_profile_id;
-  const position=forwardByIdentity.get(key);
-  return position?{last3f:item,position}:null;
- }).filter(Boolean);
+ const classNames=[...new Set((records||[]).map(row=>String(row.race_class||'').trim())
+  .filter(value=>/(?:1|2)勝クラス/.test(value)&&! /障害/.test(value)))].sort((a,b)=>a.localeCompare(b,'ja'));
+ const rows=[];
+ classNames.forEach(raceClass=>{
+  const classRecords=(records||[]).filter(row=>String(row.race_class||'').trim()===raceClass);
+  const forward=window.JraHorseScoring.summarizeForwardPosition(classRecords,{minStarts:3})
+   .filter(item=>item.identity_basis!=='horse_name_only');
+  const forwardByIdentity=new Map(forward.map(item=>[
+   item.identity_basis==='official_registration_number'
+    ?'registration:'+item.horse_registration_number
+    :'profile:'+item.horse_profile_id,item
+  ]));
+  relativeLast3fSummaries.filter(item=>item.identity_verified).forEach(item=>{
+   const classSummary=(item.conditions&&Array.isArray(item.conditions.race_class)
+    ?item.conditions.race_class:[]).find(condition=>
+      condition.condition===raceClass&&condition.sample_count>=3);
+   if(!classSummary)return;
+   const key=item.identity_basis==='official_registration_number'
+    ?'registration:'+item.horse_registration_number
+    :'profile:'+item.horse_profile_id;
+   const position=forwardByIdentity.get(key);
+   if(position)rows.push({raceClass,last3f:item,classSummary,position});
+  });
+ });
  if(!rows.length){
   const empty=document.createElement('p');empty.className='muted small';
-  empty.textContent='上がり3Fと先行位置の両方で、同一の公式識別子による3走以上の記録がそろった馬はまだありません。';
+  empty.textContent='1勝・2勝クラス別に、同一の公式識別子で上がり3Fと先行位置の双方が各3走以上そろった馬はまだありません。';
   target.append(empty);return;
  }
- rows.sort((a,b)=>b.last3f.average_relative_score-a.last3f.average_relative_score);
+ rows.sort((a,b)=>a.raceClass.localeCompare(b.raceClass,'ja')
+  ||b.classSummary.average_relative_score-a.classSummary.average_relative_score);
  const table=document.createElement('table');table.style.width='100%';table.style.borderCollapse='collapse';
  const header=document.createElement('tr');
- ['馬名','上がり3F相対指数','上がり比較走数','先行位置スコア','位置確認走数','序盤→3角持続','3角確認走数','識別方法'].forEach(label=>{
+ ['クラス','馬名','上がり3F相対指数','上がり比較走数','先行位置スコア','位置確認走数','序盤→3角持続','3角確認走数','識別方法'].forEach(label=>{
   const th=document.createElement('th');th.textContent=label;th.style.textAlign='left';th.style.padding='6px';th.style.borderBottom='1px solid #40516a';header.append(th);
  });
  table.append(header);
- rows.forEach(({last3f,position})=>{
-  const values=[last3f.horse_name,last3f.average_relative_score.toFixed(1)+' / 100',
-   String(last3f.comparable_starts)+'走',position.average_forward_position_score.toFixed(1)+' / 100',
+ rows.forEach(({raceClass,last3f,classSummary,position})=>{
+  const values=[raceClass,last3f.horse_name,classSummary.average_relative_score.toFixed(1)+' / 100',
+   String(classSummary.sample_count)+'走',position.average_forward_position_score.toFixed(1)+' / 100',
    String(position.sample_count)+'走',
    position.position_retention_score===null?'未算出':position.position_retention_score.toFixed(1)+' / 100',
    String(position.third_corner_sample_count)+'走',
@@ -451,7 +462,7 @@ function renderCombinedHorsePaceProfile(records){
  });
  target.append(table);
  const note=document.createElement('p');note.className='muted small';
- note.textContent='上がり3F相対指数は各レース内順位、先行位置スコアは最初に記録された通過地点を頭数補正した値です。序盤→3角持続は明示された3角順位がある走だけで算出します。各指標の標本数は別々に表示し、同一走での因果関係・勝率・個別テン速度を示しません。';
+ note.textContent='クラスごとに対象記録を分け、上がり3Fは当該クラスで3走以上、先行位置も当該クラスで3走以上ある馬だけを表示します。序盤→3角持続は明示された3角順位がある走だけで算出します。標本数は指標ごとに別集計で、同一走での因果関係・勝率・個別テン速度を示しません。馬名だけの照合と障害競走は除外します。';
  target.append(note);
 }
 
