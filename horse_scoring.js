@@ -1157,6 +1157,55 @@
       || a.horse_name.localeCompare(b.horse_name, "ja"));
   }
 
+
+  function summarizeBlinkerForwardHistory(records, options) {
+    const source = Array.isArray(records) ? records : [];
+    const settings = options || {};
+    const minStarts = settings.minStarts === undefined ? 1 : settings.minStarts;
+    if (!Number.isInteger(minStarts) || minStarts < 1) {
+      throw new RangeError("minStarts must be a positive integer");
+    }
+    const events = summarizeObservedBlinkerChanges(source);
+    return events.map(event => {
+      const matchesEventHorse = row => event.horse_profile_id
+        ? horseProfileId(row.horse_profile_id) === event.horse_profile_id
+        : registrationNumber(row.horse_registration_number) === event.horse_registration_number;
+      const priorHorseRows = source.filter(row => {
+        const date = String(row.date || "").trim();
+        return matchesEventHorse(row)
+          && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)
+          && date < event.observed_change_date;
+      });
+      const priorRaceKeys = new Set(priorHorseRows.map(row =>
+        [String(row.date || "").trim(), String(row.track || "").trim(),
+          String(row.race_number || "").trim()].join("|")
+      ));
+      const priorRaceRows = source.filter(row => {
+        const date = String(row.date || "").trim();
+        const key = [date, String(row.track || "").trim(),
+          String(row.race_number || "").trim()].join("|");
+        return date < event.observed_change_date && priorRaceKeys.has(key);
+      });
+      const positionRows = summarizeForwardPosition(priorRaceRows, { minStarts });
+      const position = positionRows.find(item => event.horse_registration_number
+        ? item.horse_registration_number === event.horse_registration_number
+        : item.horse_profile_id === event.horse_profile_id);
+      return {
+        ...event,
+        prior_forward_position_sample_count: position ? position.sample_count : 0,
+        prior_front_quartile_rate: position ? position.front_quartile_rate : null,
+        prior_leader_rate: position ? position.leader_rate : null,
+        prior_average_first_recorded_position: position
+          ? position.average_first_recorded_position : null,
+        prior_third_corner_sample_count: position ? position.third_corner_sample_count : 0,
+        prior_position_retention_score: position ? position.position_retention_score : null,
+        prior_position_status: !position ? "着用前の完全な位置データなし"
+          : position.sample_count >= 3 ? "着用前実績（3走以上）"
+            : "暫定（着用前3走未満）"
+      };
+    });
+  }
+
   return {
     distanceBand,
     performanceScore,
@@ -1169,6 +1218,7 @@
     summarizeHorseConditionPersistence,
     summarizeHorseProfileIdentityAudit,
     summarizeObservedBlinkerChanges,
+    summarizeBlinkerForwardHistory,
     integratedHorsePerformanceScore
   };
 });
