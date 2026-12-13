@@ -174,6 +174,14 @@ let horseRecords=[];
 let relativeLast3fSummaries=[];
 const selectedHorses=new Map();
 let comparisonCondition='all';
+function horseIdentityKey(row){
+ const registration=String(row.horse_registration_number||'').trim();
+ const profileId=String(row.horse_profile_id||'').trim();
+ const name=String(row.horse_name||'馬名不明').trim();
+ if(registration)return '登録番号:'+registration;
+ if(/^[A-Za-z0-9]+\/[A-Za-z0-9]+$/.test(profileId))return 'JRAプロフィールID:'+profileId;
+ return '馬名:'+name;
+}
 function appendRecentForm(card,rows){
  const recent=rows.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,5);
  if(!recent.length)return;
@@ -244,12 +252,12 @@ function latestHorseTargetRow(rows){
   ||ordered.find(r=>r.surface&&Number.isInteger(Number(r.distance))&&Number(r.distance)>0)
   ||ordered[0]||{};
 }
-function integratedScoreForHorse(allRows,targetRows,registration,name){
+function integratedScoreForHorse(allRows,targetRows,registration,name,profileId){
  const target=latestHorseTargetRow(targetRows&&targetRows.length?targetRows:allRows);
  return window.JraHorseScoring.integratedHorsePerformanceScore(
   allRows,horseRecords,
   {track:target.track||'',surface:target.surface||'',distance:target.distance,going:target.going||''},
-  {horseRegistrationNumber:registration||null,horseName:name||'',relativeSummaries:relativeLast3fSummaries}
+  {horseRegistrationNumber:registration||null,horseProfileId:profileId||null,horseName:name||'',relativeSummaries:relativeLast3fSummaries}
  );
 }
 function appendIntegratedHorseScore(card,result,target){
@@ -288,11 +296,7 @@ function appendIntegratedHorseScore(card,result,target){
   details.append(line);
  });
  const identity=document.createElement('p');identity.className='muted';
- identity.textContent=result.identity_basis==='official_registration_number'
-  ?'馬の識別：競走馬登録番号で確認'
-  :result.identity_basis==='horse_name_only'
-   ?'注意：登録番号がないため馬名による仮集計です'
-   :'注意：馬の識別情報が不足しています';
+ identity.textContent=result.identity_basis==='official_registration_number'?'馬の識別：競走馬登録番号で確認':result.identity_basis==='official_horse_profile_id'?'馬の識別：JRA公式プロフィールIDで確認':result.identity_basis==='horse_name_only'?'注意：馬名による仮集計です':'注意：馬の識別情報が不足しています';
  details.append(identity);
  const note=document.createElement('p');note.className='muted';
  note.textContent='条件別成績と個別上がり3Fは各3走以上を採用し、少数標本は基準値へ縮約します。利用できない要素は推測せず除外し、残りの重みを再配分します。勝率や将来の着順予測ではありません。';
@@ -336,7 +340,7 @@ function updateHorseComparison(){
   const rows=filterRows(item.rows);
   const wins=rows.filter(r=>Number(r.finish)===1).length;
   const top3=rows.filter(r=>[1,2,3].includes(Number(r.finish))).length;
-  const integrated=integratedScoreForHorse(item.rows,rows,item.registration,item.name);
+  const integrated=integratedScoreForHorse(item.rows,rows,item.registration,item.name,item.profileId);
   const confidence=horseDataConfidence(rows);
   const formatScore=(value,count)=>value===null||value===undefined?'—':Number(value).toFixed(1)+(count?'（'+count+'件）':'');
   const placingScore=integrated.placing_score??integrated.baseline_score;
@@ -344,7 +348,7 @@ function updateHorseComparison(){
    :Number(placingScore).toFixed(1)+'（'+(integrated.baseline_used_sample_count??integrated.baseline_sample_count??0)+'件使用・有効'+(integrated.baseline_sample_count||0)+'件・補正前'+Number(integrated.baseline_score).toFixed(1)+'）';
   const tr=document.createElement('tr');
   const values=[
-   item.name,rows.length?rows.length+'戦':'—',rows.length?wins+'勝':'—',
+   item.name+(item.registration?'（登録番号）':item.profileId?'（公式ID確認）':'（馬名仮集計）'),rows.length?rows.length+'戦':'—',rows.length?wins+'勝':'—',
    rows.length?(wins/rows.length*100).toFixed(1)+'%':'—',
    rows.length?(top3/rows.length*100).toFixed(1)+'%':'—',
    formatBaselineScore,
@@ -1068,22 +1072,23 @@ function renderHorses(){
  horseStatus.textContent=matched.length+'件の出走記録（全'+horseRecords.length+'件）'+(duplicatesRemoved?' ／ 重複 '+duplicatesRemoved+'件を集計から除外':'')+(failures?' ／ 取り込み失敗 '+failures+'件':'');
  if(!matched.length){const p=document.createElement('p');p.className='muted';p.textContent='該当する馬はいません。';horseResults.append(p);return;}
  const grouped=new Map();
- matched.forEach(r=>{const name=r.horse_name||'馬名不明';const registration=String(r.horse_registration_number||'').trim();const key=registration?'登録番号:'+registration:'馬名:'+name;if(!grouped.has(key))grouped.set(key,{name:name,registration:registration,rows:[]});grouped.get(key).rows.push(r);});
- const verifiedGroups=[...grouped.values()].filter(item=>item.registration).length;
+ matched.forEach(r=>{const name=r.horse_name||'馬名不明';const registration=String(r.horse_registration_number||'').trim();const profileId=String(r.horse_profile_id||'').trim();const key=horseIdentityKey(r);if(!grouped.has(key))grouped.set(key,{name:name,registration:registration,profileId:/^[A-Za-z0-9]+\/[A-Za-z0-9]+$/.test(profileId)?profileId:'',rows:[]});grouped.get(key).rows.push(r);});
+ const verifiedGroups=[...grouped.values()].filter(item=>item.registration||item.profileId).length;
  const provisionalGroups=grouped.size-verifiedGroups;
  const identityNote=document.createElement('p');identityNote.className='muted small';
- identityNote.textContent='馬の識別：登録番号で確認済み '+verifiedGroups+'頭 ／ 馬名だけの仮集計 '+provisionalGroups+'頭。仮集計は同名の別馬が合算される可能性があります。';
+ identityNote.textContent='馬の識別：登録番号またはJRA公式プロフィールIDで確認済み '+verifiedGroups+'頭 ／ 馬名だけの仮集計 '+provisionalGroups+'頭。仮集計は同名の別馬が合算される可能性があります。';
  horseResults.append(identityNote);
  [...grouped.entries()].sort((a,b)=>{const mode=horseSort.value;const rowsA=a[1].rows,rowsB=b[1].rows;const winsA=rowsA.filter(r=>Number(r.finish)===1).length,winsB=rowsB.filter(r=>Number(r.finish)===1).length;const rateA=winsA/rowsA.length,rateB=winsB/rowsB.length;const scoreA=horseScore(rowsA),scoreB=horseScore(rowsB);if(mode==='starts'&&rowsA.length!==rowsB.length)return rowsB.length-rowsA.length;if(mode==='wins'&&winsA!==winsB)return winsB-winsA;if(mode==='winRate'&&rateA!==rateB)return rateB-rateA;if(mode==='score'&&(scoreA!==scoreB))return (scoreB??-1)-(scoreA??-1);return a[1].name.localeCompare(b[1].name,'ja')||a[0].localeCompare(b[0]);}).forEach(entry=>{const name=entry[1].name;const registration=entry[1].registration;const rows=entry[1].rows;
   rows.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   const wins=rows.filter(r=>Number(r.finish)===1).length;
   const top3=rows.filter(r=>[1,2,3].includes(Number(r.finish))).length;
   const card=document.createElement('div');card.className='item';
-  const title=document.createElement('strong');title.textContent=name+(registration?'（登録番号 '+registration+'）':'（馬名による仮集計）')+'　'+rows.length+'戦 '+wins+'勝';card.append(title);
-  const identity=registration?'登録番号:'+registration:'馬名:'+name;
+  const profileId=entry[1].profileId;
+  const title=document.createElement('strong');title.textContent=name+(registration?'（登録番号 '+registration+'）':profileId?'（JRAプロフィールID '+profileId+'）':'（馬名による仮集計）')+'　'+rows.length+'戦 '+wins+'勝';card.append(title);
+  const identity=entry[0];
   const choose=document.createElement('label');choose.className='small';choose.style.display='block';choose.style.marginTop='6px';
   const check=document.createElement('input');check.type='checkbox';check.style.width='auto';check.checked=selectedHorses.has(identity);check.disabled=!check.checked&&selectedHorses.size>=3;
-  check.addEventListener('change',()=>{if(check.checked){const allRows=uniqueRunnerRows(horseRecords.filter(r=>{const reg=String(r.horse_registration_number||'').trim();return (reg?'登録番号:'+reg:'馬名:'+String(r.horse_name||'馬名不明'))===identity;}));selectedHorses.set(identity,{name:name,registration:registration,rows:allRows});}else selectedHorses.delete(identity);updateHorseComparison();renderHorses();});
+  check.addEventListener('change',()=>{if(check.checked){const allRows=uniqueRunnerRows(horseRecords.filter(r=>horseIdentityKey(r)===identity));selectedHorses.set(identity,{name:name,registration:registration,profileId:profileId,rows:allRows});}else selectedHorses.delete(identity);updateHorseComparison();renderHorses();});
   choose.append(check,document.createTextNode(' 比較対象に追加'));card.append(choose);
   const stat=document.createElement('p');stat.className='muted small';stat.textContent='勝率 '+(wins/rows.length*100).toFixed(1)+'% ／ 複勝率 '+(top3/rows.length*100).toFixed(1)+'%';card.append(stat);
   const finishes=rows.map(r=>Number(r.finish)).filter(v=>Number.isFinite(v)&&v>0);
@@ -1105,12 +1110,9 @@ function renderHorses(){
   }
   appendRecentForm(card,rows);
   appendConditionBreakdown(card,rows);
-  const allHorseRows=uniqueRunnerRows(horseRecords.filter(r=>{
-   const reg=String(r.horse_registration_number||'').trim();
-   return (reg?'登録番号:'+reg:'馬名:'+String(r.horse_name||'馬名不明'))===identity;
-  }));
+  const allHorseRows=uniqueRunnerRows(horseRecords.filter(r=>horseIdentityKey(r)===identity));
   const targetRow=latestHorseTargetRow(rows);
-  const integrated=integratedScoreForHorse(allHorseRows,rows,registration,name);
+  const integrated=integratedScoreForHorse(allHorseRows,rows,registration,name,profileId);
   appendIntegratedHorseScore(card,integrated,targetRow);
   const scoreValue=horseScore(rows);
   if(scoreValue!==null){const score=document.createElement('p');score.className='small';score.textContent='着順ベース参考指数：'+scoreValue.toFixed(1)+' / 100';card.append(score);}
