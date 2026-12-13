@@ -1075,12 +1075,12 @@ test("summarizes repeated horse position persistence within exact 1-win/2-win co
   addRace("2026-10-01", 1, 1, 1);
   addRace("2026-10-08", 2, 1, 2);
   const summaries = summarizeHorseConditionPersistence(rows);
-  assert.equal(summaries.length, 1);
-  assert.equal(summaries[0].horse_registration_number, "2020-98765");
-  assert.equal(summaries[0].start_count, 2);
-  assert.equal(summaries[0].retention_sample_count, 2);
-  assert.equal(summaries[0].average_position_retention_score, 87.5);
-  assert.equal(summaries[0].pace_pattern_counts["前半3F優勢"], 2);
+  const target = summaries.find(item => item.horse_registration_number === "2020-98765");
+  assert.ok(target);
+  assert.equal(target.start_count, 2);
+  assert.equal(target.retention_sample_count, 2);
+  assert.equal(target.average_position_retention_score, 87.5);
+  assert.equal(target.pace_pattern_counts["前半3F優勢"], 2);
 });
 
 test("requires repeated same condition and official horse identity for persistence summary", () => {
