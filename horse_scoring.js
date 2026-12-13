@@ -840,7 +840,7 @@
         if (!name || (!registration && !profileId)) continue;
         results.push({
           race_key: raceKey,
-          date,
+          date: String(rows[0].date),
           track: String(row.track),
           race_number: row.race_number,
           race_class: row.race_class || null,
