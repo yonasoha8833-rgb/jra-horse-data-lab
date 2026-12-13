@@ -45,3 +45,13 @@ test('horse result grouping prefers verified JRA profile IDs over horse names', 
   assert.match(html, /identity_basis==='official_horse_profile_id'/);
   assert.doesNotMatch(html, /return \(reg\?'登録番号:'\+reg:'馬名:'\+String\(r\.horse_name/);
 });
+
+
+test('individual last-3F trend view is limited to verified flat-race identities', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /id="relativeLast3fSummaryResults"/);
+  assert.match(html, /function renderRelativeLast3fSummary\(\)/);
+  assert.match(html, /relativeLast3fSummaries\.filter\(item=>item\.identity_verified\)/);
+  assert.match(html, /障害競走と馬名のみの仮識別は除外/);
+  assert.match(html, /renderRelativeLast3fSummary\(\);/);
+});

@@ -1132,3 +1132,41 @@ test("flags one official profile ID associated with conflicting horse names", ()
   assert.equal(audit[0].profile_id_name_conflict_count, 1);
   assert.deepEqual(audit[0].profile_id_name_conflicts[0].horse_names, ["馬A", "馬B"]);
 });
+
+
+test("relative last-3F summaries exclude obstacle races", () => {
+  const rows = [];
+  for (let horseNumber = 1; horseNumber <= 3; horseNumber += 1) {
+    rows.push({
+      date: "2026-11-01", track: "東京", race_number: 1,
+      race_class: "障害未勝利", race_type: "障害", surface: "障害",
+      horse_name: "障害馬" + horseNumber, horse_number: horseNumber,
+      finish: horseNumber, field_size: 3, individual_last3f: 34 + horseNumber
+    });
+  }
+  assert.deepEqual(summarizeRelativeLast3f(rows, { minConditionStarts: 1 }), []);
+});
+
+test("invalid JRA profile IDs are not treated as verified horse identity", () => {
+  const rows = [];
+  for (let raceNumber = 1; raceNumber <= 3; raceNumber += 1) {
+    const base = {
+      date: "2026-11-0" + raceNumber, track: "東京", race_number: raceNumber,
+      race_class: "3歳以上1勝クラス", surface: "芝", distance: 1600,
+      going: "良", field_size: 3
+    };
+    rows.push(
+      { ...base, horse_name: "仮識別馬", horse_profile_id: "invalid profile id",
+        horse_number: 1, finish: 1, individual_last3f: 33 },
+      { ...base, horse_name: "相手A", horse_profile_id: "pw-a/AA",
+        horse_number: 2, finish: 2, individual_last3f: 34 },
+      { ...base, horse_name: "相手B", horse_profile_id: "pw-b/BB",
+        horse_number: 3, finish: 3, individual_last3f: 35 }
+    );
+  }
+  const summaries = summarizeRelativeLast3f(rows);
+  const target = summaries.find(item => item.horse_name === "仮識別馬");
+  assert.ok(target);
+  assert.equal(target.identity_basis, "horse_name_only");
+  assert.equal(target.identity_verified, false);
+});
