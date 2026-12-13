@@ -30,7 +30,7 @@
 
   function horseProfileId(value) {
     const candidate = String(value || "").trim();
-    return candidate || null;
+    return /^[A-Za-z0-9]+\/[A-Za-z0-9]+$/.test(candidate) ? candidate : null;
   }
 
 
@@ -224,6 +224,9 @@
 
     const scored = [];
     for (const raceRows of races.values()) {
+      if (raceRows.some(row => /障害/.test(
+        String(row.race_class || "") + String(row.race_type || "") + String(row.surface || "")
+      ))) continue;
       const runners = deduplicateHorseRows(raceRows);
       const fieldSizes = runners.map(row => numeric(row.field_size));
       if (fieldSizes.length < minRaceRunners
