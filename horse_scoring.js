@@ -783,6 +783,93 @@
       || Number(a.race_number) - Number(b.race_number));
   }
 
+
+  function summarizeRacePacePosition(records) {
+    const races = new Map();
+    for (const row of records || []) {
+      const date = String(row.date || "").trim();
+      const track = String(row.track || "").trim();
+      const raceNumber = String(row.race_number || "").trim();
+      if (!date || !track || !raceNumber) continue;
+      const raceKey = [date, track, raceNumber].join("|");
+      if (!races.has(raceKey)) races.set(raceKey, []);
+      races.get(raceKey).push(row);
+    }
+
+    const results = [];
+    for (const [raceKey, rows] of races.entries()) {
+      if (rows.some(row => /障害/.test(String(row.race_class || "") + String(row.race_type || "")))) continue;
+      const fieldSize = numeric(rows[0] && rows[0].field_size);
+      if (!Number.isInteger(fieldSize) || fieldSize < 3
+          || rows.some(row => numeric(row.field_size) !== fieldSize)) continue;
+      const byNumber = new Map();
+      let invalidField = false;
+      for (const row of rows) {
+        const number = numeric(row.horse_number);
+        if (!Number.isInteger(number) || number < 1 || number > fieldSize || byNumber.has(number)) {
+          invalidField = true;
+          break;
+        }
+        byNumber.set(number, row);
+      }
+      if (invalidField || byNumber.size !== fieldSize) continue;
+
+      const lapCandidates = rows.map(row => Array.isArray(row.race_lap_times)
+        ? row.race_lap_times.map(numeric) : null);
+      if (lapCandidates.some(laps => !laps || laps.length < 6
+          || laps.some(value => value === null || value < 8 || value > 40))) continue;
+      const lapSignature = lapCandidates[0].join(",");
+      if (lapCandidates.some(laps => laps.join(",") !== lapSignature)) continue;
+      const laps = lapCandidates[0];
+      const first3f = Number(laps.slice(0, 3).reduce((sum, value) => sum + value, 0).toFixed(1));
+      const final3f = Number(laps.slice(-3).reduce((sum, value) => sum + value, 0).toFixed(1));
+      const delta = Number((first3f - final3f).toFixed(1));
+      const pacePattern = delta <= -0.5 ? "前半3F優勢"
+        : delta >= 0.5 ? "後半3F優勢" : "前後半の差が小さい";
+
+      for (const row of byNumber.values()) {
+        const checkpointText = String(row.corner_positions || "").trim();
+        const checkpoint = checkpointText.match(/^(\d{1,2})(?:-\d{1,2}){1,3}$/);
+        const firstPosition = checkpoint ? Number(checkpoint[1]) : null;
+        if (!Number.isInteger(firstPosition) || firstPosition < 1 || firstPosition > fieldSize) continue;
+        const third = numeric(row.corner_3);
+        const thirdPosition = Number.isInteger(third) && third >= 1 && third <= fieldSize ? third : null;
+        const name = String(row.horse_name || "").trim();
+        const registration = registrationNumber(row.horse_registration_number);
+        const profileId = horseProfileId(row.horse_profile_id);
+        if (!name || (!registration && !profileId)) continue;
+        results.push({
+          race_key: raceKey,
+          date,
+          track: String(row.track),
+          race_number: row.race_number,
+          race_class: row.race_class || null,
+          surface: row.surface || null,
+          distance: numeric(row.distance),
+          horse_name: name,
+          horse_registration_number: registration,
+          horse_profile_id: profileId,
+          identity_basis: registration ? "official_registration_number" : "official_horse_profile_id",
+          horse_number: numeric(row.horse_number),
+          field_size: fieldSize,
+          first_recorded_position: firstPosition,
+          third_corner_position: thirdPosition,
+          first3f,
+          final3f,
+          first3f_minus_final3f: delta,
+          pace_pattern: pacePattern,
+          position_context: firstPosition <= Math.ceil(fieldSize * 0.25) ? "序盤前方"
+            : firstPosition >= Math.ceil(fieldSize * 0.75) ? "序盤後方" : "序盤中団",
+          warning: "前後半ラップはレース全体の比較です。個別馬のテン速度や、この1走だけでの展開適性を示すものではありません。"
+        });
+      }
+    }
+    return results.sort((a, b) => b.date.localeCompare(a.date)
+      || String(a.track).localeCompare(String(b.track), "ja")
+      || Number(a.race_number) - Number(b.race_number)
+      || a.horse_number - b.horse_number);
+  }
+
   function summarizeObservedBlinkerChanges(records) {
     const horses = new Map();
     for (const row of records || []) {
@@ -838,6 +925,7 @@
     summarizeRelativeLast3f,
     summarizeForwardPosition,
     summarizeOfficialRaceLapSplits,
+    summarizeRacePacePosition,
     summarizeObservedBlinkerChanges,
     integratedHorsePerformanceScore
   };
