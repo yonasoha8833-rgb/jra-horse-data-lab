@@ -1,0 +1,95 @@
+import csv
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from training_data_staging import read_training_input, stage_training_records, validate_training_record
+
+
+def workout(**overrides):
+    row = {
+        "source_id": "authorized-provider-export",
+        "source_url": "https://provider.example/workout/123",
+        "retrieved_at": "2026-12-13T09:00:00+09:00",
+        "license_status": "review_required",
+        "training_date": "2026-12-10",
+        "horse_name": "テストホース",
+        "horse_profile_id": "pw01dud10-2023/107074-0E",
+        "course_type": "坂路",
+        "training_center": "栗東",
+        "cumulative_4f_seconds": 52.1,
+        "cumulative_3f_seconds": 38.4,
+        "cumulative_2f_seconds": 25.1,
+        "cumulative_1f_seconds": 12.3,
+    }
+    row.update(overrides)
+    return row
+
+
+class TrainingDataStagingTests(unittest.TestCase):
+    def test_validates_and_preserves_provenance_and_profile_id(self):
+        row = workout()
+        self.assertEqual(validate_training_record(row), row)
+        staged = stage_training_records([row])
+        self.assertEqual(staged["dataset_type"], "external_horse_training_staging")
+        self.assertEqual(staged["record_count"], 1)
+        self.assertFalse(staged["production_imported"])
+        self.assertEqual(staged["records"][0]["horse_profile_id"], row["horse_profile_id"])
+        self.assertEqual(staged["license_status_counts"], {"review_required": 1})
+
+    def test_requires_verified_horse_identity_not_name_only(self):
+        with self.assertRaisesRegex(ValueError, "verified"):
+            validate_training_record(workout(horse_profile_id=None, horse_registration_number=None))
+
+    def test_rejects_invalid_profile_id(self):
+        with self.assertRaisesRegex(ValueError, "verified JRA profile ID"):
+            validate_training_record(workout(horse_profile_id="same-name-only"))
+
+    def test_rejects_non_monotonic_cumulative_times(self):
+        with self.assertRaisesRegex(ValueError, "must decrease"):
+            validate_training_record(workout(cumulative_3f_seconds=53.0, cumulative_2f_seconds=54.0))
+
+    def test_rejects_non_finite_and_out_of_range_times(self):
+        for value in (float("nan"), float("inf"), 181):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "finite and within"):
+                    validate_training_record(workout(cumulative_4f_seconds=value))
+
+    def test_rejects_unapproved_or_missing_provenance_values(self):
+        with self.assertRaisesRegex(ValueError, "Invalid license_status"):
+            validate_training_record(workout(license_status="publicly-visible"))
+        with self.assertRaisesRegex(ValueError, "HTTPS"):
+            validate_training_record(workout(source_url="http://provider.example/x"))
+
+    def test_reads_csv_without_guessing_provider_fields(self):
+        row = workout()
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "training.csv"
+            with path.open("w", encoding="utf-8-sig", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=list(row))
+                writer.writeheader()
+                writer.writerow(row)
+            parsed = read_training_input(path)
+        self.assertEqual(parsed[0]["horse_profile_id"], row["horse_profile_id"])
+        self.assertEqual(parsed[0]["cumulative_4f_seconds"], "52.1")
+
+    def test_rejects_unknown_csv_columns(self):
+        row = workout(unverified_ai_score=99)
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "training.csv"
+            with path.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=list(row))
+                writer.writeheader()
+                writer.writerow(row)
+            with self.assertRaisesRegex(ValueError, "Unknown CSV columns"):
+                read_training_input(path)
+
+    def test_reports_duplicate_candidates_without_deduplicating_records(self):
+        row = workout(source_record_id="abc")
+        staged = stage_training_records([row, dict(row)])
+        self.assertEqual(staged["record_count"], 2)
+        self.assertEqual(staged["duplicate_candidate_count"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
