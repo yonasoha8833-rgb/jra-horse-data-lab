@@ -62,6 +62,7 @@ ul{padding-left:22px}
 <h4>JRA公式ラップ分析</h4><p class="muted small">同一レースの全馬で公式ラップが一致して確認できた場合のみ、前半3F・前半5F・後半3Fを表示します。速い・遅いの判定は、条件別の比較データが蓄積するまで行いません。</p><div id="htmlLapSplitResults" class="small"></div>
 <h4>レースペース×各馬の位置</h4><p class="muted small">全出走馬・ラップ一致・通過順位を確認できる平地競走のみ表示。前後半ラップはレース全体、位置は各馬の記録です。個別テン速度や単独の展開適性とは区別します。</p><div id="racePacePositionResults" class="small"></div>
 <h4>クラス別ペース・先行位置の傾向（1勝・2勝クラス）</h4><p class="muted small">平地競走のみ。競馬場・芝ダート・距離・馬場状態が同じ条件で3レース以上を集計します。レース全体の前後半3Fと、序盤前方にいた馬の割合を別々に表示し、予測値にはしません。</p><div id="classPaceConditionResults" class="small"></div>
+<h4>同一条件での馬別・先行位置持続傾向</h4><div id="horseConditionPersistenceResults" class="small"></div>
 <h4>初ブリンカー着用候補（公式記録の連続比較）</h4><p class="muted small">競走馬登録番号またはJRA公式プロフィール識別子で同一馬を確認し、連続する開催日の記録で「非着用→着用」が確認できた場合のみ候補表示します。全履歴を保証できないため初着用の確定判定ではありません。</p><div id="htmlBlinkerChangeResults" class="small"></div>
 <div id="horseResults"></div>
 <p class="muted small">能力指数は出走頭数で着順を0〜100点に換算し、直近5走を重み付けした参考値です。速度指数や勝率予測ではありません。</p>
@@ -490,6 +491,39 @@ function renderClassPaceConditionSummary(records){
  target.append(table);
  const note=document.createElement('p');note.className='muted small';
  note.textContent='平均値はレース単位で同じ重みです。序盤前方率は各レースで完全な通過順位データが取れた馬のうち、最初の記録地点が頭数の上位25%以内だった割合です。ラップ値と位置データは異なる指標です。欠損条件は集計せず、3レース未満は表示しません。';
+ target.append(note);
+}
+
+
+function renderHorseConditionPersistence(records){
+ const target=document.getElementById('horseConditionPersistenceResults');
+ if(!target)return;
+ target.replaceChildren();
+ const summaries=window.JraHorseScoring.summarizeHorseConditionPersistence(records,{minStarts:2});
+ if(!summaries.length){
+  const empty=document.createElement('p');empty.className='muted small';
+  empty.textContent='同じ1勝・2勝クラスの同一条件で、同一馬の完全なラップ・位置記録が2走以上そろう例は、まだありません。';
+  target.append(empty);return;
+ }
+ const table=document.createElement('table');table.style.width='100%';table.style.borderCollapse='collapse';
+ const header=document.createElement('tr');
+ ['馬名・条件','観測走数','持続スコア算出数','平均位置持続スコア','前半優勢','差小','後半優勢'].forEach(label=>{
+  const th=document.createElement('th');th.textContent=label;th.style.textAlign='left';th.style.padding='5px';header.append(th);
+ });
+ table.append(header);
+ summaries.forEach(item=>{
+  const tr=document.createElement('tr');
+  const label=[item.horse_name,item.race_class,item.track,item.surface,item.distance+'m',item.going].join('・');
+  const counts=item.pace_pattern_counts;
+  const values=[label,String(item.start_count),String(item.retention_sample_count),
+   item.average_position_retention_score===null?'—':item.average_position_retention_score.toFixed(1),
+   String(counts['前半3F優勢']),String(counts['前後半の差が小さい']),String(counts['後半3F優勢'])];
+  values.forEach(value=>{const td=document.createElement('td');td.textContent=value;td.style.padding='5px';td.style.borderTop='1px solid #40516a';tr.append(td);});
+  table.append(tr);
+ });
+ target.append(table);
+ const note=document.createElement('p');note.className='muted small';
+ note.textContent='馬の登録番号または公式プロフィールIDで同一馬を照合。同一クラス・競馬場・芝ダート・距離・馬場状態の2走以上が対象です。持続スコアは最初の記録地点と明示された3角順位の平均で、両方の順位がある走だけ算出します。レースペースは別列の件数で示し、個別馬のテン速度とはみなしません。';
  target.append(note);
 }
 
@@ -1077,6 +1111,7 @@ Promise.all([
   renderLapPaceConditionSummaries(horseRecords);
  renderRacePacePositionSummary(horseRecords);
  renderClassPaceConditionSummary(horseRecords);
+ renderHorseConditionPersistence(horseRecords);
  renderFrameTrackBias(pdfBaseRows);
  renderStylePacePerformance(horseRecords);
  renderRaceConditionSummaries(horseRecords);

@@ -12,6 +12,7 @@ const {
   summarizeOfficialRaceLapSplits,
   summarizeRacePacePosition,
   summarizeClassPaceConditions,
+  summarizeHorseConditionPersistence,
   summarizeObservedBlinkerChanges
 } = require("../horse_scoring.js");
 
@@ -1049,5 +1050,52 @@ test("does not aggregate obstacle, incomplete-field, or conflicting-lap races fo
   assert.deepEqual(summarizeClassPaceConditions(incomplete), []);
   assert.deepEqual(summarizeClassPaceConditions(obstacle), []);
   assert.deepEqual(summarizeClassPaceConditions(conflicting), []);
+});
+
+
+
+test("summarizes repeated horse position persistence within exact 1-win/2-win conditions", () => {
+  const rows = [];
+  const addRace = (date, raceNumber, horseOnePosition, horseOneThird) => {
+    for (let horseNumber = 1; horseNumber <= 3; horseNumber += 1) {
+      const isTarget = horseNumber === 1;
+      const position = isTarget ? horseOnePosition : horseNumber;
+      rows.push({
+        date, track: "京都", race_number: raceNumber, race_class: "3歳以上1勝クラス",
+        surface: "芝", distance: 1600, going: "良",
+        horse_number: horseNumber, field_size: 3,
+        horse_name: isTarget ? "対象馬" : "他馬" + horseNumber,
+        horse_registration_number: isTarget ? "2020-98765" : "2020-1234" + horseNumber,
+        race_lap_times: [12,11,11,12,12,12,13,13],
+        corner_positions: [position,position,position,position].join("-"),
+        corner_3: isTarget ? horseOneThird : horseNumber
+      });
+    }
+  };
+  addRace("2026-10-01", 1, 1, 1);
+  addRace("2026-10-08", 2, 1, 2);
+  const summaries = summarizeHorseConditionPersistence(rows);
+  assert.equal(summaries.length, 1);
+  assert.equal(summaries[0].horse_registration_number, "2020-98765");
+  assert.equal(summaries[0].start_count, 2);
+  assert.equal(summaries[0].retention_sample_count, 2);
+  assert.equal(summaries[0].average_position_retention_score, 87.5);
+  assert.equal(summaries[0].pace_pattern_counts["前半3F優勢"], 2);
+});
+
+test("requires repeated same condition and official horse identity for persistence summary", () => {
+  const rows = [];
+  for (let race = 1; race <= 2; race += 1) {
+    for (let horse = 1; horse <= 3; horse += 1) {
+      rows.push({
+        date: "2026-10-0" + race, track: "京都", race_number: race,
+        race_class: "3歳以上1勝クラス", surface: "芝", distance: 1600, going: "良",
+        horse_number: horse, field_size: 3, horse_name: "同名馬",
+        race_lap_times: [12,11,11,12,12,12,13,13],
+        corner_positions: horse+"-"+horse+"-"+horse+"-"+horse, corner_3: horse
+      });
+    }
+  }
+  assert.deepEqual(summarizeHorseConditionPersistence(rows), []);
 });
 
