@@ -34,3 +34,14 @@ test('lap condition comparisons keep exact distances separate', () => {
   assert.match(html, /\[rows\[0\]\.track,meta\.raceClass,meta\.surface,meta\.distance,band,meta\.going\]\.join\('\|'\)/);
   assert.match(html, /g\.distance\+'m（'\+g\.distanceBand\+'） '/);
 });
+
+test('horse result grouping prefers verified JRA profile IDs over horse names', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /function horseIdentityKey\(row\)/);
+  assert.match(html, /if\(registration\)return '登録番号:'/);
+  assert.match(html, /return 'JRAプロフィールID:'\+profileId/);
+  assert.match(html, /const key=horseIdentityKey\(r\)/);
+  assert.match(html, /horseProfileId:profileId\|\|null/);
+  assert.match(html, /identity_basis==='official_horse_profile_id'/);
+  assert.doesNotMatch(html, /return \(reg\?'登録番号:'\+reg:'馬名:'\+String\(r\.horse_name/);
+});
