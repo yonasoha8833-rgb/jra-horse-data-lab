@@ -73,7 +73,7 @@ ul{padding-left:22px}
 <li>レース全体ラップ・前後半3F/5F：基本集計を追加（実データ検証中）</li>
 <li>重賞PDFの個別上がり3F・通過順位：抽出器・自動取り込み・画面連携を追加（実データ検証中）</li>
 <li>脚質×ペース別の実績集計：画面表示を追加（有効データ蓄積中）</li>
-<li>前方位置スコア：公式HTML成績の第3コーナー位置から算出する初期版を追加（対象レース蓄積中）。テン速度そのものの評価は未実装</li>
+<li>序盤位置・先行持続スコア：最初の公式通過地点と明示された第3コーナー位置を頭数補正して集計。個別テン速度（m/s）は未実装</li>
 <li>初ブリンカー着用候補：登録番号と連続する公式記録による慎重な変化検出を追加（登録番号を含む履歴データの蓄積待ち）</li>
 <li>トラックバイアス・不利補正：未実装</li>
 <li>調教データ連携：未実装</li>
@@ -371,20 +371,20 @@ function renderForwardPositionSummary(records){
  }
  const table=document.createElement('table');table.style.width='100%';table.style.borderCollapse='collapse';
  const header=document.createElement('tr');
- ['馬名','前方位置スコア','前方25%以内率','先頭通過率','平均最初の記録地点','対象レース','識別方法'].forEach(label=>{
+ ['馬名','序盤位置スコア','前方25%以内率','先頭通過率','平均最初の記録地点','序盤→3角持続スコア','3角確認件数','対象レース','識別方法'].forEach(label=>{
   const th=document.createElement('th');th.textContent=label;th.style.textAlign='left';th.style.padding='6px';th.style.borderBottom='1px solid #40516a';header.append(th);
  });
  table.append(header);
  summaries.forEach(item=>{
   const tr=document.createElement('tr');
   const identityLabel=item.identity_basis==='official_registration_number'?'登録番号':item.identity_basis==='official_horse_profile_id'?'JRAプロフィールID':'馬名のみ（仮集計）';
-  const values=[item.horse_name,item.average_forward_position_score.toFixed(1)+' / 100',(item.front_quartile_rate*100).toFixed(1)+'%',(item.leader_rate*100).toFixed(1)+'%',item.average_first_recorded_position.toFixed(2)+'番手',String(item.sample_count)+'走',identityLabel];
+  const values=[item.horse_name,item.average_forward_position_score.toFixed(1)+' / 100',(item.front_quartile_rate*100).toFixed(1)+'%',(item.leader_rate*100).toFixed(1)+'%',item.average_first_recorded_position.toFixed(2)+'番手',item.position_retention_score===null?'—':item.position_retention_score.toFixed(1)+' / 100',String(item.third_corner_sample_count)+'件',String(item.sample_count)+'走',identityLabel];
   values.forEach(value=>{const td=document.createElement('td');td.textContent=value;td.style.padding='6px';td.style.borderTop='1px solid #40516a';tr.append(td);});
   table.append(tr);
  });
  target.append(table);
  const note=document.createElement('p');note.className='muted small';
- note.textContent='前方25%以内率は各レースの出走頭数に対して上位25%以内だった割合、先頭通過率は最初に記録された通過地点で1番手だった割合です。通過地点の数はコース等で異なるため、1角・3角など特定のコーナーとは断定しません。これは序盤の位置取り傾向であり、個別のテン速度（m/s）や前半区間タイムではありません。全頭分の馬番・頭数が一致するレースのみ採用し、馬の識別は登録番号、JRAプロフィールID、馬名のみの順で区別します。';
+ note.textContent='序盤位置スコアは最初に記録された通過地点の位置を頭数補正した参考値です。序盤→3角持続スコアは、同じ馬・同じレースで序盤位置と公式 corner_3 の両方が確認できた場合に限り、両地点の頭数補正スコアを平均します。3角値がない場合は補完しません。前方25%以内率と先頭通過率も併記します。これは位置取り傾向であり、個別のテン速度（m/s）や前半区間タイムではありません。全頭分の馬番・頭数が一致するレースのみ採用し、馬の識別は登録番号、JRAプロフィールID、馬名のみの順で区別します。';
  target.append(note);
 }
 
