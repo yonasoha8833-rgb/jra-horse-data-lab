@@ -528,7 +528,7 @@ function renderOfficialClassCoverage(records){
   const closing=rows.filter(row=>validNumber(row.race_last3f,20,60)||validNumber(row.race_last4f,20,60)).length;
   const individual=rows.filter(row=>validNumber(row.individual_last3f,20,60)).length;
   const positions=rows.filter(row=>['corner_positions','corner_3','corner_4'].some(field=>row[field]!==null&&row[field]!==undefined&&String(row[field]).trim()!=='')).length;
-  const registrations=rows.filter(row=>/^\\d{4}-\\d{5}$/.test(String(row.horse_registration_number||'').trim())).length;
+  const registrations=rows.filter(row=>/^\d{4}-\d{5}$/.test(String(row.horse_registration_number||'').trim())).length;
   const values=[className,String(rows.length),String(raceKeys.size),cell(lap,rows.length),cell(closing,rows.length),cell(individual,rows.length),cell(positions,rows.length),cell(registrations,rows.length)];
   const tr=document.createElement('tr');
   values.forEach(value=>{const td=document.createElement('td');td.textContent=value;td.style.padding='5px';td.style.borderTop='1px solid #40516a';tr.append(td);});
