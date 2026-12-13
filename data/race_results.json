@@ -2,10 +2,10 @@
   "source": "JRA official result PDFs listed in data/catalog.json",
   "html_enrichment_report": {
     "html_runner_rows": 934,
-    "pdf_rows_matched_and_enriched": 59,
+    "pdf_rows_matched_and_enriched": 0,
     "pdf_rows_unmatched": 296,
     "pdf_rows_with_conflicts": 0,
-    "pdf_rows_with_race_class_filled_by_exact_race_key": 52,
+    "pdf_rows_with_race_class_filled_by_exact_race_key": 0,
     "pdf_rows_with_race_class_conflicts": 0,
     "pdf_rows_with_ambiguous_race_class": 0,
     "ambiguous_official_html_race_class_key_count": 0
@@ -15,10 +15,7 @@
     "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura7.pdf",
     "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura8.pdf",
     "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kyoto5.pdf",
-    "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2chukyo6.pdf",
-    "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4chukyo2.pdf",
-    "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin2.pdf",
-    "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf"
+    "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2chukyo6.pdf"
   ],
   "import_failures": [
     {
@@ -1210,6 +1207,12 @@
       "error": "No runner rows recognized; source remains eligible for retry"
     },
     {
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4chukyo2.pdf",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-13T14:43:08.472178+00:00",
+      "error": "HTTPError: HTTP Error 403: Forbidden"
+    },
+    {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4hanshin1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-03T12:45:23.109679+00:00",
@@ -1474,6 +1477,12 @@
       "error": "No runner rows recognized; source remains eligible for retry"
     },
     {
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin2.pdf",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-13T14:43:08.428117+00:00",
+      "error": "HTTPError: HTTP Error 403: Forbidden"
+    },
+    {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T05:18:31.868799+00:00",
@@ -1520,6 +1529,12 @@
       "attempts": 1,
       "last_attempt_utc": "2026-11-30T09:30:31.190895+00:00",
       "error": "No runner rows recognized; source remains eligible for retry"
+    },
+    {
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-13T14:43:08.493073+00:00",
+      "error": "HTTPError: HTTP Error 403: Forbidden"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama2.pdf",
