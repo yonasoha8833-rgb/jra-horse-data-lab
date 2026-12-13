@@ -30,6 +30,20 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
         undated = {"label": "undated", "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=unknown"}
         self.assertEqual(prioritize_catalog_items([older, newer, undated]), [newer, older, undated])
 
+    def test_catalog_import_priority_uses_actual_cname_race_date_over_seed_label(self):
+        older_seed_label = {
+            "label": "JRA official result page discovered from 2026-11-15 京都 7R",
+            "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040720261129%2FA3",
+        }
+        newer_seed_label = {
+            "label": "JRA official result page discovered from 2026-11-22 京都 7R",
+            "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605060720261206%2FDC",
+        }
+        self.assertEqual(
+            prioritize_catalog_items([newer_seed_label, older_seed_label]),
+            [newer_seed_label, older_seed_label],
+        )
+
     def test_fills_missing_class_only_for_exact_catalog_race_identity(self):
         rows = [runner(date="2026-12-06", track="阪神", race_number=9, race_class=None)]
         item = {"label": "2026-12-06 阪神 9R（3歳以上2勝クラス・芝1800m）"}
