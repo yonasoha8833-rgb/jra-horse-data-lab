@@ -42,10 +42,18 @@ def is_obstacle_race(rows: list[dict[str, Any]]) -> bool:
 
 
 def prioritize_catalog_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Try newest dated official result pages first; preserve catalog order for ties."""
+    """Try newest official race dates first; preserve catalog order for ties."""
     def date_key(item: dict[str, Any]) -> str:
-        source = f"{item.get('label', '')} {item.get('url', '')}"
-        match = re.search(r"(20\d{2})[-/]?(\d{2})[-/]?(\d{2})", source)
+        # JRA CNAME embeds the actual race date near its end. Labels on
+        # discovered sibling pages may repeat the older seed page's date.
+        query = dict(parse_qsl(urlsplit(str(item.get("url") or "")).query))
+        cname = query.get("CNAME", "")
+        url_dates = re.findall(r"(20\d{6})(?=/|$)", cname)
+        if url_dates:
+            return url_dates[-1]
+
+        label = str(item.get("label") or "")
+        match = re.search(r"(20\d{2})[-/]?(\d{2})[-/]?(\d{2})", label)
         return "".join(match.groups()) if match else ""
 
     return sorted(items, key=date_key, reverse=True)
