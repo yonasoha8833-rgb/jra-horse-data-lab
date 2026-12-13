@@ -55,3 +55,15 @@ test('individual last-3F trend view is limited to verified flat-race identities'
   assert.match(html, /障害競走と馬名のみの仮識別は除外/);
   assert.match(html, /renderRelativeLast3fSummary\(\);/);
 });
+
+
+test('combined individual last-3F and forward-position view joins only verified identities', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /id="combinedHorsePaceProfileResults"/);
+  assert.match(html, /function renderCombinedHorsePaceProfile\(records\)/);
+  assert.match(html, /identity_basis!=='horse_name_only'/);
+  assert.match(html, /registration:\+item\.horse_registration_number/);
+  assert.match(html, /profile:\+item\.horse_profile_id/);
+  assert.match(html, /renderCombinedHorsePaceProfile\(horseRecords\);/);
+  assert.match(html, /標本数は別々/);
+});
