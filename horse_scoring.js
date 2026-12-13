@@ -923,7 +923,7 @@
       const delta = Number((first3f - final3f).toFixed(1));
       const pacePattern = delta <= -0.5 ? "前半3F優勢"
         : delta >= 0.5 ? "後半3F優勢" : "前後半の差が小さい";
-      const key = [classes[0], surfaces[0], distances[0], goings[0], track].join("|");
+      const key = [classes[0], surfaces[0], distances[0], goings[0], rows[0].track].join("|");
       if (!groups.has(key)) groups.set(key, {
         race_class: classes[0], surface: surfaces[0], distance: distances[0],
         going: goings[0], track: rows[0].track, races: []
