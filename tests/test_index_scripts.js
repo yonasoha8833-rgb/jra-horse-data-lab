@@ -76,3 +76,13 @@ test('combined individual last-3F and forward-position view joins only verified 
   assert.match(html, /走数は指標ごとに別集計/);
   assert.match(html, /障害競走は除外します/);
 });
+
+
+test('pace-position outcome panel is rendered for flat 1-win and 2-win class summaries', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /id="pacePositionOutcomeResults"/);
+  assert.match(html, /function renderPacePositionOutcomes\(records\)/);
+  assert.match(html, /summarizePacePositionOutcomes\(records,\{minRaces:3\}\)/);
+  assert.match(html, /renderPacePositionOutcomes\(horseRecords\);/);
+  assert.match(html, /3レース以上の記述統計/);
+});
