@@ -1317,3 +1317,30 @@ test("pace-position outcome summary rejects incomplete or mismatched fields and 
   assert.deepEqual(summarizePacePositionOutcomes(rows), []);
   assert.throws(() => summarizePacePositionOutcomes(rows, { minRaces: 0 }), /positive integer/);
 });
+
+test("integrated pace and last3F outcomes require complete consistent flat-race fields", () => {
+  const rows = [];
+  for (let race = 1; race <= 3; race += 1) {
+    const base = { date:"2026-11-0"+race, track:"京都", race_number:race,
+      race_class:"3歳以上1勝クラス", surface:"芝", distance:1600, going:"良",
+      field_size:3, race_lap_times:[12,11,11,12,12,12,13,13] };
+    rows.push(
+      {...base,horse_number:1,horse_name:"A"+race,horse_profile_id:"a/"+race,
+        finish:1,corner_positions:"1-1-1-1",individual_last3f:33},
+      {...base,horse_number:2,horse_name:"B"+race,horse_profile_id:"b/"+race,
+        finish:2,corner_positions:"2-2-2-2",individual_last3f:34},
+      {...base,horse_number:3,horse_name:"C"+race,horse_profile_id:"c/"+race,
+        finish:3,corner_positions:"3-3-3-3",individual_last3f:35}
+    );
+  }
+  const result = summarizeIntegratedPaceLast3fOutcomes(rows);
+  assert.ok(result.length > 0);
+  assert.ok(result.every(item => item.race_count === 3));
+  const missingPosition = rows.map(row => ({...row,corner_positions:null}));
+  assert.deepEqual(summarizeIntegratedPaceLast3fOutcomes(missingPosition,{minRaces:1}),[]);
+  const inconsistent = rows.map((row,index) => index===0 ? {...row,going:"重"} : row);
+  assert.deepEqual(summarizeIntegratedPaceLast3fOutcomes(inconsistent,{minRaces:3}),[]);
+  const obstacle = rows.map(row => ({...row,race_class:"障害未勝利"}));
+  assert.deepEqual(summarizeIntegratedPaceLast3fOutcomes(obstacle,{minRaces:1}),[]);
+});
+

@@ -1046,6 +1046,11 @@
       const fieldSize = numeric(rows[0] && rows[0].field_size);
       if (!Number.isInteger(fieldSize) || fieldSize < 3 || rows.length !== fieldSize
           || rows.some(row => numeric(row.field_size) !== fieldSize)) continue;
+      const metadataFields = ["race_class", "surface", "distance", "going", "track"];
+      if (metadataFields.some(field => {
+        const values = new Set(rows.map(row => String(row[field] || "").trim()));
+        return values.size !== 1 || values.has("");
+      })) continue;
       const byNumber = new Map();
       let invalid = false;
       for (const row of rows) {
@@ -1071,6 +1076,9 @@
       }
       const total = timed.length;
       const racePaceRows = paceRows.filter(item => item.race_key === raceKey);
+      // A partial set of identified runners is not a valid field-level comparison.
+      if (racePaceRows.length !== fieldSize
+          || new Set(racePaceRows.map(item => item.horse_number)).size !== fieldSize) continue;
       for (const item of racePaceRows) {
         const rank = ranks.get(item.horse_number);
         if (!Number.isFinite(rank)) continue;
