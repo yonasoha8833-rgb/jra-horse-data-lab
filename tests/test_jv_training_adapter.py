@@ -28,7 +28,7 @@ def hc_record(status="1"):
     put(row, 46, "0133")
     put(row, 49, "0251")
     put(row, 53, "0128")
-    put(row, 56, "0123")
+    put(row, 56, "123")
     return bytes(row) + b"\r\n"
 
 

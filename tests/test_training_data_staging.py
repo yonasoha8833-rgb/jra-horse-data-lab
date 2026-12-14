@@ -145,7 +145,7 @@ class TrainingDataStagingTests(unittest.TestCase):
 
 
     def test_accepts_bloodline_number_as_exact_identity_without_guessing_name(self):
-        row = workout(horse_profile_id=None, horse_bloodline_number="2020101234", horse_name=None)
+        row = workout(license_status="approved", horse_profile_id=None, horse_bloodline_number="2020101234", horse_name=None)
         staged = stage_training_records([row])
         race = {"date": "2026-12-12", "surface": "芝", "race_class": "3歳以上1勝クラス",
                 "horse_bloodline_number": "2020101234", "horse_name": None}
