@@ -3,6 +3,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+test('frame track bias excludes obstacle races and requires consistent race metadata', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /if\(\/障害\/\.test\(raceText\)\)\{excludedRaceCount\+\+;return;\}/);
+  assert.match(html, /metadataFields=\['track','surface','distance','going'\]/);
+  assert.match(html, /平地競走のみを対象とし、障害競走は除外します/);
+  assert.match(html, /g\.starts>=30&&g\.races\.size>=10/);
+});
+
 test('index inline scripts parse without syntax errors', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]

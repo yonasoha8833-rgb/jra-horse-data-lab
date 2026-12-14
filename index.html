@@ -58,7 +58,7 @@ ul{padding-left:22px}
 <h4>公式HTML成績から見た前方位置スコア</h4><p class="muted small">JRA公式のコーナー通過順位を出走頭数で補正した参考値です。全頭分の馬番と頭数が確認できるレースのみ採用します。</p><div id="htmlForwardPositionResults" class="small"></div>
 <h4>個別上がり3F・馬別推移（同一レース内相対指数）</h4><p class="muted small">同一レース内で3頭以上の個別上がり3Fを比較できた走だけを対象に、競走馬登録番号または形式確認済みのJRA公式プロフィールIDで馬を識別します。条件別の3走以上を表示し、障害競走と馬名のみの仮識別は除外します。</p><div id="relativeLast3fSummaryResults" class="small"></div>
 <h4>個別上がり3F×先行位置の馬別照合</h4><p class="muted small">同じ登録番号またはJRA公式プロフィールIDで照合でき、上がり3Fと先行位置の双方に各3走以上ある馬のみ表示します。両指標は別々の標本数であり、同一レースで両方確認できた走数を意味しません。平地競走のみ。</p><div id="combinedHorsePaceProfileResults" class="small"></div>
-<h4>トラックバイアス（枠番別の実績）</h4><p class="muted small">全出走馬の馬番・枠番・着順・頭数が一致するレースだけを対象に、競馬場・芝ダート・距離帯・馬場状態別で集計します。各枠区分30走かつ10レース以上に達しない条件は表示しません。</p><p id="frameTrackBiasStatus" class="muted small">枠番データを検証しています…</p><div id="frameTrackBiasResults" class="small"></div>
+<h4>トラックバイアス（枠番別の実績）</h4><p class="muted small">全出走馬の馬番・枠番・着順・頭数が一致するレースだけを対象に、競馬場・芝ダート・距離帯・馬場状態別で集計します。各枠区分30走かつ10レース以上に達しない条件は表示しません。</p><p id="frameTrackBiasStatus" class="muted small">平地競走の枠番データを検証しています…</p><div id="frameTrackBiasResults" class="small"></div>
 
 <h4>クラス・条件別ラップ比較</h4><p class="muted small">1勝・2勝クラスなどを競馬場、芝ダート、距離帯、馬場状態で分け、レース全体の前後半ラップを比較します。各条件3レース以上。馬個別の上がり3Fとは別指標です。</p><p id="lapConditionStatus" class="muted small">条件別ラップを集計しています…</p><div id="lapConditionResults" class="small"></div>
 <h4>JRA公式ラップ分析</h4><p class="muted small">同一レースの全馬で公式ラップが一致して確認できた場合のみ、前半3F・前半5F・後半3Fを表示します。速い・遅いの判定は、条件別の比較データが蓄積するまで行いません。</p><div id="htmlLapSplitResults" class="small"></div>
@@ -865,6 +865,11 @@ function renderFrameTrackBias(records){
   return distance<=1400?'短距離（1000〜1400m）':distance<=1800?'マイル（1401〜1800m）':distance<=2200?'中距離（1801〜2200m）':'長距離（2201〜5000m）';
  };
  races.forEach(rows=>{
+  const raceText=rows.map(r=>[r.race_class,r.race_type,r.race_name,r.surface].map(value=>String(value||'')).join(' ')).join(' ');
+  if(/障害/.test(raceText)){excludedRaceCount++;return;}
+  const metadataFields=['track','surface','distance','going'];
+  if(metadataFields.some(field=>new Set(rows.map(row=>String(row[field]??'').trim()).filter(Boolean)).size!==1)
+    ||metadataFields.some(field=>!String(rows[0][field]??'').trim())){excludedRaceCount++;return;}
   const fieldValues=rows.map(r=>Number(r.field_size));
   if(!fieldValues.length||fieldValues.some(v=>!Number.isInteger(v)||v<9)||fieldValues.some(v=>v!==fieldValues[0])||rows.length!==fieldValues[0]){excludedRaceCount++;return;}
   const fieldSize=fieldValues[0],byNumber=new Map();
@@ -908,7 +913,7 @@ function renderFrameTrackBias(records){
   table.append(tr);
  });
  target.append(table);
- const note=document.createElement('p');note.className='muted small';note.textContent='記述統計であり、枠順の因果効果や次走の有利不利を保証しません。条件差・開催時期・標本の偏りに注意してください。';
+ const note=document.createElement('p');note.className='muted small';note.textContent='平地競走のみを対象とし、障害競走は除外します。各枠区分30走・10レース以上の記述統計です。枠順の因果効果や次走の有利不利を保証せず、開催時期・クラス構成・標本の偏りに注意してください。';
  target.append(note);
 }
 
