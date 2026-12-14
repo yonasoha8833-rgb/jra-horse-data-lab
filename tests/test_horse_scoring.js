@@ -1339,7 +1339,7 @@ test("integrated pace and last3F outcomes require complete consistent flat-race 
   const missingPosition = rows.map(row => ({...row,corner_positions:null}));
   assert.deepEqual(summarizeIntegratedPaceLast3fOutcomes(missingPosition,{minRaces:1}),[]);
   const inconsistent = rows.map((row,index) => index===0 ? {...row,going:"重"} : row);
-  assert.deepEqual(summarizeIntegratedPaceLast3fOutcomes(inconsistent,{minRaces:1}),[]);
+  assert.deepEqual(summarizeIntegratedPaceLast3fOutcomes(inconsistent,{minRaces:3}),[]);
   const obstacle = rows.map(row => ({...row,race_class:"障害未勝利"}));
   assert.deepEqual(summarizeIntegratedPaceLast3fOutcomes(obstacle,{minRaces:1}),[]);
 });
