@@ -12,6 +12,7 @@ const {
   summarizeOfficialRaceLapSplits,
   summarizeRacePacePosition,
   summarizeClassPaceConditions,
+  summarizePacePositionOutcomes,
   summarizeHorseConditionPersistence,
   summarizeHorseProfileIdentityAudit,
   summarizeObservedBlinkerChanges,
