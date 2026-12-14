@@ -359,3 +359,46 @@ class ImportResultsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_pdf_retry_backoff_for_unsupported_and_forbidden_sources(self):
+        from datetime import datetime, timezone
+        now = datetime(2026, 12, 14, tzinfo=timezone.utc)
+        no_rows = {
+            "error": "No runner rows recognized",
+            "parser_revision": import_results.PARSER_REVISION,
+            "last_attempt_utc": "2026-12-01T00:00:00+00:00",
+        }
+        self.assertFalse(import_results.failure_is_retryable(no_rows, now=now))
+        no_rows["last_attempt_utc"] = "2026-11-01T00:00:00+00:00"
+        self.assertTrue(import_results.failure_is_retryable(no_rows, now=now))
+        forbidden = {
+            "error": "HTTPError: HTTP Error 403: Forbidden",
+            "parser_revision": import_results.PARSER_REVISION,
+            "last_attempt_utc": "2026-12-10T00:00:00+00:00",
+        }
+        self.assertFalse(import_results.failure_is_retryable(forbidden, now=now))
+        forbidden["last_attempt_utc"] = "2026-11-01T00:00:00+00:00"
+        self.assertTrue(import_results.failure_is_retryable(forbidden, now=now))
+
+    def test_pdf_retry_backoff_retries_old_parser_errors_immediately(self):
+        failure = {
+            "error": "NameError: name 'source_url' is not defined",
+            "parser_revision": "older-parser",
+            "last_attempt_utc": "2026-12-13T23:00:00+00:00",
+        }
+        self.assertTrue(import_results.failure_is_retryable(failure))
+        self.assertEqual(import_results.retry_delay_days("No runner rows recognized"), 30)
+        self.assertEqual(import_results.retry_delay_days("HTTP Error 403"), 14)
+        self.assertEqual(import_results.retry_delay_days("TimeoutError"), 1)
+
+    def test_existing_unsupported_and_forbidden_failures_get_current_revision(self):
+        no_rows = {"error": "No runner rows recognized"}
+        forbidden = {"error": "HTTP Error 403"}
+        old_parser_bug = {"error": "NameError: name 'source_url' is not defined"}
+        import_results.stamp_failure_revision(no_rows)
+        import_results.stamp_failure_revision(forbidden)
+        import_results.stamp_failure_revision(old_parser_bug)
+        self.assertEqual(no_rows["parser_revision"], import_results.PARSER_REVISION)
+        self.assertEqual(forbidden["parser_revision"], import_results.PARSER_REVISION)
+        self.assertNotIn("parser_revision", old_parser_bug)
+
