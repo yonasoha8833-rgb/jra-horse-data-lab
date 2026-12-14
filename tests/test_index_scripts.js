@@ -7,7 +7,7 @@ test('frame track bias excludes obstacle races and requires consistent race meta
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.match(html, /if\(\/障害\/\.test\(raceText\)\)\{excludedRaceCount\+\+;return;\}/);
   assert.match(html, /metadataFields=\['track','surface','distance','going'\]/);
-  assert.match(html, /平地競走のみを対象とし、障害競走は除外します/);
+  assert.match(html, /平地競走のみ。記述統計であり、枠順の因果効果/);
   assert.match(html, /g\.starts>=30&&g\.races\.size>=10/);
 });
 
