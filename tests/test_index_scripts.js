@@ -7,8 +7,19 @@ test('frame track bias excludes obstacle races and requires consistent race meta
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.match(html, /if\(\/障害\/\.test\(raceText\)\)\{excludedRaceCount\+\+;return;\}/);
   assert.match(html, /metadataFields=\['track','surface','distance','going'\]/);
-  assert.match(html, /平地競走のみを対象とし、障害競走は除外します/);
-  assert.match(html, /g\.starts>=30&&g\.races\.size>=10/);
+  assert.match(html, /平地競走のみ。記述統計であり、枠順の因果効果/);
+});
+
+test('frame track bias compares recent 90 days with earlier history using matched sample thresholds', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /const parseRaceDate=value=>/);
+  assert.match(html, /cutoffTimestamp=latestTimestamp-89.*dayMs/);
+  assert.match(html, /dateTimestamp>=cutoffTimestamp\?'直近90日':'それ以前'/);
+  assert.match(html, /\['直近90日','それ以前'\]\.every\(period=>/);
+  assert.match(html, /item\.starts>=30&&item\.races\.size>=10/);
+  assert.match(html, /同じ条件について「直近90日」と「それ以前」の両方/);
+  assert.match(html, /障害/);
+  assert.match(html, /データ内の最新開催日を基準/);
 });
 
 test('index inline scripts parse without syntax errors', () => {
