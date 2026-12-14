@@ -12,6 +12,7 @@ const {
   summarizeOfficialRaceLapSplits,
   summarizeRacePacePosition,
   summarizeClassPaceConditions,
+  summarizePacePositionOutcomes,
   summarizeHorseConditionPersistence,
   summarizeHorseProfileIdentityAudit,
   summarizeObservedBlinkerChanges,
@@ -1242,4 +1243,49 @@ test("forward position summaries exclude obstacle races", () => {
     });
   }
   assert.deepEqual(summarizeForwardPosition(rows), []);
+});
+
+
+test("summarizes finish outcomes by exact class, race pace and recorded early position", () => {
+  const rows = [];
+  for (let raceNumber = 1; raceNumber <= 3; raceNumber += 1) {
+    const base = { date: "2026-11-0" + raceNumber, track: "東京", race_number: raceNumber,
+      race_class: "3歳以上1勝クラス", surface: "芝", distance: 1600, going: "良",
+      field_size: 3, race_lap_times: [11,11,12,12,12,12], };
+    rows.push(
+      { ...base, horse_number: 1, horse_name: "前方馬" + raceNumber, horse_profile_id: "front/" + raceNumber,
+        finish: 1, corner_positions: "1-1-1-1", corner_3: 1 },
+      { ...base, horse_number: 2, horse_name: "中団馬" + raceNumber, horse_profile_id: "mid/" + raceNumber,
+        finish: 2, corner_positions: "2-2-2-2", corner_3: 2 },
+      { ...base, horse_number: 3, horse_name: "後方馬" + raceNumber, horse_profile_id: "back/" + raceNumber,
+        finish: 3, corner_positions: "3-3-3-3", corner_3: 3 }
+    );
+  }
+  const summaries = summarizePacePositionOutcomes(rows);
+  assert.ok(summaries.length > 0);
+  const front = summaries.find(item => item.position_context === "序盤前方");
+  assert.equal(front.race_class, "3歳以上1勝クラス");
+  assert.equal(front.race_count, 3);
+  assert.equal(front.runner_sample_count, 3);
+  assert.equal(front.top3_rate, 1);
+  assert.equal(summaries.some(item => item.race_class.includes("障害")), false);
+});
+
+test("pace-position outcome summary rejects incomplete or mismatched fields and enforces minimum races", () => {
+  const rows = [];
+  for (let raceNumber = 1; raceNumber <= 2; raceNumber += 1) {
+    const base = { date: "2026-11-0" + raceNumber, track: "東京", race_number: raceNumber,
+      race_class: "3歳以上2勝クラス", surface: "芝", distance: 1600, going: "良",
+      field_size: 3, race_lap_times: [11,11,12,12,12,12] };
+    rows.push(
+      { ...base, horse_number: 1, horse_name: "A" + raceNumber, horse_profile_id: "a/" + raceNumber,
+        finish: 1, corner_positions: "1-1-1-1" },
+      { ...base, horse_number: 2, horse_name: "B" + raceNumber, horse_profile_id: "b/" + raceNumber,
+        finish: 2, corner_positions: "2-2-2-2" },
+      { ...base, horse_number: 3, horse_name: "C" + raceNumber, horse_profile_id: "c/" + raceNumber,
+        finish: 3, corner_positions: "3-3-3-3" }
+    );
+  }
+  assert.deepEqual(summarizePacePositionOutcomes(rows), []);
+  assert.throws(() => summarizePacePositionOutcomes(rows, { minRaces: 0 }), /positive integer/);
 });
