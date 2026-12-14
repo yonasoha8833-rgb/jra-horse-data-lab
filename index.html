@@ -865,7 +865,7 @@ function renderFrameTrackBias(records){
  };
  const parseRaceDate=value=>{
   const text=String(value||'').trim();
-  const match=text.match(/^(\\d{4})-?(\\d{2})-?(\\d{2})$/);
+  const match=text.match(/^(\d{4})-?(\d{2})-?(\d{2})$/);
   if(!match)return null;
   const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]);
   const timestamp=Date.UTC(year,month-1,day);
