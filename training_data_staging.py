@@ -19,7 +19,7 @@ LAP_FIELDS = ("lap_10f_to_9f_seconds", "lap_9f_to_8f_seconds", "lap_8f_to_7f_sec
               "lap_1f_seconds")
 REQUIRED = {"source_id", "source_url", "retrieved_at", "license_status",
             "training_date", "course_type"}
-OPTIONAL = {"horse_profile_id", "horse_registration_number", "horse_bloodline_number", "training_center",
+OPTIONAL = {"horse_name", "horse_profile_id", "horse_registration_number", "horse_bloodline_number", "training_center",
             "track_condition", "workout_type", "rider", "partner_position",
             "source_record_id", "jv_record_type", "jv_data_status", "jv_created_date",
             "jv_training_time", "jv_course_code", "jv_direction_code", *TIME_FIELDS, *LAP_FIELDS}
