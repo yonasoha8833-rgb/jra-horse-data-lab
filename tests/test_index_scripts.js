@@ -14,7 +14,7 @@ test('frame track bias excludes obstacle races and requires consistent race meta
 test('frame track bias compares recent 90 days with earlier history using matched sample thresholds', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.match(html, /const parseRaceDate=value=>/);
-  assert.match(html, /const cutoffTimestamp=latestTimestamp-89\*dayMs/);
+  assert.match(html, /cutoffTimestamp=latestTimestamp-89\\*dayMs/);
   assert.match(html, /dateTimestamp>=cutoffTimestamp\?'直近90日':'それ以前'/);
   assert.match(html, /\['直近90日','それ以前'\]\.every\(period=>/);
   assert.match(html, /item\.starts>=30&&item\.races\.size>=10/);
