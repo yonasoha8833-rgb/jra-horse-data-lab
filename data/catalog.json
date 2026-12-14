@@ -1,8 +1,38 @@
 {
   "source": "https://www.jra.go.jp/datafile/seiseki/report/2026.html",
-  "checked_at": "2026-12-07T01:23:22.675930+00:00",
+  "checked_at": "2026-12-14T01:48:42.287678+00:00",
   "notice": "公式成績PDFリンク一覧。馬別解析は未実装。",
   "items": [
+    {
+      "label": "5回 中山4日 （PDF：2,014KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama4.pdf",
+      "year": 2026
+    },
+    {
+      "label": "5回 阪神4日 （PDF：1,930KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin4.pdf",
+      "year": 2026
+    },
+    {
+      "label": "4回 中京4日 （PDF：2,004KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4chukyo4.pdf",
+      "year": 2026
+    },
+    {
+      "label": "5回 中山3日 （PDF：1,946KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama3.pdf",
+      "year": 2026
+    },
+    {
+      "label": "5回 阪神3日 （PDF：1,717KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin3.pdf",
+      "year": 2026
+    },
+    {
+      "label": "4回 中京3日 （PDF：1,939KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4chukyo3.pdf",
+      "year": 2026
+    },
     {
       "label": "5回 中山2日 （PDF：686KB）",
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama2.pdf",
@@ -226,36 +256,6 @@
     {
       "label": "4回 新潟1日 （PDF：686KB）",
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4niigata1.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 東京5日 （PDF：664KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo5.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 京都5日 （PDF：650KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto5.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 東京4日 （PDF：691KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo4.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 京都4日 （PDF：703KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto4.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 東京3日 （PDF：900KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo3.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 京都3日 （PDF：782KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto3.pdf",
       "year": 2026
     },
     {
