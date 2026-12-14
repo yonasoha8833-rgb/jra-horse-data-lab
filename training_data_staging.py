@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse, csv, io, json, math, re
 from collections import Counter
 from datetime import datetime
+from urllib.parse import urlsplit
 from pathlib import Path
 from typing import Any
 
@@ -31,12 +32,15 @@ def validate_training_record(record: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Unknown fields: " + ", ".join(unknown))
     if _text(record["license_status"]) not in LICENSE_STATUSES:
         raise ValueError("Invalid license_status")
-    if not _text(record["source_url"]).startswith("https://"):
-        raise ValueError("source_url must use HTTPS")
+    source_url = urlsplit(_text(record["source_url"]))
+    if source_url.scheme != "https" or not source_url.netloc:
+        raise ValueError("source_url must be an absolute HTTPS URL")
     try:
-        datetime.fromisoformat(_text(record["retrieved_at"]).replace("Z", "+00:00"))
+        retrieved_at = datetime.fromisoformat(_text(record["retrieved_at"]).replace("Z", "+00:00"))
     except ValueError as exc:
         raise ValueError("retrieved_at must be an ISO-8601 timestamp") from exc
+    if retrieved_at.tzinfo is None or retrieved_at.utcoffset() is None:
+        raise ValueError("retrieved_at must include an explicit timezone")
     try:
         datetime.strptime(_text(record["training_date"]), "%Y-%m-%d")
     except ValueError as exc:
@@ -47,6 +51,8 @@ def validate_training_record(record: dict[str, Any]) -> dict[str, Any]:
     registration = _text(record.get("horse_registration_number"))
     if profile_id and not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9-]+", profile_id):
         raise ValueError("horse_profile_id is not a verified JRA profile ID")
+    if registration and not re.fullmatch(r"[0-9]{4}-[0-9]{5}", registration):
+        raise ValueError("horse_registration_number is not a valid JRA registration number")
     if not profile_id and not registration:
         raise ValueError("A verified horse_profile_id or horse_registration_number is required")
     if not _text(record["horse_name"]):
@@ -124,6 +130,10 @@ def stage_training_records(records: list[dict[str, Any]]) -> dict[str, Any]:
         "license_status_counts": dict(sorted(license_counts.items())),
         "course_type_counts": dict(sorted(course_counts.items())),
         "duplicate_candidate_count": sum(count > 1 for count in duplicate_keys.values()),
+        # Only explicitly approved records are exposed to downstream analysis.
+        # Other records remain preserved in staging for audit and licensing review.
+        "analysis_eligible_record_count": sum(row["license_status"] == "approved" for row in validated),
+        "analysis_eligible_records": [row for row in validated if row["license_status"] == "approved"],
         "records": validated}
 
 def main() -> None:
