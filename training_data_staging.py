@@ -9,13 +9,20 @@ from typing import Any
 
 LICENSE_STATUSES = {"approved", "review_required", "restricted", "unknown"}
 COURSE_TYPES = {"坂路", "ウッド", "芝", "ダート", "ポリトラック", "プール", "その他"}
-TIME_FIELDS = ("cumulative_6f_seconds", "cumulative_5f_seconds", "cumulative_4f_seconds",
-               "cumulative_3f_seconds", "cumulative_2f_seconds", "cumulative_1f_seconds")
+TIME_FIELDS = ("cumulative_10f_seconds", "cumulative_9f_seconds", "cumulative_8f_seconds",
+               "cumulative_7f_seconds", "cumulative_6f_seconds", "cumulative_5f_seconds",
+               "cumulative_4f_seconds", "cumulative_3f_seconds", "cumulative_2f_seconds",
+               "cumulative_1f_seconds")
+LAP_FIELDS = ("lap_10f_to_9f_seconds", "lap_9f_to_8f_seconds", "lap_8f_to_7f_seconds",
+              "lap_7f_to_6f_seconds", "lap_6f_to_5f_seconds", "lap_5f_to_4f_seconds",
+              "lap_4f_to_3f_seconds", "lap_3f_to_2f_seconds", "lap_2f_to_1f_seconds",
+              "lap_1f_seconds")
 REQUIRED = {"source_id", "source_url", "retrieved_at", "license_status",
-            "training_date", "horse_name", "course_type"}
-OPTIONAL = {"horse_profile_id", "horse_registration_number", "training_center",
+            "training_date", "course_type"}
+OPTIONAL = {"horse_name", "horse_profile_id", "horse_registration_number", "horse_bloodline_number", "training_center",
             "track_condition", "workout_type", "rider", "partner_position",
-            "source_record_id", *TIME_FIELDS}
+            "source_record_id", "jv_record_type", "jv_data_status", "jv_created_date",
+            "jv_training_time", "jv_course_code", "jv_direction_code", *TIME_FIELDS, *LAP_FIELDS}
 CSV_FIELDS = REQUIRED | OPTIONAL
 
 def _text(value: Any) -> str:
@@ -53,10 +60,13 @@ def validate_training_record(record: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("horse_profile_id is not a verified JRA profile ID")
     if registration and not re.fullmatch(r"[0-9]{4}-[0-9]{5}", registration):
         raise ValueError("horse_registration_number is not a valid JRA registration number")
-    if not profile_id and not registration:
-        raise ValueError("A verified horse_profile_id or horse_registration_number is required")
-    if not _text(record["horse_name"]):
-        raise ValueError("horse_name must not be empty")
+    bloodline = _text(record.get("horse_bloodline_number"))
+    if bloodline and not re.fullmatch(r"[0-9]{10}", bloodline):
+        raise ValueError("horse_bloodline_number must be a 10-digit JRA bloodline registration number")
+    if not profile_id and not registration and not bloodline:
+        raise ValueError("A verified horse_profile_id, horse_registration_number or horse_bloodline_number is required")
+    if not _text(record.get("horse_name")) and not bloodline:
+        raise ValueError("horse_name is required unless a verified horse_bloodline_number is present")
     observed = []
     for field in TIME_FIELDS:
         raw = record.get(field)
@@ -75,6 +85,16 @@ def validate_training_record(record: dict[str, Any]) -> dict[str, Any]:
     for (_, previous), (_, current) in zip(observed, observed[1:]):
         if current >= previous:
             raise ValueError("Cumulative workout times must decrease as the remaining distance shortens")
+    for field in LAP_FIELDS:
+        raw = record.get(field)
+        if raw is None or _text(raw) == "":
+            continue
+        try:
+            value = float(raw)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"{field} must be numeric") from exc
+        if not math.isfinite(value) or not 8 <= value <= 180:
+            raise ValueError(f"{field} must be finite and within 8-180 seconds")
     return dict(record)
 
 def read_training_input(path: str | Path) -> list[dict[str, Any]]:
@@ -121,7 +141,7 @@ def stage_training_records(records: list[dict[str, Any]]) -> dict[str, Any]:
     license_counts = Counter(row["license_status"] for row in validated)
     course_counts = Counter(row["course_type"] for row in validated)
     duplicate_keys = Counter((row["training_date"],
-        _text(row.get("horse_registration_number")) or _text(row.get("horse_profile_id")),
+        _text(row.get("horse_registration_number")) or _text(row.get("horse_profile_id")) or _text(row.get("horse_bloodline_number")),
         row["course_type"], _text(row.get("training_center")),
         _text(row.get("source_record_id"))) for row in validated)
     return {"dataset_type": "external_horse_training_staging",
@@ -144,10 +164,15 @@ def _verified_identity(record: dict[str, Any]) -> tuple[str, str] | None:
         return None
     if registration and not re.fullmatch(r"[0-9]{4}-[0-9]{5}", registration):
         return None
+    bloodline = _text(record.get("horse_bloodline_number"))
+    if bloodline and not re.fullmatch(r"[0-9]{10}", bloodline):
+        return None
     if profile_id:
         return ("profile", profile_id)
     if registration:
         return ("registration", registration)
+    if bloodline:
+        return ("bloodline", bloodline)
     return None
 
 
@@ -195,7 +220,8 @@ def link_training_to_future_races(training_staging: dict[str, Any],
                 continue
             wp, rp = _text(workout.get("horse_profile_id")), _text(race.get("horse_profile_id"))
             wr, rr = _text(workout.get("horse_registration_number")), _text(race.get("horse_registration_number"))
-            if (wp and rp and wp != rp) or (wr and rr and wr != rr):
+            wb, rb = _text(workout.get("horse_bloodline_number")), _text(race.get("horse_bloodline_number"))
+            if (wp and rp and wp != rp) or (wr and rr and wr != rr) or (wb and rb and wb != rb):
                 conflicts += 1
                 continue
             if wid != rid:

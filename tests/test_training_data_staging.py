@@ -144,5 +144,22 @@ class TrainingDataStagingTests(unittest.TestCase):
         self.assertEqual(staged["duplicate_candidate_count"], 1)
 
 
+    def test_accepts_bloodline_number_as_exact_identity_without_guessing_name(self):
+        row = workout(license_status="approved", horse_profile_id=None, horse_bloodline_number="2020101234", horse_name=None)
+        staged = stage_training_records([row])
+        race = {"date": "2026-12-12", "surface": "芝", "race_class": "3歳以上1勝クラス",
+                "horse_bloodline_number": "2020101234", "horse_name": None}
+        linked = link_training_to_future_races(staged, [race])
+        self.assertEqual(linked["matched_pair_count"], 1)
+        self.assertEqual(linked["links"][0]["identity_type"], "bloodline")
+
+    def test_does_not_link_different_bloodline_numbers(self):
+        row = workout(horse_profile_id=None, horse_bloodline_number="2020101234", horse_name=None)
+        staged = stage_training_records([row])
+        race = {"date": "2026-12-12", "surface": "芝", "race_class": "3歳以上1勝クラス",
+                "horse_bloodline_number": "2020109999"}
+        self.assertEqual(link_training_to_future_races(staged, [race])["matched_pair_count"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
