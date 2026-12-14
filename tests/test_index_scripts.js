@@ -11,6 +11,18 @@ test('frame track bias excludes obstacle races and requires consistent race meta
   assert.match(html, /g\.starts>=30&&g\.races\.size>=10/);
 });
 
+test('frame track bias compares recent 90 days with earlier history using matched sample thresholds', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /const parseRaceDate=value=>/);
+  assert.match(html, /const cutoffTimestamp=latestTimestamp-89\*dayMs/);
+  assert.match(html, /dateTimestamp>=cutoffTimestamp\?'直近90日':'それ以前'/);
+  assert.match(html, /\['直近90日','それ以前'\]\.every\(period=>/);
+  assert.match(html, /item\.starts>=30&&item\.races\.size>=10/);
+  assert.match(html, /同じ条件について「直近90日」と「それ以前」の両方/);
+  assert.match(html, /障害/);
+  assert.match(html, /データ内の最新開催日を基準/);
+});
+
 test('index inline scripts parse without syntax errors', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
