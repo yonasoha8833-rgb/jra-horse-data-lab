@@ -28,985 +28,1149 @@
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1chukyo1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-27T22:53:16.899647+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1chukyo2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-27T23:27:52.083328+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1chukyo3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-27T23:37:42.576701+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1chukyo4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-27T23:47:42.667968+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1chukyo5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T00:21:32.470875+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1chukyo6.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-12-01T14:50:52.081125+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1fukushima1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T08:11:13.411960+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1fukushima2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T08:32:23.826923+00:00",
-      "error": "HTTPError: HTTP Error 403: Forbidden"
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1fukushima3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T08:32:23.861982+00:00",
-      "error": "HTTPError: HTTP Error 403: Forbidden"
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1fukushima4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T08:32:23.912713+00:00",
-      "error": "HTTPError: HTTP Error 403: Forbidden"
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1fukushima5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T09:25:18.821656+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1fukushima6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T09:31:45.294205+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hakodate1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T06:46:48.660019+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hakodate10.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T07:56:55.275648+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hakodate11.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T08:01:39.867913+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hakodate12.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T08:06:15.505610+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hakodate2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T06:53:03.685872+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hakodate3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T06:59:12.881980+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hakodate4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T07:20:49.078883+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hakodate5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T07:26:43.339529+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hakodate6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T07:32:35.173898+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hakodate7.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T07:47:04.760564+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hakodate8.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T07:51:43.001249+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hakodate9.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-21T07:35:49.458109+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hanshin1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T09:39:05.229291+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hanshin10.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T11:46:34.234008+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hanshin2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T10:03:22.158877+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hanshin3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T10:15:31.777691+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hanshin4.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-12-02T10:03:48.322282+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hanshin5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T10:44:46.361931+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hanshin6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T10:56:06.810048+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hanshin7.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-12-02T10:04:28.834906+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hanshin8.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T11:30:15.043335+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hanshin9.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T11:38:09.295009+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-04T08:51:02.403093+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura11.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-04T23:32:32.099031+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-04T08:51:37.886103+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-04T08:52:25.730300+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-04T12:47:03.108039+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-04T13:01:52.350538+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-04T13:15:36.732345+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura9.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-04T13:58:15.418723+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kyoto1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T04:16:48.117691+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kyoto2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T04:25:28.771822+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kyoto3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T04:35:19.730502+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kyoto4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T05:02:45.547932+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kyoto6.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-12-02T07:34:50.788735+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kyoto7.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T05:38:48.628951+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kyoto8.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T05:45:17.359986+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kyoto9.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-21T08:29:00.705089+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1nakayama1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-26T08:57:43.356802+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1nakayama2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-26T09:03:10.258350+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1nakayama3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-26T12:01:01.054450+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1nakayama4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-26T12:08:00.672450+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1nakayama5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-26T12:15:34.954067+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1nakayama6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-26T12:34:09.614532+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1nakayama7.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-26T12:43:36.148724+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1nakayama8.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-26T12:52:06.061810+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1nakayama9.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-26T13:11:33.396592+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1niigata1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T11:31:22.351064+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1niigata2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T11:36:57.738976+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1niigata3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T12:01:46.714958+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1niigata4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T12:08:04.579647+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1niigata5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T12:13:44.262590+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1niigata6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T12:54:05.608493+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1niigata7.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T12:59:13.435023+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1niigata8.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T13:04:31.630055+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1sapporo1.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-22T05:30:38.852954+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1sapporo2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T04:42:15.410859+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1sapporo3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T04:48:02.582633+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1sapporo4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T05:04:09.500169+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1sapporo5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T05:09:45.230248+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1sapporo6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T05:15:20.962205+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1sapporo7.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T05:35:38.434312+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1sapporo8.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T05:40:56.570310+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1tokyo1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-24T12:58:16.379789+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1tokyo2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-24T13:06:12.642440+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1tokyo3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-24T13:24:23.179773+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1tokyo4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-24T13:30:24.798712+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1tokyo5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-24T13:36:58.152041+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1tokyo6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-24T14:19:32.117104+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1tokyo7.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-24T14:27:45.949569+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1tokyo8.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-24T14:36:18.853010+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2chukyo1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T00:40:07.528002+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2chukyo2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T00:54:25.311949+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2chukyo3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T01:00:04.206872+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2chukyo4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T01:05:23.354729+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2chukyo5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T02:34:56.295364+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2chukyo7.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-21T08:13:17.648941+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2chukyo8.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-21T08:19:13.623472+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2fukushima1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T09:37:51.003017+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2fukushima2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T10:30:55.001325+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2fukushima3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T10:36:02.903139+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2fukushima4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T10:41:05.449219+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2fukushima5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T10:57:31.235234+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2fukushima6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T11:02:17.124760+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2fukushima7.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T11:07:16.661047+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2fukushima8.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T11:25:59.891841+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2hanshin1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-02T10:05:08.242245+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2hanshin2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-03T10:14:45.274055+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2hanshin3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-03T10:15:14.898363+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2hanshin4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-03T10:15:45.470507+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2hanshin5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-03T12:04:39.368345+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2hanshin6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-03T12:05:26.535540+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2hanshin7.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-03T12:08:39.304887+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2hanshin8.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-03T12:18:57.532167+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kokura3.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-21T04:33:03.394296+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kokura4.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-21T04:34:36.328203+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kokura5.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-21T04:43:17.346015+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kokura6.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-21T04:45:50.377541+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kokura7.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-21T04:47:44.946419+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kokura8.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-21T04:57:12.545911+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kyoto1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T05:51:07.051594+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kyoto2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T06:14:01.893032+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kyoto3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T06:20:02.080240+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kyoto4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T06:25:59.682761+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kyoto5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T06:48:23.915392+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kyoto6.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-12-02T07:35:24.149421+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2nakayama1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-26T13:19:55.198396+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2nakayama2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-26T13:29:28.399270+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2nakayama3.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-29T01:44:41.165597+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2nakayama4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-26T14:10:49.059880+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2nakayama5.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-29T01:56:23.779585+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2nakayama6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-27T08:17:39.174385+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2nakayama7.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-27T08:26:54.097971+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2nakayama8.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-27T08:37:04.517893+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2niigata1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-23T01:09:44.744043+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2niigata2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-23T01:15:17.488861+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2niigata3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-23T01:20:02.849398+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2niigata4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-23T10:39:48.402059+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2niigata5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-23T10:44:59.723978+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2niigata6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-24T11:11:33.553702+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2niigata7.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-24T11:19:55.294888+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2niigata8.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-24T11:27:43.343018+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2sapporo1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T05:54:50.045769+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2sapporo2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T06:01:26.188678+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2sapporo3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T06:07:26.916642+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2sapporo4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T06:20:33.964599+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2sapporo5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T06:26:36.295749+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2sapporo6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T06:32:25.305946+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-25T08:08:11.278396+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo10.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-25T13:05:11.922169+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo11.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-25T13:10:47.737053+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo12.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-26T07:53:20.435087+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-12-01T14:45:25.007963+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-25T08:19:57.176274+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-25T08:55:07.550127+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-25T09:01:04.992188+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-25T09:07:44.447087+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo7.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-25T12:20:21.273371+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo8.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-25T12:29:18.134524+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo9.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-25T12:38:04.613432+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3chukyo1.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-29T04:18:48.374775+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3chukyo2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T03:16:15.428934+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3chukyo3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T03:23:29.834163+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3chukyo4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T03:29:56.644253+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3fukushima1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T05:22:53.786128+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3fukushima2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T05:12:27.645949+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3fukushima3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-23T12:05:30.628599+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3fukushima4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-23T11:36:15.411741+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3fukushima5.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-23T10:34:08.493657+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3fukushima6.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-30T10:20:29.199942+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3hanshin1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-03T12:19:39.659733+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3hanshin2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-03T12:22:56.777443+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3hanshin3.pdf",
@@ -1030,265 +1194,309 @@
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3hanshin6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-03T12:44:57.327715+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3kyoto1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T07:01:21.008836+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3kyoto10.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T08:53:09.812037+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3kyoto11.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T09:18:56.968666+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3kyoto12.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T09:29:03.998384+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3kyoto2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T07:38:34.673902+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3kyoto3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T07:50:20.782165+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3kyoto4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T08:03:27.126351+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3kyoto5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T08:11:53.536594+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3kyoto6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T08:19:47.916112+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3kyoto7.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-12-02T07:37:49.891042+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3kyoto8.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T08:37:29.352971+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3kyoto9.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-28T08:45:51.241730+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3nakayama1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-27T08:43:58.238541+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3nakayama2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-27T08:49:59.260225+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3nakayama3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-27T08:56:05.732038+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3nakayama4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-27T09:05:43.922739+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3nakayama5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-27T09:15:58.058691+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3nakayama6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-27T09:25:34.639906+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3nakayama7.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-21T07:40:38.483529+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3nakayama8.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-27T22:36:33.956451+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3niigata1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-24T11:53:02.028925+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3niigata2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-24T12:00:19.454079+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3niigata3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-24T12:09:12.037635+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3niigata4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-24T12:50:11.803156+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3tokyo1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-26T08:02:37.335120+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3tokyo2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-26T08:12:45.176066+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3tokyo3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-26T08:19:34.810083+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3tokyo4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-26T08:25:14.150263+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3tokyo5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-26T08:31:35.103046+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3tokyo6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-26T08:52:23.604414+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4chukyo2.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-12-13T14:43:08.472178+00:00",
-      "error": "HTTPError: HTTP Error 403: Forbidden"
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4hanshin1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-03T12:45:23.109679+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4hanshin2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-03T12:45:56.735742+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4hanshin3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T03:54:31.652556+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4hanshin4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T03:41:28.956734+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4hanshin5.pdf",
       "attempts": 3,
       "last_attempt_utc": "2026-11-22T01:45:21.786892+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4hanshin6.pdf",
       "attempts": 3,
       "last_attempt_utc": "2026-11-21T13:30:45.233848+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4hanshin7.pdf",
       "attempts": 3,
       "last_attempt_utc": "2026-11-21T12:36:37.998841+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4hanshin8.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-21T07:31:14.712500+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4hanshin9.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T10:53:34.412147+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T09:17:57.182830+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto10.pdf",
       "attempts": 3,
       "last_attempt_utc": "2026-11-21T05:44:31.814084+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto11.pdf",
       "attempts": 3,
       "last_attempt_utc": "2026-11-21T05:36:07.918358+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto2.pdf",
@@ -1300,139 +1508,162 @@
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T08:58:33.734273+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto4.pdf",
       "attempts": 3,
       "last_attempt_utc": "2026-11-21T08:40:15.602781+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto5.pdf",
       "attempts": 3,
       "last_attempt_utc": "2026-11-21T07:00:04.374458+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T06:33:19.905499+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto7.pdf",
       "attempts": 3,
       "last_attempt_utc": "2026-11-21T06:16:05.181218+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto8.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T06:06:11.808453+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto9.pdf",
       "attempts": 3,
       "last_attempt_utc": "2026-11-21T05:57:42.779142+00:00",
-      "error": "HTTPError: HTTP Error 403: Forbidden"
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4nakayama1.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-21T08:07:52.146354+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4nakayama2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-27T22:44:26.702299+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4nakayama3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T03:48:27.333877+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4nakayama4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-22T01:52:12.250307+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4nakayama5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T13:35:42.494611+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4nakayama6.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T12:43:04.003345+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4nakayama7.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T11:41:38.203814+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4nakayama8.pdf",
       "attempts": 3,
       "last_attempt_utc": "2026-11-21T11:37:00.042438+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4nakayama9.pdf",
       "attempts": 3,
       "last_attempt_utc": "2026-11-21T10:48:19.147326+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4niigata1.pdf",
       "attempts": 3,
       "last_attempt_utc": "2026-11-21T06:43:03.126559+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4niigata2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T06:18:09.556963+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4niigata3.pdf",
       "attempts": 3,
       "last_attempt_utc": "2026-11-21T06:10:53.029972+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4niigata4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T05:57:42.830382+00:00",
-      "error": "HTTPError: HTTP Error 403: Forbidden"
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo1.pdf",
       "attempts": 3,
       "last_attempt_utc": "2026-11-21T09:12:50.572239+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo10.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T05:39:06.296391+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo11.pdf",
       "attempts": 3,
       "last_attempt_utc": "2026-11-21T05:28:34.023192+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo2.pdf",
@@ -1444,157 +1675,183 @@
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo3.pdf",
       "attempts": 3,
       "last_attempt_utc": "2026-11-21T08:52:40.369971+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T07:05:21.568888+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo5.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T06:45:26.356776+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo6.pdf",
       "attempts": 3,
       "last_attempt_utc": "2026-11-21T06:29:50.260984+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo7.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T06:12:27.127036+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo8.pdf",
       "attempts": 3,
       "last_attempt_utc": "2026-11-21T06:03:48.645058+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo9.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T05:47:09.887110+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin2.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-12-13T14:43:08.428117+00:00",
-      "error": "HTTPError: HTTP Error 403: Forbidden"
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T05:18:31.868799+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T05:04:35.294928+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-23T12:00:04.870316+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-23T11:32:11.507915+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto5.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-23T09:11:05.745599+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto6.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-23T09:06:24.797181+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto7.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-12-01T14:44:44.916624+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto8.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-30T09:30:31.190895+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-12-13T14:43:08.493073+00:00",
-      "error": "HTTPError: HTTP Error 403: Forbidden"
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama2.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-12-07T09:23:58.379174+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5tokyo1.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T05:16:03.736770+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5tokyo2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-21T05:00:08.535109+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5tokyo3.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-23T11:54:51.307605+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5tokyo4.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-11-23T11:27:49.616669+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5tokyo5.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-23T09:01:53.860221+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5tokyo6.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-30T10:09:36.469666+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5tokyo7.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-30T09:43:42.577312+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5tokyo8.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-11-30T09:18:06.626960+00:00",
-      "error": "No runner rows recognized; source remains eligible for retry"
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
     }
   ],
   "last_import_attempted": 3,
