@@ -36,6 +36,8 @@ class TrainingDataStagingTests(unittest.TestCase):
         self.assertFalse(staged["production_imported"])
         self.assertEqual(staged["records"][0]["horse_profile_id"], row["horse_profile_id"])
         self.assertEqual(staged["license_status_counts"], {"review_required": 1})
+        self.assertEqual(staged["analysis_eligible_record_count"], 0)
+        self.assertEqual(staged["analysis_eligible_records"], [])
 
     def test_requires_verified_horse_identity_not_name_only(self):
         with self.assertRaisesRegex(ValueError, "verified"):
@@ -54,6 +56,26 @@ class TrainingDataStagingTests(unittest.TestCase):
             with self.subTest(value=value):
                 with self.assertRaisesRegex(ValueError, "finite and within"):
                     validate_training_record(workout(cumulative_4f_seconds=value))
+
+    def test_only_approved_records_are_exposed_for_analysis(self):
+        approved = workout(license_status="approved", source_record_id="approved")
+        review = workout(license_status="review_required", source_record_id="review")
+        restricted = workout(license_status="restricted", source_record_id="restricted")
+        staged = stage_training_records([approved, review, restricted])
+        self.assertEqual(staged["record_count"], 3)
+        self.assertEqual(staged["analysis_eligible_record_count"], 1)
+        self.assertEqual(staged["analysis_eligible_records"], [approved])
+
+    def test_requires_timezone_aware_retrieval_timestamp(self):
+        with self.assertRaisesRegex(ValueError, "explicit timezone"):
+            validate_training_record(workout(retrieved_at="2026-12-13T09:00:00"))
+
+    def test_validates_registration_number_format(self):
+        row = workout(horse_profile_id=None, horse_registration_number="123")
+        with self.assertRaisesRegex(ValueError, "valid JRA registration number"):
+            validate_training_record(row)
+        valid = workout(horse_profile_id=None, horse_registration_number="2020-12345")
+        self.assertEqual(validate_training_record(valid), valid)
 
     def test_rejects_unapproved_or_missing_provenance_values(self):
         with self.assertRaisesRegex(ValueError, "Invalid license_status"):
