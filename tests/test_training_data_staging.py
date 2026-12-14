@@ -161,5 +161,39 @@ class TrainingDataStagingTests(unittest.TestCase):
         self.assertEqual(link_training_to_future_races(staged, [race])["matched_pair_count"], 0)
 
 
+    def test_link_preserves_training_lap_splits_and_source_provenance(self):
+        row = workout(
+            license_status="approved",
+            source_record_id="HC:0:2026-12-10:0600:2020101234",
+            jv_record_type="HC",
+            jv_course_code="0",
+            jv_direction_code="0",
+            lap_4f_to_3f_seconds=13.2,
+            lap_3f_to_2f_seconds=13.3,
+            lap_2f_to_1f_seconds=12.8,
+            lap_1f_seconds=12.3,
+        )
+        staged = stage_training_records([row])
+        race = {
+            "date": "2026-12-12", "surface": "芝",
+            "race_class": "3歳以上1勝クラス",
+            "horse_profile_id": row["horse_profile_id"],
+            "individual_last3f": 34.1,
+        }
+        linked = link_training_to_future_races(staged, [race])
+        self.assertEqual(linked["matched_pair_count"], 1)
+        item = linked["links"][0]
+        self.assertEqual(item["lap_times"], {
+            "lap_4f_to_3f_seconds": 13.2,
+            "lap_3f_to_2f_seconds": 13.3,
+            "lap_2f_to_1f_seconds": 12.8,
+            "lap_1f_seconds": 12.3,
+        })
+        self.assertEqual(item["training_source_id"], "authorized-provider-export")
+        self.assertEqual(item["training_source_url"], "https://provider.example/workout/123")
+        self.assertEqual(item["training_source_record_id"], "HC:0:2026-12-10:0600:2020101234")
+        self.assertEqual(item["training_jv_record_type"], "HC")
+
+
 if __name__ == "__main__":
     unittest.main()
