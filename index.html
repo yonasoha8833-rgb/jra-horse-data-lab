@@ -63,6 +63,7 @@ ul{padding-left:22px}
 <h4>クラス・条件別ラップ比較</h4><p class="muted small">1勝・2勝クラスなどを競馬場、芝ダート、距離帯、馬場状態で分け、レース全体の前後半ラップを比較します。各条件3レース以上。馬個別の上がり3Fとは別指標です。</p><p id="lapConditionStatus" class="muted small">条件別ラップを集計しています…</p><div id="lapConditionResults" class="small"></div>
 <h4>JRA公式ラップ分析</h4><p class="muted small">同一レースの全馬で公式ラップが一致して確認できた場合のみ、前半3F・前半5F・後半3Fを表示します。速い・遅いの判定は、条件別の比較データが蓄積するまで行いません。</p><div id="htmlLapSplitResults" class="small"></div>
 <h4>レースペース×各馬の位置</h4><p class="muted small">全出走馬・ラップ一致・通過順位を確認できる平地競走のみ表示。前後半ラップはレース全体、位置は各馬の記録です。個別テン速度や単独の展開適性とは区別します。</p><div id="racePacePositionResults" class="small"></div>
+<h4>ペース×序盤位置×個別上がり3Fの統合傾向</h4><p class="muted small">完全な平地競走ラップ・通過順位・全完走馬の個別上がり3Fがそろう1勝・2勝クラスを対象に、同一レース内の上がり順位帯（上位・中位・下位1/3）まで組み合わせます。3レース以上の条件のみ表示します。</p><div id="integratedPaceLast3fOutcomeResults" class="small"></div>
 <h4>クラス別ペース・先行位置の傾向（1勝・2勝クラス）</h4><h4>クラス別データ取得状況（JRA公式HTML）</h4><p class="muted small">公式HTML記録に実際に保存されている項目をクラス別に表示します。記録件数と異なるレース数を分け、欠損値は補完しません。</p><div id="officialClassCoverageResults" class="small"></div><p class="muted small">平地競走のみ。競馬場・芝ダート・距離・馬場状態が同じ条件で3レース以上を集計します。レース全体の前後半3Fと、序盤前方にいた馬の割合を別々に表示し、予測値にはしません。</p><div id="classPaceConditionResults" class="small"></div><h4>ペース×序盤位置別の成績傾向（1勝・2勝クラス）</h4><div id="pacePositionOutcomeResults" class="small"></div>
 <h4>同一条件での馬別・先行位置持続傾向</h4><div id="horseConditionPersistenceResults" class="small"></div><h4>公式プロフィールIDの個体識別監査（1勝・2勝クラス）</h4><div id="horseProfileIdentityAuditResults" class="small"></div>
 <h4>初ブリンカー着用候補（公式記録の連続比較）</h4><p class="muted small">競走馬登録番号またはJRA公式プロフィール識別子で同一馬を確認し、連続する開催日の記録で「非着用→着用」が確認できた場合のみ候補表示します。全履歴を保証できないため初着用の確定判定ではありません。</p><div id="htmlBlinkerChangeResults" class="small"></div>
@@ -602,6 +603,21 @@ function renderClassPaceConditionSummary(records){
  const note=document.createElement('p');note.className='muted small';
  note.textContent='平均値はレース単位で同じ重みです。序盤前方率は各レースで完全な通過順位データが取れた馬のうち、最初の記録地点が頭数の上位25%以内だった割合です。ラップ値と位置データは異なる指標です。欠損条件は集計せず、3レース未満は表示しません。';
  target.append(note);
+}
+
+
+function renderIntegratedPaceLast3fOutcomes(records){
+ const target=document.getElementById('integratedPaceLast3fOutcomeResults');
+ if(!target)return;
+ target.replaceChildren();
+ const summaries=window.JraHorseScoring.summarizeIntegratedPaceLast3fOutcomes(records,{minRaces:3});
+ if(!summaries.length){const empty=document.createElement('p');empty.className='muted small';empty.textContent='ラップ・位置・完走馬全頭の個別上がり3Fがそろう同一条件が3レース以上ありません。';target.append(empty);return;}
+ const table=document.createElement('table');table.style.width='100%';table.style.borderCollapse='collapse';
+ const header=document.createElement('tr');
+ ['クラス・条件','レースペース','序盤位置','個別上がり順位','レース数','対象馬数','平均着順指数','3着以内率'].forEach(label=>{const th=document.createElement('th');th.textContent=label;th.style.textAlign='left';th.style.padding='5px';header.append(th);});table.append(header);
+ summaries.forEach(item=>{const tr=document.createElement('tr');[[item.race_class,item.track,item.surface,item.distance+'m',item.going].join('・'),item.pace_pattern,item.position_context,item.last3f_band,String(item.race_count),String(item.runner_sample_count),item.average_finish_score.toFixed(1),(item.top3_rate*100).toFixed(1)+'%'].forEach(value=>{const td=document.createElement('td');td.textContent=value;td.style.padding='5px';td.style.borderTop='1px solid #40516a';tr.append(td);});table.append(tr);});
+ target.append(table);
+ const note=document.createElement('p');note.className='muted small';note.textContent='個別上がり3Fは同一レース内の完走馬順位帯で、絶対タイムの速さを異なるレース間で比較したものではありません。レース全体のペースと各馬の位置は別指標です。全完走馬の個別上がり3F・完全な平地競走ラップ・通過順位・確認済み馬識別がそろう走のみ。3レース以上の記述統計で、予測や因果関係を示しません。';target.append(note);
 }
 
 
@@ -1425,6 +1441,7 @@ Promise.all([
   renderLapPaceConditionSummaries(horseRecords);
  renderRacePacePositionSummary(horseRecords);
  renderClassPaceConditionSummary(horseRecords);
+ renderIntegratedPaceLast3fOutcomes(horseRecords);
  renderPacePositionOutcomes(horseRecords);
  renderHorseConditionPersistence(horseRecords);
  renderHorseProfileIdentityAudit(Array.isArray(htmlData.records)?htmlData.records:[]);
