@@ -58,7 +58,7 @@ ul{padding-left:22px}
 <h4>公式HTML成績から見た前方位置スコア</h4><p class="muted small">JRA公式のコーナー通過順位を出走頭数で補正した参考値です。全頭分の馬番と頭数が確認できるレースのみ採用します。</p><div id="htmlForwardPositionResults" class="small"></div>
 <h4>個別上がり3F・馬別推移（同一レース内相対指数）</h4><p class="muted small">同一レース内で3頭以上の個別上がり3Fを比較できた走だけを対象に、競走馬登録番号または形式確認済みのJRA公式プロフィールIDで馬を識別します。条件別の3走以上を表示し、障害競走と馬名のみの仮識別は除外します。</p><div id="relativeLast3fSummaryResults" class="small"></div>
 <h4>個別上がり3F×先行位置の馬別照合</h4><p class="muted small">同じ登録番号またはJRA公式プロフィールIDで照合でき、上がり3Fと先行位置の双方に各3走以上ある馬のみ表示します。両指標は別々の標本数であり、同一レースで両方確認できた走数を意味しません。平地競走のみ。</p><div id="combinedHorsePaceProfileResults" class="small"></div>
-<h4>トラックバイアス（開催時期別・枠番別の実績）</h4><p class="muted small">全頭の馬番・枠番・着順・頭数が一致する平地競走を対象に、データ内の最新開催日を基準として「直近90日」と「それ以前」を分けます。競馬場・芝ダート・距離帯・馬場状態・枠区分が同じ条件で、両期間それぞれ30走かつ10レース以上を満たす場合だけ比較します。</p><p id="frameTrackBiasStatus" class="muted small">平地競走の枠番データを検証しています…</p><div id="frameTrackBiasResults" class="small"></div>
+<h4>トラックバイアス（開催時期別・枠番別の実績）</h4><p class="muted small">全頭の馬番・枠番・着順・頭数が一致する平地競走を対象に、データ内の最新開催日を基準として「直近90日」と「それ以前」を分けます。競馬場・芝ダート・距離帯・馬場状態・枠区分が同じ条件で、両期間それぞれ30走かつ10レース以上を満たす場合だけ比較します。</p><p id="frameTrackBiasStatus" class="muted small">平地競走の枠番データを検証しています…</p><div id="frameTrackBiasResults" class="small"></div><h4>開催日別の内外・前方位置傾向</h4><p class="muted small">開催日・競馬場・芝ダート・馬場状態ごとに、内枠と外枠、最初の記録地点で前方1/4の馬とそれ以外を比較します。各グループ20走・3レース以上の場合のみ表示します。</p><p id="dailyTrackPositionBiasStatus" class="muted small">開催日別傾向を集計しています…</p><div id="dailyTrackPositionBiasResults" class="small"></div>
 
 <h4>クラス・条件別ラップ比較</h4><p class="muted small">1勝・2勝クラスなどを競馬場、芝ダート、距離帯、馬場状態で分け、レース全体の前後半ラップを比較します。各条件3レース以上。馬個別の上がり3Fとは別指標です。</p><p id="lapConditionStatus" class="muted small">条件別ラップを集計しています…</p><div id="lapConditionResults" class="small"></div>
 <h4>JRA公式ラップ分析</h4><p class="muted small">同一レースの全馬で公式ラップが一致して確認できた場合のみ、前半3F・前半5F・後半3Fを表示します。速い・遅いの判定は、条件別の比較データが蓄積するまで行いません。</p><div id="htmlLapSplitResults" class="small"></div>
@@ -945,6 +945,62 @@ function renderFrameTrackBias(records){
  const note=document.createElement('p');note.className='muted small';
  note.textContent='期間はデータ内の最新開催日 '+latestDate+' を基準に設定（直近90日：'+cutoffDate+'〜'+latestDate+'／それ以前：'+oldestDate+'〜'+dateLabel(cutoffTimestamp-dayMs)+'）。両期間それぞれ各枠区分30走・10レース以上を満たす同一条件のみ比較します。平地競走のみ。記述統計であり、枠順の因果効果や次走の有利不利を保証しません。';
  target.append(note);
+
+ const dailyGroups=new Map();
+ validRaces.forEach(({rows,meta,fieldSize,dateTimestamp})=>{
+  const dayKey=[dateLabel(dateTimestamp),String(meta.track).trim(),String(meta.surface).trim(),String(meta.going).trim()].join('|');
+  if(!dailyGroups.has(dayKey))dailyGroups.set(dayKey,{date:dateLabel(dateTimestamp),track:meta.track,surface:meta.surface,going:meta.going,inside:{starts:0,races:new Set(),top3:0,score:0},outside:{starts:0,races:new Set(),top3:0,score:0},front:{starts:0,races:new Set(),top3:0,score:0},rest:{starts:0,races:new Set(),top3:0,score:0}});
+  const day=dailyGroups.get(dayKey),raceKey=[dateLabel(dateTimestamp),meta.track,rows[0].race_number].join('|');
+  rows.forEach(row=>{
+   const finish=Number(row.finish),frame=Number(row.frame),positionText=String(row.corner_positions||'').trim();
+   const firstCheckpoint=positionText.match(/^(\\d{1,2})(?:-\\d{1,2}){1,3}$/);
+   const position=firstCheckpoint?Number(firstCheckpoint[1]):null;
+   const add=(segment,group)=>{
+    group.starts++;group.races.add(raceKey);if(finish<=3)group.top3++;
+    group.score+=100*(fieldSize-finish)/(fieldSize-1);
+   };
+   if(frame<=2)add('inside',day.inside);
+   if(frame>=7)add('outside',day.outside);
+   if(Number.isInteger(position)&&position>=1&&position<=fieldSize){
+    if(position<=Math.ceil(fieldSize/4))add('front',day.front);
+    else add('rest',day.rest);
+   }
+  });
+ });
+ const dailyEligible=[...dailyGroups.values()].filter(day=>
+  [['inside','outside'],['front','rest']].some(pair=>pair.every(key=>day[key].starts>=20&&day[key].races.size>=3))
+ ).sort((a,b)=>b.date.localeCompare(a.date)||String(a.track).localeCompare(String(b.track),'ja')||String(a.surface).localeCompare(String(b.surface),'ja'));
+ const dailyStatus=document.getElementById('dailyTrackPositionBiasStatus');
+ const dailyTarget=document.getElementById('dailyTrackPositionBiasResults');
+ if(dailyStatus&&dailyTarget){
+  dailyTarget.replaceChildren();
+  dailyStatus.textContent='検証済み開催日条件 '+dailyGroups.size+'件 ／ 比較可能 '+dailyEligible.length+'件';
+  if(dailyEligible.length){
+   const dailyTable=document.createElement('table');dailyTable.style.width='100%';dailyTable.style.borderCollapse='collapse';
+   const dailyHeader=document.createElement('tr');
+   ['開催日・競馬場・コース・馬場','比較区分','出走数','レース数','複勝率','平均着順指数'].forEach(label=>{const th=document.createElement('th');th.textContent=label;th.style.textAlign='left';th.style.padding='6px';dailyHeader.append(th);});
+   dailyTable.append(dailyHeader);
+   dailyEligible.forEach(day=>{
+    [['inside','outside','内枠（1〜2枠）','外枠（7〜8枠）'],['front','rest','最初の記録地点で前方1/4','それ以外']].forEach(([left,right,leftLabel,rightLabel])=>{
+     if(![left,right].every(key=>day[key].starts>=20&&day[key].races.size>=3))return;
+     [[left,leftLabel],[right,rightLabel]].forEach(([key,label])=>{
+      const item=day[key],tr=document.createElement('tr');
+      [day.date+'・'+day.track+'・'+day.surface+'・'+day.going,label,String(item.starts),String(item.races.size),(item.top3/item.starts*100).toFixed(1)+'%',(item.score/item.starts).toFixed(1)+'点'].forEach(value=>{const td=document.createElement('td');td.textContent=value;td.style.padding='6px';td.style.borderTop='1px solid #40516a';tr.append(td);});
+      dailyTable.append(tr);
+     });
+    });
+   });
+   dailyTarget.append(dailyTable);
+  }else{
+   const empty=document.createElement('p');empty.className='muted small';
+   empty.textContent='開催日・競馬場・コース・馬場状態ごとに、比較する両グループがそれぞれ20走・3レース以上を満たす条件はありません。標本不足の数値は表示しません。';
+   dailyTarget.append(empty);
+  }
+  const dailyNote=document.createElement('p');dailyNote.className='muted small';
+  dailyNote.textContent='開催日単位で集計。内枠は1〜2枠、外枠は7〜8枠。前方区分はcorner_positionsの最初に記録された通過地点を出走頭数の前方1/4で区分した参考値で、テン速度や必ずしも1コーナー位置を意味しません。距離は開催日内で合算。両グループそれぞれ20走・3レース以上の場合のみ表示。平地競走のみの記述統計であり、因果関係や次走の有利不利を示しません。';
+  dailyTarget.append(dailyNote);
+ }
+
 }
 
 

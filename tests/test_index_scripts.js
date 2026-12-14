@@ -22,6 +22,17 @@ test('frame track bias compares recent 90 days with earlier history using matche
   assert.match(html, /データ内の最新開催日を基準/);
 });
 
+test('daily track position bias uses validated flat races and paired group thresholds', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /dailyGroups=new Map\(\)/);
+  assert.match(html, /frame>=7\)add\('outside'/);
+  assert.match(html, /position<=Math\.ceil\(fieldSize\/4\)/);
+  assert.match(html, /day\[key\]\.starts>=20&&day\[key\]\.races\.size>=3/);
+  assert.match(html, /最初に記録された通過地点/);
+  assert.match(html, /dailyTrackPositionBiasResults/);
+  assert.match(html, /平地競走のみの記述統計/);
+});
+
 test('index inline scripts parse without syntax errors', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
