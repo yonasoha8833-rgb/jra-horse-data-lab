@@ -13,6 +13,7 @@ const {
   summarizeRacePacePosition,
   summarizeClassPaceConditions,
   summarizePacePositionOutcomes,
+  summarizeIntegratedPaceLast3fOutcomes,
   summarizeHorseConditionPersistence,
   summarizeHorseProfileIdentityAudit,
   summarizeObservedBlinkerChanges,
@@ -1017,6 +1018,33 @@ test("integrated scoring includes confidence-shrunk forward position from comple
   assert.equal(optIn.component_coverage_total, 5);
 });
 
+
+test("integrates race pace, first recorded position and within-race individual last3F rank for complete flat races", () => {
+  const rows = [];
+  const laps = [12,11,11,12,12,12,13,13];
+  for (let race=1; race<=3; race++) {
+    for (let horse=1; horse<=6; horse++) {
+      rows.push({
+        date:"2026-11-"+String(race).padStart(2,"0"),track:"京都",race_number:race,
+        race_class:"3歳以上1勝クラス",surface:"芝",distance:1600,going:"良",
+        horse_number:horse,horse_name:"統合馬"+horse,
+        horse_registration_number:"2020-1234"+horse,field_size:6,finish:horse,
+        corner_positions:String(horse)+"-"+String(horse)+"-"+String(horse)+"-"+String(horse),
+        corner_3:horse,race_lap_times:laps.slice(),individual_last3f:30+horse
+      });
+    }
+  }
+  const result=summarizeIntegratedPaceLast3fOutcomes(rows,{minRaces:3});
+  assert.ok(result.length>0);
+  assert.ok(result.every(item=>item.race_count===3));
+  assert.ok(result.some(item=>item.last3f_band==="上位1/3"));
+  assert.ok(result.some(item=>item.last3f_band==="下位1/3"));
+  assert.ok(result.every(item=>item.metric_basis.includes("individual_last3f")));
+  const obstacle=rows.map(row=>({...row,race_class:"障害未勝利"}));
+  assert.deepEqual(summarizeIntegratedPaceLast3fOutcomes(obstacle,{minRaces:1}),[]);
+  const missing=rows.map(row=>({...row,individual_last3f:null}));
+  assert.deepEqual(summarizeIntegratedPaceLast3fOutcomes(missing,{minRaces:1}),[]);
+});
 
 test("joins race-level early/late lap pattern with horse positions only for complete flat-race fields", () => {
   const laps = [12, 11, 11, 12, 12, 12, 13, 13];
