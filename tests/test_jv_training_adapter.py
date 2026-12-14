@@ -2,6 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from training_data_staging import stage_training_records, link_training_to_future_races
+
 from jv_training_adapter import (
     convert_jv_training_file,
     parse_jv_training_record,
@@ -118,6 +120,58 @@ class JVTrainingAdapterTests(unittest.TestCase):
             {row["license_status"] for row in result["staging"]["records"]},
             {"review_required"},
         )
+
+
+    def test_delete_only_input_still_requires_timezone_aware_retrieval_time(self):
+        with self.assertRaisesRegex(ValueError, "explicit timezone"):
+            parse_jv_training_record(
+                hc_record(status="0"), retrieved_at="2026-12-14T20:00:00"
+            )
+
+    def test_end_to_end_conversion_to_explicitly_approved_future_flat_race(self):
+        # Synthetic fixture only: the converter itself must never approve a record.
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "synthetic-private-hc.dat"
+            source.write_bytes(hc_record())
+            converted = convert_jv_training_file(
+                source, retrieved_at="2026-12-14T20:00:00+09:00"
+            )
+        staged_record = converted["staging"]["records"][0]
+        self.assertEqual(staged_record["license_status"], "review_required")
+        self.assertEqual(converted["staging"]["analysis_eligible_record_count"], 0)
+        explicitly_approved_fixture = dict(staged_record, license_status="approved")
+        approved_staging = stage_training_records([explicitly_approved_fixture])
+        future_race = {
+            "date": "2026-12-13", "surface": "芝",
+            "race_class": "3歳以上1勝クラス",
+            "horse_bloodline_number": "2020101234", "horse_name": None,
+            "individual_last3f": 34.8, "corner_positions": "4-4-3-2",
+        }
+        linked = link_training_to_future_races(approved_staging, [future_race])
+        self.assertEqual(linked["matched_pair_count"], 1)
+        self.assertEqual(linked["links"][0]["identity_type"], "bloodline")
+        self.assertEqual(linked["links"][0]["identity_value"], "2020101234")
+        self.assertEqual(linked["links"][0]["days_before_race"], 1)
+        self.assertEqual(linked["links"][0]["race_individual_last3f"], 34.8)
+
+    def test_end_to_end_link_excludes_obstacle_race_and_other_identity_type(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "synthetic-private-hc.dat"
+            source.write_bytes(hc_record())
+            converted = convert_jv_training_file(
+                source, retrieved_at="2026-12-14T20:00:00+09:00"
+            )
+        fixture = dict(converted["staging"]["records"][0], license_status="approved")
+        staging = stage_training_records([fixture])
+        races = [
+            {"date": "2026-12-13", "surface": "芝", "race_class": "障害未勝利",
+             "horse_bloodline_number": "2020101234"},
+            {"date": "2026-12-13", "surface": "芝", "race_class": "3歳以上1勝クラス",
+             "horse_registration_number": "2020-12345"},
+        ]
+        result = link_training_to_future_races(staging, races)
+        self.assertEqual(result["matched_pair_count"], 0)
+        self.assertEqual(result["flat_race_records_with_verified_identity"], 1)
 
 
 if __name__ == "__main__":
