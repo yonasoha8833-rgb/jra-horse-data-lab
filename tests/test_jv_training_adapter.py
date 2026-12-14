@@ -23,11 +23,11 @@ def hc_record(status="1"):
     put(row, 21, "0600")
     put(row, 25, "2020101234")
     put(row, 35, "0521")
-    put(row, 39, "0132")
+    put(row, 39, "132")
     put(row, 42, "0384")
-    put(row, 46, "0133")
+    put(row, 46, "133")
     put(row, 49, "0251")
-    put(row, 53, "0128")
+    put(row, 53, "128")
     put(row, 56, "123")
     return bytes(row) + b"\r\n"
 
