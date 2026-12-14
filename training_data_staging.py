@@ -243,7 +243,10 @@ def link_training_to_future_races(training_staging: dict[str, Any],
                 "lap_times": {field: workout.get(field) for field in LAP_FIELDS if workout.get(field) not in (None, "")},
                 "race_class": race.get("race_class"), "race_track": race.get("track"),
                 "race_surface": race.get("surface"), "race_distance": race.get("distance"),
-                "race_finish": race.get("finish"), "race_individual_last3f": race.get("individual_last3f"),
+                "race_finish": race.get("finish"), "race_field_size": race.get("field_size"),
+                "race_individual_last3f": race.get("individual_last3f"),
+                "race_last3f": race.get("race_last3f"), "race_last4f": race.get("race_last4f"),
+                "race_lap_times": race.get("race_lap_times"),
                 "race_corner_positions": race.get("corner_positions"), "race_source_url": race.get("source_url")
             })
             matched.add(wi)

@@ -195,5 +195,25 @@ class TrainingDataStagingTests(unittest.TestCase):
         self.assertEqual(item["training_jv_record_type"], "HC")
 
 
+    def test_link_preserves_race_pace_and_field_context(self):
+        row = workout(license_status="approved")
+        staging = stage_training_records([row])
+        race = {
+            "date": "2026-12-12", "surface": "ダート",
+            "race_class": "3歳以上2勝クラス",
+            "horse_profile_id": row["horse_profile_id"],
+            "finish": 3, "field_size": 14, "individual_last3f": 36.2,
+            "race_last3f": 37.1, "race_last4f": 49.2,
+            "race_lap_times": [12.1, 12.3, 12.7, 12.9],
+            "corner_positions": "5-5-4-3",
+        }
+        linked = link_training_to_future_races(staging, [race])
+        item = linked["links"][0]
+        self.assertEqual(item["race_field_size"], 14)
+        self.assertEqual(item["race_last3f"], 37.1)
+        self.assertEqual(item["race_last4f"], 49.2)
+        self.assertEqual(item["race_lap_times"], [12.1, 12.3, 12.7, 12.9])
+
+
 if __name__ == "__main__":
     unittest.main()
