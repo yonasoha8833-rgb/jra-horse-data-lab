@@ -22,6 +22,15 @@ def _digits(raw: bytes, start: int, end: int) -> str:
     return raw[start:end].decode("ascii").strip()
 
 
+def _validate_retrieved_at(value: str) -> None:
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (TypeError, ValueError) as exc:
+        raise ValueError("retrieved_at must be an ISO-8601 timestamp") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError("retrieved_at must include an explicit timezone")
+
+
 def _date(value: str, label: str) -> str:
     try:
         return datetime.strptime(value, "%Y%m%d").date().isoformat()
@@ -50,6 +59,7 @@ def parse_jv_training_record(record: bytes, *, retrieved_at: str) -> dict[str, A
     """Parse one official HC (60-byte) or WC (105-byte) JV-Data record."""
     if not isinstance(record, bytes):
         raise TypeError("JV record must be bytes so byte offsets remain exact")
+    _validate_retrieved_at(retrieved_at)
     raw = _record_body(record)
     record_type = raw[:2].decode("ascii", errors="strict")
     if record_type not in RECORD_LENGTHS:
