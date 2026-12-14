@@ -14,6 +14,48 @@ from jra_pdf_parser import (
     download_and_extract,
 )
 
+PARSER_REVISION = "2026-12-14-1"
+
+
+def retry_delay_days(error: str) -> int:
+    """Avoid repeatedly downloading unsupported or access-denied PDFs."""
+    message = str(error or "")
+    if "No runner rows recognized" in message:
+        return 30
+    if "HTTP Error 403" in message:
+        return 14
+    return 1
+
+
+def failure_is_retryable(failure: dict[str, Any], *, now: datetime | None = None) -> bool:
+    """Retry old parser failures immediately after a revision change; otherwise back off."""
+    if failure.get("parser_revision") != PARSER_REVISION:
+        return True
+    attempted = str(failure.get("last_attempt_utc") or "")
+    if not attempted:
+        return True
+    try:
+        last_attempt = datetime.fromisoformat(attempted.replace("Z", "+00:00"))
+    except ValueError:
+        return True
+    if last_attempt.tzinfo is None:
+        return True
+    current = now or datetime.now(timezone.utc)
+    return (current - last_attempt).total_seconds() >= retry_delay_days(
+        str(failure.get("error") or "")
+    ) * 86400
+
+
+def stamp_failure_revision(failure: dict[str, Any]) -> dict[str, Any]:
+    """Mark existing repeated no-row/403 failures as already observed by this parser."""
+    if failure.get("parser_revision"):
+        return failure
+    message = str(failure.get("error") or "")
+    if "No runner rows recognized" in message or "HTTP Error 403" in message:
+        failure["parser_revision"] = PARSER_REVISION
+    return failure
+
+
 CATALOG = Path("data/catalog.json")
 OUTPUT = Path("data/race_results.json")
 HTML_SIDE_CAR = Path("data/jra_html_results.json")
@@ -313,14 +355,22 @@ def main() -> None:
     # Requeue those official PDFs so current parser fixes can replace the saved rows.
     processed.difference_update(legacy_ocr_sources_missing_distance(saved_records))
     failures_by_url = {
-        item["url"]: item for item in old.get("import_failures", [])
+        item["url"]: stamp_failure_revision(dict(item))
+        for item in old.get("import_failures", [])
         if isinstance(item, dict) and item.get("url")
     }
     attempted = 0
 
     # Do not let one persistently broken early catalog entry block every later PDF.
     # Process never-attempted sources first, then retry failures oldest-first.
-    catalog_items = [item for item in catalog.get("items", []) if item.get("url") and item.get("url") not in processed]
+    catalog_items = [
+        item for item in catalog.get("items", [])
+        if item.get("url") and item.get("url") not in processed
+        and (
+            item.get("url") not in failures_by_url
+            or failure_is_retryable(failures_by_url[item["url"]])
+        )
+    ]
     catalog_items.sort(key=lambda item: (
         item["url"] in failures_by_url,
         failures_by_url.get(item["url"], {}).get("last_attempt_utc", ""),
@@ -341,6 +391,7 @@ def main() -> None:
                     "attempts": previous.get("attempts", 0) + 1,
                     "last_attempt_utc": datetime.now(timezone.utc).isoformat(),
                     "error": message,
+                    "parser_revision": PARSER_REVISION,
                 }
                 print(f"WARNING: {message}: {url}")
                 continue
@@ -361,6 +412,7 @@ def main() -> None:
                 "attempts": previous.get("attempts", 0) + 1,
                 "last_attempt_utc": datetime.now(timezone.utc).isoformat(),
                 "error": f"{type(exc).__name__}: {exc}",
+                "parser_revision": PARSER_REVISION,
             }
             print(f"ERROR: {url}: {exc}")
 
