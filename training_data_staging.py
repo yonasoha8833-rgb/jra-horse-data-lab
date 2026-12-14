@@ -22,7 +22,9 @@ REQUIRED = {"source_id", "source_url", "retrieved_at", "license_status",
 OPTIONAL = {"horse_name", "horse_profile_id", "horse_registration_number", "horse_bloodline_number", "training_center",
             "track_condition", "workout_type", "rider", "partner_position",
             "source_record_id", "jv_record_type", "jv_data_status", "jv_created_date",
-            "jv_training_time", "jv_course_code", "jv_direction_code", *TIME_FIELDS, *LAP_FIELDS}
+            "jv_training_time", "jv_course_code", "jv_direction_code",
+            "identity_crosswalk_source_url", "identity_crosswalk_evidence_reference",
+            "identity_crosswalk_verified_at", *TIME_FIELDS, *LAP_FIELDS}
 CSV_FIELDS = REQUIRED | OPTIONAL
 
 def _text(value: Any) -> str:
