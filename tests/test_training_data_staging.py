@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from training_data_staging import read_training_input, stage_training_records, validate_training_record
+from training_data_staging import read_training_input, stage_training_records, validate_training_record, link_training_to_future_races
 
 
 def workout(**overrides):
@@ -76,6 +76,37 @@ class TrainingDataStagingTests(unittest.TestCase):
             validate_training_record(row)
         valid = workout(horse_profile_id=None, horse_registration_number="2020-12345")
         self.assertEqual(validate_training_record(valid), valid)
+
+    def test_links_approved_workouts_to_future_flat_race_by_profile_id(self):
+        workout_row = workout(license_status="approved")
+        staging = stage_training_records([workout_row])
+        races = [
+            {"date": "2026-12-12", "surface": "芝", "race_class": "3歳以上1勝クラス",
+             "horse_profile_id": workout_row["horse_profile_id"], "horse_name": "テストホース",
+             "finish": 2, "individual_last3f": 34.1},
+            {"date": "2026-12-12", "surface": "芝", "race_class": "障害未勝利",
+             "horse_profile_id": workout_row["horse_profile_id"]},
+            {"date": "2026-12-09", "surface": "芝", "race_class": "3歳以上1勝クラス",
+             "horse_profile_id": workout_row["horse_profile_id"]},
+        ]
+        linked = link_training_to_future_races(staging, races)
+        self.assertEqual(linked["matched_pair_count"], 1)
+        self.assertEqual(linked["links"][0]["days_before_race"], 2)
+        self.assertEqual(linked["links"][0]["race_individual_last3f"], 34.1)
+
+    def test_does_not_join_by_name_or_across_identifier_types(self):
+        staging = stage_training_records([workout(license_status="approved")])
+        race = {"date": "2026-12-12", "surface": "ダート", "race_class": "3歳以上2勝クラス",
+                "horse_registration_number": "2020-12345", "horse_name": "テストホース"}
+        self.assertEqual(link_training_to_future_races(staging, [race])["matched_pair_count"], 0)
+
+    def test_excludes_races_outside_training_window(self):
+        staging = stage_training_records([workout(license_status="approved")])
+        race = {"date": "2027-01-01", "surface": "芝", "race_class": "3歳以上1勝クラス",
+                "horse_profile_id": "pw01dud10-2023/107074-0E"}
+        result = link_training_to_future_races(staging, [race])
+        self.assertEqual(result["matched_pair_count"], 0)
+        self.assertEqual(result["unmatched_approved_training_record_count"], 1)
 
     def test_rejects_unapproved_or_missing_provenance_values(self):
         with self.assertRaisesRegex(ValueError, "Invalid license_status"):

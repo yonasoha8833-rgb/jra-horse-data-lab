@@ -2,7 +2,7 @@
 from __future__ import annotations
 import argparse, csv, io, json, math, re
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, date
 from urllib.parse import urlsplit
 from pathlib import Path
 from typing import Any
@@ -135,6 +135,102 @@ def stage_training_records(records: list[dict[str, Any]]) -> dict[str, Any]:
         "analysis_eligible_record_count": sum(row["license_status"] == "approved" for row in validated),
         "analysis_eligible_records": [row for row in validated if row["license_status"] == "approved"],
         "records": validated}
+
+
+def _verified_identity(record: dict[str, Any]) -> tuple[str, str] | None:
+    profile_id = _text(record.get("horse_profile_id"))
+    registration = _text(record.get("horse_registration_number"))
+    if profile_id and not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9-]+", profile_id):
+        return None
+    if registration and not re.fullmatch(r"[0-9]{4}-[0-9]{5}", registration):
+        return None
+    if profile_id:
+        return ("profile", profile_id)
+    if registration:
+        return ("registration", registration)
+    return None
+
+
+def link_training_to_future_races(training_staging: dict[str, Any],
+        race_records: list[dict[str, Any]], *, max_days_before_race: int = 14) -> dict[str, Any]:
+    """Link approved workouts to later flat races by exact identity only."""
+    if not isinstance(max_days_before_race, int) or max_days_before_race < 0:
+        raise ValueError("max_days_before_race must be a non-negative integer")
+    if training_staging.get("dataset_type") != "external_horse_training_staging":
+        raise ValueError("Unexpected training staging dataset")
+    eligible = training_staging.get("analysis_eligible_records")
+    if not isinstance(eligible, list):
+        raise ValueError("Training staging is missing analysis_eligible_records")
+    workouts = []
+    for row in eligible:
+        if not isinstance(row, dict) or row.get("license_status") != "approved":
+            continue
+        identity = _verified_identity(row)
+        if identity is None:
+            continue
+        try:
+            day = date.fromisoformat(_text(row.get("training_date")))
+        except ValueError:
+            continue
+        workouts.append((row, identity, day))
+    races = []
+    for row in race_records or []:
+        if not isinstance(row, dict):
+            continue
+        if "障害" in _text(row.get("race_class")) or _text(row.get("surface")) not in {"芝", "ダート"}:
+            continue
+        identity = _verified_identity(row)
+        if identity is None:
+            continue
+        try:
+            day = date.fromisoformat(_text(row.get("date")))
+        except ValueError:
+            continue
+        races.append((row, identity, day))
+    links, matched, conflicts = [], set(), 0
+    for wi, (workout, wid, wday) in enumerate(workouts):
+        for race, rid, rday in races:
+            delta = (rday - wday).days
+            if delta < 0 or delta > max_days_before_race:
+                continue
+            wp, rp = _text(workout.get("horse_profile_id")), _text(race.get("horse_profile_id"))
+            wr, rr = _text(workout.get("horse_registration_number")), _text(race.get("horse_registration_number"))
+            if (wp and rp and wp != rp) or (wr and rr and wr != rr):
+                conflicts += 1
+                continue
+            if wid != rid:
+                continue
+            links.append({
+                "training_date": wday.isoformat(), "race_date": rday.isoformat(),
+                "days_before_race": delta, "identity_type": wid[0], "identity_value": wid[1],
+                "training_horse_name": _text(workout.get("horse_name")),
+                "race_horse_name": _text(race.get("horse_name")),
+                "course_type": workout.get("course_type"),
+                "training_center": workout.get("training_center"),
+                "cumulative_times": {field: workout.get(field) for field in TIME_FIELDS if workout.get(field) not in (None, "")},
+                "race_class": race.get("race_class"), "race_track": race.get("track"),
+                "race_surface": race.get("surface"), "race_distance": race.get("distance"),
+                "race_finish": race.get("finish"), "race_individual_last3f": race.get("individual_last3f"),
+                "race_corner_positions": race.get("corner_positions"), "race_source_url": race.get("source_url")
+            })
+            matched.add(wi)
+    return {
+        "dataset_type": "approved_training_to_flat_race_links",
+        "max_days_before_race": max_days_before_race,
+        "approved_training_records_considered": len(workouts),
+        "flat_race_records_with_verified_identity": len(races),
+        "matched_pair_count": len(links), "matched_training_record_count": len(matched),
+        "unmatched_approved_training_record_count": len(workouts) - len(matched),
+        "identity_conflict_count": conflicts, "links": links,
+        "limitations": [
+            "Exact JRA profile ID or exact registration number only; no name-only matching.",
+            "Training date must be on or before the race date and within the configured window.",
+            "Only license_status=approved records are considered.",
+            "Obstacle races and rows without verified horse identity are excluded.",
+            "Associations are descriptive and do not establish training effects or predictive value."
+        ]
+    }
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
