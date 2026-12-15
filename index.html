@@ -893,8 +893,10 @@ function renderFrameTrackBias(records){
   const raceText=rows.map(r=>[r.race_class,r.race_type,r.race_name,r.surface].map(value=>String(value||'')).join(' ')).join(' ');
   if(/障害/.test(raceText)){excludedRaceCount++;return;}
   const metadataFields=['track','surface','distance','going'];
-  if(metadataFields.some(field=>new Set(rows.map(row=>String(row[field]??'').trim()).filter(Boolean)).size!==1)
-    ||metadataFields.some(field=>!String(rows[0][field]??'').trim())){excludedRaceCount++;return;}
+  if(metadataFields.some(field=>{
+   const values=rows.map(row=>String(row[field]??'').trim());
+   return !values[0]||values.some(value=>value!==values[0]);
+  })){excludedRaceCount++;return;}
   const dateTimestamp=parseRaceDate(rows[0].date);
   if(dateTimestamp===null){excludedRaceCount++;return;}
   const fieldValues=rows.map(r=>Number(r.field_size));
