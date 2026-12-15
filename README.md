@@ -2,7 +2,7 @@
 
 スマートフォン向けJRA公式成績データ分析プロジェクト。
 
-馬別成績の検索・集計、条件別成績、最大3頭の条件別比較、近5走の推移表示、レース単位の結果一覧・上位成績表示、公式PDFの初期取り込み処理を実装しています。実際の公式PDFでの抽出精度検証とデータ蓄積は継続中です。ラップ・調教データの本格的な構造化は未実装です。
+馬別成績の検索・集計、条件別成績、最大3頭の条件別比較、近5走の推移表示、レース単位の結果一覧・上位成績表示、公式PDF/HTMLの取り込み、ラップ・位置取り・枠番別トラックバイアスの分析基盤を実装しています。調教データは、許諾状態を分離したステージング、JV-Link HC/WC変換、証拠付き馬ID照合、1勝/2勝クラス向け記述分析まで実装済みです。実データの蓄積・品質検証・画面連携は継続中です。
 
 JRA公式のレースラップはレース全体のラップであり、各馬個別の1Fラップではありません。推定値と実測値を区別します。
 
@@ -86,6 +86,16 @@ python -m unittest discover -s tests -v
 GitHub Actions の `Python tests` が push / pull request 時に自動実行します。
 
 ※ 現段階では集計エンジンとテストを追加した段階です。JRA PDFから上記キーを安定して抽出し、公式値と照合する処理は次の開発工程です。
+
+## 調教データ連携（実データ接続前）
+
+- `training_data_staging.py` は出典・取得日時・ライセンス状態・馬ID・時計を検証し、許諾状態別に分離保存します。`approved` 以外は分析対象になりません。
+- `jv_training_adapter.py` は本人の正規契約環境で取得したJV-Link HC（坂路）/WC（ウッド）固定長ファイルを変換します。JV-Linkへの接続や自動取得はせず、全レコードを `review_required` として出力します。
+- `training_identity_crosswalk.py` は証拠URL・確認箇所・確認日時がある一意の対応表だけで血統登録番号とJRA識別子を照合します。馬名だけの照合や番号の推測はしません。
+- `training_race_analysis.py` は許諾承認済み調教記録と後続の平地1勝/2勝クラスの実績を記述統計で比較します。調教効果や勝率を予測するものではありません。
+- 実データは本人専用の非公開環境に保管し、GitHub、Actions Artifacts、GitHub Pagesへ契約データを保存しません。
+
+詳細: [`docs/training-data-staging.md`](docs/training-data-staging.md)、[`docs/jvlink-training-adapter.md`](docs/jvlink-training-adapter.md)、[`docs/training-data-source-review-2026-12-14.md`](docs/training-data-source-review-2026-12-14.md)。
 
 ## 重賞PDFの一覧取得と取り込み
 
