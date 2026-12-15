@@ -1,0 +1,55 @@
+import unittest
+
+from audit_pdf_html_coverage import build_coverage_audit
+
+
+class PdfHtmlCoverageAuditTests(unittest.TestCase):
+    def test_separates_catalog_pending_from_not_catalogued_races(self):
+        html = [{
+            "date": "2026-11-15", "track": "京都", "race_number": 7,
+            "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040720261115%2FD3",
+        }]
+        catalog = [
+            {"url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605080420261129%2FCE"},
+        ]
+        pdf = [
+            {"date": "2026-11-15", "track": "京都", "race_number": 7,
+             "horse_number": 1, "source_url": "pdf-a"},
+            {"date": "2026-11-29", "track": "京都", "race_number": 4,
+             "horse_number": 1, "source_url": "pdf-b"},
+            {"date": "2026-11-29", "track": "東京", "race_number": 3,
+             "horse_number": 1, "source_url": "pdf-c"},
+            {"date": "2026-11-29", "track": "東京", "race_number": 3,
+             "horse_number": 2, "source_url": "pdf-c"},
+        ]
+
+        report = build_coverage_audit(pdf, html, catalog)
+
+        self.assertEqual(report["pdf_races_present_in_html"], 1)
+        self.assertEqual(report["pdf_races_missing_from_html"], 2)
+        self.assertEqual(report["pdf_runner_rows_missing_from_html"], 3)
+        self.assertEqual(report["missing_races_already_in_html_catalog"], 1)
+        self.assertEqual(report["runner_rows_in_catalog_present_not_imported"], 1)
+        self.assertEqual(report["missing_races_absent_from_html_catalog"], 1)
+        self.assertEqual(report["runner_rows_absent_from_html_catalog"], 2)
+        self.assertEqual(
+            {row["status"] for row in report["missing_races"]},
+            {"catalog_present_not_imported", "not_in_html_catalog"},
+        )
+        self.assertFalse(report["identity_correction_or_filling"])
+
+    def test_does_not_resolve_ambiguous_track_codes(self):
+        html = [
+            {"date": "2026-11-15", "track": "京都",
+             "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040720261115%2FD3"},
+            {"date": "2026-11-22", "track": "阪神",
+             "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605060720261122%2FDC"},
+        ]
+        catalog = [{"url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605080420261129%2FCE"}]
+        report = build_coverage_audit([], html, catalog)
+        self.assertEqual(report["catalog_urls_with_unresolved_track_code"], 1)
+        self.assertNotIn("1008", report["track_code_mapping"])
+
+
+if __name__ == "__main__":
+    unittest.main()
