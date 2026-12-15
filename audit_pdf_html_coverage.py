@@ -17,7 +17,7 @@ HTML_CATALOG = Path("data/jra_html_catalog.json")
 OUTPUT = Path("data/pdf_html_coverage_audit.json")
 
 CNAME_PATTERN = re.compile(
-    r"^pw01sde(?P<track_code>\\d{4})\\d{8}(?P<race>\\d{2})(?P<date>20\\d{6})/"
+    r"^pw01sde(?P<track_code>\d{4})\d{8}(?P<race>\d{2})(?P<date>20\d{6})/"
 )
 
 
@@ -166,7 +166,7 @@ def main() -> None:
         catalog.get("items", []),
     )
     OUTPUT.write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(json.dumps({key: value for key, value in report.items()
