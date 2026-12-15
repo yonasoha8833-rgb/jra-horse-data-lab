@@ -247,6 +247,8 @@ def enrich_pdf_records_from_html(
         "trainer", "popularity", "blinkers", "field_size",
     )
     enriched = conflicts = unmatched = 0
+    exact_runner_matches = name_conflicts = ambiguous_runner_keys = 0
+    runner_keys_without_candidate = missing_runner_identity_keys = 0
     race_class_filled = race_class_conflicts = ambiguous_race_class_rows = 0
     output = []
     for original in pdf_records:
@@ -268,16 +270,35 @@ def enrich_pdf_records_from_html(
             elif race_key in ambiguous_race_class_keys and not current_class:
                 ambiguous_race_class_rows += 1
 
-        candidates = indexed.get(race_runner_key(row), [])
-        if len(candidates) != 1 or not normalized_name(row.get("horse_name")):
+        runner_key = race_runner_key(row)
+        if not all(value is not None and value != "" for value in runner_key):
+            missing_runner_identity_keys += 1
+            unmatched += 1
+            output.append(row)
+            continue
+        candidates = indexed.get(runner_key, [])
+        if not candidates:
+            runner_keys_without_candidate += 1
+            unmatched += 1
+            output.append(row)
+            continue
+        if len(candidates) != 1:
+            ambiguous_runner_keys += 1
+            unmatched += 1
+            output.append(row)
+            continue
+        if not normalized_name(row.get("horse_name")):
+            missing_runner_identity_keys += 1
             unmatched += 1
             output.append(row)
             continue
         source = candidates[0]
         if normalized_name(row.get("horse_name")) != normalized_name(source.get("horse_name")):
+            name_conflicts += 1
             unmatched += 1
             output.append(row)
             continue
+        exact_runner_matches += 1
         changed_fields = []
         conflict_fields = []
         for field in fields:
@@ -310,8 +331,13 @@ def enrich_pdf_records_from_html(
         output.append(row)
     return output, {
         "html_runner_rows": len(html_records),
+        "pdf_rows_exact_runner_identity_matches": exact_runner_matches,
         "pdf_rows_matched_and_enriched": enriched,
         "pdf_rows_unmatched": unmatched,
+        "pdf_rows_without_html_runner_candidate": runner_keys_without_candidate,
+        "pdf_rows_with_horse_name_conflict": name_conflicts,
+        "pdf_rows_with_ambiguous_html_runner_key": ambiguous_runner_keys,
+        "pdf_rows_missing_runner_identity_key": missing_runner_identity_keys,
         "pdf_rows_with_conflicts": conflicts,
         "pdf_rows_with_race_class_filled_by_exact_race_key": race_class_filled,
         "pdf_rows_with_race_class_conflicts": race_class_conflicts,

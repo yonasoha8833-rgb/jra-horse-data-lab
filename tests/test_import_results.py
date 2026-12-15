@@ -357,6 +357,39 @@ class ImportResultsTests(unittest.TestCase):
         self.assertEqual(report["records_with_invalid_finish_time"], 0)
 
 
+    def test_pdf_html_match_audit_separates_exact_matches_from_enrichment(self):
+        pdf_rows = [
+            {"date": "2026-12-06", "track": "阪神", "race_number": 1,
+             "horse_number": 1, "horse_name": "一致馬", "distance": 1600},
+            {"date": "2026-12-06", "track": "阪神", "race_number": 1,
+             "horse_number": 2, "horse_name": "OCR誤読", "distance": 1600},
+            {"date": "2026-12-06", "track": "阪神", "race_number": 2,
+             "horse_number": 1, "horse_name": "未照合馬"},
+            {"date": "2026-12-06", "track": "阪神", "race_number": 3,
+             "horse_number": 1, "horse_name": "重複キー馬"},
+            {"date": "2026-12-06", "track": "阪神",
+             "horse_number": 4, "horse_name": "キー欠損馬"},
+        ]
+        html_rows = [
+            {"date": "2026-12-06", "track": "阪神", "race_number": 1,
+             "horse_number": 1, "horse_name": "一致馬"},
+            {"date": "2026-12-06", "track": "阪神", "race_number": 1,
+             "horse_number": 2, "horse_name": "正しい馬名"},
+            {"date": "2026-12-06", "track": "阪神", "race_number": 3,
+             "horse_number": 1, "horse_name": "重複キー馬"},
+            {"date": "2026-12-06", "track": "阪神", "race_number": 3,
+             "horse_number": 1, "horse_name": "重複キー馬"},
+        ]
+        _, report = import_results.enrich_pdf_records_from_html(pdf_rows, html_rows)
+        self.assertEqual(report["pdf_rows_exact_runner_identity_matches"], 1)
+        self.assertEqual(report["pdf_rows_matched_and_enriched"], 0)
+        self.assertEqual(report["pdf_rows_unmatched"], 4)
+        self.assertEqual(report["pdf_rows_without_html_runner_candidate"], 1)
+        self.assertEqual(report["pdf_rows_with_horse_name_conflict"], 1)
+        self.assertEqual(report["pdf_rows_with_ambiguous_html_runner_key"], 1)
+        self.assertEqual(report["pdf_rows_missing_runner_identity_key"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
 
