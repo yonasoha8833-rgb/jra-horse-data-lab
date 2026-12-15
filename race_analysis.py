@@ -1840,10 +1840,22 @@ def summarize_frame_track_bias(
             continue
 
         metadata = rows[0]
-        surface = str(metadata.get("surface") or "").strip()
-        going = str(metadata.get("going") or "").strip()
-        band = distance_band(metadata.get("distance"))
-        if not surface or not going or not band:
+        metadata_fields = ("surface", "distance", "going")
+        metadata_values = {
+            field: [str(row.get(field) or "").strip() for row in rows]
+            for field in metadata_fields
+        }
+        # Every runner must carry the same non-empty race conditions.
+        # Ignoring blanks here could silently accept a partially described race.
+        if any(
+            not values[0] or any(value != values[0] for value in values)
+            for values in metadata_values.values()
+        ):
+            continue
+        surface = metadata_values["surface"][0]
+        going = metadata_values["going"][0]
+        band = distance_band(metadata_values["distance"][0])
+        if not band:
             continue
         race_id = (date, track, race_number)
         for row in by_horse_number.values():
