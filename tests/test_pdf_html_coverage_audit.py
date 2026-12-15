@@ -38,6 +38,32 @@ class PdfHtmlCoverageAuditTests(unittest.TestCase):
         )
         self.assertFalse(report["identity_correction_or_filling"])
 
+
+    def test_excludes_catalogued_obstacle_races_from_flat_coverage_gap(self):
+        html = [{
+            "date": "2026-11-15", "track": "京都",
+            "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040720261115%2FD3",
+        }]
+        obstacle_url = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605070420261128%2F9E"
+        catalog = [{"url": obstacle_url}]
+        pdf = [{
+            "date": "2026-11-28", "track": "京都", "race_number": 4,
+            "horse_number": n, "source_url": "pdf-obstacle",
+        } for n in range(1, 8)]
+
+        report = build_coverage_audit(
+            pdf, html, catalog, skipped_obstacle_urls=[obstacle_url]
+        )
+
+        self.assertEqual(report["pdf_races_missing_from_html"], 0)
+        self.assertEqual(report["pdf_runner_rows_missing_from_html"], 0)
+        self.assertEqual(report["pdf_races_excluded_as_obstacles"], 1)
+        self.assertEqual(report["pdf_runner_rows_excluded_as_obstacles"], 7)
+        self.assertEqual(
+            report["excluded_obstacle_races"][0]["status"],
+            "excluded_obstacle_race",
+        )
+
     def test_does_not_resolve_ambiguous_track_codes(self):
         html = [
             {"date": "2026-11-15", "track": "京都",
