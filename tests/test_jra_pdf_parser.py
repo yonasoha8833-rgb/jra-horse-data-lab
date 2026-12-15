@@ -5,8 +5,9 @@ try:
 except ImportError:
     Image = ImageDraw = None
 
-from jra_pdf_parser import _last_valid_ocr_runner_center, _ocr_runner_row_bounds, _ocr_runner_identity_bounds, _ocr_declared_field_size, HEADCOUNT_LABEL_SCAN_OFFSETS, _consensus_declared_field_size, _consensus_declared_field_size_windows, _propagate_pdf_identity, _track_from_official_pdf_url, _strip_race_heading, _complete_ocr_records, _match_ocr_identifier_rows, _ocr_identifier_pairs, _ocr_tsv_lines, _ocr_identifier_column, _ocr_identifier_column_slots, _pair_identifier_columns, _infer_identifier_pairs_from_complete_horse_column, _infer_identifier_pairs_from_complete_frame_column, _build_ocr_runner_lines, _build_verified_partial_ocr_runner_lines, _ocr_runner_lines_are_complete, _runner, parse_race_text, _ocr_single_horse_number, _verified_horse_retry, _consensus_horse_number, _select_consensus_horse_number, _verified_horse_retry_consensus, _ocr_single_frame_number, _identifier_column_inner_bounds, _identifier_column_retry_bounds, _unmatched_trailing_identifier_slots, _trailing_identifier_slot_center, _internal_identifier_slot_centers, _deduplicate_identifier_slots, _trim_trailing_identifier_outliers, _strict_ocr_finish_time, _ocr_finish_time_bounds, _ocr_finish_time_crop_bounds, _is_ocr_time_repeat_mark, _remove_horizontal_identifier_rules, _ocr_runner_name_bounds, _ocr_runner_name_retry_bounds, _ocr_runner_name_wide_bounds, _ocr_runner_demographics_bounds, _consensus_ocr_horse_name, _strict_consensus_ocr_horse_name, _apply_verified_ocr_identity, _consensus_ocr_sex_age, _attach_verified_isolated_finish_time
+from jra_pdf_parser import _last_valid_ocr_runner_center, _ocr_runner_row_bounds, _ocr_runner_identity_bounds, _ocr_declared_field_size, HEADCOUNT_LABEL_SCAN_OFFSETS, _consensus_declared_field_size, _consensus_declared_field_size_windows, _propagate_pdf_identity, _track_from_official_pdf_url, _strip_race_heading, _complete_ocr_records, _match_ocr_identifier_rows, _ocr_identifier_pairs, _ocr_tsv_lines, _ocr_identifier_column, _ocr_identifier_column_slots, _identifier_alignment_diagnostic, _pair_identifier_columns, _infer_identifier_pairs_from_complete_horse_column, _infer_identifier_pairs_from_complete_frame_column, _build_ocr_runner_lines, _build_verified_partial_ocr_runner_lines, _ocr_runner_lines_are_complete, _runner, parse_race_text, _ocr_single_horse_number, _verified_horse_retry, _consensus_horse_number, _select_consensus_horse_number, _needs_alternate_horse_ocr, _verified_horse_retry_consensus, _ocr_single_frame_number, _identifier_column_inner_bounds, _identifier_column_retry_bounds, _unmatched_trailing_identifier_slots, _trailing_identifier_slot_center, _internal_identifier_slot_centers, _deduplicate_identifier_slots, _trim_trailing_identifier_outliers, _strict_ocr_finish_time, _unanimous_ocr_finish_time, _ocr_finish_time_bounds, _ocr_finish_time_crop_bounds, _is_ocr_time_repeat_mark, _remove_horizontal_identifier_rules, _ocr_runner_name_bounds, _ocr_runner_name_retry_bounds, _ocr_runner_name_wide_bounds, _ocr_runner_demographics_bounds, _consensus_ocr_horse_name, _strict_consensus_ocr_horse_name, _apply_verified_ocr_identity, _consensus_ocr_sex_age, _attach_verified_isolated_finish_time
 from jra_pdf_parser import _ocr_debug_directory
+from jra_pdf_parser import _has_valid_ocr_horse_name_evidence
 
 
 SAMPLE = """
@@ -23,6 +24,32 @@ JRA_OCR_HEADCOUNT_VERIFIED=2
 
 
 class JraPdfParserTests(unittest.TestCase):
+    def test_unanimous_baseline_finish_time_requires_four_matching_reads(self):
+        self.assertEqual(
+            _unanimous_ocr_finish_time(["1:14.2", "1:14.2", "1:14.2", "1:14.2"]),
+            "1:14.2",
+        )
+        self.assertIsNone(
+            _unanimous_ocr_finish_time(["1:14.2", "1:14.2", "1:14.3", "1:14.2"])
+        )
+        self.assertIsNone(
+            _unanimous_ocr_finish_time(["1:14.2", "1:14.2", "", "1:14.2"])
+        )
+        self.assertIsNone(_unanimous_ocr_finish_time(["1:14.2", "1:14.2"]))
+
+    def test_name_retries_require_original_valid_japanese_name_evidence(self):
+        self.assertTrue(_has_valid_ocr_horse_name_evidence(["", "サノノファイター"]))
+        self.assertTrue(_has_valid_ocr_horse_name_evidence(["noise", "ミスターキャンベラ"]))
+        self.assertFalse(_has_valid_ocr_horse_name_evidence(["", "12345", "noise"]))
+        self.assertFalse(_has_valid_ocr_horse_name_evidence(["---", ""]))
+
+    def test_alternate_horse_ocr_only_runs_when_independent_reads_disagree(self):
+        self.assertFalse(_needs_alternate_horse_ocr([8], "8"))
+        self.assertTrue(_needs_alternate_horse_ocr([8], "5"))
+        self.assertTrue(_needs_alternate_horse_ocr([8], ""))
+        self.assertTrue(_needs_alternate_horse_ocr([], "8"))
+        self.assertTrue(_needs_alternate_horse_ocr([8, 8], "8"))
+
     def test_ocr_debug_directory_is_unique_per_source_pdf(self):
         first = _ocr_debug_directory("ocr-debug", "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2hanshin8.pdf")
         second = _ocr_debug_directory("ocr-debug", "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3hanshin1.pdf")
@@ -1614,6 +1641,7 @@ class JraPdfParserTests(unittest.TestCase):
                 pages = _render_pdf_pages_for_ocr(root / "sample.pdf", root, max_pages=4)
             self.assertEqual(pages, [rendered])
             self.assertEqual(run.call_args.args[0][:3], ["/usr/bin/mutool", "draw", "-q"])
+            self.assertEqual(run.call_args.args[0][-1], "1-4")
 
     def test_pdf_ocr_renderer_falls_back_to_poppler_when_mupdf_unavailable(self):
         from pathlib import Path
@@ -1640,6 +1668,34 @@ class JraPdfParserTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             with patch("jra_pdf_parser.shutil.which", return_value=None):
                 self.assertEqual(_render_pdf_pages_for_ocr(Path("sample.pdf"), Path(directory)), [])
+
+class IdentifierAlignmentDiagnosticTests(unittest.TestCase):
+    def test_reports_vertical_mismatch_without_shifting_identifiers(self):
+        diagnostic = _identifier_alignment_diagnostic(
+            [(10.0, 1), (20.0, 2), (30.0, 3)],
+            [(10.5, 1), (30.5, 3)],
+        )
+        self.assertIn("tolerance=4.0", diagnostic)
+        self.assertIn("(20.0, 2, 10.5, 1, -9.5, False)", diagnostic)
+        self.assertIn("unmatched_horse_slots=[]", diagnostic)
+
+    def test_keeps_unreadable_slots_visible(self):
+        diagnostic = _identifier_alignment_diagnostic(
+            [(10.0, 1), (20.0, None), (30.0, 3)],
+            [(10.0, 1), (20.0, None), (30.0, 3)],
+        )
+        self.assertIn("(20.0, None)", diagnostic)
+        self.assertIn("nearest_frame_horse=", diagnostic)
+
+
+    def test_sorts_same_position_slots_without_comparing_nullable_values(self):
+        diagnostic = _identifier_alignment_diagnostic(
+            [(10.0, 1), (10.0, None), (20.0, 2)],
+            [(10.0, None), (10.0, 1), (20.0, 2)],
+        )
+        self.assertIn("(10.0, None)", diagnostic)
+        self.assertIn("(10.0, 1)", diagnostic)
+
 
 if __name__ == "__main__":
     unittest.main()

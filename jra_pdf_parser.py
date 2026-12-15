@@ -15,6 +15,7 @@ from datetime import date
 import shutil
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -195,6 +196,21 @@ def _retry_name_matches_initial_evidence(candidate: str | None, readings: list[s
         value = re.sub(r"\s+", "", str(reading or ""))
         value = re.sub(r"^[^ぁ-んァ-ヶー一-龯]+|[^ぁ-んァ-ヶー一-龯]+$", "", value)
         if value == candidate and re.fullmatch(r"[ぁ-んァ-ヶー一-龯]+", value):
+            return True
+    return False
+
+
+def _has_valid_ocr_horse_name_evidence(readings: list[str]) -> bool:
+    """Return whether any original row read contains a syntactically valid Japanese name.
+
+    Later crop retries are accepted only when they match an original reading.
+    If every original reading is blank or invalid, those retries cannot possibly
+    be accepted and only consume OCR time.
+    """
+    for reading in readings:
+        value = re.sub(r"\s+", "", str(reading or ""))
+        value = re.sub(r"^[^ぁ-んァ-ヶー一-龯]+|[^ぁ-んァ-ヶー一-龯]+$", "", value)
+        if re.fullmatch(r"[ぁ-んァ-ヶー一-龯]+", value):
             return True
     return False
 
@@ -476,6 +492,16 @@ def _strict_ocr_finish_time(text: str) -> str | None:
         if 0 <= minutes <= 5 and 0 <= seconds < 60:
             values.add(f"{minutes}:{seconds:02d}.{tenth}")
     return next(iter(values)) if len(values) == 1 else None
+
+def _unanimous_ocr_finish_time(readings: list[str]) -> str | None:
+    """Return a time only when every baseline crop/mode independently agrees."""
+    if len(readings) < 4:
+        return None
+    values = [_strict_ocr_finish_time(reading) for reading in readings]
+    if any(value is None for value in values) or len(set(values)) != 1:
+        return None
+    return values[0]
+
 
 def _consensus_ocr_finish_time(readings: list[str]) -> str | None:
     """Prefer repeated minute-bearing reads over OCR that clipped the leading minute digit."""
@@ -1070,6 +1096,12 @@ def _consensus_horse_number(readings: list[str]) -> int | None:
     return valid[0]
 
 
+def _needs_alternate_horse_ocr(aligned_values: list[int], row_reading: str) -> bool:
+    """Run extra OCR modes only when the column and first row read do not agree."""
+    row_value = _ocr_single_horse_number(row_reading)
+    return len(aligned_values) != 1 or row_value is None or row_value != aligned_values[0]
+
+
 def _select_consensus_horse_number(
     aligned_values: list[int], row_readings: list[str]
 ) -> int | None:
@@ -1204,6 +1236,55 @@ def _ocr_identifier_column_slots(
         value = int(token) if re.fullmatch(allowed, token) else None
         values.append((y, value))
     return values
+
+
+def _identifier_alignment_diagnostic(
+    frame_slots: list[tuple[float, int | None]],
+    horse_slots: list[tuple[float, int | None]],
+) -> str:
+    """Describe raw frame/horse OCR positions without repairing or pairing identities."""
+    def median_gap(slots: list[tuple[float, int | None]]) -> float | None:
+        centers = sorted(center for center, _ in slots)
+        gaps = [b - a for a, b in zip(centers, centers[1:]) if b > a]
+        if not gaps:
+            return None
+        ordered = sorted(gaps)
+        return ordered[len(ordered) // 2]
+
+    frame_pitch = median_gap(frame_slots)
+    horse_pitch = median_gap(horse_slots)
+    pitches = [pitch for pitch in (frame_pitch, horse_pitch) if pitch is not None]
+    tolerance = min(pitches) * 0.40 if len(pitches) == 2 else None
+    nearest = []
+    used_horse_indexes = set()
+    for frame_y, frame_value in sorted(frame_slots, key=lambda slot: slot[0]):
+        if not horse_slots:
+            nearest.append((round(frame_y, 1), frame_value, None, None, None, False))
+            continue
+        index = min(
+            range(len(horse_slots)),
+            key=lambda i: abs(horse_slots[i][0] - frame_y),
+        )
+        horse_y, horse_value = horse_slots[index]
+        delta = round(horse_y - frame_y, 1)
+        within = tolerance is not None and abs(delta) <= tolerance
+        if within:
+            used_horse_indexes.add(index)
+        nearest.append((
+            round(frame_y, 1), frame_value, round(horse_y, 1),
+            horse_value, delta, within,
+        ))
+    unmatched_horses = [
+        (round(y, 1), value) for i, (y, value) in enumerate(horse_slots)
+        if i not in used_horse_indexes
+    ]
+    return (
+        f"frame_slots={[(round(y, 1), v) for y, v in frame_slots]!r} "
+        f"horse_slots={[(round(y, 1), v) for y, v in horse_slots]!r} "
+        f"frame_pitch={frame_pitch!r} horse_pitch={horse_pitch!r} "
+        f"tolerance={tolerance!r} nearest_frame_horse={nearest!r} "
+        f"unmatched_horse_slots={unmatched_horses!r}"
+    )
 
 
 def _unmatched_trailing_identifier_slots(
@@ -1593,7 +1674,7 @@ def _render_pdf_pages_for_ocr(
     if mutool:
         output_pattern = temp_dir / "ocr-page-%d.png"
         subprocess.run(
-            [mutool, "draw", "-q", "-r", "180", "-o", str(output_pattern), str(pdf_path)],
+            [mutool, "draw", "-q", "-r", "180", "-o", str(output_pattern), str(pdf_path), f"1-{max_pages}"],
             check=True,
             timeout=120,
             capture_output=True,
@@ -1626,12 +1707,52 @@ def _ocr_pdf_text(
         return None
     pages = _render_pdf_pages_for_ocr(pdf_path, temp_dir, max_pages=max_pages)
     if not pages:
+        print("[OCR] no_pages_rendered", flush=True)
         return None
+    print(f"[OCR] rendered_pages={len(pages)}", flush=True)
     try:
         from PIL import Image, ImageEnhance, ImageFilter, ImageOps
     except ImportError:
         print("Pillow unavailable; cannot safely split JRA result columns")
         return None
+
+    def run_ocr(command, **kwargs):
+        # Tesseract is processing one panel/crop at a time. Limiting OpenMP
+        # avoids CPU oversubscription on small GitHub runners; log each pass
+        # so a timeout identifies the exact expensive OCR stage.
+        env = os.environ.copy()
+        env["OMP_THREAD_LIMIT"] = "1"
+        kwargs["env"] = env
+        image_label = Path(str(command[1])).stem if len(command) > 1 else "unknown-image"
+        label = f"image={image_label} " + " ".join(str(part) for part in command[-4:])
+        print(f"[OCR] tesseract_start {label}", flush=True)
+        started = time.monotonic()
+        try:
+            completed = subprocess.run(command, **kwargs)
+        except subprocess.TimeoutExpired:
+            elapsed = time.monotonic() - started
+            print(f"[OCR] tesseract_timeout seconds={elapsed:.1f} {label}", flush=True)
+            raise
+        elapsed = time.monotonic() - started
+        print(f"[OCR] tesseract_done seconds={elapsed:.1f} {label}", flush=True)
+        return completed
+
+    diagnostic_image_dir = os.environ.get("JRA_OCR_DIAGNOSTIC_IMAGE_DIR")
+
+    def save_diagnostic_image(page_index: int, side: str, label: str, path: Path) -> None:
+        # Keep only three representative panels in the read-only diagnostic artifact.
+        # These raw crops are for visual inspection and never feed parsing decisions.
+        selected = (
+            (page_index == 0 and side == "left")
+            or (page_index == 1 and side == "right")
+            or (page_index == 6 and side == "right")
+        )
+        if not diagnostic_image_dir or not selected:
+            return
+        target_dir = Path(diagnostic_image_dir)
+        target_dir.mkdir(parents=True, exist_ok=True)
+        target = target_dir / ("page-%02d-%s-%s.png" % (page_index + 1, side, label))
+        shutil.copy2(path, target)
 
     chunks = []
     for page_index, page in enumerate(pages):
@@ -1644,13 +1765,23 @@ def _ocr_pdf_text(
                 ("right", (max(0, midpoint - overlap), 0, width, height)),
             )
             for side_index, (side, bounds) in enumerate(regions):
+                print(f"[OCR] panel_start page={page_index + 1} side={side}", flush=True)
                 crop_path = temp_dir / f"{page.stem}-{side}.png"
                 crop = image.crop(bounds)
                 crop.resize((crop.width * 5 // 3, crop.height * 5 // 3),
                             Image.Resampling.LANCZOS).save(crop_path)
-                result = subprocess.run(
-                    ["tesseract", str(crop_path), "stdout", "-l", "jpn+eng", "--psm", "6"],
+                save_diagnostic_image(page_index, side, "panel", crop_path)
+                # Tesseract can emit plain text and TSV from one recognition
+                # pass. Reuse that single panel recognition for race metadata and
+                # word-box alignment instead of OCRing the same large image twice.
+                panel_output_base = temp_dir / f"{page.stem}-{side}-panel"
+                result = run_ocr(
+                    ["tesseract", str(crop_path), str(panel_output_base),
+                     "-l", "jpn+eng", "--psm", "6", "txt", "tsv"],
                     check=True, timeout=30, capture_output=True, text=True,
+                )
+                result.stdout = Path(f"{panel_output_base}.txt").read_text(
+                    encoding="utf-8", errors="replace"
                 )
                 # Race headings sit at different vertical positions in the
                 # left and right JRA panels. The full-panel PSM 6 pass can
@@ -1682,7 +1813,7 @@ def _ocr_pdf_text(
                                 (header_crop.width * 2, header_crop.height * 2),
                                 Image.Resampling.LANCZOS,
                             ).save(header_path)
-                            header_result = subprocess.run(
+                            header_result = run_ocr(
                                 ["tesseract", str(header_path), "stdout",
                                  "-l", "jpn+eng", "--psm", "11"],
                                 check=True, timeout=30,
@@ -1710,8 +1841,11 @@ def _ocr_pdf_text(
                 # JRA two-panel result PDFs place the right-hand race table
                 # higher than the left-hand table. Use side-specific vertical
                 # bounds so the first/last runner rows are not clipped.
+                # The right-panel runner table ends well above the payout section.
+                # Stop at the table's lower rule; including the payout area creates
+                # extra OCR slots that can be mistaken for runner identifiers.
                 number_top, number_bottom = (
-                    (0.292, 0.57) if side == "left" else (0.19, 0.51)
+                    (0.292, 0.57) if side == "left" else (0.19, 0.42)
                 )
                 number_box = (
                     int(panel_width * 0.043), int(panel_height * number_top),
@@ -1732,12 +1866,12 @@ def _ocr_pdf_text(
                 _remove_horizontal_identifier_rules(number_crop)
                 number_path = temp_dir / f"{page.stem}-{side}-numbers.png"
                 number_crop.save(number_path)
+                save_diagnostic_image(page_index, side, "numbers", number_path)
                 # Equal row counts are unsafe: independently OCR both columns
                 # with TSV boxes and require close vertical alignment.
-                panel_tsv = subprocess.run(
-                    ["tesseract", str(crop_path), "stdout", "-l", "jpn+eng", "--psm", "6", "tsv"],
-                    check=True, timeout=30, capture_output=True, text=True,
-                ).stdout
+                panel_tsv = Path(f"{panel_output_base}.tsv").read_text(
+                    encoding="utf-8", errors="replace"
+                )
                 # Split the two narrow identifier columns before OCR. A
                 # combined pass frequently merges neighboring digits (e.g. 5 and 9).
                 split_x = max(1, int(number_crop.width * 0.35))
@@ -1749,6 +1883,8 @@ def _ocr_pdf_text(
                 horse_path = temp_dir / f"{page.stem}-{side}-horse.png"
                 number_crop.crop((0, 0, split_x, number_crop.height)).save(frame_path)
                 number_crop.crop((split_x, 0, horse_end, number_crop.height)).save(horse_path)
+                save_diagnostic_image(page_index, side, "frame", frame_path)
+                save_diagnostic_image(page_index, side, "horse", horse_path)
                 # Remove the left/right table rules and surrounding blank margin
                 # before OCR. In the full frame strip those borders dominate the
                 # narrow crop and Tesseract can return only footer noise even when
@@ -1769,11 +1905,12 @@ def _ocr_pdf_text(
                     )
                 )
                 ImageOps.expand(frame_inner, border=25, fill="black").save(frame_ocr_path)
-                frame_tsv = subprocess.run(
+                save_diagnostic_image(page_index, side, "frame-inner", frame_ocr_path)
+                frame_tsv = run_ocr(
                     ["tesseract", str(frame_ocr_path), "stdout", "-l", "eng", "--psm", "6", "tsv"],
                     check=True, timeout=30, capture_output=True, text=True,
                 ).stdout
-                horse_tsv = subprocess.run(
+                horse_tsv = run_ocr(
                     ["tesseract", str(horse_path), "stdout", "-l", "eng", "--psm", "6", "tsv"],
                     check=True, timeout=30, capture_output=True, text=True,
                 ).stdout
@@ -1796,6 +1933,11 @@ def _ocr_pdf_text(
                 horse_slot_rows = _ocr_identifier_column_slots(
                     horse_tsv, scale=5, y_offset=float(number_box[1]), allowed=r"(?:[1-9]|1[0-8])"
                 )
+                print(
+                    f"[OCR] identifier_slots page={page_index + 1} side={side} "
+                    f"frame={len(frame_slot_rows)} horse={len(horse_slot_rows)}",
+                    flush=True,
+                )
                 identifier_row_diagnostics = []
                 identifier_rows = []
                 row_diagnostics = []
@@ -1811,7 +1953,7 @@ def _ocr_pdf_text(
                     ]
                     typical_slot_gap = sorted(slot_gaps)[len(slot_gaps) // 2] if slot_gaps else 0
                     if typical_slot_gap > 0:
-                        alternate_horse_tsv = subprocess.run(
+                        alternate_horse_tsv = run_ocr(
                             ["tesseract", str(horse_path), "stdout", "-l", "eng", "--psm", "11", "tsv"],
                             check=True, timeout=30, capture_output=True, text=True,
                         ).stdout
@@ -1838,7 +1980,7 @@ def _ocr_pdf_text(
                                     frame_left, top, frame_right, bottom
                                 ))
                                 ImageOps.expand(frame_crop, border=15, fill="white").save(retry_path)
-                                frame_retry_text = subprocess.run(
+                                frame_retry_text = run_ocr(
                                     ["tesseract", str(retry_path), "stdout", "-l", "eng", "--psm", "10",
                                      "-c", "tessedit_char_whitelist=12345678"],
                                     check=True, timeout=15, capture_output=True, text=True,
@@ -1895,7 +2037,7 @@ def _ocr_pdf_text(
                                 retry_path = temp_dir / f"{page.stem}-{side}-{column}-projected-trailing.png"
                                 row_crop = column_image.crop((x_left, top, x_right, bottom))
                                 ImageOps.expand(row_crop, border=15, fill="white").save(retry_path)
-                                retry_text = subprocess.run(
+                                retry_text = run_ocr(
                                     ["tesseract", str(retry_path), "stdout", "-l", "eng", "--psm", "10",
                                      "-c", f"tessedit_char_whitelist={whitelist}"],
                                     check=True, timeout=15, capture_output=True, text=True,
@@ -1917,7 +2059,7 @@ def _ocr_pdf_text(
                                     y_bottom = min(panel_image.height, y_bottom)
                                     row_path = temp_dir / f"{page.stem}-{side}-projected-trailing-row.png"
                                     panel_image.crop((x_left, y_top, x_right, y_bottom)).save(row_path)
-                                    row_text = subprocess.run(
+                                    row_text = run_ocr(
                                         ["tesseract", str(row_path), "stdout", "-l", "jpn+eng", "--psm", "7"],
                                         check=True, timeout=20, capture_output=True, text=True,
                                     ).stdout.strip()
@@ -1958,7 +2100,7 @@ def _ocr_pdf_text(
                                             min(frame_column_image.height, bottom),
                                         ))
                                         ImageOps.expand(frame_crop, border=15, fill="white").save(retry_path)
-                                        frame_retry_text = subprocess.run(
+                                        frame_retry_text = run_ocr(
                                             ["tesseract", str(retry_path), "stdout", "-l", "eng", "--psm", "10", "-c", "tessedit_char_whitelist=12345678"],
                                             check=True, timeout=15, capture_output=True, text=True,
                                         ).stdout.strip()
@@ -1975,26 +2117,28 @@ def _ocr_pdf_text(
                                         min(horse_column_image.height, bottom),
                                     ))
                                     ImageOps.expand(horse_crop, border=15, fill="white").save(horse_retry_path)
-                                    horse_retry_text = subprocess.run(
+                                    horse_retry_text = run_ocr(
                                         ["tesseract", str(horse_retry_path), "stdout", "-l", "eng", "--psm", "10", "-c", "tessedit_char_whitelist=0123456789"],
                                         check=True, timeout=15, capture_output=True, text=True,
                                     ).stdout.strip()
-                                    # Always run independent single-row segmentation modes.
-                                    # A lone OCR mode can turn 8 into 5 or drop the leading
-                                    # digit of a two-digit number; require at least two modes
-                                    # to agree, and reject any conflict with the column TSV.
-                                    alternate_readings = []
-                                    for psm in ("8", "13"):
-                                        alternate_readings.append(subprocess.run(
-                                            ["tesseract", str(horse_retry_path), "stdout", "-l", "eng",
-                                             "--psm", psm, "-c", "tessedit_char_whitelist=0123456789"],
-                                            check=True, timeout=15, capture_output=True, text=True,
-                                        ).stdout.strip())
-                                    row_readings = [horse_retry_text, *alternate_readings]
                                     aligned = [
                                         value for y, value in horse_slot_rows
                                         if abs(y - center) <= typical_slot_gap * 0.40 and value is not None
                                     ]
+                                    # The full-column TSV and the isolated PSM 10 row
+                                    # are independent reads. If they agree uniquely,
+                                    # accept that two-source consensus without running
+                                    # two more segmentation modes. Conflicts and unreadable
+                                    # cells still receive both alternate modes.
+                                    alternate_readings = []
+                                    if _needs_alternate_horse_ocr(aligned, horse_retry_text):
+                                        for psm in ("7", "11"):
+                                            alternate_readings.append(run_ocr(
+                                                ["tesseract", str(horse_retry_path), "stdout", "-l", "eng",
+                                                 "--psm", psm, "-c", "tessedit_char_whitelist=0123456789"],
+                                                check=True, timeout=15, capture_output=True, text=True,
+                                            ).stdout.strip())
+                                    row_readings = [horse_retry_text, *alternate_readings]
                                     horse_value = _select_consensus_horse_number(aligned, row_readings)
                                     identifier_row_diagnostics.append(
                                         f"identifier_row={row_index + 1} y={center:.1f} "
@@ -2033,7 +2177,7 @@ def _ocr_pdf_text(
                                 retry_path = temp_dir / f"{page.stem}-{side}-{column}-internal-{slot_index}.png"
                                 row_crop = column_image.crop((x_left, top, x_right, bottom))
                                 ImageOps.expand(row_crop, border=15, fill="white").save(retry_path)
-                                retry_text = subprocess.run(
+                                retry_text = run_ocr(
                                     ["tesseract", str(retry_path), "stdout", "-l", "eng", "--psm", "10",
                                      "-c", f"tessedit_char_whitelist={whitelist}"],
                                     check=True, timeout=15, capture_output=True, text=True,
@@ -2061,7 +2205,7 @@ def _ocr_pdf_text(
                             x_right = int(panel_width * 0.99 * scale)
                             row_path = temp_dir / f"{page.stem}-{side}-internal-row-{slot_index}.png"
                             panel_image.crop((x_left, row_top, x_right, row_bottom)).save(row_path)
-                            row_text = subprocess.run(
+                            row_text = run_ocr(
                                 ["tesseract", str(row_path), "stdout", "-l", "jpn+eng", "--psm", "7"],
                                 check=True, timeout=20, capture_output=True, text=True,
                             ).stdout.strip()
@@ -2115,7 +2259,7 @@ def _ocr_pdf_text(
                                 (horse_left, top, horse_right, bottom)
                             )
                             ImageOps.expand(row_crop, border=15, fill="white").save(retry_path)
-                            retry_text = subprocess.run(
+                            retry_text = run_ocr(
                                 ["tesseract", str(retry_path), "stdout", "-l", "eng", "--psm", "10",
                                  "-c", "tessedit_char_whitelist=0123456789"],
                                 check=True, timeout=15, capture_output=True, text=True,
@@ -2204,7 +2348,7 @@ def _ocr_pdf_text(
                                         (horse_left, top, horse_right, bottom)
                                     )
                                     ImageOps.expand(row_crop, border=15, fill="white").save(retry_path)
-                                    retry_text = subprocess.run(
+                                    retry_text = run_ocr(
                                         ["tesseract", str(retry_path), "stdout", "-l", "eng", "--psm", "10",
                                          "-c", "tessedit_char_whitelist=0123456789"],
                                         check=True, timeout=15, capture_output=True, text=True,
@@ -2233,7 +2377,7 @@ def _ocr_pdf_text(
                                                 f"threshold-{threshold}.png"
                                             )
                                             ImageOps.expand(variant, border=30, fill="white").save(variant_path)
-                                            contrast_readings.append(subprocess.run(
+                                            contrast_readings.append(run_ocr(
                                                 ["tesseract", str(variant_path), "stdout", "-l", "eng",
                                                  "--psm", "10", "-c",
                                                  "tessedit_char_whitelist=0123456789"],
@@ -2287,7 +2431,7 @@ def _ocr_pdf_text(
                                 (frame_left, top, frame_right, bottom)
                             )
                             ImageOps.expand(row_crop, border=15, fill="white").save(retry_path)
-                            retry_text = subprocess.run(
+                            retry_text = run_ocr(
                                 ["tesseract", str(retry_path), "stdout", "-l", "eng", "--psm", "10",
                                  "-c", "tessedit_char_whitelist=12345678"],
                                 check=True, timeout=15, capture_output=True, text=True,
@@ -2312,32 +2456,80 @@ def _ocr_pdf_text(
                 # and exact 1..N horse numbers, so a missed real runner is rejected.
                 frame_slot_rows = _trim_trailing_identifier_outliers(frame_slot_rows)
                 horse_slot_rows = _trim_trailing_identifier_outliers(horse_slot_rows)
+                # Re-read the printed horse-number cell independently at every
+                # detected frame-row Y position. Frame OCR supplies only the row
+                # coordinate; its value is never used to calculate a horse number.
+                # A horse number is retained only when at least two distinct Tesseract
+                # segmentation modes read the same literal digits from that cell.
+                frame_centers_for_horse = sorted(
+                    (center, value) for center, value in frame_slot_rows
+                    if value is not None
+                )
+                frame_y_gaps = [
+                    later[0] - earlier[0]
+                    for earlier, later in zip(frame_centers_for_horse, frame_centers_for_horse[1:])
+                    if later[0] > earlier[0]
+                ]
+                independent_horse_rows = []
+                if len(frame_centers_for_horse) >= 2 and frame_y_gaps:
+                    frame_y_gap = sorted(frame_y_gaps)[len(frame_y_gaps) // 2]
+                    with Image.open(horse_path) as horse_column_image:
+                        for row_index, (center, _frame_value) in enumerate(frame_centers_for_horse):
+                            local_center = int((center - number_box[1]) * 5)
+                            half_height = max(2, min(55, int(frame_y_gap * 5 * 0.30)))
+                            top = max(0, local_center - half_height)
+                            bottom = min(
+                                horse_column_image.height, local_center + half_height + 1
+                            )
+                            row_crop = horse_column_image.crop(
+                                (0, top, horse_column_image.width, bottom)
+                            )
+                            ImageOps.expand(row_crop, border=20, fill="white").save(
+                                temp_dir / f"{page.stem}-{side}-horse-independent-row-{row_index}.png"
+                            )
+                            row_path = temp_dir / (
+                                f"{page.stem}-{side}-horse-independent-row-{row_index}.png"
+                            )
+                            readings = []
+                            for row_psm in ("7", "10", "11"):
+                                reading = run_ocr(
+                                    ["tesseract", str(row_path), "stdout", "-l", "eng",
+                                     "--psm", row_psm,
+                                     "-c", "tessedit_char_whitelist=0123456789"],
+                                    check=True, timeout=15, capture_output=True, text=True,
+                                ).stdout.strip()
+                                digits = re.sub(r"\\s+", "", reading)
+                                readings.append(
+                                    int(digits) if re.fullmatch(r"(?:[1-9]|1[0-8])", digits)
+                                    else None
+                                )
+                            valid_reads = [value for value in readings if value is not None]
+                            consensus = (
+                                valid_reads[0]
+                                if len(valid_reads) >= 2
+                                and len(set(valid_reads)) == 1
+                                else None
+                            )
+                            independent_horse_rows.append((center, consensus))
+                            identifier_row_diagnostics.append(
+                                f"horse_independent_row={row_index + 1} y={center:.1f} "
+                                f"readings={readings!r} accepted={consensus}"
+                            )
+                if independent_horse_rows:
+                    # Preserve unreadable rows as None. Never fill them from frame
+                    # allocation, neighboring horse numbers, or race field size.
+                    horse_slot_rows = independent_horse_rows
                 frame_rows = _deduplicate_identifier_slots([
                     (center, value) for center, value in frame_slot_rows if value is not None
                 ])
                 horse_rows = _deduplicate_identifier_slots([
                     (center, value) for center, value in horse_slot_rows if value is not None
                 ])
-                # Preserve the ordinary aligned-column result when no inference is needed.
+                # Pair only values independently observed in their own printed cells.
                 identifier_rows = _pair_identifier_columns(frame_rows, horse_rows)
-                # If a complete frame column is available, fill unreadable horse
-                # digits only when the remaining numbers and JRA frame allocation
-                # identify every missing row uniquely.
-                inferred_from_frames = _infer_identifier_pairs_from_complete_frame_column(
-                    frame_rows, horse_slot_rows
-                )
-                if inferred_from_frames:
-                    identifier_rows = inferred_from_frames
-                # When the horse-number column proves a complete 1..N field,
-                # derive frame numbers from the official JRA allocation. The
-                # neighboring narrow column can be shifted or read as another
-                # table field (for example, finish position), so a non-empty
-                # but inconsistent pair must not override the complete column.
-                inferred_identifier_rows = _infer_identifier_pairs_from_complete_horse_column(
-                    horse_rows
-                )
-                if inferred_identifier_rows:
-                    identifier_rows = inferred_identifier_rows
+                # Keep only frame and horse digits independently read from
+                # their own printed cells. No identifier is synthesized from
+                # field order, frame allocation, or the other identifier column.
                 # OCR complete runner rows only after identifier pairs are valid.
                 row_diagnostics = []
                 if len(identifier_rows) >= 2:
@@ -2348,9 +2540,13 @@ def _ocr_pdf_text(
                         panel_image = Image.open(crop_path)
                         try:
                             scale = 5 / 3
-                            identity_left, identity_right = _ocr_runner_identity_bounds(panel_image.width)
+                            identity_left, _identity_right = _ocr_runner_identity_bounds(panel_image.width)
                             x_left = identity_left
-                            x_right = identity_right
+                            # Include the printed finish-time cell in the same row read.
+                            # The previous identity-only crop ended at 33.5% of panel
+                            # width, while the finish-time cell is near 78%; consequently
+                            # result-retry OCR could never see the runner's finish time.
+                            x_right = min(panel_image.width, int(panel_image.width * 0.84))
                             row_texts = []
                             time_diagnostics = []
                             for row_index, center in enumerate(centers):
@@ -2374,7 +2570,7 @@ def _ocr_pdf_text(
                                     Image.Resampling.LANCZOS,
                                 )
                                 row_image.save(row_path)
-                                row_result = subprocess.run(
+                                row_result = run_ocr(
                                     ["tesseract", str(row_path), "stdout", "-l", "jpn+eng", "--psm", "7",
                                      "-c", "preserve_interword_spaces=1"],
                                     check=True, timeout=20, capture_output=True, text=True,
@@ -2394,7 +2590,7 @@ def _ocr_pdf_text(
                                     )
                                 )
                                 if needs_result_retry:
-                                    retry_result = subprocess.run(
+                                    retry_result = run_ocr(
                                         ["tesseract", str(row_path), "stdout", "-l", "jpn+eng", "--psm", "6"],
                                         check=True, timeout=20, capture_output=True, text=True,
                                     ).stdout.strip()
@@ -2413,7 +2609,7 @@ def _ocr_pdf_text(
                                 # its line fragments only when the strict runner
                                 # parser can then recognize the printed fields.
                                 if _runner(f"{frame_value}|{horse_value} {row_result}") is None:
-                                    sparse_result = subprocess.run(
+                                    sparse_result = run_ocr(
                                         ["tesseract", str(row_path), "stdout", "-l", "jpn+eng", "--psm", "11"],
                                         check=True, timeout=20, capture_output=True, text=True,
                                     ).stdout.strip()
@@ -2447,7 +2643,7 @@ def _ocr_pdf_text(
                                         enhanced_row_path = temp_dir / f"{page.stem}-{side}-row-{row_index}-enhanced.png"
                                         enhanced_row.save(enhanced_row_path)
                                     for retry_psm in ("7", "6", "11"):
-                                        enhanced_text = subprocess.run(
+                                        enhanced_text = run_ocr(
                                             ["tesseract", str(enhanced_row_path), "stdout", "-l", "jpn+eng",
                                              "--psm", retry_psm],
                                             check=True, timeout=20, capture_output=True, text=True,
@@ -2500,7 +2696,7 @@ def _ocr_pdf_text(
                                         )
                                         expanded_image.save(expanded_path)
                                         for expanded_psm in ("7", "6", "11"):
-                                            expanded_text = subprocess.run(
+                                            expanded_text = run_ocr(
                                                 ["tesseract", str(expanded_path), "stdout", "-l", "jpn+eng",
                                                  "--psm", expanded_psm, "-c",
                                                  "preserve_interword_spaces=1"],
@@ -2527,35 +2723,39 @@ def _ocr_pdf_text(
                                 demo_left, demo_right = _ocr_runner_demographics_bounds(panel_image.width)
                                 name_crop = panel_image.crop((name_left, y_top, name_right, y_bottom))
                                 demo_crop = panel_image.crop((demo_left, y_top, demo_right, y_bottom))
+                                # Build each identity crop once. The three PSM passes
+                                # are independent OCR readings of the same pixels; repeating
+                                # grayscale/contrast/resize and PNG writes per PSM adds work
+                                # without changing the evidence or acceptance rules.
+                                name_image = ImageOps.autocontrast(ImageOps.grayscale(name_crop))
+                                name_image = name_image.resize(
+                                    (name_image.width * 4, name_image.height * 4),
+                                    Image.Resampling.LANCZOS,
+                                )
+                                name_path = temp_dir / f"{page.stem}-{side}-name-{row_index}.png"
+                                name_image.save(name_path)
                                 name_readings = []
                                 for psm in ("7", "8", "13"):
-                                    name_image = ImageOps.autocontrast(ImageOps.grayscale(name_crop))
-                                    name_image = name_image.resize(
-                                        (name_image.width * 4, name_image.height * 4),
-                                        Image.Resampling.LANCZOS,
-                                    )
-                                    name_path = temp_dir / f"{page.stem}-{side}-name-{row_index}-{psm}.png"
-                                    name_image.save(name_path)
-                                    name_readings.append(subprocess.run(
+                                    name_readings.append(run_ocr(
                                         ["tesseract", str(name_path), "stdout", "-l", "jpn", "--psm", psm],
                                         check=True, timeout=15, capture_output=True, text=True,
                                     ).stdout.strip())
+                                demo_image = ImageOps.autocontrast(ImageOps.grayscale(demo_crop))
+                                demo_image = demo_image.resize(
+                                    (demo_image.width * 4, demo_image.height * 4),
+                                    Image.Resampling.LANCZOS,
+                                )
+                                demo_path = temp_dir / f"{page.stem}-{side}-demographics-{row_index}.png"
+                                demo_image.save(demo_path)
                                 demographics_readings = []
                                 for psm in ("7", "8", "11"):
-                                    demo_image = ImageOps.autocontrast(ImageOps.grayscale(demo_crop))
-                                    demo_image = demo_image.resize(
-                                        (demo_image.width * 4, demo_image.height * 4),
-                                        Image.Resampling.LANCZOS,
-                                    )
-                                    demo_path = temp_dir / f"{page.stem}-{side}-demographics-{row_index}-{psm}.png"
-                                    demo_image.save(demo_path)
-                                    demographics_readings.append(subprocess.run(
+                                    demographics_readings.append(run_ocr(
                                         ["tesseract", str(demo_path), "stdout", "-l", "jpn", "--psm", psm],
                                         check=True, timeout=15, capture_output=True, text=True,
                                     ).stdout.strip())
                                 verified_name = _consensus_ocr_horse_name(name_readings)
                                 name_retry_diagnostics = []
-                                if verified_name is None:
+                                if verified_name is None and _has_valid_ocr_horse_name_evidence(name_readings):
                                     # If the normal name cell includes a neighboring glyph,
                                     # independently retry two slightly narrower crops. A retry
                                     # is accepted only when both crop widths each produce a
@@ -2575,13 +2775,13 @@ def _ocr_pdf_text(
                                             Image.Resampling.LANCZOS,
                                         )
                                         retry_readings = []
+                                        retry_path = temp_dir / (
+                                            f"{page.stem}-{side}-name-{row_index}-"
+                                            f"retry-{retry_index}.png"
+                                        )
+                                        retry_image.save(retry_path)
                                         for psm in ("7", "8", "13"):
-                                            retry_path = temp_dir / (
-                                                f"{page.stem}-{side}-name-{row_index}-"
-                                                f"retry-{retry_index}-{psm}.png"
-                                            )
-                                            retry_image.save(retry_path)
-                                            retry_readings.append(subprocess.run(
+                                            retry_readings.append(run_ocr(
                                                 ["tesseract", str(retry_path), "stdout", "-l", "jpn", "--psm", psm],
                                                 check=True, timeout=15, capture_output=True, text=True,
                                             ).stdout.strip())
@@ -2605,7 +2805,7 @@ def _ocr_pdf_text(
                                                 "retry candidate rejected: no exact original-row OCR corroboration"
                                             )
                                 expanded_name_diagnostics = []
-                                if verified_name is None:
+                                if verified_name is None and _has_valid_ocr_horse_name_evidence(name_readings):
                                     # Retry the same printed name cell with a slightly taller
                                     # crop, still bounded strictly between adjacent row centers.
                                     # This addresses glyph clipping at row boundaries without
@@ -2637,13 +2837,12 @@ def _ocr_pdf_text(
                                             Image.Resampling.LANCZOS,
                                         )
                                         expanded_name_reads = []
+                                        expanded_name_path = temp_dir / (
+                                            f"{page.stem}-{side}-name-{row_index}-expanded.png"
+                                        )
+                                        expanded_name_image.save(expanded_name_path)
                                         for expanded_name_psm in ("7", "8", "13"):
-                                            expanded_name_path = temp_dir / (
-                                                f"{page.stem}-{side}-name-{row_index}-expanded-"
-                                                f"{expanded_name_psm}.png"
-                                            )
-                                            expanded_name_image.save(expanded_name_path)
-                                            expanded_name_reads.append(subprocess.run(
+                                            expanded_name_reads.append(run_ocr(
                                                 [
                                                     "tesseract", str(expanded_name_path), "stdout",
                                                     "-l", "jpn", "--psm", expanded_name_psm,
@@ -2668,7 +2867,7 @@ def _ocr_pdf_text(
                                                     "retry candidate rejected: no exact original-row OCR corroboration"
                                                 )
                                 wide_name_diagnostics = []
-                                if verified_name is None:
+                                if verified_name is None and _has_valid_ocr_horse_name_evidence(name_readings):
                                     # The standard crop can clip the final printed name glyph.
                                     # Retry a slightly wider name-cell crop with sparse-text
                                     # segmentation on grayscale and inverted images. Require all
@@ -2695,7 +2894,7 @@ def _ocr_pdf_text(
                                         )
                                         variant_image.save(wide_path)
                                         for wide_psm in ("11", "12"):
-                                            wide_readings.append(subprocess.run(
+                                            wide_readings.append(run_ocr(
                                                 ["tesseract", str(wide_path), "stdout", "-l", "jpn",
                                                  "--psm", wide_psm],
                                                 check=True, timeout=15, capture_output=True, text=True,
@@ -2717,7 +2916,7 @@ def _ocr_pdf_text(
                                         f"reads={wide_readings!r} verified={verified_name!r}"
                                     )
                                 spaced_name_diagnostics = []
-                                if verified_name is None:
+                                if verified_name is None and _has_valid_ocr_horse_name_evidence(name_readings):
                                     # Some official PDFs print the name glyphs with unusually
                                     # wide inter-character spacing. Try block segmentation on
                                     # the same bounded name cell; all four independent reads
@@ -2750,7 +2949,7 @@ def _ocr_pdf_text(
                                         )
                                         variant_image.save(spaced_path)
                                         for spaced_psm in ("6", "11"):
-                                            spaced_readings.append(subprocess.run(
+                                            spaced_readings.append(run_ocr(
                                                 [
                                                     "tesseract", str(spaced_path), "stdout",
                                                     "-l", "jpn", "--psm", spaced_psm,
@@ -2799,6 +2998,7 @@ def _ocr_pdf_text(
                                 time_read_details = []
                                 time_repeat_mark = False
                                 time_crop_bounds = _ocr_finish_time_crop_bounds(panel_image.width)
+                                fallback_time_variants = []
                                 for crop_index, (time_left, time_right) in enumerate(time_crop_bounds):
                                     time_crop_path = temp_dir / (
                                         f"{page.stem}-{side}-time-{row_index}-crop-{crop_index}.png"
@@ -2812,48 +3012,66 @@ def _ocr_pdf_text(
                                         Image.Resampling.LANCZOS,
                                     )
                                     time_crop.save(time_crop_path)
-                                    # Read both the standard crop and a crop shifted just inside
-                                    # the left cell rule. The latter avoids mistaking the vertical
-                                    # border for an extra leading "1"; strict consensus still
-                                    # rejects conflicting or implausible times.
-                                    time_variants = [(f"crop-{crop_index}-gray", time_crop_path)]
-                                    # Add a genuinely different high-resolution pass:
-                                    # local contrast + mild unsharp masking can recover
-                                    # a clipped leading minute/colon without changing
-                                    # the crop boundary. It is still only one OCR vote;
-                                    # the existing strict cross-read consensus remains
-                                    # the sole acceptance gate.
-                                    enhanced = ImageEnhance.Contrast(time_crop).enhance(1.35)
-                                    enhanced = enhanced.filter(
-                                        ImageFilter.UnsharpMask(radius=1.2, percent=125, threshold=3)
-                                    )
-                                    enhanced = enhanced.resize(
-                                        (enhanced.width * 2, enhanced.height * 2),
-                                        Image.Resampling.LANCZOS,
-                                    )
-                                    enhanced_path = temp_dir / (
-                                        f"{page.stem}-{side}-time-{row_index}-"
-                                        f"crop-{crop_index}-enhanced.png"
-                                    )
-                                    enhanced.save(enhanced_path)
-                                    time_variants.append((f"crop-{crop_index}-enhanced", enhanced_path))
-                                    for threshold in (120, 170):
-                                        variant = time_crop.point(
-                                            lambda pixel, cutoff=threshold: (
-                                                255 if pixel >= cutoff else 0
-                                            )
+                                    # Start with both geometric crops and two segmentation
+                                    # modes. Only if these four independent reads do not
+                                    # unanimously agree do we pay for enhanced/thresholded
+                                    # retries. This keeps the strict acceptance gate intact.
+                                    for time_psm in ("7", "8"):
+                                        time_text = run_ocr(
+                                            ["tesseract", str(time_crop_path), "stdout", "-l", "eng",
+                                             "--psm", time_psm, "-c",
+                                             "tessedit_char_whitelist=0123456789:."],
+                                            check=True, timeout=15, capture_output=True, text=True,
+                                        ).stdout.strip()
+                                        time_reads.append(time_text)
+                                        time_read_details.append(
+                                            f"crop-{crop_index}-gray/psm{time_psm}={time_text!r}"
                                         )
-                                        variant_path = temp_dir / (
+                                baseline_time = _unanimous_ocr_finish_time(time_reads)
+                                if baseline_time is None:
+                                    # Build enhanced/threshold variants only when the four
+                                    # baseline reads disagree. This avoids resizing and writing
+                                    # six unused images for rows whose baseline is unanimous.
+                                    for crop_index, (time_left, time_right) in enumerate(time_crop_bounds):
+                                        time_crop = panel_image.crop((time_left, y_top, time_right, y_bottom))
+                                        time_crop = ImageOps.autocontrast(ImageOps.grayscale(time_crop))
+                                        time_crop = time_crop.resize(
+                                            (time_crop.width * 3, time_crop.height * 3),
+                                            Image.Resampling.LANCZOS,
+                                        )
+                                        enhanced = ImageEnhance.Contrast(time_crop).enhance(1.35)
+                                        enhanced = enhanced.filter(
+                                            ImageFilter.UnsharpMask(radius=1.2, percent=125, threshold=3)
+                                        )
+                                        enhanced = enhanced.resize(
+                                            (enhanced.width * 2, enhanced.height * 2),
+                                            Image.Resampling.LANCZOS,
+                                        )
+                                        enhanced_path = temp_dir / (
                                             f"{page.stem}-{side}-time-{row_index}-"
-                                            f"crop-{crop_index}-threshold-{threshold}.png"
+                                            f"crop-{crop_index}-enhanced.png"
                                         )
-                                        variant.save(variant_path)
-                                        time_variants.append(
-                                            (f"crop-{crop_index}-threshold-{threshold}", variant_path)
+                                        enhanced.save(enhanced_path)
+                                        fallback_time_variants.append(
+                                            (f"crop-{crop_index}-enhanced", enhanced_path)
                                         )
-                                    for variant_name, variant_path in time_variants:
+                                        for threshold in (120, 170):
+                                            variant = time_crop.point(
+                                                lambda pixel, cutoff=threshold: (
+                                                    255 if pixel >= cutoff else 0
+                                                )
+                                            )
+                                            variant_path = temp_dir / (
+                                                f"{page.stem}-{side}-time-{row_index}-"
+                                                f"crop-{crop_index}-threshold-{threshold}.png"
+                                            )
+                                            variant.save(variant_path)
+                                            fallback_time_variants.append(
+                                                (f"crop-{crop_index}-threshold-{threshold}", variant_path)
+                                            )
+                                    for variant_name, variant_path in fallback_time_variants:
                                         for time_psm in ("7", "8"):
-                                            time_text = subprocess.run(
+                                            time_text = run_ocr(
                                                 ["tesseract", str(variant_path), "stdout", "-l", "eng",
                                                  "--psm", time_psm, "-c",
                                                  "tessedit_char_whitelist=0123456789:."],
@@ -2910,7 +3128,7 @@ def _ocr_pdf_text(
                                 if headcount_bottom > headcount_top:
                                     headcount_path = temp_dir / f"{page.stem}-{side}-headcount.png"
                                     panel_image.crop((0, headcount_top, panel_image.width, headcount_bottom)).save(headcount_path)
-                                    headcount_text = subprocess.run(
+                                    headcount_text = run_ocr(
                                         ["tesseract", str(headcount_path), "stdout", "-l", "jpn+eng", "--psm", "11"],
                                         check=True, timeout=15, capture_output=True, text=True,
                                     ).stdout.strip()
@@ -2931,7 +3149,7 @@ def _ocr_pdf_text(
                                             panel_image.crop(
                                                 (0, footer_top, panel_image.width, footer_bottom)
                                             ).save(footer_retry_path)
-                                            footer_retry_text = subprocess.run(
+                                            footer_retry_text = run_ocr(
                                                 ["tesseract", str(footer_retry_path), "stdout", "-l", "jpn+eng", "--psm", "6"],
                                                 check=True, timeout=15, capture_output=True, text=True,
                                             ).stdout.strip()
@@ -2969,7 +3187,7 @@ def _ocr_pdf_text(
                                         label_crop.save(label_path)
                                         label_texts = []
                                         for label_psm in ("6", "11"):
-                                            label_texts.append(subprocess.run(
+                                            label_texts.append(run_ocr(
                                                 ["tesseract", str(label_path), "stdout", "-l", "jpn+eng",
                                                  "--psm", label_psm],
                                                 check=True, timeout=15, capture_output=True, text=True,
@@ -3017,6 +3235,16 @@ def _ocr_pdf_text(
                         finally:
                             panel_image.close()
 
+                alignment_diagnostic = _identifier_alignment_diagnostic(
+                    frame_slot_rows, horse_slot_rows
+                )
+                identifier_row_diagnostics.append(alignment_diagnostic)
+                print(
+                    f"[OCR] identifier_alignment page={page_index + 1} side={side} "
+                    f"{alignment_diagnostic}",
+                    flush=True,
+                )
+
                 debug_dir = os.environ.get("JRA_OCR_DEBUG_DIR")
                 if debug_dir and page == pages[0]:
                     destination = _ocr_debug_directory(debug_dir, source_url)
@@ -3036,6 +3264,7 @@ def _ocr_pdf_text(
                         encoding="utf-8",
                     )
 
+                print(f"[OCR] panel_complete page={page_index + 1} side={side}", flush=True)
                 race_number = page_index * 2 + side_index + 1
                 chunks.append(f"第{race_number}競走\n" + "\n".join(clean_lines))
     return "\n".join(chunks)
