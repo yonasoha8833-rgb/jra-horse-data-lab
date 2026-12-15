@@ -52,6 +52,7 @@ def build_coverage_audit(
     pdf_records: list[dict[str, Any]],
     html_records: list[dict[str, Any]],
     catalog_items: list[dict[str, Any]],
+    skipped_obstacle_urls: list[str] | None = None,
 ) -> dict[str, Any]:
     """Classify each PDF race absent from HTML as catalog-missing or import-pending."""
     track_names_by_code: dict[str, set[str]] = defaultdict(set)
@@ -98,11 +99,22 @@ def build_coverage_audit(
         key = (date, track_code_mapping[code], race_number)
         catalog_keys[key].add(url)
 
+    skipped_obstacle_set = set(skipped_obstacle_urls or [])
     missing_races = []
+    excluded_obstacle_races = []
     for key, item in pdf_races.items():
         if key in html_race_keys:
             continue
         urls = sorted(catalog_keys.get(key, set()))
+        if urls and all(url in skipped_obstacle_set for url in urls):
+            excluded_obstacle_races.append({
+                "date": item["date"], "track": item["track"],
+                "race_number": item["race_number"],
+                "runner_rows": item["runner_rows"],
+                "status": "excluded_obstacle_race",
+                "html_catalog_urls": urls,
+            })
+            continue
         missing_races.append({
             "date": item["date"],
             "track": item["track"],
@@ -142,6 +154,11 @@ def build_coverage_audit(
         "pdf_runner_rows_missing_from_html": sum(
             row["runner_rows"] for row in missing_races
         ),
+        "pdf_races_excluded_as_obstacles": len(excluded_obstacle_races),
+        "pdf_runner_rows_excluded_as_obstacles": sum(
+            row["runner_rows"] for row in excluded_obstacle_races
+        ),
+        "excluded_obstacle_races": excluded_obstacle_races,
         "missing_races_already_in_html_catalog": len(in_catalog),
         "runner_rows_in_catalog_present_not_imported": sum(
             row["runner_rows"] for row in in_catalog
@@ -164,6 +181,7 @@ def main() -> None:
         pdf.get("records", []),
         html.get("records", []),
         catalog.get("items", []),
+        html.get("skipped_obstacle_sources", []),
     )
     OUTPUT.write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n",

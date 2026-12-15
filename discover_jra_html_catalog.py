@@ -53,7 +53,7 @@ def main() -> None:
                     continue
                 known.add(candidate)
                 added.append({
-                    "label": f"JRA official result page discovered from {seed.get('label', 'catalog seed')}",
+                    "label": "JRA official result page discovered from catalog seed",
                     "url": candidate,
                 })
         except Exception as exc:
