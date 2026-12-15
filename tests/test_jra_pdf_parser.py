@@ -1614,6 +1614,7 @@ class JraPdfParserTests(unittest.TestCase):
                 pages = _render_pdf_pages_for_ocr(root / "sample.pdf", root, max_pages=4)
             self.assertEqual(pages, [rendered])
             self.assertEqual(run.call_args.args[0][:3], ["/usr/bin/mutool", "draw", "-q"])
+            self.assertEqual(run.call_args.args[0][-1], "1-4")
 
     def test_pdf_ocr_renderer_falls_back_to_poppler_when_mupdf_unavailable(self):
         from pathlib import Path
