@@ -37,6 +37,24 @@ class TrackBiasTests(unittest.TestCase):
         self.assertEqual({item["races"] for item in result}, {1})
         self.assertTrue(all(item["starts"] < 9 for item in result))
 
+
+    def test_excludes_races_with_missing_or_conflicting_conditions(self):
+        for field, bad_value in (
+            ("surface", ""),
+            ("surface", "ダート"),
+            ("distance", ""),
+            ("distance", 1800),
+            ("going", ""),
+            ("going", "稍重"),
+        ):
+            with self.subTest(field=field, bad_value=bad_value):
+                rows = make_race(1)
+                rows[0][field] = bad_value
+                self.assertEqual(
+                    summarize_frame_track_bias(rows, min_starts=1, min_races=1),
+                    [],
+                )
+
     def test_suppresses_groups_below_minimum_race_count(self):
         self.assertEqual(summarize_frame_track_bias(make_race(1), min_starts=1, min_races=2), [])
 
