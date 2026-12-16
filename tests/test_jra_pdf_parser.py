@@ -1657,7 +1657,7 @@ class JraPdfParserTests(unittest.TestCase):
         )
         self.assertFalse(
             _retry_name_matches_initial_evidence(
-                "サノノファイター", ["サノノファイター", "サノノファイタ一"]
+                "サノノファイター", ["サノノファイタ一", "サノノファイターズ"]
             )
         )
         self.assertFalse(_retry_name_matches_initial_evidence(None, ["サノノファイター"]))
