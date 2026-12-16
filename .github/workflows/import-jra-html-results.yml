@@ -9,6 +9,7 @@ on:
     paths:
       - "jra_html_parser.py"
       - "import_jra_html_results.py"
+      - "horse_name_ocr_audit.py"
       - "jra_html_catalog_discovery.py"
       - "discover_jra_html_catalog.py"
       - "data/jra_html_catalog.json"
@@ -68,7 +69,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/jra_html_catalog.json data/jra_html_results.json data/jra_html_pdf_comparison.json
+          git add data/jra_html_catalog.json data/jra_html_results.json data/jra_html_pdf_comparison.json data/horse_name_ocr_audit.json
           if git diff --cached --quiet; then
             echo "No HTML sidecar changes to commit"
           else
