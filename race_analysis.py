@@ -45,10 +45,13 @@ def _registration_number(value: Any) -> str | None:
     return candidate if REGISTRATION_NUMBER_RE.fullmatch(candidate) else None
 
 
+HORSE_PROFILE_ID_RE = re.compile(r"^[A-Za-z0-9-]+/[A-Za-z0-9-]+$")
+
+
 def _horse_profile_id(value: Any) -> str | None:
-    """Return an exact, non-empty official JRA horse profile identifier."""
+    """Return an official profile identifier in the same format accepted by JavaScript."""
     candidate = str(value or "").strip()
-    return candidate or None
+    return candidate if HORSE_PROFILE_ID_RE.fullmatch(candidate) else None
 
 
 def _matches_horse_summary(
