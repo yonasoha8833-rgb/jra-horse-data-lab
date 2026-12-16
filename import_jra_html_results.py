@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from jra_html_parser import fetch_result_html, is_obstacle_result_page, parse_result_html
+from horse_name_ocr_audit import build_horse_name_ocr_audit
 
 CATALOG = Path("data/jra_html_catalog.json")
 OUTPUT = Path("data/jra_html_results.json")
@@ -425,10 +426,18 @@ def main() -> None:
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     COMPARISON_OUTPUT.write_text(json.dumps(comparison, ensure_ascii=False, indent=2) + "\n",
                                  encoding="utf-8")
+    # Diagnostic only: preserve both source names and never alter runner identity.
+    name_audit = build_horse_name_ocr_audit(comparison)
+    Path("data/horse_name_ocr_audit.json").write_text(
+        json.dumps(name_audit, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
     print(json.dumps({
         "html_records": len(records), "matched": comparison["matched_count"],
         "conflicts": comparison["conflict_count"], "html_only": comparison["html_only_count"],
-        "pdf_only": comparison["pdf_only_count"], "automatic_merge_performed": False,
+        "pdf_only": comparison["pdf_only_count"],
+        "horse_name_ocr_audit": name_audit["category_counts"],
+        "automatic_merge_performed": False,
     }, ensure_ascii=False))
 
 
