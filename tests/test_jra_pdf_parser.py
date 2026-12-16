@@ -1642,6 +1642,28 @@ class JraPdfParserTests(unittest.TestCase):
             with patch("jra_pdf_parser.shutil.which", return_value=None):
                 self.assertEqual(_render_pdf_pages_for_ocr(Path("sample.pdf"), Path(directory)), [])
 
+    def test_retry_name_candidate_requires_exact_original_row_evidence(self):
+        from jra_pdf_parser import _retry_name_matches_initial_evidence
+
+        self.assertTrue(
+            _retry_name_matches_initial_evidence(
+                "サノノファイター", ["| サノノファイター |", "ノイズ"]
+            )
+        )
+        self.assertFalse(
+            _retry_name_matches_initial_evidence(
+                "サノノファイター", ["サノノファイタ", "サノノファイターズ"]
+            )
+        )
+        self.assertFalse(
+            _retry_name_matches_initial_evidence(
+                "サノノファイター", ["サノノファイター", "サノノファイタ一"]
+            )
+        )
+        self.assertFalse(_retry_name_matches_initial_evidence(None, ["サノノファイター"]))
+        self.assertFalse(_retry_name_matches_initial_evidence("????", ["????"]))
+
+
 if __name__ == "__main__":
     unittest.main()
 
