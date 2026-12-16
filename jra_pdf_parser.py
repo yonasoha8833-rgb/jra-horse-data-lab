@@ -2589,7 +2589,9 @@ def _ocr_pdf_text(
                                         retry_names.append(retry_name)
                                         name_retry_diagnostics.append(
                                             f"crop={retry_index} bounds=({retry_left},{retry_right}) "
-                                            f"reads={retry_readings!r} verified={retry_name!r}"
+                                            f"reads={retry_readings!r} candidate={retry_name!r} "
+                                            f"original_evidence_match="
+                                            f"{_retry_name_matches_initial_evidence(retry_name, name_readings)}"
                                         )
                                     if (
                                         len(retry_names) == 2
@@ -2656,7 +2658,9 @@ def _ocr_pdf_text(
                                         expanded_name_diagnostics.append(
                                             f"expanded_y=({expanded_name_top},{expanded_name_bottom}) "
                                             f"reads={expanded_name_reads!r} "
-                                            f"verified={expanded_verified_name!r}"
+                                            f"candidate={expanded_verified_name!r} "
+                                            f"original_evidence_match="
+                                            f"{_retry_name_matches_initial_evidence(expanded_verified_name, name_readings)}"
                                         )
                                         if expanded_verified_name is not None:
                                             if _retry_name_matches_initial_evidence(
@@ -2701,12 +2705,13 @@ def _ocr_pdf_text(
                                                 check=True, timeout=15, capture_output=True, text=True,
                                             ).stdout.strip())
                                     wide_candidate = _strict_consensus_ocr_horse_name(wide_readings)
-                                    verified_name = (
-                                        wide_candidate
-                                        if _retry_name_matches_initial_evidence(
+                                    wide_original_evidence_match = (
+                                        _retry_name_matches_initial_evidence(
                                             wide_candidate, name_readings
                                         )
-                                        else None
+                                    )
+                                    verified_name = (
+                                        wide_candidate if wide_original_evidence_match else None
                                     )
                                     if wide_candidate is not None and verified_name is None:
                                         wide_name_diagnostics.append(
@@ -2714,7 +2719,9 @@ def _ocr_pdf_text(
                                         )
                                     wide_name_diagnostics.append(
                                         f"wide_bounds=({wide_left},{wide_right}) "
-                                        f"reads={wide_readings!r} verified={verified_name!r}"
+                                        f"reads={wide_readings!r} candidate={wide_candidate!r} "
+                                        f"original_evidence_match={wide_original_evidence_match} "
+                                        f"verified={verified_name!r}"
                                     )
                                 spaced_name_diagnostics = []
                                 if verified_name is None:
@@ -2760,12 +2767,13 @@ def _ocr_pdf_text(
                                     spaced_candidate = _strict_consensus_ocr_horse_name(
                                         spaced_readings
                                     )
-                                    verified_name = (
-                                        spaced_candidate
-                                        if _retry_name_matches_initial_evidence(
+                                    spaced_original_evidence_match = (
+                                        _retry_name_matches_initial_evidence(
                                             spaced_candidate, name_readings
                                         )
-                                        else None
+                                    )
+                                    verified_name = (
+                                        spaced_candidate if spaced_original_evidence_match else None
                                     )
                                     if spaced_candidate is not None and verified_name is None:
                                         spaced_name_diagnostics.append(
@@ -2773,7 +2781,9 @@ def _ocr_pdf_text(
                                         )
                                     spaced_name_diagnostics.append(
                                         f"bounds=({name_left},{name_right}) "
-                                        f"reads={spaced_readings!r} verified={verified_name!r}"
+                                        f"reads={spaced_readings!r} candidate={spaced_candidate!r} "
+                                        f"original_evidence_match={spaced_original_evidence_match} "
+                                        f"verified={verified_name!r}"
                                     )
                                 verified_demographics = _consensus_ocr_sex_age(demographics_readings)
                                 if verified_name:
