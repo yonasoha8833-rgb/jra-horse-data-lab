@@ -1662,6 +1662,15 @@ class JraPdfParserTests(unittest.TestCase):
         )
         self.assertFalse(_retry_name_matches_initial_evidence(None, ["サノノファイター"]))
         self.assertFalse(_retry_name_matches_initial_evidence("????", ["????"]))
+        # A separately segmented read of the same original name cell may
+        # corroborate a retry candidate, but does not participate in the
+        # three-layout consensus that establishes a name.
+        self.assertTrue(_retry_name_matches_initial_evidence(
+            "ルフォーユー", ["ノイズ", "ルフォーユー"]
+        ))
+        self.assertFalse(_retry_name_matches_initial_evidence(
+            "ルフォーユー", ["ルフフォーユー", "ルフォーユー候補"]
+        ))
 
 
 if __name__ == "__main__":

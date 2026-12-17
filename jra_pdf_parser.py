@@ -2553,7 +2553,29 @@ def _ocr_pdf_text(
                                         ["tesseract", str(demo_path), "stdout", "-l", "jpn", "--psm", psm],
                                         check=True, timeout=15, capture_output=True, text=True,
                                     ).stdout.strip())
+                                # Keep the strict three-layout consensus unchanged. A separate
+                                # sparse-text read of the exact same original name cell is retained
+                                # only as corroborating evidence for bounded retry candidates; it
+                                # cannot independently establish a horse name.
+                                name_sparse_evidence_path = temp_dir / (
+                                    f"{page.stem}-{side}-name-{row_index}-original-psm11.png"
+                                )
+                                name_sparse_evidence_image = ImageOps.autocontrast(
+                                    ImageOps.grayscale(name_crop)
+                                )
+                                name_sparse_evidence_image = name_sparse_evidence_image.resize(
+                                    (name_sparse_evidence_image.width * 4,
+                                     name_sparse_evidence_image.height * 4),
+                                    Image.Resampling.LANCZOS,
+                                )
+                                name_sparse_evidence_image.save(name_sparse_evidence_path)
+                                name_sparse_evidence = subprocess.run(
+                                    ["tesseract", str(name_sparse_evidence_path), "stdout",
+                                     "-l", "jpn", "--psm", "11"],
+                                    check=True, timeout=15, capture_output=True, text=True,
+                                ).stdout.strip()
                                 verified_name = _consensus_ocr_horse_name(name_readings)
+                                original_name_evidence = [*name_readings, name_sparse_evidence]
                                 name_retry_diagnostics = []
                                 if verified_name is None:
                                     # If the normal name cell includes a neighboring glyph,
@@ -2599,7 +2621,7 @@ def _ocr_pdf_text(
                                         and retry_names[0] == retry_names[1]
                                     ):
                                         if _retry_name_matches_initial_evidence(
-                                            retry_names[0], name_readings
+                                            retry_names[0], original_name_evidence
                                         ):
                                             verified_name = retry_names[0]
                                         else:
@@ -2660,11 +2682,11 @@ def _ocr_pdf_text(
                                             f"reads={expanded_name_reads!r} "
                                             f"candidate={expanded_verified_name!r} "
                                             f"original_evidence_match="
-                                            f"{_retry_name_matches_initial_evidence(expanded_verified_name, name_readings)}"
+                                            f"{_retry_name_matches_initial_evidence(expanded_verified_name, original_name_evidence)}"
                                         )
                                         if expanded_verified_name is not None:
                                             if _retry_name_matches_initial_evidence(
-                                                expanded_verified_name, name_readings
+                                                expanded_verified_name, original_name_evidence
                                             ):
                                                 verified_name = expanded_verified_name
                                             else:
@@ -2707,7 +2729,7 @@ def _ocr_pdf_text(
                                     wide_candidate = _strict_consensus_ocr_horse_name(wide_readings)
                                     wide_original_evidence_match = (
                                         _retry_name_matches_initial_evidence(
-                                            wide_candidate, name_readings
+                                            wide_candidate, original_name_evidence
                                         )
                                     )
                                     verified_name = (
@@ -2769,7 +2791,7 @@ def _ocr_pdf_text(
                                     )
                                     spaced_original_evidence_match = (
                                         _retry_name_matches_initial_evidence(
-                                            spaced_candidate, name_readings
+                                            spaced_candidate, original_name_evidence
                                         )
                                     )
                                     verified_name = (
@@ -2801,6 +2823,7 @@ def _ocr_pdf_text(
                                     f"wide_name_retry={wide_name_diagnostics!r} "
                                     f"spaced_name_retry={spaced_name_diagnostics!r} "
                                     f"verified_name={verified_name!r} "
+                                    f"original_sparse_name_evidence={name_sparse_evidence!r} "
                                     f"demographic_reads={demographics_readings!r} "
                                     f"verified_demographics={verified_demographics!r} "
                                     f"row_parse={'ok' if parsed_row is not None else 'failed'}"
