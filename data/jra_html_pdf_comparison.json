@@ -1,7 +1,7 @@
 {
   "matching_policy": "exact date + track + race_number + horse_number + horse_name",
   "html_race_count": 131,
-  "pdf_race_count": 41,
+  "pdf_race_count": 42,
   "shared_race_count": 8,
   "html_races": [
     {
@@ -865,6 +865,11 @@
       "date": "2026-12-13",
       "track": "阪神",
       "race_number": 10
+    },
+    {
+      "date": "2026-12-13",
+      "track": "阪神",
+      "race_number": 2
     }
   ],
   "shared_races": [
@@ -915,7 +920,7 @@
   "compared_field_count": 752,
   "missing_field_pair_count": 94,
   "html_only_count": 1699,
-  "pdf_only_count": 395,
+  "pdf_only_count": 405,
   "matched": [
     {
       "date": "2026-12-06",
@@ -16001,6 +16006,66 @@
       "track": "中山",
       "race_number": 12,
       "horse_number": 7
+    },
+    {
+      "date": "2026-12-13",
+      "track": "阪神",
+      "race_number": 2,
+      "horse_number": 10
+    },
+    {
+      "date": "2026-12-13",
+      "track": "阪神",
+      "race_number": 2,
+      "horse_number": 7
+    },
+    {
+      "date": "2026-12-13",
+      "track": "阪神",
+      "race_number": 2,
+      "horse_number": 8
+    },
+    {
+      "date": "2026-12-13",
+      "track": "阪神",
+      "race_number": 2,
+      "horse_number": 2
+    },
+    {
+      "date": "2026-12-13",
+      "track": "阪神",
+      "race_number": 2,
+      "horse_number": 6
+    },
+    {
+      "date": "2026-12-13",
+      "track": "阪神",
+      "race_number": 2,
+      "horse_number": 3
+    },
+    {
+      "date": "2026-12-13",
+      "track": "阪神",
+      "race_number": 2,
+      "horse_number": 9
+    },
+    {
+      "date": "2026-12-13",
+      "track": "阪神",
+      "race_number": 2,
+      "horse_number": 1
+    },
+    {
+      "date": "2026-12-13",
+      "track": "阪神",
+      "race_number": 2,
+      "horse_number": 5
+    },
+    {
+      "date": "2026-12-13",
+      "track": "阪神",
+      "race_number": 2,
+      "horse_number": 4
     }
   ],
   "automatic_merge_performed": false
