@@ -2621,7 +2621,7 @@ def _ocr_pdf_text(
                                         and retry_names[0] == retry_names[1]
                                     ):
                                         if _retry_name_matches_initial_evidence(
-                                            retry_names[0], name_readings
+                                            retry_names[0], original_name_evidence
                                         ):
                                             verified_name = retry_names[0]
                                         else:
@@ -2682,11 +2682,11 @@ def _ocr_pdf_text(
                                             f"reads={expanded_name_reads!r} "
                                             f"candidate={expanded_verified_name!r} "
                                             f"original_evidence_match="
-                                            f"{_retry_name_matches_initial_evidence(expanded_verified_name, name_readings)}"
+                                            f"{_retry_name_matches_initial_evidence(expanded_verified_name, original_name_evidence)}"
                                         )
                                         if expanded_verified_name is not None:
                                             if _retry_name_matches_initial_evidence(
-                                                expanded_verified_name, name_readings
+                                                expanded_verified_name, original_name_evidence
                                             ):
                                                 verified_name = expanded_verified_name
                                             else:
@@ -2729,7 +2729,7 @@ def _ocr_pdf_text(
                                     wide_candidate = _strict_consensus_ocr_horse_name(wide_readings)
                                     wide_original_evidence_match = (
                                         _retry_name_matches_initial_evidence(
-                                            wide_candidate, name_readings
+                                            wide_candidate, original_name_evidence
                                         )
                                     )
                                     verified_name = (
@@ -2791,7 +2791,7 @@ def _ocr_pdf_text(
                                     )
                                     spaced_original_evidence_match = (
                                         _retry_name_matches_initial_evidence(
-                                            spaced_candidate, name_readings
+                                            spaced_candidate, original_name_evidence
                                         )
                                     )
                                     verified_name = (
