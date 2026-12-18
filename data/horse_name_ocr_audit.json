@@ -3,9 +3,9 @@
   "classification_only": true,
   "automatic_correction": false,
   "identity_changed": false,
-  "conflict_count": 7,
+  "conflict_count": 8,
   "category_counts": {
-    "single_character_difference": 5,
+    "single_character_difference": 6,
     "unreadable_or_symbol_noise": 2
   },
   "conflicts": [
@@ -111,6 +111,21 @@
       "edit_distance": 4,
       "html_name_normalized": "ドラゴン",
       "pdf_name_normalized": "ド>ーーゴ。ン",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-04-26",
+      "track": "東京",
+      "race_number": 2,
+      "horse_number": 3,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "スピニンググローブ",
+      "pdf_horse_name": "スピニンググロープ",
+      "category": "single_character_difference",
+      "edit_distance": 1,
+      "html_name_normalized": "スピニンググローブ",
+      "pdf_name_normalized": "スピニンググロープ",
       "automatic_correction": false,
       "identity_changed": false
     }
