@@ -201,7 +201,7 @@ def _race_metadata(page_text: str) -> dict[str, Any]:
     if going_match:
         result["going"] = going_match.group(1)
 
-    class_match = re.search(r"((?:2歳|3歳|4歳|3歳以上|4歳以上)[^\n]{0,35}?(?:新馬|未勝利|1勝クラス|2勝クラス|3勝クラス|オープン))", page_text)
+    class_match = re.search(r"((?:(?:2歳|3歳|4歳|3歳以上|4歳以上)\s*)?(?:新馬|未勝利|1勝クラス|2勝クラス|3勝クラス|オープン))", page_text)
     if class_match:
         result["race_class"] = " ".join(class_match.group(1).split())
 
