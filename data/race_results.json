@@ -3,14 +3,14 @@
   "html_enrichment_report": {
     "html_runner_rows": 2067,
     "pdf_rows_exact_runner_identity_matches": 115,
-    "pdf_rows_matched_and_enriched": 21,
+    "pdf_rows_matched_and_enriched": 0,
     "pdf_rows_unmatched": 391,
     "pdf_rows_without_html_runner_candidate": 383,
     "pdf_rows_with_horse_name_conflict": 8,
     "pdf_rows_with_ambiguous_html_runner_key": 0,
     "pdf_rows_missing_runner_identity_key": 0,
     "pdf_rows_with_conflicts": 13,
-    "pdf_rows_with_race_class_filled_by_exact_race_key": 22,
+    "pdf_rows_with_race_class_filled_by_exact_race_key": 0,
     "pdf_rows_with_race_class_conflicts": 0,
     "pdf_rows_with_ambiguous_race_class": 0,
     "ambiguous_official_html_race_class_key_count": 0
