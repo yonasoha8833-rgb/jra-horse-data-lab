@@ -1,16 +1,16 @@
 {
   "source": "JRA official result PDFs listed in data/catalog.json",
   "html_enrichment_report": {
-    "html_runner_rows": 1800,
-    "pdf_rows_exact_runner_identity_matches": 94,
-    "pdf_rows_matched_and_enriched": 0,
-    "pdf_rows_unmatched": 412,
-    "pdf_rows_without_html_runner_candidate": 405,
-    "pdf_rows_with_horse_name_conflict": 7,
+    "html_runner_rows": 2067,
+    "pdf_rows_exact_runner_identity_matches": 115,
+    "pdf_rows_matched_and_enriched": 21,
+    "pdf_rows_unmatched": 391,
+    "pdf_rows_without_html_runner_candidate": 383,
+    "pdf_rows_with_horse_name_conflict": 8,
     "pdf_rows_with_ambiguous_html_runner_key": 0,
     "pdf_rows_missing_runner_identity_key": 0,
-    "pdf_rows_with_conflicts": 0,
-    "pdf_rows_with_race_class_filled_by_exact_race_key": 0,
+    "pdf_rows_with_conflicts": 13,
+    "pdf_rows_with_race_class_filled_by_exact_race_key": 22,
     "pdf_rows_with_race_class_conflicts": 0,
     "pdf_rows_with_ambiguous_race_class": 0,
     "ambiguous_official_html_race_class_key_count": 0
@@ -1868,12 +1868,12 @@
     "field_size_mismatch_race_count": 0,
     "records_missing_date": 0,
     "records_missing_track": 0,
-    "records_missing_distance": 235,
-    "records_missing_going": 319,
+    "records_missing_distance": 214,
+    "records_missing_going": 311,
     "records_missing_finish_time": 0,
     "records_with_invalid_finish_time": 0,
-    "records_with_individual_last3f": 94,
-    "records_missing_individual_last3f": 412,
+    "records_with_individual_last3f": 115,
+    "records_missing_individual_last3f": 391,
     "records_with_horse_registration_number": 0,
     "records_missing_horse_registration_number": 506
   },
@@ -1895,7 +1895,7 @@
       "race_number": 2,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
+      "distance": 1600,
       "going": "重",
       "finish": 1,
       "field_size": 14,
@@ -1914,9 +1914,46 @@
         12.3,
         12.7
       ],
-      "individual_last3f": null,
+      "individual_last3f": 36.9,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "corner_positions": "7-7",
+      "corner_3": 7,
+      "corner_4": 7,
+      "horse_profile_id": "pw01dud102023103157/BC",
+      "jockey": "三浦 皇成",
+      "weight_carried": 57.0,
+      "body_weight": 538,
+      "body_weight_change": 2,
+      "trainer": "高柳 瑞樹",
+      "popularity": 2,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ],
+      "html_enrichment_conflicts": [
+        "going"
+      ]
     },
     {
       "frame": 4,
@@ -1935,7 +1972,7 @@
       "race_number": 2,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
+      "distance": 1600,
       "going": "重",
       "finish": 2,
       "field_size": 14,
@@ -1954,9 +1991,46 @@
         12.3,
         12.7
       ],
-      "individual_last3f": null,
+      "individual_last3f": 36.7,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "corner_positions": "12-9",
+      "corner_3": 12,
+      "corner_4": 9,
+      "horse_profile_id": "pw01dud102023102555/AB",
+      "jockey": "原 優介",
+      "weight_carried": 57.0,
+      "body_weight": 504,
+      "body_weight_change": -12,
+      "trainer": "鈴木 慎太郎",
+      "popularity": 7,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ],
+      "html_enrichment_conflicts": [
+        "going"
+      ]
     },
     {
       "frame": 5,
@@ -1975,7 +2049,7 @@
       "race_number": 2,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
+      "distance": 1600,
       "going": "重",
       "finish": 3,
       "field_size": 14,
@@ -1994,9 +2068,46 @@
         12.3,
         12.7
       ],
-      "individual_last3f": null,
+      "individual_last3f": 37.4,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "corner_positions": "3-3",
+      "corner_3": 3,
+      "corner_4": 3,
+      "horse_profile_id": "pw01dud102023105427/FD",
+      "jockey": "松若 風馬",
+      "weight_carried": 55.0,
+      "body_weight": 458,
+      "body_weight_change": 2,
+      "trainer": "浜田 多実雄",
+      "popularity": 8,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ],
+      "html_enrichment_conflicts": [
+        "going"
+      ]
     },
     {
       "frame": 3,
@@ -2015,7 +2126,7 @@
       "race_number": 2,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
+      "distance": 1600,
       "going": "重",
       "finish": 4,
       "field_size": 14,
@@ -2034,9 +2145,46 @@
         12.3,
         12.7
       ],
-      "individual_last3f": null,
+      "individual_last3f": 37.7,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "corner_positions": "2-2",
+      "corner_3": 2,
+      "corner_4": 2,
+      "horse_profile_id": "pw01dud102023106060/43",
+      "jockey": "津村 明秀",
+      "weight_carried": 57.0,
+      "body_weight": 480,
+      "body_weight_change": -2,
+      "trainer": "林 徹",
+      "popularity": 1,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ],
+      "html_enrichment_conflicts": [
+        "going"
+      ]
     },
     {
       "frame": 6,
@@ -2055,7 +2203,7 @@
       "race_number": 2,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
+      "distance": 1600,
       "going": "重",
       "finish": 5,
       "field_size": 14,
@@ -2074,9 +2222,46 @@
         12.3,
         12.7
       ],
-      "individual_last3f": null,
+      "individual_last3f": 37.7,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "corner_positions": "3-4",
+      "corner_3": 3,
+      "corner_4": 4,
+      "horse_profile_id": "pw01dud102023107355/F4",
+      "jockey": "北村 宏司",
+      "weight_carried": 57.0,
+      "body_weight": 484,
+      "body_weight_change": 8,
+      "trainer": "田中 勝春",
+      "popularity": 4,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ],
+      "html_enrichment_conflicts": [
+        "going"
+      ]
     },
     {
       "frame": 7,
@@ -2095,7 +2280,7 @@
       "race_number": 2,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
+      "distance": 1600,
       "going": "重",
       "finish": 6,
       "field_size": 14,
@@ -2114,9 +2299,46 @@
         12.3,
         12.7
       ],
-      "individual_last3f": null,
+      "individual_last3f": 38.1,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "corner_positions": "3-4",
+      "corner_3": 3,
+      "corner_4": 4,
+      "horse_profile_id": "pw01dud102023105392/FD",
+      "jockey": "田辺 裕信",
+      "weight_carried": 57.0,
+      "body_weight": 492,
+      "body_weight_change": 2,
+      "trainer": "久保田 貴士",
+      "popularity": 3,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ],
+      "html_enrichment_conflicts": [
+        "going"
+      ]
     },
     {
       "frame": 4,
@@ -2135,7 +2357,7 @@
       "race_number": 2,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
+      "distance": 1600,
       "going": "重",
       "finish": 7,
       "field_size": 14,
@@ -2154,9 +2376,46 @@
         12.3,
         12.7
       ],
-      "individual_last3f": null,
+      "individual_last3f": 38.7,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "corner_positions": "1-1",
+      "corner_3": 1,
+      "corner_4": 1,
+      "horse_profile_id": "pw01dud102023105060/54",
+      "jockey": "横山 和生",
+      "weight_carried": 57.0,
+      "body_weight": 526,
+      "body_weight_change": 4,
+      "trainer": "田村 康仁",
+      "popularity": 5,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ],
+      "html_enrichment_conflicts": [
+        "going"
+      ]
     },
     {
       "frame": 8,
@@ -2175,7 +2434,7 @@
       "race_number": 2,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
+      "distance": 1600,
       "going": "重",
       "finish": 8,
       "field_size": 14,
@@ -2194,9 +2453,46 @@
         12.3,
         12.7
       ],
-      "individual_last3f": null,
+      "individual_last3f": 38.0,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "corner_positions": "9-9",
+      "corner_3": 9,
+      "corner_4": 9,
+      "horse_profile_id": "pw01dud102023101994/4D",
+      "jockey": "小崎 綾也",
+      "weight_carried": 57.0,
+      "body_weight": 462,
+      "body_weight_change": -2,
+      "trainer": "加藤 公太",
+      "popularity": 10,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ],
+      "html_enrichment_conflicts": [
+        "going"
+      ]
     },
     {
       "frame": 2,
@@ -2215,7 +2511,7 @@
       "race_number": 2,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
+      "distance": 1600,
       "going": "重",
       "finish": 9,
       "field_size": 14,
@@ -2234,9 +2530,46 @@
         12.3,
         12.7
       ],
-      "individual_last3f": null,
+      "individual_last3f": 38.3,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "corner_positions": "7-7",
+      "corner_3": 7,
+      "corner_4": 7,
+      "horse_profile_id": "pw01dud102023100234/A7",
+      "jockey": "酒井 学",
+      "weight_carried": 57.0,
+      "body_weight": 466,
+      "body_weight_change": -6,
+      "trainer": "和田 正一郎",
+      "popularity": 11,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ],
+      "html_enrichment_conflicts": [
+        "going"
+      ]
     },
     {
       "frame": 3,
@@ -2276,7 +2609,12 @@
       ],
       "individual_last3f": null,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ]
     },
     {
       "frame": 1,
@@ -2295,7 +2633,7 @@
       "race_number": 2,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
+      "distance": 1600,
       "going": "重",
       "finish": 11,
       "field_size": 14,
@@ -2314,9 +2652,46 @@
         12.3,
         12.7
       ],
-      "individual_last3f": null,
+      "individual_last3f": 37.7,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "corner_positions": "14-14",
+      "corner_3": 14,
+      "corner_4": 14,
+      "horse_profile_id": "pw01dud102023104916/80",
+      "jockey": "▲ 佐藤 翔馬",
+      "weight_carried": 54.0,
+      "body_weight": 494,
+      "body_weight_change": 0,
+      "trainer": "松永 康利",
+      "popularity": 13,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ],
+      "html_enrichment_conflicts": [
+        "going"
+      ]
     },
     {
       "frame": 8,
@@ -2335,7 +2710,7 @@
       "race_number": 2,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
+      "distance": 1600,
       "going": "重",
       "finish": 12,
       "field_size": 14,
@@ -2354,9 +2729,42 @@
         12.3,
         12.7
       ],
-      "individual_last3f": null,
+      "individual_last3f": 38.7,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "corner_positions": "12-13",
+      "corner_3": 12,
+      "corner_4": 13,
+      "horse_profile_id": "pw01dud102023104610/3B",
+      "jockey": "木幡 巧也",
+      "weight_carried": 57.0,
+      "trainer": "小笠 倫弘",
+      "popularity": 12,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ],
+      "html_enrichment_conflicts": [
+        "going"
+      ]
     },
     {
       "frame": 6,
@@ -2375,7 +2783,7 @@
       "race_number": 2,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
+      "distance": 1600,
       "going": "重",
       "finish": 13,
       "field_size": 14,
@@ -2394,9 +2802,46 @@
         12.3,
         12.7
       ],
-      "individual_last3f": null,
+      "individual_last3f": 40.3,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "corner_positions": "9-11",
+      "corner_3": 9,
+      "corner_4": 11,
+      "horse_profile_id": "pw01dud102023106374/B2",
+      "jockey": "原田 和真",
+      "weight_carried": 57.0,
+      "body_weight": 508,
+      "body_weight_change": 2,
+      "trainer": "蛯名 利弘",
+      "popularity": 14,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ],
+      "html_enrichment_conflicts": [
+        "going"
+      ]
     },
     {
       "frame": 5,
@@ -2415,7 +2860,7 @@
       "race_number": 2,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
+      "distance": 1600,
       "going": "重",
       "finish": 14,
       "field_size": 14,
@@ -2434,9 +2879,46 @@
         12.3,
         12.7
       ],
-      "individual_last3f": null,
+      "individual_last3f": 43.6,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "corner_positions": "9-11",
+      "corner_3": 9,
+      "corner_4": 11,
+      "horse_profile_id": "pw01dud102023105361/5A",
+      "jockey": "荻野 極",
+      "weight_carried": 57.0,
+      "body_weight": 464,
+      "body_weight_change": -12,
+      "trainer": "蛯名 正義",
+      "popularity": 6,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ],
+      "html_enrichment_conflicts": [
+        "going"
+      ]
     },
     {
       "frame": 7,
@@ -6056,15 +6538,15 @@
       "race_number": 6,
       "race_name": "",
       "surface": "芝",
-      "distance": null,
-      "going": null,
+      "distance": 1600,
+      "going": "良",
       "finish": 1,
       "field_size": 8,
       "declared_field_size": 8,
       "headcount_verified": true,
       "race_validation_warnings": [],
-      "race_last3f": null,
-      "race_last4f": null,
+      "race_last3f": 35.8,
+      "race_last4f": 47.5,
       "race_lap_times": [
         12.2,
         10.7,
@@ -6075,9 +6557,46 @@
         11.8,
         12.3
       ],
-      "individual_last3f": null,
+      "individual_last3f": 32.6,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳1勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020620260426%2F37"
+      ],
+      "corner_positions": "3-3",
+      "corner_3": 3,
+      "corner_4": 3,
+      "horse_profile_id": "pw01dud102023101566/3F",
+      "jockey": "横山 武史",
+      "weight_carried": 57.0,
+      "body_weight": 502,
+      "body_weight_change": 8,
+      "trainer": "岩戸 孝樹",
+      "popularity": 2,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020620260426%2F37"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_last3f",
+        "race_last4f",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 5,
@@ -6096,15 +6615,15 @@
       "race_number": 6,
       "race_name": "",
       "surface": "芝",
-      "distance": null,
-      "going": null,
+      "distance": 1600,
+      "going": "良",
       "finish": 2,
       "field_size": 8,
       "declared_field_size": 8,
       "headcount_verified": true,
       "race_validation_warnings": [],
-      "race_last3f": null,
-      "race_last4f": null,
+      "race_last3f": 35.8,
+      "race_last4f": 47.5,
       "race_lap_times": [
         12.2,
         10.7,
@@ -6115,9 +6634,46 @@
         11.8,
         12.3
       ],
-      "individual_last3f": null,
+      "individual_last3f": 36.0,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳1勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020620260426%2F37"
+      ],
+      "corner_positions": "1-1",
+      "corner_3": 1,
+      "corner_4": 1,
+      "horse_profile_id": "pw01dud102023107169/6E",
+      "jockey": "大野 拓弥",
+      "weight_carried": 57.0,
+      "body_weight": 498,
+      "body_weight_change": 4,
+      "trainer": "藤岡 健一",
+      "popularity": 5,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020620260426%2F37"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_last3f",
+        "race_last4f",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 1,
@@ -6136,15 +6692,15 @@
       "race_number": 6,
       "race_name": "",
       "surface": "芝",
-      "distance": null,
-      "going": null,
+      "distance": 1600,
+      "going": "良",
       "finish": 3,
       "field_size": 8,
       "declared_field_size": 8,
       "headcount_verified": true,
       "race_validation_warnings": [],
-      "race_last3f": null,
-      "race_last4f": null,
+      "race_last3f": 35.8,
+      "race_last4f": 47.5,
       "race_lap_times": [
         12.2,
         10.7,
@@ -6155,9 +6711,46 @@
         11.8,
         12.3
       ],
-      "individual_last3f": null,
+      "individual_last3f": 32.6,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳1勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020620260426%2F37"
+      ],
+      "corner_positions": "5-4",
+      "corner_3": 5,
+      "corner_4": 4,
+      "horse_profile_id": "pw01dud102023107014/AE",
+      "jockey": "D.レーン",
+      "weight_carried": 57.0,
+      "body_weight": 504,
+      "body_weight_change": 0,
+      "trainer": "田中 博康",
+      "popularity": 1,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020620260426%2F37"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_last3f",
+        "race_last4f",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 4,
@@ -6176,15 +6769,15 @@
       "race_number": 6,
       "race_name": "",
       "surface": "芝",
-      "distance": null,
-      "going": null,
+      "distance": 1600,
+      "going": "良",
       "finish": 4,
       "field_size": 8,
       "declared_field_size": 8,
       "headcount_verified": true,
       "race_validation_warnings": [],
-      "race_last3f": null,
-      "race_last4f": null,
+      "race_last3f": 35.8,
+      "race_last4f": 47.5,
       "race_lap_times": [
         12.2,
         10.7,
@@ -6195,9 +6788,46 @@
         11.8,
         12.3
       ],
-      "individual_last3f": null,
+      "individual_last3f": 32.7,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳1勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020620260426%2F37"
+      ],
+      "corner_positions": "6-6",
+      "corner_3": 6,
+      "corner_4": 6,
+      "horse_profile_id": "pw01dud102023103413/43",
+      "jockey": "津村 明秀",
+      "weight_carried": 55.0,
+      "body_weight": 430,
+      "body_weight_change": 0,
+      "trainer": "黒岩 陽一",
+      "popularity": 3,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020620260426%2F37"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_last3f",
+        "race_last4f",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 7,
@@ -6216,15 +6846,15 @@
       "race_number": 6,
       "race_name": "",
       "surface": "芝",
-      "distance": null,
-      "going": null,
+      "distance": 1600,
+      "going": "良",
       "finish": 5,
       "field_size": 8,
       "declared_field_size": 8,
       "headcount_verified": true,
       "race_validation_warnings": [],
-      "race_last3f": null,
-      "race_last4f": null,
+      "race_last3f": 35.8,
+      "race_last4f": 47.5,
       "race_lap_times": [
         12.2,
         10.7,
@@ -6235,9 +6865,46 @@
         11.8,
         12.3
       ],
-      "individual_last3f": null,
+      "individual_last3f": 32.5,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳1勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020620260426%2F37"
+      ],
+      "corner_positions": "7-7",
+      "corner_3": 7,
+      "corner_4": 7,
+      "horse_profile_id": "pw01dud102023106921/2F",
+      "jockey": "松山 弘平",
+      "weight_carried": 57.0,
+      "body_weight": 532,
+      "body_weight_change": 0,
+      "trainer": "平田 修",
+      "popularity": 4,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020620260426%2F37"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_last3f",
+        "race_last4f",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 6,
@@ -6256,15 +6923,15 @@
       "race_number": 6,
       "race_name": "",
       "surface": "芝",
-      "distance": null,
-      "going": null,
+      "distance": 1600,
+      "going": "良",
       "finish": 6,
       "field_size": 8,
       "declared_field_size": 8,
       "headcount_verified": true,
       "race_validation_warnings": [],
-      "race_last3f": null,
-      "race_last4f": null,
+      "race_last3f": 35.8,
+      "race_last4f": 47.5,
       "race_lap_times": [
         12.2,
         10.7,
@@ -6275,9 +6942,46 @@
         11.8,
         12.3
       ],
-      "individual_last3f": null,
+      "individual_last3f": 33.4,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳1勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020620260426%2F37"
+      ],
+      "corner_positions": "3-4",
+      "corner_3": 3,
+      "corner_4": 4,
+      "horse_profile_id": "pw01dud102023102160/B8",
+      "jockey": "横山 和生",
+      "weight_carried": 57.0,
+      "body_weight": 472,
+      "body_weight_change": -2,
+      "trainer": "村田 一誠",
+      "popularity": 7,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020620260426%2F37"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_last3f",
+        "race_last4f",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 3,
@@ -6296,15 +7000,15 @@
       "race_number": 6,
       "race_name": "",
       "surface": "芝",
-      "distance": null,
-      "going": null,
+      "distance": 1600,
+      "going": "良",
       "finish": 7,
       "field_size": 8,
       "declared_field_size": 8,
       "headcount_verified": true,
       "race_validation_warnings": [],
-      "race_last3f": null,
-      "race_last4f": null,
+      "race_last3f": 35.8,
+      "race_last4f": 47.5,
       "race_lap_times": [
         12.2,
         10.7,
@@ -6315,9 +7019,46 @@
         11.8,
         12.3
       ],
-      "individual_last3f": null,
+      "individual_last3f": 35.1,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳1勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020620260426%2F37"
+      ],
+      "corner_positions": "2-2",
+      "corner_3": 2,
+      "corner_4": 2,
+      "horse_profile_id": "pw01dud102023100953/AB",
+      "jockey": "三浦 皇成",
+      "weight_carried": 57.0,
+      "body_weight": 518,
+      "body_weight_change": -2,
+      "trainer": "竹内 正洋",
+      "popularity": 6,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020620260426%2F37"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_last3f",
+        "race_last4f",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 8,
@@ -6336,15 +7077,15 @@
       "race_number": 6,
       "race_name": "",
       "surface": "芝",
-      "distance": null,
-      "going": null,
+      "distance": 1600,
+      "going": "良",
       "finish": 8,
       "field_size": 8,
       "declared_field_size": 8,
       "headcount_verified": true,
       "race_validation_warnings": [],
-      "race_last3f": null,
-      "race_last4f": null,
+      "race_last3f": 35.8,
+      "race_last4f": 47.5,
       "race_lap_times": [
         12.2,
         10.7,
@@ -6355,9 +7096,46 @@
         11.8,
         12.3
       ],
-      "individual_last3f": null,
+      "individual_last3f": 34.4,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "3歳1勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020620260426%2F37"
+      ],
+      "corner_positions": "8-8",
+      "corner_3": 8,
+      "corner_4": 8,
+      "horse_profile_id": "pw01dud102023100606/21",
+      "jockey": "原田 和真",
+      "weight_carried": 55.0,
+      "body_weight": 484,
+      "body_weight_change": 4,
+      "trainer": "和田 雄二",
+      "popularity": 8,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020620260426%2F37"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_last3f",
+        "race_last4f",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 3,
