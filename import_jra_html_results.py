@@ -144,9 +144,30 @@ def deduplicate_runner_rows(records: list[dict[str, Any]]) -> list[dict[str, Any
         if existing.get("horse_name") != row.get("horse_name"):
             raise ValueError(f"Cross-source horse-name conflict for runner {key}")
         for field, value in row.items():
-            if field in {"source_url", "source_urls"} or value in (None, ""):
+            if field in {"source_url", "source_urls", "race_class_conflicts"} or value in (None, ""):
                 continue
             current = existing.get(field)
+            if field == "race_class":
+                # A class disagreement is local metadata ambiguity, not a reason
+                # to discard every otherwise valid page in the import batch.
+                # Quarantine the class value and retain both official provenances.
+                if existing.get("race_class_conflicts"):
+                    conflicts = existing["race_class_conflicts"]
+                    candidate = {"value": value, "source_url": row.get("source_url")}
+                    if candidate not in conflicts:
+                        conflicts.append(candidate)
+                    existing["race_class"] = None
+                    existing.pop("race_class_source", None)
+                elif current in (None, ""):
+                    existing[field] = value
+                elif current != value:
+                    existing["race_class_conflicts"] = [
+                        {"value": current, "source_url": existing.get("source_url")},
+                        {"value": value, "source_url": row.get("source_url")},
+                    ]
+                    existing[field] = None
+                    existing.pop("race_class_source", None)
+                continue
             if current in (None, ""):
                 existing[field] = value
             elif current != value:
