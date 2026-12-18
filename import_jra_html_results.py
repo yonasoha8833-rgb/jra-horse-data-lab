@@ -333,12 +333,85 @@ def compare_sources(html_records: list[dict], pdf_records: list[dict]) -> dict:
     }
 
 
+
+def refresh_missing_class_rows(
+    records: list[dict[str, Any]], *, limit: int = 60,
+    fetch_html=fetch_result_html,
+) -> dict[str, Any]:
+    """Refresh missing race classes only from an exact, complete official page.
+
+    Every runner must match by race key, horse number, and horse name; the
+    refreshed page must provide one consistent non-empty class for the race.
+    """
+    by_source: dict[str, list[dict[str, Any]]] = {}
+    for row in records:
+        source = row.get("source_url")
+        if source and row.get("race_class") in (None, ""):
+            by_source.setdefault(_canonical_url(str(source)), []).append(row)
+
+    updated_rows = 0
+    updated_races = 0
+    attempted = 0
+    failures: list[dict[str, str]] = []
+    for source, current_rows in sorted(by_source.items()):
+        if attempted >= limit:
+            break
+        attempted += 1
+        try:
+            html = fetch_html(source)
+            if is_obstacle_result_page(html):
+                continue
+            fresh_rows = parse_result_html(html, source_url=source)
+            if not fresh_rows or is_obstacle_race(fresh_rows):
+                continue
+            accepted, rejected = validate_complete_races(fresh_rows)
+            if rejected or len(accepted) != len(fresh_rows):
+                continue
+            expected_race = _race_key(current_rows[0])
+            if any(_race_key(row) != expected_race for row in current_rows + fresh_rows):
+                continue
+            current_by_number = {row.get("horse_number"): row.get("horse_name")
+                                 for row in current_rows}
+            fresh_by_number = {row.get("horse_number"): row.get("horse_name")
+                               for row in fresh_rows}
+            if (len(current_by_number) != len(current_rows)
+                    or current_by_number != fresh_by_number):
+                continue
+            classes = {str(row.get("race_class") or "").strip()
+                       for row in fresh_rows}
+            if len(classes) != 1 or not next(iter(classes)):
+                continue
+            verified_class = next(iter(classes))
+            if any(row.get("race_class") not in (None, "", verified_class)
+                   for row in current_rows):
+                continue
+            changed = 0
+            for row in current_rows:
+                if row.get("race_class") in (None, ""):
+                    row["race_class"] = verified_class
+                    row["race_class_source"] = "verified_refetched_official_page"
+                    changed += 1
+            if changed:
+                updated_rows += changed
+                updated_races += 1
+        except Exception as exc:
+            failures.append({"source_url": source,
+                             "error": f"{type(exc).__name__}: {exc}"})
+    return {
+        "attempted": attempted,
+        "updated_races": updated_races,
+        "updated_rows": updated_rows,
+        "remaining_sources": max(0, len(by_source) - attempted),
+        "failures": failures,
+    }
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=2)
+    parser.add_argument("--class-refresh-limit", type=int, default=60)
     args = parser.parse_args()
-    if args.limit < 1:
-        raise SystemExit("--limit must be at least 1")
+    if args.limit < 1 or args.class_refresh_limit < 1:
+        raise SystemExit("limits must be at least 1")
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
     previous = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {}
     old_records = [r for r in previous.get("records", []) if isinstance(r, dict)]
@@ -434,6 +507,7 @@ def main() -> None:
     # Apply newly verified catalog metadata to retained records too; normal
     # import skipping must not prevent safe metadata backfills.
     apply_catalog_classes_to_existing_records(catalog.get("items", []), records)
+    class_refresh = refresh_missing_class_rows(records, limit=args.class_refresh_limit)
     pdf = json.loads(PDF_INPUT.read_text(encoding="utf-8")) if PDF_INPUT.exists() else {}
     comparison = compare_sources(records, pdf.get("records", []))
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
@@ -445,6 +519,7 @@ def main() -> None:
         "obstacle_detection_version": previous.get("obstacle_detection_version", 1),
         "last_import_attempted": attempted,
         "skipped_permanent_failures": skipped_permanent_failures,
+        "class_refresh": class_refresh,
         "record_count": len(records),
         "records": records,
         "notes": ["Stored separately from data/race_results.json",
