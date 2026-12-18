@@ -385,10 +385,18 @@ def refresh_missing_class_rows(
     skipped_recent_403 = 0
     for source, current_rows in sorted(by_source.items()):
         old_failure = previous_by_source.get(source)
-        if old_failure and _is_recent_http_403_failure(old_failure):
-            failures.append(old_failure)
-            skipped_recent_403 += 1
-            continue
+        if old_failure and "HTTP Error 403" in str(old_failure.get("error") or ""):
+            # Migrate the first run's pre-cooldown diagnostics without issuing
+            # another request immediately after the known blocked attempt.
+            if not old_failure.get("last_attempt_utc"):
+                old_failure = {
+                    **old_failure,
+                    "last_attempt_utc": datetime.now(timezone.utc).isoformat(),
+                }
+            if _is_recent_http_403_failure(old_failure):
+                failures.append(old_failure)
+                skipped_recent_403 += 1
+                continue
         if attempted >= limit:
             continue
         attempted += 1
@@ -440,7 +448,7 @@ def refresh_missing_class_rows(
         "skipped_recent_403": skipped_recent_403,
         "updated_races": updated_races,
         "updated_rows": updated_rows,
-        "remaining_sources": max(0, len(by_source) - attempted),
+        "remaining_sources": max(0, len(by_source) - attempted - skipped_recent_403),
         "failures": failures,
     }
 
