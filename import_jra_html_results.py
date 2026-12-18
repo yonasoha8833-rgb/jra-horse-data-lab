@@ -1,7 +1,7 @@
 """Import JRA official HTML results into a separate, non-merging sidecar."""
 from __future__ import annotations
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import re
 from pathlib import Path
@@ -27,6 +27,29 @@ def _is_permanent_jra_parameter_error(error: Any) -> bool:
     """Recognize an explicit JRA parameter-error page; do not retry it every run."""
     message = str(error or "")
     return "title='パラメータエラー JRA'" in message or "title='パラメータエラー" in message
+
+
+def _is_recent_http_403_failure(
+    failure: dict[str, Any], *, now: datetime | None = None,
+    cooldown_days: int = 30,
+) -> bool:
+    """Avoid repeatedly requesting JRA pages that recently returned HTTP 403."""
+    if "HTTP Error 403" not in str(failure.get("error") or ""):
+        return False
+    attempted_text = failure.get("last_attempt_utc")
+    if not attempted_text:
+        return False
+    try:
+        attempted = datetime.fromisoformat(str(attempted_text))
+    except (TypeError, ValueError):
+        return False
+    if attempted.tzinfo is None:
+        attempted = attempted.replace(tzinfo=timezone.utc)
+    current = now or datetime.now(timezone.utc)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=timezone.utc)
+    age = current - attempted.astimezone(timezone.utc)
+    return timedelta(0) <= age < timedelta(days=cooldown_days)
 
 
 def _race_key(row: dict[str, Any]) -> tuple:
@@ -337,6 +360,7 @@ def compare_sources(html_records: list[dict], pdf_records: list[dict]) -> dict:
 def refresh_missing_class_rows(
     records: list[dict[str, Any]], *, limit: int = 60,
     fetch_html=fetch_result_html,
+    previous_failures: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Refresh missing race classes only from an exact, complete official page.
 
@@ -352,10 +376,21 @@ def refresh_missing_class_rows(
     updated_rows = 0
     updated_races = 0
     attempted = 0
-    failures: list[dict[str, str]] = []
+    previous_by_source = {
+        _canonical_url(str(item.get("source_url"))): item
+        for item in (previous_failures or [])
+        if isinstance(item, dict) and item.get("source_url")
+    }
+    failures: list[dict[str, Any]] = []
+    skipped_recent_403 = 0
     for source, current_rows in sorted(by_source.items()):
+        old_failure = previous_by_source.get(source)
+        if old_failure and _is_recent_http_403_failure(old_failure):
+            failures.append(old_failure)
+            skipped_recent_403 += 1
+            continue
         if attempted >= limit:
-            break
+            continue
         attempted += 1
         try:
             html = fetch_html(source)
@@ -395,10 +430,14 @@ def refresh_missing_class_rows(
                 updated_rows += changed
                 updated_races += 1
         except Exception as exc:
-            failures.append({"source_url": source,
-                             "error": f"{type(exc).__name__}: {exc}"})
+            failures.append({
+                "source_url": source,
+                "error": f"{type(exc).__name__}: {exc}",
+                "last_attempt_utc": datetime.now(timezone.utc).isoformat(),
+            })
     return {
         "attempted": attempted,
+        "skipped_recent_403": skipped_recent_403,
         "updated_races": updated_races,
         "updated_rows": updated_rows,
         "remaining_sources": max(0, len(by_source) - attempted),
@@ -461,6 +500,7 @@ def main() -> None:
                and "障害" not in str(r.get("race_class") or "")]
     attempted = 0
     skipped_permanent_failures = 0
+    skipped_recent_403_failures = 0
     for item in prioritize_catalog_items(catalog.get("items", [])):
         raw_url = item.get("url")
         url = _canonical_url(raw_url) if raw_url else None
@@ -469,6 +509,9 @@ def main() -> None:
         previous_failure = failures.get(url, {})
         if _is_permanent_jra_parameter_error(previous_failure.get("error")):
             skipped_permanent_failures += 1
+            continue
+        if _is_recent_http_403_failure(previous_failure):
+            skipped_recent_403_failures += 1
             continue
         attempted += 1
         try:
@@ -507,7 +550,10 @@ def main() -> None:
     # Apply newly verified catalog metadata to retained records too; normal
     # import skipping must not prevent safe metadata backfills.
     apply_catalog_classes_to_existing_records(catalog.get("items", []), records)
-    class_refresh = refresh_missing_class_rows(records, limit=args.class_refresh_limit)
+    class_refresh = refresh_missing_class_rows(
+        records, limit=args.class_refresh_limit,
+        previous_failures=previous.get("class_refresh", {}).get("failures", []),
+    )
     pdf = json.loads(PDF_INPUT.read_text(encoding="utf-8")) if PDF_INPUT.exists() else {}
     comparison = compare_sources(records, pdf.get("records", []))
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
@@ -519,6 +565,7 @@ def main() -> None:
         "obstacle_detection_version": previous.get("obstacle_detection_version", 1),
         "last_import_attempted": attempted,
         "skipped_permanent_failures": skipped_permanent_failures,
+        "skipped_recent_403_failures": skipped_recent_403_failures,
         "class_refresh": class_refresh,
         "record_count": len(records),
         "records": records,
