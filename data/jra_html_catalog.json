@@ -2,6 +2,26 @@
   "source": "JRA official accessS result pages validated by the live HTML smoke test",
   "items": [
     {
+      "label": "2026-04-26 東京 2R（3歳未勝利・JRA公式結果ページ）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
+    },
+    {
+      "label": "2026-03-29 中京 11R（高松宮記念・JRA公式結果ページ）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202601061120260329%2FEB"
+    },
+    {
+      "label": "2026-02-14 小倉 11R（下関ステークス・JRA公式結果ページ）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde0110202601071120260214%2F1C"
+    },
+    {
+      "label": "2026-02-15 小倉 11R（北九州短距離ステークス・JRA公式結果ページ）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601081120260215%2F2B"
+    },
+    {
+      "label": "2026-02-22 小倉 11R（小倉大賞典・JRA公式結果ページ）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601101120260222%2FC6"
+    },
+    {
       "label": "2026-12-06 阪神 8R（3歳以上2勝クラス・ダート1800m）",
       "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020820261206%2FCA"
     },
@@ -560,26 +580,6 @@
     {
       "label": "JRA official result page discovered from 2026-12-06 中山 12R（3歳以上1勝クラス・ダート1800m）",
       "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605021120261206%2F4B"
-    },
-    {
-      "label": "2026-04-26 東京 2R（3歳未勝利・JRA公式結果ページ）",
-      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020220260426%2F63"
-    },
-    {
-      "label": "2026-03-29 中京 11R（高松宮記念・JRA公式結果ページ）",
-      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202601061120260329%2FEB"
-    },
-    {
-      "label": "2026-02-14 小倉 11R（下関ステークス・JRA公式結果ページ）",
-      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde0110202601071120260214%2F1C"
-    },
-    {
-      "label": "2026-02-15 小倉 11R（北九州短距離ステークス・JRA公式結果ページ）",
-      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601081120260215%2F2B"
-    },
-    {
-      "label": "2026-02-22 小倉 11R（小倉大賞典・JRA公式結果ページ）",
-      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601101120260222%2FC6"
     }
   ]
 }
