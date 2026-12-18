@@ -7,6 +7,7 @@ from import_jra_html_results import (
     apply_catalog_classes_to_existing_records,
     prioritize_catalog_items,
     _is_permanent_jra_parameter_error,
+    _is_recent_http_403_failure,
     is_obstacle_race,
     compare_sources,
     deduplicate_runner_rows,
@@ -26,6 +27,19 @@ def runner(**overrides):
 
 
 class ImportJraHtmlResultsTests(unittest.TestCase):
+    def test_recent_http_403_failure_is_cooled_down_for_30_days(self):
+        now = __import__("datetime").datetime(2026, 12, 19, tzinfo=__import__("datetime").timezone.utc)
+        failure = {
+            "error": "HTTPError: HTTP Error 403: Forbidden",
+            "last_attempt_utc": "2026-12-18T22:39:26+00:00",
+        }
+        self.assertTrue(_is_recent_http_403_failure(failure, now=now))
+        self.assertFalse(_is_recent_http_403_failure(failure, now=now + __import__("datetime").timedelta(days=30)))
+        self.assertFalse(_is_recent_http_403_failure({
+            "error": "ValueError: parameter error",
+            "last_attempt_utc": "2026-12-18T22:39:26+00:00",
+        }, now=now))
+
     def test_catalog_import_priority_prefers_newest_race_date(self):
         older = {"label": "2026-11-29 京都 4R", "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=old"}
         newer = {"label": "2026-12-06 中京 2R", "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=new"}
@@ -318,6 +332,24 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
             {row["race_class_source"] for row in current},
             {"verified_refetched_official_page"},
         )
+
+    def test_refresh_skips_recently_blocked_403_source(self):
+        source = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=race%2F01"
+        current = [runner(horse_number=1, horse_name="馬A", race_class=None, source_url=source)]
+        fetch_calls = []
+        result = refresh_missing_class_rows(
+            current,
+            fetch_html=lambda url: fetch_calls.append(url) or "<html>should not fetch</html>",
+            previous_failures=[{
+                "source_url": source,
+                "error": "HTTPError: HTTP Error 403: Forbidden",
+                "last_attempt_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+            }],
+        )
+        self.assertEqual(fetch_calls, [])
+        self.assertEqual(result["attempted"], 0)
+        self.assertEqual(result["skipped_recent_403"], 1)
+        self.assertEqual(current[0]["race_class"], None)
 
     def test_refresh_does_not_fill_when_horse_identity_differs(self):
         current = [
