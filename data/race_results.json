@@ -1,7 +1,7 @@
 {
   "source": "JRA official result PDFs listed in data/catalog.json",
   "html_enrichment_report": {
-    "html_runner_rows": 2067,
+    "html_runner_rows": 2201,
     "pdf_rows_exact_runner_identity_matches": 115,
     "pdf_rows_matched_and_enriched": 0,
     "pdf_rows_unmatched": 391,
