@@ -83,6 +83,12 @@ class JraHtmlParserTests(unittest.TestCase):
         html = html.replace("推定上り", "平均1F")
         self.assertTrue(is_obstacle_result_page(html))
 
+    def test_extracts_one_and_two_win_classes_without_age_prefix(self):
+        one_win = parse_result_html(SAMPLE_HTML.replace("3歳以上1勝クラス", "1勝クラス"))
+        two_win = parse_result_html(SAMPLE_HTML.replace("3歳以上1勝クラス", "2勝クラス"))
+        self.assertEqual(one_win[0]["race_class"], "1勝クラス")
+        self.assertEqual(two_win[0]["race_class"], "2勝クラス")
+
     def test_identifies_obstacle_class_even_when_course_surface_is_turf(self):
         html = SAMPLE_HTML.replace("3歳以上1勝クラス", "イルミネーションジャンプステークス")
         html = html.replace("芝・右 外", "芝・右")
