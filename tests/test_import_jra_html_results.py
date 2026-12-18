@@ -193,6 +193,14 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
         self.assertEqual(result["shared_race_count"], 0)
         self.assertEqual(result["matched_count"], 0)
         self.assertEqual(result["shared_races"], [])
+        self.assertEqual(result["html_only_race_count"], 1)
+        self.assertEqual(result["pdf_only_race_count"], 1)
+        self.assertEqual(result["html_only_races"], [
+            {"date": "2026-11-15", "track": "京都", "race_number": 7}
+        ])
+        self.assertEqual(result["pdf_only_races"], [
+            {"date": "2026-11-28", "track": "京都", "race_number": 4}
+        ])
         self.assertFalse(result["automatic_merge_performed"])
 
     def test_reports_shared_race_even_when_runner_identity_does_not_match(self):
