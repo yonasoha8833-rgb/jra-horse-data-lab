@@ -1387,6 +1387,21 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(result["score"], result["placing_score"])
         self.assertEqual(result["confidence"], "低め")
 
+    def test_integrated_score_rejects_non_integer_sample_thresholds(self):
+        rows = [{"horse_name": "検証馬", "finish": 1, "field_size": 10}]
+        for invalid in (0, -1, 1.5, True, "3"):
+            with self.subTest(min_condition_starts=invalid):
+                with self.assertRaises(ValueError):
+                    integrated_horse_performance_score(
+                        rows, [], {}, horse_name="検証馬",
+                        min_condition_starts=invalid,
+                    )
+
+        result = integrated_horse_performance_score(
+            rows, [], {}, horse_name="検証馬", min_condition_starts=1,
+        )
+        self.assertEqual(result["baseline_used_sample_count"], 1)
+
     def test_integrated_horse_performance_score_validates_weights(self):
         with self.assertRaises(ValueError):
             integrated_horse_performance_score(
