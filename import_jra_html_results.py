@@ -243,6 +243,8 @@ def compare_sources(html_records: list[dict], pdf_records: list[dict]) -> dict:
     pdf_races = {race_key(row) for row in pdf_records
                  if all(value not in (None, "") for value in race_key(row))}
     shared_races = html_races & pdf_races
+    html_only_races = html_races - pdf_races
+    pdf_only_races = pdf_races - html_races
 
     fields = (
         "frame", "finish", "finish_time_seconds", "individual_last3f",
@@ -294,6 +296,10 @@ def compare_sources(html_records: list[dict], pdf_records: list[dict]) -> dict:
         "html_races": race_summary(html_races),
         "pdf_races": race_summary(pdf_races),
         "shared_races": race_summary(shared_races),
+        "html_only_race_count": len(html_only_races),
+        "html_only_races": race_summary(html_only_races),
+        "pdf_only_race_count": len(pdf_only_races),
+        "pdf_only_races": race_summary(pdf_only_races),
         "matched_count": len(matched), "conflict_count": len(conflicts),
         "field_conflict_count": len(field_conflicts),
         "compared_field_count": compared_field_count,
