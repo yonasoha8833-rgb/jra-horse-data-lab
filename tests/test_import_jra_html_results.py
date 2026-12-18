@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from import_jra_html_results import (
     _canonical_url,
@@ -10,6 +11,7 @@ from import_jra_html_results import (
     compare_sources,
     deduplicate_runner_rows,
     validate_complete_races,
+    refresh_missing_class_rows,
 )
 
 
@@ -290,6 +292,58 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
         second = runner(source_url="https://www.jra.go.jp/second", finish=2)
         with self.assertRaisesRegex(ValueError, "finish conflict"):
             deduplicate_runner_rows([first, second])
+
+
+    def test_refreshes_missing_class_from_exact_refetched_official_page(self):
+        current = [
+            runner(horse_number=1, horse_name="馬A", race_class=None,
+                   source_url="https://www.jra.go.jp/JRADB/accessS.html?CNAME=race%2F01"),
+            runner(horse_number=2, horse_name="馬B", race_class=None,
+                   source_url="https://www.jra.go.jp/JRADB/accessS.html?CNAME=race%2F01"),
+        ]
+        fresh = [
+            runner(horse_number=1, horse_name="馬A", race_class="3歳以上1勝クラス"),
+            runner(horse_number=2, horse_name="馬B", race_class="3歳以上1勝クラス"),
+        ]
+        with patch("import_jra_html_results.parse_result_html", return_value=fresh):
+            result = refresh_missing_class_rows(
+                current, fetch_html=lambda source: "<html>official</html>"
+            )
+        self.assertEqual(result["updated_races"], 1)
+        self.assertEqual(result["updated_rows"], 2)
+        self.assertEqual(
+            {row["race_class"] for row in current}, {"3歳以上1勝クラス"}
+        )
+        self.assertEqual(
+            {row["race_class_source"] for row in current},
+            {"verified_refetched_official_page"},
+        )
+
+    def test_refresh_does_not_fill_when_horse_identity_differs(self):
+        current = [
+            runner(horse_number=1, horse_name="馬A", race_class=None,
+                   source_url="https://www.jra.go.jp/JRADB/accessS.html?CNAME=race%2F01"),
+        ]
+        fresh = [runner(horse_number=1, horse_name="別の馬", race_class="3歳以上1勝クラス")]
+        with patch("import_jra_html_results.parse_result_html", return_value=fresh):
+            result = refresh_missing_class_rows(
+                current, fetch_html=lambda source: "<html>official</html>"
+            )
+        self.assertEqual(result["updated_rows"], 0)
+        self.assertIsNone(current[0]["race_class"])
+
+    def test_refresh_does_not_fill_when_official_class_is_missing_or_conflicted(self):
+        current = [
+            runner(horse_number=1, horse_name="馬A", race_class=None,
+                   source_url="https://www.jra.go.jp/JRADB/accessS.html?CNAME=race%2F01"),
+        ]
+        fresh = [runner(horse_number=1, horse_name="馬A", race_class=None)]
+        with patch("import_jra_html_results.parse_result_html", return_value=fresh):
+            result = refresh_missing_class_rows(
+                current, fetch_html=lambda source: "<html>official</html>"
+            )
+        self.assertEqual(result["updated_rows"], 0)
+        self.assertIsNone(current[0]["race_class"])
 
 
 if __name__ == "__main__":
