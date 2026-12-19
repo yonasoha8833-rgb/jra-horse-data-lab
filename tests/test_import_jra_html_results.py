@@ -67,6 +67,19 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
         self.assertEqual(rows[0]["race_class"], "3歳以上2勝クラス")
         self.assertEqual(rows[0]["race_class_source"], "verified_catalog_label")
 
+    def test_fills_missing_newcomer_class_from_exact_catalog_race_identity(self):
+        rows = [runner(date="2026-12-06", track="中山", race_number=5, race_class=None)]
+        item = {"label": "2026-12-06 中山 5R（2歳 新馬・芝1200m）"}
+        self.assertTrue(apply_verified_catalog_class(item, rows))
+        self.assertEqual(rows[0]["race_class"], "2歳 新馬")
+        self.assertEqual(rows[0]["race_class_source"], "verified_catalog_label")
+
+    def test_fills_missing_maiden_class_with_optional_age_spacing(self):
+        rows = [runner(date="2026-12-06", track="東京", race_number=3, race_class=None)]
+        item = {"label": "2026-12-06 東京 3R（3歳 未勝利・ダート1600m）"}
+        self.assertTrue(apply_verified_catalog_class(item, rows))
+        self.assertEqual(rows[0]["race_class"], "3歳 未勝利")
+
     def test_backfills_existing_records_without_refetching_source(self):
         source = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F09"
         rows = [
