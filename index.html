@@ -658,9 +658,16 @@ function renderClassDataQuality(data){
  target.replaceChildren();
  const records=Array.isArray(data&&data.records)?data.records:[];
  const counts={unknown:0,oneWin:0,twoWin:0};
+ const unknownRaceKeys=new Set(),unknownSources=new Set();
  records.forEach(row=>{
   const raceClass=String(row&&row.race_class||'').trim();
-  if(!raceClass)counts.unknown++;
+  if(!raceClass){
+   counts.unknown++;
+   const raceKey=[row&&row.date,row&&row.track,row&&row.race_number].map(value=>String(value??'')).join('|');
+   if(raceKey.replace(/\\|/g,'').trim())unknownRaceKeys.add(raceKey);
+   const source=String(row&&row.source_url||'').trim();
+   if(source)unknownSources.add(source);
+  }
   if(/1勝クラス/.test(raceClass)&&! /障害/.test(raceClass))counts.oneWin++;
   if(/2勝クラス/.test(raceClass)&&! /障害/.test(raceClass))counts.twoWin++;
  });
@@ -671,7 +678,7 @@ function renderClassDataQuality(data){
  const lines=[
   '公式HTML記録：'+records.length+'件',
   '1勝クラス：'+counts.oneWin+'件 ／ 2勝クラス：'+counts.twoWin+'件',
-  'クラス未確認：'+counts.unknown+'件（クラス情報が記録されていない行）',
+  'クラス未確認：'+counts.unknown+'件（'+unknownRaceKeys.size+'レース・公式ページ'+unknownSources.size+'件）',
   '通常のHTML取得失敗：HTTP 403 '+http403+'件 ／ JRAパラメータエラー '+parameterErrors+'件'
  ];
  if(Number.isFinite(Number(refresh.skipped_recent_403))&&Number(refresh.skipped_recent_403)>0){
