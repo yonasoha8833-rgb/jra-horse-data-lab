@@ -584,6 +584,30 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(horse["conditions"]["distance_band"][0]["condition"], "マイル（1401〜1800m）")
         self.assertEqual(horse["conditions"]["track_surface_distance"], [])
 
+    def test_horse_condition_profiles_separate_same_named_horses_by_profile_id(self):
+        rows = [
+            {"horse_name": "同名の競走馬", "horse_profile_id": "pw-horseA/AA",
+             "track": "東京", "surface": "芝", "distance": 1600, "going": "良", "finish": 1},
+            {"horse_name": "同名の競走馬", "horse_profile_id": "pw-horseA/AA",
+             "track": "東京", "surface": "芝", "distance": 1800, "going": "良", "finish": 2},
+            {"horse_name": "同名の競走馬", "horse_profile_id": "pw-horseB/BB",
+             "track": "京都", "surface": "ダート", "distance": 1200, "going": "重", "finish": 3},
+        ]
+        profiles = summarize_horse_condition_profiles(rows, min_starts=1)
+        self.assertEqual(len(profiles), 2)
+        self.assertEqual(
+            {item["horse_profile_id"] for item in profiles},
+            {"pw-horseA/AA", "pw-horseB/BB"},
+        )
+        self.assertTrue(all(item["identity_verified"] for item in profiles))
+        self.assertTrue(all(
+            item["identity_basis"] == "official_horse_profile_id"
+            for item in profiles
+        ))
+        horse_a = next(item for item in profiles if item["horse_profile_id"] == "pw-horseA/AA")
+        self.assertEqual(horse_a["starts"], 2)
+        self.assertEqual(horse_a["conditions"]["track"][0]["condition"], "東京")
+
     def test_horse_condition_profiles_ignore_duplicate_runner_rows(self):
         row = {
             "horse_name": "重複条件馬", "horse_registration_number": "2020-10001",
