@@ -323,7 +323,7 @@ def analyze_race_scenario(runners: Iterable[dict[str, Any]]) -> dict[str, Any]:
         "known_style_count": known_count,
         "leader_count": leaders,
         "front_runner_count": forward,
-        "style_coverage": round(known_count / len(entries), 4) if entries else 0.0,
+        "style_coverage": round(known_count / len(prepared), 4) if prepared else 0.0,
         "horse_scores": horse_scores,
         "warning": "脚質の頭数から作る簡易シナリオ評価です。確率・着順予測ではなく、馬場、枠順、騎手、展開変化は反映していません。",
     }
