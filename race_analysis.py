@@ -734,7 +734,9 @@ def summarize_running_style_pace_performance(
 
     A race contributes only when its 200m lap data passes validation. Unknown
     styles and invalid finishing positions are excluded rather than inferred.
-    Rates are descriptive historical statistics, not predictions.
+    Duplicate runner rows are reconciled conservatively: conflicting identity,
+    style, or finish evidence excludes that runner; conflicting individual
+    last-3F values are omitted. Rates are descriptive historical statistics.
     """
     if min_starts < 1:
         raise ValueError("min_starts must be at least 1")
@@ -756,10 +758,8 @@ def summarize_running_style_pace_performance(
         )
         races[key].append(row)
 
-    grouped: dict[tuple[str, str], list[tuple[dict[str, Any], int, int]]] = defaultdict(list)
-    seen: set[tuple[tuple[str, str, str, str], str]] = set()
+    grouped: dict[tuple[str, str], list[tuple[dict[str, Any], int, int, float | None]]] = defaultdict(list)
     for race_key, rows in races.items():
-        first = rows[0]
         raw_laps = [
             parse_lap_times(row.get("race_lap_times"))
             for row in rows if row.get("race_lap_times") is not None
@@ -798,10 +798,12 @@ def summarize_running_style_pace_performance(
         ):
             continue
         field_size = int(declared_field_sizes[0])
+
+        # Prefer the race-local horse number, otherwise an exact official ID.
+        # Reconcile all duplicate rows instead of accepting whichever appears
+        # first in source order.
+        runners: dict[str, dict[str, Any]] = {}
         for row in rows:
-            # Horse names are not unique identifiers. Use the race-local
-            # horse number, or a verified official horse ID when the number
-            # is absent; never deduplicate on a name-only fallback.
             raw_number = _number(row.get("horse_number"))
             if raw_number is not None and raw_number.is_integer() and 1 <= raw_number <= field_size:
                 runner_id = "number:" + str(int(raw_number))
@@ -815,17 +817,58 @@ def summarize_running_style_pace_performance(
                 )
             if runner_id is None:
                 continue
-            dedupe_key = (race_key, runner_id)
-            if dedupe_key in seen:
-                continue
-            seen.add(dedupe_key)
+
             style = row.get("running_style")
             if style not in {"逃げ", "先行", "差し", "追込"}:
                 style = classify_running_style(row.get("corner_positions"), field_size)
-            finish = _number(row.get("finish"))
-            if not style or finish is None or finish < 1 or finish > field_size or not finish.is_integer():
+            finish_value = _number(row.get("finish"))
+            finish = (
+                int(finish_value)
+                if finish_value is not None and finish_value.is_integer()
+                and 1 <= finish_value <= field_size else None
+            )
+            last3f = _individual_last3f(row)
+            registration = _registration_number(row.get("horse_registration_number"))
+            profile_id = _horse_profile_id(row.get("horse_profile_id"))
+
+            if runner_id not in runners:
+                runners[runner_id] = {
+                    "row": row, "style": style, "finish": finish,
+                    "last3f": last3f, "registration": registration,
+                    "profile_id": profile_id, "conflict": False,
+                    "last3f_conflict": False,
+                }
                 continue
-            grouped[(style, pace["pace_shape"])].append((row, int(finish), int(field_size)))
+
+            previous = runners[runner_id]
+            for old_id, new_id in (
+                (previous["registration"], registration),
+                (previous["profile_id"], profile_id),
+            ):
+                if old_id and new_id and old_id != new_id:
+                    previous["conflict"] = True
+            if previous["style"] and style and previous["style"] != style:
+                previous["conflict"] = True
+            elif previous["style"] is None and style:
+                previous["style"] = style
+            if previous["finish"] is not None and finish is not None and previous["finish"] != finish:
+                previous["conflict"] = True
+            elif previous["finish"] is None and finish is not None:
+                previous["finish"] = finish
+            if previous["last3f"] is not None and last3f is not None and previous["last3f"] != last3f:
+                previous["last3f_conflict"] = True
+                previous["last3f"] = None
+            elif previous["last3f"] is None and last3f is not None and not previous["last3f_conflict"]:
+                previous["last3f"] = last3f
+
+        for runner in runners.values():
+            style = runner["style"]
+            finish = runner["finish"]
+            if runner["conflict"] or not style or finish is None:
+                continue
+            grouped[(style, pace["pace_shape"])].append((
+                runner["row"], finish, field_size, runner["last3f"]
+            ))
 
     results = []
     style_order = {"逃げ": 0, "先行": 1, "差し": 2, "追込": 3}
@@ -836,15 +879,12 @@ def summarize_running_style_pace_performance(
         starts = len(outcomes)
         if starts < min_starts:
             continue
-        wins = sum(1 for _, finish, _ in outcomes if finish == 1)
-        top3 = sum(1 for _, finish, _ in outcomes if finish <= 3)
+        wins = sum(1 for _, finish, _, _ in outcomes if finish == 1)
+        top3 = sum(1 for _, finish, _, _ in outcomes if finish <= 3)
         normalized = [100.0 * (field_size - finish) / (field_size - 1)
-                      for _, finish, field_size in outcomes]
+                      for _, finish, field_size, _ in outcomes]
         individual_last3fs = [
-            value
-            for row, _, _ in outcomes
-            if (value := _individual_last3f(row)) is not None
-            and value > 0
+            value for _, _, _, value in outcomes if value is not None and value > 0
         ]
         results.append({
             "running_style": style,
@@ -861,7 +901,6 @@ def summarize_running_style_pace_performance(
             "interpretation": "過去レースの記述統計です。少数標本や条件差があるため、将来の勝率を示すものではありません。",
         })
     return results
-
 
 def summarize_races(records: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
     """Aggregate runner rows into race-level summaries without guessing missing data."""
