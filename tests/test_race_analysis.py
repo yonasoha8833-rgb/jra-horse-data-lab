@@ -153,7 +153,7 @@ class RaceAnalysisTests(unittest.TestCase):
             {**base, "horse_number": 1, "horse_name": "対象馬", "finish": 1,
              "corner_positions": [12, 12, 12]},
             {**base, "horse_number": 2, "horse_name": "別馬", "finish": 2,
-             "corner_positions": [2, 2, 2]},
+             "running_style": "先行", "corner_positions": [2, 2, 2]},
         ]
         result = summarize_running_style_pace_performance(rows, min_starts=1)
         self.assertEqual(sum(item["starts"] for item in result), 1)
@@ -171,7 +171,7 @@ class RaceAnalysisTests(unittest.TestCase):
             {**base, "horse_number": 1, "horse_name": "対象馬", "finish": 1},
             {**base, "horse_number": 1, "horse_name": "対象馬", "finish": 4},
             {**base, "horse_number": 2, "horse_name": "別馬", "finish": 2,
-             "corner_positions": [2, 2, 2]},
+             "running_style": "先行", "corner_positions": [2, 2, 2]},
         ]
         result = summarize_running_style_pace_performance(rows, min_starts=1)
         self.assertEqual(sum(item["starts"] for item in result), 1)
