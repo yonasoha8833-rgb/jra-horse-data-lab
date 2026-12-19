@@ -1,16 +1,16 @@
 {
   "source": "JRA official result PDFs listed in data/catalog.json",
   "html_enrichment_report": {
-    "html_runner_rows": 2688,
-    "pdf_rows_exact_runner_identity_matches": 155,
-    "pdf_rows_matched_and_enriched": 40,
-    "pdf_rows_unmatched": 351,
-    "pdf_rows_without_html_runner_candidate": 340,
-    "pdf_rows_with_horse_name_conflict": 11,
+    "html_runner_rows": 2779,
+    "pdf_rows_exact_runner_identity_matches": 167,
+    "pdf_rows_matched_and_enriched": 12,
+    "pdf_rows_unmatched": 339,
+    "pdf_rows_without_html_runner_candidate": 326,
+    "pdf_rows_with_horse_name_conflict": 13,
     "pdf_rows_with_ambiguous_html_runner_key": 0,
     "pdf_rows_missing_runner_identity_key": 0,
     "pdf_rows_with_conflicts": 26,
-    "pdf_rows_with_race_class_filled_by_exact_race_key": 43,
+    "pdf_rows_with_race_class_filled_by_exact_race_key": 14,
     "pdf_rows_with_race_class_conflicts": 0,
     "pdf_rows_with_ambiguous_race_class": 0,
     "ambiguous_official_html_race_class_key_count": 0
@@ -1869,11 +1869,11 @@
     "records_missing_date": 0,
     "records_missing_track": 0,
     "records_missing_distance": 214,
-    "records_missing_going": 284,
+    "records_missing_going": 272,
     "records_missing_finish_time": 0,
     "records_with_invalid_finish_time": 0,
-    "records_with_individual_last3f": 155,
-    "records_missing_individual_last3f": 351,
+    "records_with_individual_last3f": 167,
+    "records_missing_individual_last3f": 339,
     "records_with_horse_registration_number": 0,
     "records_missing_horse_registration_number": 506
   },
@@ -7775,7 +7775,7 @@
       "race_name": "い   ま    り",
       "surface": "ダート",
       "distance": 1000,
-      "going": null,
+      "going": "良",
       "finish": 1,
       "field_size": 14,
       "declared_field_size": 14,
@@ -7790,9 +7790,43 @@
         11.9,
         12.5
       ],
-      "individual_last3f": null,
+      "individual_last3f": 35.5,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura7.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "4歳以上 2勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "corner_positions": "2-2",
+      "corner_3": 2,
+      "corner_4": 2,
+      "horse_profile_id": "pw01dud102022105905/60",
+      "jockey": "舟山 瑠泉",
+      "weight_carried": 58.0,
+      "body_weight": 514,
+      "body_weight_change": 2,
+      "trainer": "村田 一誠",
+      "popularity": 5,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 3,
@@ -7829,7 +7863,12 @@
       ],
       "individual_last3f": null,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura7.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "4歳以上 2勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ]
     },
     {
       "frame": 8,
@@ -7849,7 +7888,7 @@
       "race_name": "い   ま    り",
       "surface": "ダート",
       "distance": 1000,
-      "going": null,
+      "going": "良",
       "finish": 3,
       "field_size": 14,
       "declared_field_size": 14,
@@ -7864,9 +7903,43 @@
         11.9,
         12.5
       ],
-      "individual_last3f": null,
+      "individual_last3f": 35.3,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura7.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "4歳以上 2勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "corner_positions": "6-8",
+      "corner_3": 6,
+      "corner_4": 8,
+      "horse_profile_id": "pw01dud102021106983/5D",
+      "jockey": "秋山 稔樹",
+      "weight_carried": 56.0,
+      "body_weight": 444,
+      "body_weight_change": -8,
+      "trainer": "秋山 真一郎",
+      "popularity": 6,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 1,
@@ -7886,7 +7959,7 @@
       "race_name": "い   ま    り",
       "surface": "ダート",
       "distance": 1000,
-      "going": null,
+      "going": "良",
       "finish": 4,
       "field_size": 14,
       "declared_field_size": 14,
@@ -7901,9 +7974,43 @@
         11.9,
         12.5
       ],
-      "individual_last3f": null,
+      "individual_last3f": 36.1,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura7.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "4歳以上 2勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "corner_positions": "1-1",
+      "corner_3": 1,
+      "corner_4": 1,
+      "horse_profile_id": "pw01dud102022110087/30",
+      "jockey": "中井 裕二",
+      "weight_carried": 58.0,
+      "body_weight": 482,
+      "body_weight_change": 2,
+      "trainer": "斉藤 崇史",
+      "popularity": 3,
+      "blinkers": true,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 5,
@@ -7923,7 +8030,7 @@
       "race_name": "い   ま    り",
       "surface": "ダート",
       "distance": 1000,
-      "going": null,
+      "going": "良",
       "finish": 5,
       "field_size": 14,
       "declared_field_size": 14,
@@ -7938,9 +8045,43 @@
         11.9,
         12.5
       ],
-      "individual_last3f": null,
+      "individual_last3f": 35.5,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura7.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "4歳以上 2勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "corner_positions": "6-6",
+      "corner_3": 6,
+      "corner_4": 6,
+      "horse_profile_id": "pw01dud102022102427/A4",
+      "jockey": "川又 賢治",
+      "weight_carried": 56.0,
+      "body_weight": 532,
+      "body_weight_change": -8,
+      "trainer": "寺島 良",
+      "popularity": 2,
+      "blinkers": true,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 6,
@@ -7960,7 +8101,7 @@
       "race_name": "い   ま    り",
       "surface": "ダート",
       "distance": 1000,
-      "going": null,
+      "going": "良",
       "finish": 6,
       "field_size": 14,
       "declared_field_size": 14,
@@ -7975,9 +8116,43 @@
         11.9,
         12.5
       ],
-      "individual_last3f": null,
+      "individual_last3f": 35.3,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura7.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "4歳以上 2勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "corner_positions": "10-9",
+      "corner_3": 10,
+      "corner_4": 9,
+      "horse_profile_id": "pw01dud102022101536/83",
+      "jockey": "古川 奈穂",
+      "weight_carried": 58.0,
+      "body_weight": 478,
+      "body_weight_change": 4,
+      "trainer": "矢作 芳人",
+      "popularity": 8,
+      "blinkers": true,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 8,
@@ -8014,7 +8189,12 @@
       ],
       "individual_last3f": null,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura7.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "4歳以上 2勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ]
     },
     {
       "frame": 4,
@@ -8034,7 +8214,7 @@
       "race_name": "い   ま    り",
       "surface": "ダート",
       "distance": 1000,
-      "going": null,
+      "going": "良",
       "finish": 8,
       "field_size": 14,
       "declared_field_size": 14,
@@ -8049,9 +8229,43 @@
         11.9,
         12.5
       ],
-      "individual_last3f": null,
+      "individual_last3f": 34.9,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura7.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "4歳以上 2勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "corner_positions": "13-12",
+      "corner_3": 13,
+      "corner_4": 12,
+      "horse_profile_id": "pw01dud102019103442/DD",
+      "jockey": "松本 大輝",
+      "weight_carried": 56.0,
+      "body_weight": 466,
+      "body_weight_change": 4,
+      "trainer": "藤野 健太",
+      "popularity": 11,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 3,
@@ -8071,7 +8285,7 @@
       "race_name": "い   ま    り",
       "surface": "ダート",
       "distance": 1000,
-      "going": null,
+      "going": "良",
       "finish": 9,
       "field_size": 14,
       "declared_field_size": 14,
@@ -8086,9 +8300,43 @@
         11.9,
         12.5
       ],
-      "individual_last3f": null,
+      "individual_last3f": 36.2,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura7.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "4歳以上 2勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "corner_positions": "3-3",
+      "corner_3": 3,
+      "corner_4": 3,
+      "horse_profile_id": "pw01dud102021102562/4A",
+      "jockey": "吉田 隼人",
+      "weight_carried": 56.0,
+      "body_weight": 434,
+      "body_weight_change": -8,
+      "trainer": "飯田 祐史",
+      "popularity": 10,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 6,
@@ -8108,7 +8356,7 @@
       "race_name": "い   ま    り",
       "surface": "ダート",
       "distance": 1000,
-      "going": null,
+      "going": "良",
       "finish": 10,
       "field_size": 14,
       "declared_field_size": 14,
@@ -8123,9 +8371,43 @@
         11.9,
         12.5
       ],
-      "individual_last3f": null,
+      "individual_last3f": 36.3,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura7.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "4歳以上 2勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "corner_positions": "3-4",
+      "corner_3": 3,
+      "corner_4": 4,
+      "horse_profile_id": "pw01dud102022104515/BD",
+      "jockey": "小沢 大仁",
+      "weight_carried": 56.0,
+      "body_weight": 432,
+      "body_weight_change": -6,
+      "trainer": "牧田 和弥",
+      "popularity": 13,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 7,
@@ -8145,7 +8427,7 @@
       "race_name": "い   ま    り",
       "surface": "ダート",
       "distance": 1000,
-      "going": null,
+      "going": "良",
       "finish": 11,
       "field_size": 14,
       "declared_field_size": 14,
@@ -8160,9 +8442,43 @@
         11.9,
         12.5
       ],
-      "individual_last3f": null,
+      "individual_last3f": 36.3,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura7.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "4歳以上 2勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "corner_positions": "5-4",
+      "corner_3": 5,
+      "corner_4": 4,
+      "horse_profile_id": "pw01dud102022100226/F1",
+      "jockey": "斎藤 新",
+      "weight_carried": 58.0,
+      "body_weight": 458,
+      "body_weight_change": -6,
+      "trainer": "橋口 慎介",
+      "popularity": 1,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 4,
@@ -8182,7 +8498,7 @@
       "race_name": "い   ま    り",
       "surface": "ダート",
       "distance": 1000,
-      "going": null,
+      "going": "良",
       "finish": 12,
       "field_size": 14,
       "declared_field_size": 14,
@@ -8197,9 +8513,43 @@
         11.9,
         12.5
       ],
-      "individual_last3f": null,
+      "individual_last3f": 35.4,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura7.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "4歳以上 2勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "corner_positions": "12-12",
+      "corner_3": 12,
+      "corner_4": 12,
+      "horse_profile_id": "pw01dud102020104164/BE",
+      "jockey": "亀田 温心",
+      "weight_carried": 56.0,
+      "body_weight": 502,
+      "body_weight_change": 0,
+      "trainer": "北出 成人",
+      "popularity": 9,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 5,
@@ -8219,7 +8569,7 @@
       "race_name": "い   ま    り",
       "surface": "ダート",
       "distance": 1000,
-      "going": null,
+      "going": "良",
       "finish": 13,
       "field_size": 14,
       "declared_field_size": 14,
@@ -8234,9 +8584,43 @@
         11.9,
         12.5
       ],
-      "individual_last3f": null,
+      "individual_last3f": 36.4,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura7.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "4歳以上 2勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "corner_positions": "6-6",
+      "corner_3": 6,
+      "corner_4": 6,
+      "horse_profile_id": "pw01dud102021100198/8A",
+      "jockey": "菊沢 一樹",
+      "weight_carried": 56.0,
+      "body_weight": 456,
+      "body_weight_change": -4,
+      "trainer": "尾関 知人",
+      "popularity": 12,
+      "blinkers": true,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 7,
@@ -8256,7 +8640,7 @@
       "race_name": "い   ま    り",
       "surface": "ダート",
       "distance": 1000,
-      "going": null,
+      "going": "良",
       "finish": 14,
       "field_size": 14,
       "declared_field_size": 14,
@@ -8271,9 +8655,43 @@
         11.9,
         12.5
       ],
-      "individual_last3f": null,
+      "individual_last3f": 36.2,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura7.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "4歳以上 2勝クラス",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "corner_positions": "9-9",
+      "corner_3": 9,
+      "corner_4": 9,
+      "horse_profile_id": "pw01dud102020104780/38",
+      "jockey": "小林 美駒",
+      "weight_carried": 56.0,
+      "body_weight": 478,
+      "body_weight_change": 6,
+      "trainer": "藤野 健太",
+      "popularity": 14,
+      "blinkers": true,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 8,
