@@ -675,12 +675,16 @@ function renderClassDataQuality(data){
  const failures=Array.isArray(data&&data.import_failures)?data.import_failures:[];
  const http403=failures.filter(item=>String(item&&item.error||'').includes('HTTP Error 403')).length;
  const parameterErrors=failures.filter(item=>String(item&&item.error||'').includes('パラメータエラー JRA')).length;
+ const refreshFailures=Array.isArray(refresh.failures)?refresh.failures:[];
+ const refresh403Sources=new Set(refreshFailures.filter(item=>String(item&&item.error||'').includes('HTTP Error 403')).map(item=>String(item&&item.source_url||'').trim()).filter(Boolean));
+ const unknown403Sources=[...unknownSources].filter(source=>refresh403Sources.has(source)).length;
  const lines=[
   '公式HTML記録：'+records.length+'件',
   '1勝クラス：'+counts.oneWin+'件 ／ 2勝クラス：'+counts.twoWin+'件',
   'クラス未確認：'+counts.unknown+'件（'+unknownRaceKeys.size+'レース・公式ページ'+unknownSources.size+'件）',
   '通常のHTML取得失敗：HTTP 403 '+http403+'件 ／ JRAパラメータエラー '+parameterErrors+'件'
  ];
+ if(unknown403Sources>0)lines.push('未確認クラスの公式ページ：'+unknown403Sources+'/'+unknownSources.size+'件でHTTP 403を確認。データ未取得のためクラスは未確定。');
  if(Number.isFinite(Number(refresh.skipped_recent_403))&&Number(refresh.skipped_recent_403)>0){
   lines.push('クラス再確認：403で取得できなかった'+Number(refresh.skipped_recent_403)+'レースは30日間再アクセスを休止中。今回の再取得試行 '+(Number(refresh.attempted)||0)+'件。');
  }else if(Number(refresh.attempted)>0){
