@@ -94,7 +94,7 @@ def apply_verified_catalog_class(item: dict[str, Any], rows: list[dict[str, Any]
     match = re.search(
         r"(?P<date>20\d{2}-\d{2}-\d{2})\s+"
         r"(?P<track>札幌|函館|福島|新潟|東京|中山|中京|京都|阪神|小倉)\s+"
-        r"(?P<race>\d{1,2})R\s*[（(](?P<class>(?:(?:2歳|3歳|4歳|3歳以上|4歳以上)\\s*)?(?:新馬|未勝利|1勝クラス|2勝クラス|3勝クラス))",
+        r"(?P<race>\d{1,2})R\s*[（(](?P<class>(?:(?:2歳|3歳|4歳|3歳以上|4歳以上)\s*)?(?:新馬|未勝利|1勝クラス|2勝クラス|3勝クラス))",
         label,
     )
     if not match or not rows:
@@ -105,7 +105,7 @@ def apply_verified_catalog_class(item: dict[str, Any], rows: list[dict[str, Any]
     if any(_race_key(row) != expected for row in rows):
         return False
     race_class = match.group("class").strip()
-    if not re.fullmatch(r"(?:2歳|3歳|4歳|3歳以上|4歳以上)\\s*(?:新馬|未勝利|1勝クラス|2勝クラス|3勝クラス)", race_class):
+    if not re.fullmatch(r"(?:2歳|3歳|4歳|3歳以上|4歳以上)\s*(?:新馬|未勝利|1勝クラス|2勝クラス|3勝クラス)", race_class):
         return False
     if any(row.get("race_class") not in (None, "", race_class) for row in rows):
         return False
