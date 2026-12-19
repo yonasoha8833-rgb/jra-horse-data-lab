@@ -799,12 +799,26 @@ def summarize_running_style_pace_performance(
             continue
         field_size = int(declared_field_sizes[0])
         for row in rows:
-            runner_id = str(row.get("horse_number") or row.get("horse_name") or "").strip()
-            dedupe_key = (race_key, runner_id)
-            if runner_id and dedupe_key in seen:
+            # Horse names are not unique identifiers. Use the race-local
+            # horse number, or a verified official horse ID when the number
+            # is absent; never deduplicate on a name-only fallback.
+            raw_number = _number(row.get("horse_number"))
+            if raw_number is not None and raw_number.is_integer() and 1 <= raw_number <= field_size:
+                runner_id = "number:" + str(int(raw_number))
+            else:
+                registration = _registration_number(row.get("horse_registration_number"))
+                profile_id = _horse_profile_id(row.get("horse_profile_id"))
+                runner_id = (
+                    "registration:" + registration if registration
+                    else "profile_id:" + profile_id if profile_id
+                    else None
+                )
+            if runner_id is None:
                 continue
-            if runner_id:
-                seen.add(dedupe_key)
+            dedupe_key = (race_key, runner_id)
+            if dedupe_key in seen:
+                continue
+            seen.add(dedupe_key)
             style = row.get("running_style")
             if style not in {"逃げ", "先行", "差し", "追込"}:
                 style = classify_running_style(row.get("corner_positions"), field_size)
