@@ -1527,6 +1527,30 @@ class RaceAnalysisTests(unittest.TestCase):
         conflicting_class = {**base, "horse_number": 2, "race_class": "2勝クラス"}
         self.assertEqual(summarize_lap_pace_conditions([base, conflicting_class]), [])
 
+    def test_lap_summary_rejects_conflicting_metadata_on_incomplete_duplicate_row(self):
+        base = {
+            "date": "2026-11-01", "track": "東京", "race_number": 1,
+            "race_class": "1勝クラス", "surface": "芝", "distance": 1600,
+            "going": "良", "race_lap_times": [12.0, 11.5, 11.8, 12.2, 12.4, 12.6, 12.8, 12.5],
+        }
+        incomplete_conflict = {
+            "date": "2026-11-01", "track": "東京", "race_number": 1,
+            "race_class": "2勝クラス", "race_lap_times": base["race_lap_times"],
+        }
+        self.assertEqual(
+            summarize_lap_pace_conditions([base, incomplete_conflict]),
+            [],
+        )
+
+    def test_lap_summary_rejects_conflicting_class_aliases_in_one_row(self):
+        row = {
+            "date": "2026-11-01", "track": "東京", "race_number": 1,
+            "race_class": "1勝クラス", "class": "2勝クラス",
+            "surface": "芝", "distance": 1600, "going": "良",
+            "race_lap_times": [12.0, 11.5, 11.8, 12.2, 12.4, 12.6, 12.8, 12.5],
+        }
+        self.assertEqual(summarize_lap_pace_conditions([row]), [])
+
 
 if __name__ == "__main__":
     unittest.main()
