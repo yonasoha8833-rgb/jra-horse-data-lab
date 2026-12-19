@@ -29,6 +29,12 @@ class JraRegistryParserTests(unittest.TestCase):
         rows = parse_registry_text("（地）フェナティオサ （初出走 JRA） 2024-00002")
         self.assertEqual(rows[0]["horse_name"], "フェナティオサ")
 
+    def test_rejects_ocr_false_positive_containing_neighboring_columns(self):
+        self.assertEqual(
+            parse_registry_text("4||アフ|フェリシタス|2o22.4.18(鈴木慎太郎) 2024-02530"),
+            [],
+        )
+
     def test_still_rejects_text_after_registration_number(self):
         self.assertEqual(parse_registry_text("馬名 2023-01631 父名"), [])
 
