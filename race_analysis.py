@@ -2026,8 +2026,7 @@ def summarize_first_time_blinkers(
     for row in records:
         profile_id = _horse_profile_id(row.get("horse_profile_id"))
         date = str(row.get("date") or "").strip()
-        blinkers = row.get("blinkers")
-        if profile_id and date and isinstance(blinkers, bool):
+        if profile_id and date:
             histories[profile_id].append(row)
 
     findings = []
@@ -2043,6 +2042,11 @@ def summarize_first_time_blinkers(
         previous_date: str | None = None
         for row in ordered:
             status = row.get("blinkers")
+            if not isinstance(status, bool):
+                # An unknown intervening start breaks the evidence chain.
+                previous_status = None
+                previous_date = None
+                continue
             if status is True and previous_status is False:
                 findings.append({
                     "horse_profile_id": profile_id,
