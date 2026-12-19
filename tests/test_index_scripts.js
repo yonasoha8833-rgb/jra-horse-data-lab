@@ -116,3 +116,11 @@ test('pace-position outcome panel is rendered for flat 1-win and 2-win class sum
   assert.match(html, /renderPacePositionOutcomes\(horseRecords\);/);
   assert.match(html, /3レース以上の記述統計/);
 });
+
+test('quality panel distinguishes official profile IDs from registration numbers and explains merged official HTML coverage', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /quality\.records_with_horse_profile_id=horseRecords\.filter/);
+  assert.match(html, /JRA公式プロフィールIDを取得できた記録（統合データ）/);
+  assert.match(html, /競走馬登録番号は年度別全成績PDFから取得できていない/);
+  assert.match(html, /馬名だけで同一馬とは判定しません/);
+});
