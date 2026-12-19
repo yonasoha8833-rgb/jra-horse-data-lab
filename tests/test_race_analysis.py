@@ -121,6 +121,26 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(front["individual_last3f_sample_count"], 3)
         self.assertEqual(front["average_individual_last3f"], 34.1)
 
+    def test_style_pace_performance_never_deduplicates_by_horse_name(self):
+        rows = [
+            {
+                "source_url": "pace.pdf", "date": "2026-11-01", "track": "東京",
+                "race_number": 1, "horse_name": "同名馬", "finish": 1,
+                "field_size": 16, "corner_positions": [1, 1, 1],
+                "distance": 1600, "race_lap_times": [12.5] * 4 + [11.5] * 4,
+            },
+            {
+                "source_url": "pace.pdf", "date": "2026-11-01", "track": "東京",
+                "race_number": 1, "horse_name": "同名馬", "finish": 2,
+                "field_size": 16, "corner_positions": [2, 2, 2],
+                "distance": 1600, "race_lap_times": [12.5] * 4 + [11.5] * 4,
+            },
+        ]
+        self.assertEqual(
+            summarize_running_style_pace_performance(rows, min_starts=1),
+            [],
+        )
+
     def test_style_pace_performance_uses_source_pdf_when_race_number_missing(self):
         rows = []
         for horse_number, finish in enumerate([1, 2, 3], 1):
