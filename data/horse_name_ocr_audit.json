@@ -3,9 +3,9 @@
   "classification_only": true,
   "automatic_correction": false,
   "identity_changed": false,
-  "conflict_count": 11,
+  "conflict_count": 13,
   "category_counts": {
-    "single_character_difference": 9,
+    "single_character_difference": 11,
     "unreadable_or_symbol_noise": 2
   },
   "conflicts": [
@@ -171,6 +171,36 @@
       "edit_distance": 1,
       "html_name_normalized": "プレイテシア",
       "pdf_name_normalized": "プレイテシプア",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-02-14",
+      "track": "小倉",
+      "race_number": 10,
+      "horse_number": 4,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "ザウリ",
+      "pdf_horse_name": "ザウリリ",
+      "category": "single_character_difference",
+      "edit_distance": 1,
+      "html_name_normalized": "ザウリ",
+      "pdf_name_normalized": "ザウリリ",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-02-14",
+      "track": "小倉",
+      "race_number": 10,
+      "horse_number": 14,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "キングクー",
+      "pdf_horse_name": "キングク一",
+      "category": "single_character_difference",
+      "edit_distance": 1,
+      "html_name_normalized": "キングクー",
+      "pdf_name_normalized": "キングク一",
       "automatic_correction": false,
       "identity_changed": false
     }
