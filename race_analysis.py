@@ -1987,20 +1987,43 @@ def summarize_lap_pace_conditions(
         if len(lap_vectors) != 1:
             continue
         laps = list(next(iter(lap_vectors)))
-        metadata = []
+        # Validate every explicitly supplied condition field, even when a
+        # duplicate source row is otherwise incomplete. Skipping incomplete
+        # rows before checking conflicts could hide contradictory metadata.
+        metadata_values: dict[str, set[Any]] = {
+            "race_class": set(), "surface": set(), "going": set(), "distance": set()
+        }
+        metadata_invalid = False
         for row in rows:
-            race_class = str(row.get("race_class") or row.get("class") or "").strip()
-            surface = str(row.get("surface") or "").strip()
-            going = str(row.get("going") or "").strip()
-            distance = _number(row.get("distance"))
-            if not race_class or not surface or not going or distance is None:
-                continue
-            if not distance.is_integer():
-                continue
-            metadata.append((race_class, surface, going, int(distance)))
-        if not metadata or len(set(metadata)) != 1:
+            class_values = {
+                str(row.get(key) or "").strip()
+                for key in ("race_class", "class")
+                if str(row.get(key) or "").strip()
+            }
+            if len(class_values) > 1:
+                metadata_invalid = True
+                break
+            if class_values:
+                metadata_values["race_class"].update(class_values)
+            for key in ("surface", "going"):
+                value = str(row.get(key) or "").strip()
+                if value:
+                    metadata_values[key].add(value)
+            raw_distance = row.get("distance")
+            if raw_distance is not None and str(raw_distance).strip() != "":
+                distance_value = _number(raw_distance)
+                if distance_value is None or not distance_value.is_integer():
+                    metadata_invalid = True
+                    break
+                metadata_values["distance"].add(int(distance_value))
+        if metadata_invalid or any(len(values) > 1 for values in metadata_values.values()):
             continue
-        race_class, surface, going, distance = metadata[0]
+        if any(not metadata_values[key] for key in metadata_values):
+            continue
+        race_class = next(iter(metadata_values["race_class"]))
+        surface = next(iter(metadata_values["surface"]))
+        going = next(iter(metadata_values["going"]))
+        distance = next(iter(metadata_values["distance"]))
         pace = summarize_race_pace(laps, distance)
         band = distance_band(distance)
         if pace is None or not band:
