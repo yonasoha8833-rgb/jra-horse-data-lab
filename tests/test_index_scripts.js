@@ -125,6 +125,14 @@ test('quality panel distinguishes official profile IDs from registration numbers
   assert.match(html, /馬名だけで同一馬とは判定しません/);
 });
 
+test('class data quality identifies exact unknown-class sources blocked by HTTP 403 without inferring class', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /const refresh403Sources=new Set\(refreshFailures\.filter/);
+  assert.match(html, /const unknown403Sources=\[\.\.\.unknownSources\]\.filter/);
+  assert.match(html, /未確認クラスの公式ページ：'.+HTTP 403を確認/);
+  assert.match(html, /データ未取得のためクラスは未確定/);
+});
+
 test('class data quality reports unknown class coverage by distinct race and official source', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.match(html, /const unknownRaceKeys=new Set\(\),unknownSources=new Set\(\)/);
