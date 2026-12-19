@@ -1483,6 +1483,18 @@ class FirstTimeBlinkersTests(unittest.TestCase):
         self.assertEqual(result[0]["classification"], "first_observed_change")
         self.assertEqual(result[0]["previous_record_date"], "2026-11-01")
 
+    def test_unknown_intervening_blinkers_status_breaks_transition_chain(self):
+        from race_analysis import summarize_first_time_blinkers
+        records = [
+            {"horse_profile_id": "pw-horse-5/EE", "horse_name": "馬E",
+             "date": "2026-10-01", "blinkers": False},
+            {"horse_profile_id": "pw-horse-5/EE", "horse_name": "馬E",
+             "date": "2026-11-01", "blinkers": None},
+            {"horse_profile_id": "pw-horse-5/EE", "horse_name": "馬E",
+             "date": "2026-12-01", "blinkers": True},
+        ]
+        self.assertEqual(summarize_first_time_blinkers(records), [])
+
     def test_does_not_match_horses_by_name_or_guess_missing_status(self):
         from race_analysis import summarize_first_time_blinkers
         records = [
