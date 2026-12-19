@@ -120,6 +120,32 @@ class RaceAnalysisTests(unittest.TestCase):
         result = summarize_running_style_pace_performance(rows, min_starts=1)
         self.assertEqual(sum(item["starts"] for item in result), 3)
 
+    def test_style_pace_performance_excludes_conflicting_race_laps_and_distance(self):
+        base = {
+            "date": "2026-11-01", "track": "東京", "race_number": 1,
+            "horse_number": 1, "horse_name": "対象馬", "finish": 1,
+            "field_size": 3, "corner_positions": [1, 1, 1],
+            "distance": 1600, "race_lap_times": [12.0] * 8,
+        }
+        conflicting_laps = [
+            base,
+            {**base, "horse_number": 2, "horse_name": "別馬", "finish": 2,
+             "corner_positions": [2, 2, 2], "race_lap_times": [12.1] * 8},
+        ]
+        self.assertEqual(
+            summarize_running_style_pace_performance(conflicting_laps, min_starts=1),
+            [],
+        )
+        conflicting_distance = [
+            base,
+            {**base, "horse_number": 2, "horse_name": "別馬", "finish": 2,
+             "corner_positions": [2, 2, 2], "distance": 1800},
+        ]
+        self.assertEqual(
+            summarize_running_style_pace_performance(conflicting_distance, min_starts=1),
+            [],
+        )
+
     def test_style_pace_performance_excludes_missing_laps_and_small_samples(self):
         rows = [
             {"race_number": 1, "horse_name": "不明", "finish": 1,
