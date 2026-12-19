@@ -141,6 +141,24 @@ class RaceAnalysisTests(unittest.TestCase):
             [],
         )
 
+    def test_style_pace_performance_reconciles_numbered_and_profile_only_duplicate(self):
+        base = {
+            "source_url": "pace.pdf", "date": "2026-11-01", "track": "東京",
+            "race_number": 1, "field_size": 16, "distance": 1600,
+            "race_lap_times": [12.5] * 4 + [11.5] * 4,
+        }
+        rows = [
+            {**base, "horse_number": 1, "horse_profile_id": "1234567890",
+             "finish": 1, "corner_positions": [1, 1, 1]},
+            {**base, "horse_profile_id": "1234567890",
+             "finish": 1, "corner_positions": [1, 1, 1]},
+            {**base, "horse_number": 2, "horse_profile_id": "2234567890",
+             "finish": 2, "running_style": "先行"},
+        ]
+        result = summarize_running_style_pace_performance(rows, min_starts=1)
+        self.assertEqual(sum(item["starts"] for item in result), 2)
+        self.assertEqual(sum(item["wins"] for item in result), 1)
+
     def test_style_pace_performance_excludes_conflicting_duplicate_style(self):
         base = {
             "source_url": "pace.pdf", "date": "2026-11-01", "track": "東京",

@@ -805,18 +805,40 @@ def summarize_running_style_pace_performance(
         runners: dict[str, dict[str, Any]] = {}
         for row in rows:
             raw_number = _number(row.get("horse_number"))
-            if raw_number is not None and raw_number.is_integer() and 1 <= raw_number <= field_size:
-                runner_id = "number:" + str(int(raw_number))
-            else:
-                registration = _registration_number(row.get("horse_registration_number"))
-                profile_id = _horse_profile_id(row.get("horse_profile_id"))
-                runner_id = (
-                    "registration:" + registration if registration
-                    else "profile_id:" + profile_id if profile_id
-                    else None
-                )
-            if runner_id is None:
+            number_alias = (
+                "number:" + str(int(raw_number))
+                if raw_number is not None and raw_number.is_integer()
+                and 1 <= raw_number <= field_size else None
+            )
+            registration = _registration_number(row.get("horse_registration_number"))
+            profile_id = _horse_profile_id(row.get("horse_profile_id"))
+            aliases = {
+                alias for alias in (
+                    number_alias,
+                    "registration:" + registration if registration else None,
+                    "profile_id:" + profile_id if profile_id else None,
+                ) if alias
+            }
+            if not aliases:
                 continue
+
+            # A row missing its race-local horse number can still be the same
+            # runner as a numbered row when an exact official ID is shared.
+            # Reconcile across all aliases to avoid counting that runner twice.
+            matches = [
+                key for key, candidate in runners.items()
+                if aliases.intersection(candidate["aliases"])
+            ]
+            if len(matches) > 1:
+                for key in matches:
+                    runners[key]["conflict"] = True
+                continue
+            runner_id = matches[0] if matches else (
+                number_alias or (
+                    "registration:" + registration if registration
+                    else "profile_id:" + profile_id
+                )
+            )
 
             style = row.get("running_style")
             if style not in {"逃げ", "先行", "差し", "追込"}:
@@ -835,12 +857,13 @@ def summarize_running_style_pace_performance(
                 runners[runner_id] = {
                     "row": row, "style": style, "finish": finish,
                     "last3f": last3f, "registration": registration,
-                    "profile_id": profile_id, "conflict": False,
-                    "last3f_conflict": False,
+                    "profile_id": profile_id, "aliases": set(aliases),
+                    "conflict": False, "last3f_conflict": False,
                 }
                 continue
 
             previous = runners[runner_id]
+            previous["aliases"].update(aliases)
             for old_id, new_id in (
                 (previous["registration"], registration),
                 (previous["profile_id"], profile_id),
