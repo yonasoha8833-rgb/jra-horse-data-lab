@@ -51,6 +51,12 @@ jobs:
           LAST_PAGE: ${{ inputs.last_page }}
         run: |
           python ocr_jra_registry.py --first-page "$FIRST_PAGE" --last-page "$LAST_PAGE" --output registry_ocr_sample.txt --text-output registry_text_sample.txt
+      - name: Build review-only registration extraction audit
+        env:
+          FIRST_PAGE: ${{ inputs.first_page }}
+          LAST_PAGE: ${{ inputs.last_page }}
+        run: |
+          python audit_jra_registry_sample.py --ocr-file registry_ocr_sample.txt --text-file registry_text_sample.txt --source-url "https://www.jra.go.jp/datafile/resist/pdf/registration_miho3-3.pdf" --first-page "$FIRST_PAGE" --last-page "$LAST_PAGE" --output registry_extraction_audit.json
       - name: Upload PDF text and OCR for manual comparison
         uses: actions/upload-artifact@v4
         with:
@@ -58,6 +64,7 @@ jobs:
           path: |
             registry_ocr_sample.txt
             registry_text_sample.txt
+            registry_extraction_audit.json
           if-no-files-found: error
           retention-days: 3
 
