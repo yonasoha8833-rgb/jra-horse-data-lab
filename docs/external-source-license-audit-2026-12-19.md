@@ -72,3 +72,12 @@ A recent independent note describes additional Japan racing datasets and claims 
 - Prioritize datasets with a primary publisher, explicit license, source provenance, and permission for the intended storage and public-display use.
 
 Review again before any ingestion because terms and service features can change.
+
+
+### Named candidate for follow-up: Japan Horse Racing Data 2010–2025
+
+A secondary research note published in December 2026 names a dataset attributed to Noriyuki Furukawa as “Japan Horse Racing Data 2010-2025” and describes it as CC0. The note does not provide a primary dataset-card URL, a versioned license record, or evidence that the publisher controls rights to every underlying source field. A separate dataset roundup also describes broad coverage, but is likewise secondary evidence.
+
+**Decision:** Add this as the next dataset to investigate, not as an approved input. Before downloading or staging records, locate the original publisher's dataset card and verify (a) the exact dataset version and license, (b) the provenance of race-result, odds, passing-order, and last-3F fields, and (c) the rights to publicly store and display the records or derived outputs. If any element is unclear, keep the source at review_required and do not ingest it. The claimed CC0 status in a secondary article is not sufficient approval.
+
+Research lead: https://note.com/makomi10969/n/n2e1f26458800
