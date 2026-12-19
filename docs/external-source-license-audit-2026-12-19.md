@@ -43,4 +43,32 @@ This document records a conservative, point-in-time review. It is not legal advi
 - 競馬ラボ FAQ (data copying/reprinting): https://www.keibalab.jp/info/faq.html
 - SPAIA競馬 terms: https://spaia-keiba.com/terms
 
+
+## Additional review: JRA-VAN and Kaggle (2026-12-19)
+
+### JRA-VAN / JV-Link: not suitable for public-page data delivery under an ordinary Data Lab. contract
+
+The published JRA-VAN terms restrict use of information obtained through the service to the subscriber's personal/private use and prohibit publication, internet transmission, redistribution, or allowing third parties to use it. The JRA-VAN developer announcement dated 2026-07-06 further says that providing JV-Link data to end users through an app/service, including commercial delivery, is secondary redistribution and cannot be done under an ordinary Data Lab. contract; it points to a separate JRA commercial-use contract (JRADB).
+
+**Decision:** Do not connect JV-Link data to this public GitHub Pages application or commit JV-Link records to the repository under an ordinary Data Lab. contract. Treat JRADB as a formal inquiry route only; do not assume eligibility, cost, or approval. The existing file adapter remains disconnected from JV-Link.
+
+An official JRA-VAN posting guideline allows certain user-generated posts under defined rules, but explicitly says data obtained through JV-Link cannot be posted. That guideline is not permission to redistribute raw data through this application.
+
+### Kaggle: platform license field is necessary but not sufficient
+
+Kaggle's own dataset documentation lets publishers select a dataset license and explains the available license types. Kaggle's community guidelines also say datasets must not misrepresent or violate the license or other terms of their source.
+
+The identified takamotoki JRA dataset is described in a third-party GitHub project as having been scraped from netkeiba. The Kaggle dataset landing page did not expose a verifiable license or original-source permission in the public page content reviewed here. Therefore neither its presence on Kaggle nor a permissive license shown on a downstream notebook proves that the underlying race records may be copied into this repository or redistributed.
+
+**Decision:** Do not ingest the takamotoki dataset unless the dataset's own current data card provides a verifiable license and the publisher can establish rights to license the underlying source records. A notebook's Apache 2.0 code license does not license its input dataset.
+
+A recent independent note describes additional Japan racing datasets and claims some are CC0/CC BY, but it does not provide enough primary dataset links and per-dataset rights evidence to approve any of them. Keep these as research leads only; no records are approved for ingestion.
+
+### Practical consequence for this project
+
+- Publicly viewable third-party pages are not treated as machine-readable open data.
+- No netkeiba-derived Kaggle dataset or JV-Link raw data is added to GitHub Pages at this stage.
+- Continue to use third-party sites as human research references only where their terms permit.
+- Prioritize datasets with a primary publisher, explicit license, source provenance, and permission for the intended storage and public-display use.
+
 Review again before any ingestion because terms and service features can change.
