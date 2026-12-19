@@ -931,10 +931,15 @@ function renderFrameTrackBias(records){
   const date=new Date(timestamp);
   return date.getUTCFullYear()===year&&date.getUTCMonth()===month-1&&date.getUTCDate()===day?timestamp:null;
  };
- const validRaces=[];let excludedRaceCount=0;
+ const validRaces=[];let excludedRaceCount=0,latestDataTimestamp=-Infinity;
  races.forEach(rows=>{
   const raceText=rows.map(r=>[r.race_class,r.race_type,r.race_name,r.surface].map(value=>String(value||'')).join(' ')).join(' ');
   if(/障害/.test(raceText)){excludedRaceCount++;return;}
+  // Anchor the 90-day window to the latest dated flat-race result in the
+  // dataset, not only to races that pass every completeness check below.
+  // Otherwise a recent incomplete race can silently shift the comparison window.
+  const dataDateTimestamp=parseRaceDate(rows[0].date);
+  if(dataDateTimestamp!==null)latestDataTimestamp=Math.max(latestDataTimestamp,dataDateTimestamp);
   const metadataFields=['track','surface','distance','going'];
   if(metadataFields.some(field=>{
    const values=rows.map(row=>String(row[field]??'').trim());
@@ -957,8 +962,8 @@ function renderFrameTrackBias(records){
   if(!band||!surface||!going){excludedRaceCount++;return;}
   validRaces.push({rows:[...byNumber.values()],meta,fieldSize,dateTimestamp});
  });
- const latestTimestamp=validRaces.reduce((latest,race)=>Math.max(latest,race.dateTimestamp),-Infinity);
- if(!Number.isFinite(latestTimestamp)){
+ const latestTimestamp=latestDataTimestamp;
+ if(!Number.isFinite(latestTimestamp)||!validRaces.length){
   status.textContent='検証対象 '+races.size+'レース ／ 有効な平地競走 0レース ／ 除外 '+excludedRaceCount+'レース';
   const note=document.createElement('p');note.className='muted small';
   note.textContent='日付・全頭の枠番・着順・頭数がそろう平地競走がありません。欠損値は補完しません。';
