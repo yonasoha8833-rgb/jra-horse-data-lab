@@ -54,6 +54,21 @@ class RaceAnalysisTests(unittest.TestCase):
             for item in same_named
         ))
 
+    def test_summarize_forward_position_excludes_name_only_identity(self):
+        rows = []
+        for race_number in (1, 2):
+            for horse_number, name, position in (
+                (1, "同名馬", 1),
+                (2, "相手馬", 2),
+                (3, "別の馬", 3),
+            ):
+                rows.append({
+                    "date": f"2026-11-0{race_number}", "track": "東京",
+                    "race_number": race_number, "horse_number": horse_number,
+                    "horse_name": name, "field_size": 3, "corner_3": position,
+                })
+        self.assertEqual(summarize_forward_position(rows), [])
+
     def test_summarize_forward_position_excludes_incomplete_or_duplicated_fields(self):
         rows = [
             {"horse_name": "対象馬", "date": "2026-11-01", "track": "東京",
