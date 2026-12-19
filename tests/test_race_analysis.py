@@ -141,6 +141,57 @@ class RaceAnalysisTests(unittest.TestCase):
             [],
         )
 
+    def test_style_pace_performance_excludes_conflicting_duplicate_style(self):
+        base = {
+            "source_url": "pace.pdf", "date": "2026-11-01", "track": "東京",
+            "race_number": 1, "field_size": 16, "distance": 1600,
+            "race_lap_times": [12.5] * 4 + [11.5] * 4,
+        }
+        rows = [
+            {**base, "horse_number": 1, "horse_name": "対象馬", "finish": 1,
+             "corner_positions": [1, 1, 1]},
+            {**base, "horse_number": 1, "horse_name": "対象馬", "finish": 1,
+             "corner_positions": [12, 12, 12]},
+            {**base, "horse_number": 2, "horse_name": "別馬", "finish": 2,
+             "corner_positions": [2, 2, 2]},
+        ]
+        result = summarize_running_style_pace_performance(rows, min_starts=1)
+        self.assertEqual(sum(item["starts"] for item in result), 1)
+        self.assertEqual(result[0]["running_style"], "先行")
+        self.assertEqual(result[0]["wins"], 0)
+
+    def test_style_pace_performance_excludes_conflicting_duplicate_finish(self):
+        base = {
+            "source_url": "pace.pdf", "date": "2026-11-01", "track": "東京",
+            "race_number": 1, "field_size": 16, "distance": 1600,
+            "race_lap_times": [12.5] * 4 + [11.5] * 4,
+            "corner_positions": [1, 1, 1],
+        }
+        rows = [
+            {**base, "horse_number": 1, "horse_name": "対象馬", "finish": 1},
+            {**base, "horse_number": 1, "horse_name": "対象馬", "finish": 4},
+            {**base, "horse_number": 2, "horse_name": "別馬", "finish": 2,
+             "corner_positions": [2, 2, 2]},
+        ]
+        result = summarize_running_style_pace_performance(rows, min_starts=1)
+        self.assertEqual(sum(item["starts"] for item in result), 1)
+        self.assertEqual(result[0]["running_style"], "先行")
+        self.assertEqual(result[0]["wins"], 0)
+
+    def test_style_pace_performance_counts_consistent_duplicate_once(self):
+        base = {
+            "source_url": "pace.pdf", "date": "2026-11-01", "track": "東京",
+            "race_number": 1, "field_size": 16, "distance": 1600,
+            "race_lap_times": [12.5] * 4 + [11.5] * 4,
+            "horse_number": 1, "horse_name": "対象馬", "finish": 1,
+            "corner_positions": [1, 1, 1],
+        }
+        result = summarize_running_style_pace_performance(
+            [base, dict(base)], min_starts=1
+        )
+        self.assertEqual(sum(item["starts"] for item in result), 1)
+        self.assertEqual(result[0]["wins"], 1)
+
     def test_style_pace_performance_uses_source_pdf_when_race_number_missing(self):
         rows = []
         for horse_number, finish in enumerate([1, 2, 3], 1):
