@@ -183,6 +183,38 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(result["leader_count"], 2)
         self.assertEqual(result["horse_scores"][3]["scenario_fit_score"], 75)
 
+    def test_race_scenario_counts_stable_horse_identity_once(self):
+        rows = [
+            {"horse_name": "逃げ馬", "horse_registration_number": "2020-12345",
+             "running_style": "逃げ"},
+            {"horse_name": "逃げ馬", "horse_registration_number": "2020-12345",
+             "running_style": "逃げ"},
+            {"horse_name": "先行馬", "horse_profile_id": "pw01horseA/AA",
+             "running_style": "先行"},
+            {"horse_name": "差し馬", "horse_profile_id": "pw01horseB/BB",
+             "running_style": "差し"},
+            {"horse_name": "追込馬", "horse_profile_id": "pw01horseC/CC",
+             "running_style": "追込"},
+        ]
+        result = analyze_race_scenario(rows)
+        self.assertEqual(result["known_style_count"], 4)
+        self.assertEqual(result["style_coverage"], 1.0)
+        self.assertEqual(len(result["horse_scores"]), 4)
+
+    def test_race_scenario_marks_conflicting_duplicate_identity_unknown(self):
+        rows = [
+            {"horse_name": "同一馬", "horse_profile_id": "pw01horseA/AA",
+             "running_style": "逃げ"},
+            {"horse_name": "同一馬", "horse_profile_id": "pw01horseA/AA",
+             "running_style": "差し"},
+            {"horse_name": "先行馬", "horse_profile_id": "pw01horseB/BB",
+             "running_style": "先行"},
+        ]
+        result = analyze_race_scenario(rows)
+        self.assertEqual(result["known_style_count"], 1)
+        self.assertEqual(result["style_coverage"], 0.5)
+        self.assertIsNone(result["horse_scores"][0]["scenario_fit_score"])
+
     def test_race_scenario_keeps_missing_style_unknown(self):
         result = analyze_race_scenario([
             {"horse_name": "脚質不明馬"},
