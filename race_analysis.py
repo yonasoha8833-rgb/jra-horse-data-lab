@@ -127,9 +127,9 @@ def summarize_forward_position(
 ) -> list[dict[str, Any]]:
     """Summarize field-size-normalized third-corner position from complete fields.
 
-    Incomplete or duplicated race fields are excluded. Horse identity uses an
-    exact JRA registration number, then exact official JRA profile ID, and
-    finally the recorded name as an unverified fallback.
+    Incomplete or duplicated race fields are excluded. Horse identity uses
+    only an exact JRA registration number or exact official JRA profile ID.
+    Records without either stable identifier are excluded.
     """
     if min_race_runners < 2:
         raise ValueError("min_race_runners must be at least 2")
