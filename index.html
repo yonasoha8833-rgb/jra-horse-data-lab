@@ -64,7 +64,7 @@ ul{padding-left:22px}
 <h4>JRA公式ラップ分析</h4><p class="muted small">同一レースの全馬で公式ラップが一致して確認できた場合のみ、前半3F・前半5F・後半3Fを表示します。速い・遅いの判定は、条件別の比較データが蓄積するまで行いません。</p><div id="htmlLapSplitResults" class="small"></div>
 <h4>レースペース×各馬の位置</h4><p class="muted small">全出走馬・ラップ一致・通過順位を確認できる平地競走のみ表示。前後半ラップはレース全体、位置は各馬の記録です。個別テン速度や単独の展開適性とは区別します。</p><div id="racePacePositionResults" class="small"></div>
 <h4>ペース×序盤位置×個別上がり3Fの統合傾向</h4><p class="muted small">完全な平地競走ラップ・通過順位・全完走馬の個別上がり3Fがそろう1勝・2勝クラスを対象に、同一レース内の上がり順位帯（上位・中位・下位1/3）まで組み合わせます。3レース以上の条件のみ表示します。</p><div id="integratedPaceLast3fOutcomeResults" class="small"></div>
-<h4>クラス別ペース・先行位置の傾向（1勝・2勝クラス）</h4><h4>クラス別データ取得状況（JRA公式HTML）</h4><p class="muted small">公式HTML記録に実際に保存されている項目をクラス別に表示します。記録件数と異なるレース数を分け、欠損値は補完しません。</p><div id="officialClassCoverageResults" class="small"></div><p class="muted small">平地競走のみ。競馬場・芝ダート・距離・馬場状態が同じ条件で3レース以上を集計します。レース全体の前後半3Fと、序盤前方にいた馬の割合を別々に表示し、予測値にはしません。</p><div id="classPaceConditionResults" class="small"></div><h4>ペース×序盤位置別の成績傾向（1勝・2勝クラス）</h4><div id="pacePositionOutcomeResults" class="small"></div>
+<h4>クラス別ペース・先行位置の傾向（1勝・2勝クラス）</h4><h4>クラス別データ取得状況（JRA公式HTML）</h4><p class="muted small">公式HTML記録に実際に保存されている項目をクラス別に表示します。記録件数と異なるレース数を分け、欠損値は補完しません。</p><div id="classDataQualityResults" class="small"></div><div id="officialClassCoverageResults" class="small"></div><p class="muted small">平地競走のみ。競馬場・芝ダート・距離・馬場状態が同じ条件で3レース以上を集計します。レース全体の前後半3Fと、序盤前方にいた馬の割合を別々に表示し、予測値にはしません。</p><div id="classPaceConditionResults" class="small"></div><h4>ペース×序盤位置別の成績傾向（1勝・2勝クラス）</h4><div id="pacePositionOutcomeResults" class="small"></div>
 <h4>同一条件での馬別・先行位置持続傾向</h4><div id="horseConditionPersistenceResults" class="small"></div><h4>公式プロフィールIDの個体識別監査（1勝・2勝クラス）</h4><div id="horseProfileIdentityAuditResults" class="small"></div>
 <h4>初ブリンカー着用候補（公式記録の連続比較）</h4><p class="muted small">競走馬登録番号またはJRA公式プロフィール識別子で同一馬を確認し、連続する開催日の記録で「非着用→着用」が確認できた場合のみ候補表示します。全履歴を保証できないため初着用の確定判定ではありません。</p><div id="htmlBlinkerChangeResults" class="small"></div>
 <div id="horseResults"></div>
@@ -652,6 +652,38 @@ function renderPacePositionOutcomes(records){
 }
 
 
+function renderClassDataQuality(data){
+ const target=document.getElementById('classDataQualityResults');
+ if(!target)return;
+ target.replaceChildren();
+ const records=Array.isArray(data&&data.records)?data.records:[];
+ const counts={unknown:0,oneWin:0,twoWin:0};
+ records.forEach(row=>{
+  const raceClass=String(row&&row.race_class||'').trim();
+  if(!raceClass)counts.unknown++;
+  if(/1勝クラス/.test(raceClass)&&! /障害/.test(raceClass))counts.oneWin++;
+  if(/2勝クラス/.test(raceClass)&&! /障害/.test(raceClass))counts.twoWin++;
+ });
+ const refresh=data&&data.class_refresh&&typeof data.class_refresh==='object'?data.class_refresh:{};
+ const failures=Array.isArray(data&&data.import_failures)?data.import_failures:[];
+ const http403=failures.filter(item=>String(item&&item.error||'').includes('HTTP Error 403')).length;
+ const parameterErrors=failures.filter(item=>String(item&&item.error||'').includes('パラメータエラー JRA')).length;
+ const lines=[
+  '公式HTML記録：'+records.length+'件',
+  '1勝クラス：'+counts.oneWin+'件 ／ 2勝クラス：'+counts.twoWin+'件',
+  'クラス未確認：'+counts.unknown+'件（クラス情報が記録されていない行）',
+  '通常のHTML取得失敗：HTTP 403 '+http403+'件 ／ JRAパラメータエラー '+parameterErrors+'件'
+ ];
+ if(Number.isFinite(Number(refresh.skipped_recent_403))&&Number(refresh.skipped_recent_403)>0){
+  lines.push('クラス再確認：403で取得できなかった'+Number(refresh.skipped_recent_403)+'レースは30日間再アクセスを休止中。今回の再取得試行 '+(Number(refresh.attempted)||0)+'件。');
+ }else if(Number(refresh.attempted)>0){
+  lines.push('クラス再確認：'+Number(refresh.attempted)+'件を再取得試行。更新 '+(Number(refresh.updated_races)||0)+'レース。');
+ }
+ lines.forEach(value=>{
+  const p=document.createElement('p');p.className='muted small';p.textContent=value;target.append(p);
+ });
+}
+ 
 function renderOfficialClassCoverage(records){
  const target=document.getElementById('officialClassCoverageResults');
  if(!target)return;
@@ -1379,6 +1411,7 @@ Promise.all([
  renderForwardPositionSummary(Array.isArray(htmlData.records)?htmlData.records:[]);
  renderOfficialLapSplitSummary(Array.isArray(htmlData.records)?htmlData.records:[]);
   renderObservedBlinkerChanges(Array.isArray(htmlData.records)?htmlData.records:[]);
+  renderClassDataQuality(htmlData);
   renderOfficialClassCoverage(Array.isArray(htmlData.records)?htmlData.records:[]);
  horseRecords=Array.isArray(d.records)?d.records.map(row=>({...row})):[];
  // Add independently validated JRA official HTML rows to the browser analysis dataset.
