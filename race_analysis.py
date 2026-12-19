@@ -740,22 +740,44 @@ def summarize_running_style_pace_performance(
     seen: set[tuple[tuple[str, str, str, str], str]] = set()
     for race_key, rows in races.items():
         first = rows[0]
-        lap_times = next((row.get("race_lap_times") for row in rows
-                          if row.get("race_lap_times") is not None), None)
-        distance = next((row.get("distance") for row in rows
-                         if row.get("distance") is not None), first.get("distance"))
+        raw_laps = [
+            parse_lap_times(row.get("race_lap_times"))
+            for row in rows if row.get("race_lap_times") is not None
+        ]
+        # Do not silently choose one runner's race-level lap vector when
+        # records for the same race disagree or contain malformed lap data.
+        if not raw_laps or any(value is None for value in raw_laps):
+            continue
+        if len({tuple(value) for value in raw_laps}) != 1:
+            continue
+        lap_times = list(raw_laps[0])
+
+        declared_distances = [
+            _number(row.get("distance"))
+            for row in rows if row.get("distance") not in (None, "")
+        ]
+        if (
+            not declared_distances
+            or any(value is None or not value.is_integer() for value in declared_distances)
+            or len(set(declared_distances)) != 1
+        ):
+            continue
+        distance = int(declared_distances[0])
         pace = summarize_race_pace(lap_times, distance)
         if pace is None:
             continue
-        field_size = next(
-            (
-                value for value in (_number(row.get("field_size")) for row in rows)
-                if value is not None and value >= 2 and value.is_integer()
-            ),
-            None,
-        )
-        if field_size is None:
-            field_size = len(rows)
+        declared_field_sizes = [
+            _number(row.get("field_size"))
+            for row in rows if row.get("field_size") not in (None, "")
+        ]
+        if (
+            not declared_field_sizes
+            or any(value is None or value < 2 or not value.is_integer()
+                   for value in declared_field_sizes)
+            or len(set(declared_field_sizes)) != 1
+        ):
+            continue
+        field_size = int(declared_field_sizes[0])
         for row in rows:
             runner_id = str(row.get("horse_number") or row.get("horse_name") or "").strip()
             dedupe_key = (race_key, runner_id)
