@@ -179,17 +179,16 @@ def summarize_forward_position(
             registration = _registration_number(row.get("horse_registration_number"))
             profile_id = _horse_profile_id(row.get("horse_profile_id"))
             name = str(row.get("horse_name") or "").strip()
-            if not registration and not profile_id and not name:
+            # Never aggregate horse histories by name alone: distinct horses
+            # can share a name, and names can be corrected or normalized.
+            if not registration and not profile_id:
                 continue
             if registration:
                 identity = "registration:" + registration
                 identity_basis = "official_registration_number"
-            elif profile_id:
+            else:
                 identity = "profile_id:" + profile_id
                 identity_basis = "official_horse_profile_id"
-            else:
-                identity = "name:" + name
-                identity_basis = "horse_name_only"
             if identity not in samples:
                 samples[identity] = {
                     "horse_name": name,
