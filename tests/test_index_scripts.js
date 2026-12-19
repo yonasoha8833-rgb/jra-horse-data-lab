@@ -124,3 +124,11 @@ test('quality panel distinguishes official profile IDs from registration numbers
   assert.match(html, /競走馬登録番号は年度別全成績PDFから取得できていない/);
   assert.match(html, /馬名だけで同一馬とは判定しません/);
 });
+
+test('class data quality reports unknown class coverage by distinct race and official source', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /const unknownRaceKeys=new Set\(\),unknownSources=new Set\(\)/);
+  assert.match(html, /unknownRaceKeys\.add\(raceKey\)/);
+  assert.match(html, /unknownSources\.add\(source\)/);
+  assert.match(html, /公式ページ'\+unknownSources\.size\+'件/);
+});
