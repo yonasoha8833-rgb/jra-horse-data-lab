@@ -255,13 +255,34 @@ def analyze_race_scenario(runners: Iterable[dict[str, Any]]) -> dict[str, Any]:
     This is a coarse scenario aid, not a race prediction. Missing styles are
     excluded from pressure counts and receive no individual fit score.
     """
+    # A runner can appear more than once when multiple source records are
+    # combined. Count a horse with a stable official identifier only once.
+    # If duplicate records disagree on style, retain the runner as unknown
+    # rather than choosing one source arbitrarily.
     entries = list(runners)
-    prepared = []
+    prepared_by_identity: dict[str, tuple[dict[str, Any], str | None]] = {}
+    prepared_without_identity = []
     for row in entries:
         style = row.get("running_style")
         if style not in {"逃げ", "先行", "差し", "追込"}:
             style = classify_running_style(row.get("corner_positions"), row.get("field_size"))
-        prepared.append((row, style))
+        registration = _registration_number(row.get("horse_registration_number"))
+        profile_id = _horse_profile_id(row.get("horse_profile_id"))
+        identity = (
+            "registration:" + registration if registration
+            else "profile_id:" + profile_id if profile_id
+            else None
+        )
+        if identity is None:
+            prepared_without_identity.append((row, style))
+            continue
+        if identity not in prepared_by_identity:
+            prepared_by_identity[identity] = (row, style)
+        else:
+            previous_row, previous_style = prepared_by_identity[identity]
+            if previous_style != style:
+                prepared_by_identity[identity] = (previous_row, None)
+    prepared = list(prepared_by_identity.values()) + prepared_without_identity
 
     known = [style for _, style in prepared if style]
     leaders = known.count("逃げ")
