@@ -89,6 +89,31 @@ class JraHtmlParserTests(unittest.TestCase):
         self.assertEqual(one_win[0]["race_class"], "1勝クラス")
         self.assertEqual(two_win[0]["race_class"], "2勝クラス")
 
+    def test_uses_current_race_heading_not_navigation_meeting_links(self):
+        html = SAMPLE_HTML.replace(
+            "<html><body>",
+            "<html><body><nav>5回阪神2日 4回中京2日</nav>",
+        )
+        rows = parse_result_html(html)
+        self.assertEqual(rows[0]["track"], "京都")
+        self.assertEqual(rows[0]["race_number"], 7)
+
+    def test_extracts_split_age_and_maiden_class_heading(self):
+        html = SAMPLE_HTML.replace(
+            "<h2>3歳以上1勝クラス</h2>",
+            "<h2>メイクデビュー京都</h2><p>2歳</p><p>新馬</p>",
+        )
+        rows = parse_result_html(html)
+        self.assertEqual(rows[0]["race_class"], "2歳 新馬")
+
+    def test_extracts_three_win_class_from_current_race_section(self):
+        html = SAMPLE_HTML.replace(
+            "<h2>3歳以上1勝クラス</h2>",
+            "<h2>3歳以上 3勝クラス</h2>",
+        )
+        rows = parse_result_html(html)
+        self.assertEqual(rows[0]["race_class"], "3歳以上 3勝クラス")
+
     def test_identifies_obstacle_class_even_when_course_surface_is_turf(self):
         html = SAMPLE_HTML.replace("3歳以上1勝クラス", "イルミネーションジャンプステークス")
         html = html.replace("芝・右 外", "芝・右")
