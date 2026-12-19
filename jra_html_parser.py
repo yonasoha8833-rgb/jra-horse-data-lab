@@ -162,13 +162,17 @@ def _race_metadata(page_text: str) -> dict[str, Any]:
         except ValueError:
             pass
 
-    meeting_match = re.search(r"\d+回\s*(" + "|".join(TRACKS) + r")\s*\d+日", page_text)
+    # JRA result pages place links for other meetings above the current race.
+    # Restrict meeting/race/class extraction to the text at and after the dated
+    # race heading so the first navigation link cannot be mistaken for the race.
+    race_section = page_text[date_match.start():] if date_match else page_text
+    meeting_match = re.search(r"\d+回\s*(" + "|".join(TRACKS) + r")\s*\d+日", race_section)
     if meeting_match:
         result["track"] = meeting_match.group(1)
     else:
         result["track"] = None
 
-    race_match = re.search(r"(\d{1,2})\s*レース", page_text)
+    race_match = re.search(r"(\d{1,2})\s*レース", race_section)
     if race_match and 1 <= int(race_match.group(1)) <= 12:
         result["race_number"] = int(race_match.group(1))
 
@@ -201,7 +205,10 @@ def _race_metadata(page_text: str) -> dict[str, Any]:
     if going_match:
         result["going"] = going_match.group(1)
 
-    class_match = re.search(r"((?:(?:2歳|3歳|4歳|3歳以上|4歳以上)\s*)?(?:新馬|未勝利|1勝クラス|2勝クラス|3勝クラス|オープン))", page_text)
+    class_match = re.search(
+        r"((?:(?:2歳|3歳|4歳|3歳以上|4歳以上)\s*)?(?:新馬|未勝利|1勝クラス|2勝クラス|3勝クラス|オープン))",
+        race_section,
+    )
     if class_match:
         result["race_class"] = " ".join(class_match.group(1).split())
 
