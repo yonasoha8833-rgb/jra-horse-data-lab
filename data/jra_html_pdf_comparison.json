@@ -2338,8 +2338,8 @@
   "matched_count": 167,
   "conflict_count": 13,
   "field_conflict_count": 0,
-  "compared_field_count": 1300,
-  "missing_field_pair_count": 203,
+  "compared_field_count": 1336,
+  "missing_field_pair_count": 167,
   "html_only_count": 2599,
   "pdf_only_count": 326,
   "matched": [

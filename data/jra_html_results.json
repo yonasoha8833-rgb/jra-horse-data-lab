@@ -311,7 +311,7 @@
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601100420260222%2F93"
   ],
   "obstacle_detection_version": 1,
-  "last_import_attempted": 9,
+  "last_import_attempted": 1,
   "skipped_permanent_failures": 1,
   "skipped_recent_403_failures": 12,
   "class_refresh": {
