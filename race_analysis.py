@@ -1764,7 +1764,13 @@ def summarize_horse_condition_profiles(
         if not name:
             continue
         registration = _registration_number(row.get("horse_registration_number"))
-        identity = ("registration", registration) if registration else ("name", name)
+        profile_id = _horse_profile_id(row.get("horse_profile_id"))
+        if registration:
+            identity = ("registration", registration)
+        elif profile_id:
+            identity = ("profile_id", profile_id)
+        else:
+            identity = ("name", name)
         grouped[identity].append(row)
 
     profiles = []
@@ -1793,8 +1799,13 @@ def summarize_horse_condition_profiles(
         profiles.append({
             "horse_name": str(rows[0].get("horse_name") or "").strip(),
             "horse_registration_number": identity[1] if identity[0] == "registration" else None,
-            "identity_basis": "official_registration_number" if identity[0] == "registration" else "horse_name_only",
-            "identity_verified": identity[0] == "registration",
+            "horse_profile_id": identity[1] if identity[0] == "profile_id" else None,
+            "identity_basis": (
+                "official_registration_number" if identity[0] == "registration"
+                else "official_horse_profile_id" if identity[0] == "profile_id"
+                else "horse_name_only"
+            ),
+            "identity_verified": identity[0] in {"registration", "profile_id"},
             "starts": len(rows),
             "conditions": {
                 label: summarize_conditions(prepared, field, min_starts=min_starts)
