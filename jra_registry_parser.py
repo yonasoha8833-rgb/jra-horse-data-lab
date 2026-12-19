@@ -58,7 +58,16 @@ def parse_registry_text(text: str) -> list[dict[str, Any]]:
         if bool(before) == bool(after):
             continue
         name = _clean_name(before if before else after)
-        if not name or len(name) > 30 or not re.search(r"[ぁ-んァ-ヶ一-龠]", name):
+        # OCR may merge neighboring PDF columns into the apparent name. Reject
+        # separators, digits, and parenthetical owner/trainer/date fragments;
+        # a plausible Japanese/Latin name alone is not enough if the line is
+        # visibly contaminated by adjacent table cells.
+        if (
+            not name
+            or len(name) > 30
+            or not re.search(r"[ぁ-んァ-ヶ一-龠]", name)
+            or re.search(r"[0-9０-９|｜()（）\[\]【】]", name)
+        ):
             continue
         candidates.append({"horse_name": name, "horse_registration_number": match.group(1)})
     number_counts: dict[str, int] = {}
