@@ -996,8 +996,8 @@ def summarize_race_conditions(
     allowed = {"track", "surface", "distance_band", "going"}
     if dimension not in allowed:
         raise ValueError(f"unsupported race condition dimension: {dimension}")
-    if min_races < 1:
-        raise ValueError("min_races must be at least 1")
+    if isinstance(min_races, bool) or not isinstance(min_races, int) or min_races < 1:
+        raise ValueError("min_races must be a positive integer")
     races = summarize_races(records)
     grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for race in races:
@@ -1931,8 +1931,11 @@ def summarize_frame_track_bias(
     horse number and a valid frame number. Small samples are suppressed.
     This is descriptive evidence, not a prediction or a claim of causal bias.
     """
-    if min_starts < 1 or min_races < 1:
-        raise ValueError("minimum starts and races must be at least 1")
+    if (
+        isinstance(min_starts, bool) or not isinstance(min_starts, int) or min_starts < 1
+        or isinstance(min_races, bool) or not isinstance(min_races, int) or min_races < 1
+    ):
+        raise ValueError("minimum starts and races must be positive integers")
 
     races: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for row in records:
@@ -2048,8 +2051,8 @@ def summarize_lap_pace_conditions(
     are excluded. These are descriptive race-level benchmarks, not horse-level
     speed estimates or predictions.
     """
-    if min_races < 1:
-        raise ValueError("min_races must be at least 1")
+    if isinstance(min_races, bool) or not isinstance(min_races, int) or min_races < 1:
+        raise ValueError("min_races must be a positive integer")
 
     races: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for row in records:
