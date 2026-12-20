@@ -35,6 +35,16 @@ class JraRegistryParserTests(unittest.TestCase):
             [],
         )
 
+    def test_rejects_actual_registry_ocr_line_with_registration_number_first(self):
+        # Regression sample copied from the OCR artifact for official JRA
+        # registry PDF pages 1-2 (run 50442517510). The registration number
+        # is followed by merged neighboring columns, not a clean horse name.
+        raw_line = (
+            "2024-02530            4| |ア     フ      |フェリシタ ス|"
+            "2o22. 4.18     (鈴木慎太郎)"
+        )
+        self.assertEqual(parse_registry_text(raw_line), [])
+
     def test_still_rejects_text_after_registration_number(self):
         self.assertEqual(parse_registry_text("馬名 2023-01631 父名"), [])
 
