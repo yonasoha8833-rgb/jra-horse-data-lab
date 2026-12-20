@@ -2051,8 +2051,8 @@ def summarize_lap_pace_conditions(
     are excluded. These are descriptive race-level benchmarks, not horse-level
     speed estimates or predictions.
     """
-    if min_races < 1:
-        raise ValueError("min_races must be at least 1")
+    if isinstance(min_races, bool) or not isinstance(min_races, int) or min_races < 1:
+        raise ValueError("min_races must be a positive integer")
 
     races: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for row in records:
