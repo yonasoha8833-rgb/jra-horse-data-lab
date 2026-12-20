@@ -63,12 +63,55 @@ class _HocrParser(HTMLParser):
                 self.words.append(word)
 
 
+def _build_spatial_review_candidates(
+    words: list[dict[str, Any]],
+    numberish: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Suggest adjacent left-column text for manual review; never assert a match."""
+    by_page_line: dict[tuple[int, int], list[dict[str, Any]]] = {}
+    for word in words:
+        by_page_line.setdefault((word["page"], word["line"]), []).append(word)
+
+    candidates: list[dict[str, Any]] = []
+    for number in numberish:
+        x1, y1, x2, y2 = number["bbox"]
+        # The registration-number column in this source sits near the left
+        # margin. Ignore price/date-like tokens elsewhere on the page.
+        if not (350 <= x1 <= 550 and x2 <= 560):
+            continue
+        previous_line = by_page_line.get((number["page"], number["line"] - 1), [])
+        name_tokens = []
+        for word in previous_line:
+            if not _JAPANESE_RE.search(word["text"]):
+                continue
+            wx1, wy1, wx2, wy2 = word["bbox"]
+            if wx1 < 120 or wx2 > 530:
+                continue
+            vertical_gap = y1 - wy2
+            if -5 <= vertical_gap <= 55:
+                name_tokens.append(word)
+        if not name_tokens:
+            continue
+        name_tokens.sort(key=lambda word: word["bbox"][0])
+        candidates.append({
+            "page": number["page"],
+            "number_token": number,
+            "preceding_line": number["line"] - 1,
+            "japanese_text_tokens": name_tokens,
+            "joined_text_candidate": "".join(word["text"] for word in name_tokens),
+            "review_status": "unverified_spatial_candidate",
+            "automatic_pairing": False,
+        })
+    return candidates
+
+
 def build_hocr_layout_report(hocr: str, *, source_url: str = "") -> dict[str, Any]:
     parser = _HocrParser()
     parser.feed(hocr)
     words = parser.words
     numberish = [word for word in words if _NUMBERISH_RE.search(word["text"])]
     japanese = [word for word in words if _JAPANESE_RE.search(word["text"])]
+    spatial_candidates = _build_spatial_review_candidates(words, numberish)
     return {
         "report_type": "review_only_jra_registry_hocr_coordinate_index",
         "source_url": source_url,
@@ -78,6 +121,8 @@ def build_hocr_layout_report(hocr: str, *, source_url: str = "") -> dict[str, An
         "japanese_token_count": len(japanese),
         "number_like_tokens": numberish,
         "japanese_tokens": japanese,
+        "spatial_review_candidate_count": len(spatial_candidates),
+        "spatial_review_candidates": spatial_candidates,
         "words": words,
         "automatic_name_number_pairing": False,
         "automatic_identity_assignment": False,
@@ -86,6 +131,7 @@ def build_hocr_layout_report(hocr: str, *, source_url: str = "") -> dict[str, An
             "Coordinates and OCR confidence are preserved for manual review.",
             "Number-like tokens are not validated registration numbers.",
             "Japanese tokens are not validated horse names.",
+            "Spatial candidates are proximity-based review hints, not verified pairs.",
             "No horse-name/registration-number pairing or race-row identity assignment is performed.",
         ],
     }
@@ -108,7 +154,8 @@ def main() -> int:
     print(
         f"hOCR coordinate audit: pages={report['page_count']} "
         f"words={report['word_count']} number_like={report['number_like_token_count']} "
-        f"japanese={report['japanese_token_count']}"
+        f"japanese={report['japanese_token_count']} "
+        f"spatial_review_candidates={report['spatial_review_candidate_count']}"
     )
     print("Review-only coordinate index created; no identities were assigned.")
     return 0
