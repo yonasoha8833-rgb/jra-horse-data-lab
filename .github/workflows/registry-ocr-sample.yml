@@ -50,7 +50,7 @@ jobs:
           FIRST_PAGE: ${{ inputs.first_page }}
           LAST_PAGE: ${{ inputs.last_page }}
         run: |
-          python ocr_jra_registry.py --first-page "$FIRST_PAGE" --last-page "$LAST_PAGE" --output registry_ocr_sample.txt --text-output registry_text_sample.txt --bbox-output registry_bbox_layout.html
+          python ocr_jra_registry.py --first-page "$FIRST_PAGE" --last-page "$LAST_PAGE" --output registry_ocr_sample.txt --text-output registry_text_sample.txt --bbox-output registry_bbox_layout.html --hocr-output registry_ocr_hocr.hocr
       - name: Build review-only registration extraction audit
         env:
           FIRST_PAGE: ${{ inputs.first_page }}
@@ -65,6 +65,7 @@ jobs:
             registry_ocr_sample.txt
             registry_text_sample.txt
             registry_bbox_layout.html
+            registry_ocr_hocr.hocr
             registry_extraction_audit.json
           if-no-files-found: error
           retention-days: 3
