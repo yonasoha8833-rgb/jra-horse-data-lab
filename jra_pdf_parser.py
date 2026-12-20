@@ -2234,12 +2234,17 @@ def _ocr_pdf_text(
                                                 f"threshold-{threshold}.png"
                                             )
                                             ImageOps.expand(variant, border=30, fill="white").save(variant_path)
-                                            contrast_readings.append(subprocess.run(
-                                                ["tesseract", str(variant_path), "stdout", "-l", "eng",
-                                                 "--psm", "10", "-c",
-                                                 "tessedit_char_whitelist=0123456789"],
-                                                check=True, timeout=15, capture_output=True, text=True,
-                                            ).stdout.strip())
+                                            # Read each thresholded crop with both single-character
+                                            # segmentation (PSM 10) and raw-line segmentation (PSM 13).
+                                            # These are independent OCR layouts of the same printed cell;
+                                            # the existing consensus still rejects any conflicting valid digit.
+                                            for psm in ("10", "13"):
+                                                contrast_readings.append(subprocess.run(
+                                                    ["tesseract", str(variant_path), "stdout", "-l", "eng",
+                                                     "--psm", psm, "-c",
+                                                     "tessedit_char_whitelist=0123456789"],
+                                                    check=True, timeout=15, capture_output=True, text=True,
+                                                ).stdout.strip())
                                         retry_value = _verified_horse_retry_consensus(
                                             contrast_readings, len(frame_centers), frame_value, reserved
                                         )
