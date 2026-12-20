@@ -142,8 +142,8 @@ def ocr_pdf_pages_hocr(
                 raise ValueError("OCR hOCR output exceeds the permitted 8 MiB limit")
             if "<html" not in page_hocr.lower() or "ocrx_word" not in page_hocr:
                 raise ValueError("Tesseract did not return valid hOCR word boxes")
-            pages.append(f"<!-- source PDF page {page_number} -->\\n{page_hocr}")
-        return "\\n".join(pages)
+            pages.append(f"<!-- source PDF page {page_number} -->\n{page_hocr}")
+        return "\n".join(pages)
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
