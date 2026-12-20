@@ -1099,6 +1099,19 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertTrue(legacy["integrated"])
         self.assertEqual(legacy["relative_last3f_score"], 100.0)
 
+    def test_integrated_score_rejects_non_integer_sample_thresholds(self):
+        for invalid in (1.5, True, "3", 0, -1):
+            with self.subTest(min_condition_starts=invalid):
+                with self.assertRaises(ValueError):
+                    integrated_horse_performance_score(
+                        [], [], {}, min_condition_starts=invalid
+                    )
+
+        result = integrated_horse_performance_score(
+            [], [], {}, min_condition_starts=1
+        )
+        self.assertFalse(result["integrated"])
+
     def test_integrated_score_rejects_conflicting_horse_identifiers(self):
         horse_rows = []
         race_rows = []
