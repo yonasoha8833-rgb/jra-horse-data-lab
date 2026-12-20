@@ -583,12 +583,8 @@ def condition_adjusted_performance_score(
     shrunk toward the horse's overall score using prior_strength pseudo-starts.
     This is a descriptive index, not a win probability.
     """
-    if (
-        isinstance(min_condition_starts, bool)
-        or not isinstance(min_condition_starts, int)
-        or min_condition_starts < 1
-    ):
-        raise ValueError("min_condition_starts must be a positive integer")
+    if min_condition_starts < 1:
+        raise ValueError("min_condition_starts must be at least 1")
     if not isinstance(prior_strength, (int, float)) or prior_strength < 0:
         raise ValueError("prior_strength must be a non-negative number")
 
@@ -1544,8 +1540,12 @@ def integrated_horse_performance_score(
     excluded by default and can be enabled explicitly with a positive weight.
     This is a descriptive index, not a win probability.
     """
-    if min_condition_starts < 1:
-        raise ValueError("min_condition_starts must be at least 1")
+    if (
+        isinstance(min_condition_starts, bool)
+        or not isinstance(min_condition_starts, int)
+        or min_condition_starts < 1
+    ):
+        raise ValueError("min_condition_starts must be a positive integer")
     if not isinstance(prior_strength, (int, float)) or not isfinite(prior_strength) or prior_strength < 0:
         raise ValueError("prior_strength must be a finite non-negative number")
 
