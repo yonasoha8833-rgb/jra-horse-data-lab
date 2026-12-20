@@ -1,7 +1,7 @@
 """Download a small sample of a JRA registry PDF and OCR selected pages.
 
-This is a diagnostic tool: it writes raw OCR text for human review and does not
-create horse/registration mappings or modify race-result data.
+This is a diagnostic tool: it writes raw OCR text and PDF word coordinates for
+human review. It does not create horse/registration mappings or modify race data.
 """
 from __future__ import annotations
 
@@ -13,6 +13,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 MAX_PDF_BYTES = 30 * 1024 * 1024
+MAX_TEXT_BYTES = 2 * 1024 * 1024
+MAX_BBOX_BYTES = 8 * 1024 * 1024
 DEFAULT_URL = (
     "https://www.jra.go.jp/datafile/resist/pdf/registration_miho3-3.pdf"
 )
@@ -44,12 +46,16 @@ def download_pdf(url: str, destination: Path, max_bytes: int = MAX_PDF_BYTES) ->
     destination.write_bytes(data)
 
 
-def extract_pdf_text(pdf_path: Path, first_page: int, last_page: int) -> str:
-    """Extract positioned text from selected PDF pages for comparison with OCR."""
+def _validate_page_range(first_page: int, last_page: int) -> None:
     if first_page < 1 or last_page < first_page:
         raise ValueError("Page numbers must be positive and ordered")
     if last_page - first_page > 4:
         raise ValueError("At most five pages may be extracted in one run")
+
+
+def extract_pdf_text(pdf_path: Path, first_page: int, last_page: int) -> str:
+    """Extract positioned text from selected PDF pages for comparison with OCR."""
+    _validate_page_range(first_page, last_page)
     result = subprocess.run(
         [
             "pdftotext", "-f", str(first_page), "-l", str(last_page),
@@ -57,16 +63,30 @@ def extract_pdf_text(pdf_path: Path, first_page: int, last_page: int) -> str:
         ],
         check=True, capture_output=True, text=True, timeout=60,
     )
-    if len(result.stdout) > 2 * 1024 * 1024:
+    if len(result.stdout.encode("utf-8")) > MAX_TEXT_BYTES:
         raise ValueError("Extracted PDF text exceeds the permitted 2 MiB limit")
     return result.stdout
 
 
+def extract_pdf_bbox_layout(pdf_path: Path, first_page: int, last_page: int) -> str:
+    """Extract PDF word bounding boxes without pairing names and IDs."""
+    _validate_page_range(first_page, last_page)
+    result = subprocess.run(
+        [
+            "pdftotext", "-f", str(first_page), "-l", str(last_page),
+            "-bbox-layout", str(pdf_path), "-",
+        ],
+        check=True, capture_output=True, text=True, timeout=60,
+    )
+    if len(result.stdout.encode("utf-8")) > MAX_BBOX_BYTES:
+        raise ValueError("PDF bounding-box output exceeds the permitted 8 MiB limit")
+    if "<html" not in result.stdout.lower() or "<word " not in result.stdout.lower():
+        raise ValueError("pdftotext did not return valid word bounding-box HTML")
+    return result.stdout
+
+
 def ocr_pdf_pages(pdf_path: Path, first_page: int, last_page: int, dpi: int = 300) -> str:
-    if first_page < 1 or last_page < first_page:
-        raise ValueError("Page numbers must be positive and ordered")
-    if last_page - first_page > 4:
-        raise ValueError("At most five pages may be OCRed in one run")
+    _validate_page_range(first_page, last_page)
     with tempfile.TemporaryDirectory(prefix="jra-registry-ocr-") as temp:
         prefix = str(Path(temp) / "page")
         subprocess.run(
@@ -96,18 +116,22 @@ def main() -> int:
     parser.add_argument("--last-page", type=int, default=1)
     parser.add_argument("--output", default="registry_ocr_sample.txt")
     parser.add_argument("--text-output", default="registry_text_sample.txt")
+    parser.add_argument("--bbox-output", default="registry_bbox_layout.html")
     args = parser.parse_args()
     output_path = Path(args.output)
     with tempfile.TemporaryDirectory(prefix="jra-registry-pdf-") as temp:
         pdf_path = Path(temp) / "registry.pdf"
         download_pdf(args.url, pdf_path)
         extracted_text = extract_pdf_text(pdf_path, args.first_page, args.last_page)
+        bbox_layout = extract_pdf_bbox_layout(pdf_path, args.first_page, args.last_page)
         text = ocr_pdf_pages(pdf_path, args.first_page, args.last_page)
     Path(args.text_output).write_text(extracted_text, encoding="utf-8")
+    Path(args.bbox_output).write_text(bbox_layout, encoding="utf-8")
     output_path.write_text(text, encoding="utf-8")
     print(f"PDF text written to {args.text_output}")
+    print(f"PDF word coordinates written to {args.bbox_output}")
     print(f"OCR text written to {output_path}")
-    print("Review the OCR output manually; it is not imported into race data.")
+    print("Review the OCR and PDF coordinates manually; no race data was modified.")
     return 0
 
 
