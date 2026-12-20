@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import os
 import re
 from datetime import date
@@ -3164,6 +3165,57 @@ def _ocr_rejection_reasons(rows: list[dict[str, Any]]) -> list[str]:
     return reasons or ["accepted"]
 
 
+def _build_ocr_race_validation_report(
+    source_url: str, parsed_records: list[dict[str, Any]],
+    accepted_records: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Build a read-only per-race audit of strict OCR acceptance decisions."""
+    race_groups: dict[tuple, list[dict[str, Any]]] = {}
+    for row in parsed_records:
+        key = (row.get("date"), row.get("race_number"))
+        race_groups.setdefault(key, []).append(row)
+    accepted_keys = {
+        (row.get("date"), row.get("race_number")) for row in accepted_records
+    }
+    races = []
+    for key, rows in sorted(
+        race_groups.items(),
+        key=lambda item: (str(item[0][0] or ""), item[0][1] or 0),
+    ):
+        reasons = _ocr_rejection_reasons(rows)
+        accepted = key in accepted_keys
+        if not accepted and reasons == ["accepted"]:
+            reasons = ["strict_validation_rejected_by_additional_checks"]
+        races.append({
+            "date": key[0],
+            "track": rows[0].get("track"),
+            "race_number": key[1],
+            "parsed_runner_count": len(rows),
+            "declared_field_size": rows[0].get("declared_field_size"),
+            "headcount_verified": rows[0].get("headcount_verified") is True,
+            "horse_numbers_in_row_order": [row.get("horse_number") for row in rows],
+            "rejection_reasons": reasons,
+            "accepted_by_strict_validation": accepted,
+        })
+    return {
+        "schema_version": 1,
+        "source_url": source_url,
+        "diagnostic_only": True,
+        "automatic_identity_assignment": False,
+        "race_result_data_modified": False,
+        "parsed_runner_rows": len(parsed_records),
+        "accepted_runner_rows": len(accepted_records),
+        "race_count": len(races),
+        "accepted_race_count": sum(
+            1 for race in races if race["accepted_by_strict_validation"]
+        ),
+        "rejected_race_count": sum(
+            1 for race in races if not race["accepted_by_strict_validation"]
+        ),
+        "races": races,
+    }
+
+
 def extract_pdf(pdf_bytes: bytes, *, source_url: str = "") -> list[dict[str, Any]]:
     """Parse PDF text first, then use bounded Japanese OCR if its text layer is unusable."""
     with tempfile.TemporaryDirectory(prefix="jra-pdf-") as temp_dir_name:
@@ -3204,24 +3256,18 @@ def extract_pdf(pdf_bytes: bytes, *, source_url: str = "") -> list[dict[str, Any
         # somewhere in that same PDF; conflicting or wholly missing values stay unknown.
         ocr_records = _propagate_pdf_identity(ocr_records, source_url=source_url)
         accepted = _complete_ocr_records(ocr_records)
-        race_groups: dict[tuple, list[dict[str, Any]]] = {}
-        for row in ocr_records:
-            key = (row.get("date"), row.get("race_number"))
-            race_groups.setdefault(key, []).append(row)
-        print(
-            "OCR race validation: "
-            + repr([
-                {
-                    "date": key[0],
-                    "race_number": key[1],
-                    "parsed": len(rows),
-                    "declared_field_size": rows[0].get("declared_field_size"),
-                    "horse_numbers": sorted(row.get("horse_number") for row in rows),
-                    "rejection_reasons": _ocr_rejection_reasons(rows),
-                }
-                for key, rows in race_groups.items()
-            ])
+        validation_report = _build_ocr_race_validation_report(
+            source_url, ocr_records, accepted
         )
+        print("OCR race validation: " + repr(validation_report["races"]))
+        debug_dir = os.environ.get("JRA_OCR_DEBUG_DIR")
+        if debug_dir:
+            destination = _ocr_debug_directory(debug_dir, source_url)
+            destination.mkdir(parents=True, exist_ok=True)
+            (destination / "ocr-race-validation.json").write_text(
+                json.dumps(validation_report, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
         print(
             f"OCR result: {source_url}; chars={len(ocr_text)}, "
             f"race_headers={sum(1 for line in ocr_lines if RACE_RE.search(line))}, "
