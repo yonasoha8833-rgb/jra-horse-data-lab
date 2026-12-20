@@ -1673,6 +1673,55 @@ class JraPdfParserTests(unittest.TestCase):
         ))
 
 
+    def test_ocr_race_validation_report_records_reasons_without_changing_identity(self):
+        from jra_pdf_parser import _build_ocr_race_validation_report
+
+        parsed = [
+            {"date": "2026-12-13", "track": "中山", "race_number": 1,
+             "horse_number": 1, "declared_field_size": 2,
+             "headcount_verified": True, "finish_time_seconds": 90.1},
+            {"date": "2026-12-13", "track": "中山", "race_number": 1,
+             "horse_number": 2, "declared_field_size": 2,
+             "headcount_verified": True, "finish_time_seconds": 90.2},
+            {"date": "2026-12-13", "track": "中山", "race_number": 2,
+             "horse_number": 1, "declared_field_size": 3,
+             "headcount_verified": True, "finish_time_seconds": 91.0},
+        ]
+        accepted = parsed[:2]
+        before = [dict(row) for row in parsed]
+
+        report = _build_ocr_race_validation_report(
+            "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama4.pdf",
+            parsed, accepted,
+        )
+
+        self.assertTrue(report["diagnostic_only"])
+        self.assertFalse(report["automatic_identity_assignment"])
+        self.assertFalse(report["race_result_data_modified"])
+        self.assertEqual(report["parsed_runner_rows"], 3)
+        self.assertEqual(report["accepted_runner_rows"], 2)
+        self.assertEqual(report["accepted_race_count"], 1)
+        self.assertEqual(report["rejected_race_count"], 1)
+        self.assertTrue(report["races"][0]["accepted_by_strict_validation"])
+        self.assertFalse(report["races"][1]["accepted_by_strict_validation"])
+        self.assertIn("runner_count_mismatch:1/3", report["races"][1]["rejection_reasons"])
+        self.assertEqual(parsed, before)
+
+    def test_ocr_race_validation_report_marks_additional_strict_rejection(self):
+        from jra_pdf_parser import _build_ocr_race_validation_report
+
+        rows = [
+            {"date": "2026-12-13", "track": "中山", "race_number": 3,
+             "horse_number": 1, "frame": 8, "declared_field_size": 1,
+             "headcount_verified": True, "finish_time_seconds": 90.0}
+        ]
+        report = _build_ocr_race_validation_report("official.pdf", rows, [])
+        self.assertEqual(
+            report["races"][0]["rejection_reasons"],
+            ["strict_validation_rejected_by_additional_checks"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
 
