@@ -3265,7 +3265,7 @@ def extract_pdf(pdf_bytes: bytes, *, source_url: str = "") -> list[dict[str, Any
             destination = _ocr_debug_directory(debug_dir, source_url)
             destination.mkdir(parents=True, exist_ok=True)
             (destination / "ocr-race-validation.json").write_text(
-                json.dumps(validation_report, ensure_ascii=False, indent=2) + "\\n",
+                json.dumps(validation_report, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
             )
         print(
