@@ -1721,3 +1721,26 @@ class FirstTimeBlinkersTests(unittest.TestCase):
             {"horse_profile_id": "pw-horse-4/DD", "date": "2026-12-01", "blinkers": True},
         ]
         self.assertEqual(summarize_first_time_blinkers(records), [])
+
+
+class SummaryThresholdValidationTests(unittest.TestCase):
+    def test_frame_track_bias_requires_positive_integer_thresholds(self):
+        from race_analysis import summarize_frame_track_bias
+
+        for value in (0, -1, True, 1.5, "2"):
+            with self.subTest(min_starts=value):
+                with self.assertRaises(ValueError):
+                    summarize_frame_track_bias([], min_starts=value)
+            with self.subTest(min_races=value):
+                with self.assertRaises(ValueError):
+                    summarize_frame_track_bias([], min_races=value)
+
+        self.assertEqual(summarize_frame_track_bias([], min_starts=1, min_races=1), [])
+
+    def test_lap_pace_summary_requires_positive_integer_threshold(self):
+        for value in (0, -1, True, 1.5, "2"):
+            with self.subTest(min_races=value):
+                with self.assertRaises(ValueError):
+                    summarize_lap_pace_conditions([], min_races=value)
+
+        self.assertEqual(summarize_lap_pace_conditions([], min_races=1), [])
