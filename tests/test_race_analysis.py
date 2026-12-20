@@ -1643,7 +1643,7 @@ class RaceAnalysisTests(unittest.TestCase):
 
 
 class FrameTrackBiasIntegrityTests(unittest.TestCase):
-    def test_frame_bias_excludes_duplicate_and_missing_finish_positions(self):
+    def test_frame_bias_accepts_legitimate_dead_heat_finish_positions(self):
         from race_analysis import summarize_frame_track_bias
 
         rows = []
@@ -1652,14 +1652,14 @@ class FrameTrackBiasIntegrityTests(unittest.TestCase):
                 "date": "2026-11-01", "track": "東京", "race_number": 1,
                 "field_size": 9, "horse_number": horse_number,
                 "frame": ((horse_number - 1) // 2) + 1,
+                # Two horses dead-heat for first; the next horse is third.
                 "finish": 1 if horse_number in (1, 2) else horse_number,
                 "surface": "芝", "distance": 1600, "going": "良",
             })
 
-        self.assertEqual(
-            summarize_frame_track_bias(rows, min_starts=1, min_races=1),
-            [],
-        )
+        result = summarize_frame_track_bias(rows, min_starts=1, min_races=1)
+        self.assertEqual(sum(item["starts"] for item in result), 9)
+        self.assertTrue(all(item["races"] == 1 for item in result))
 
 if __name__ == "__main__":
     unittest.main()
