@@ -4,10 +4,11 @@ import argparse
 import json
 from pathlib import Path
 from typing import Any
-from jra_registry_parser import build_unique_name_index, find_ambiguous_registration_lines, parse_registry_text
+from jra_registry_parser import (build_unique_name_index, find_ambiguous_registration_lines, find_duplicate_registration_candidates, parse_registry_text)
 
 def audit_text(text: str) -> dict[str, Any]:
     rows = parse_registry_text(text)
+    duplicate_candidates = find_duplicate_registration_candidates(text)
     ambiguous = find_ambiguous_registration_lines(text)
     number_counts: dict[str, int] = {}
     name_counts: dict[str, int] = {}
@@ -20,7 +21,10 @@ def audit_text(text: str) -> dict[str, Any]:
     return {
         "parsed_pair_count": len(rows),
         "unique_registration_number_count": sum(1 for count in number_counts.values() if count == 1),
-        "duplicate_registration_number_count": sum(1 for count in number_counts.values() if count > 1),
+        # Count duplicate OCR candidates before the production parser's
+        # uniqueness filter; otherwise this diagnostic would always be zero.
+        "duplicate_registration_number_count": len(duplicate_candidates),
+        "duplicate_registration_candidates": duplicate_candidates,
         "duplicate_name_count": sum(1 for count in name_counts.values() if count > 1),
         "unique_name_count": len(unique_name_index),
         "ambiguous_ocr_line_count": len(ambiguous),
