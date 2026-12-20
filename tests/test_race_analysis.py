@@ -1641,6 +1641,26 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(summarize_lap_pace_conditions([row]), [])
 
 
+
+class FrameTrackBiasIntegrityTests(unittest.TestCase):
+    def test_frame_bias_excludes_duplicate_and_missing_finish_positions(self):
+        from race_analysis import summarize_frame_track_bias
+
+        rows = []
+        for horse_number in range(1, 10):
+            rows.append({
+                "date": "2026-11-01", "track": "東京", "race_number": 1,
+                "field_size": 9, "horse_number": horse_number,
+                "frame": ((horse_number - 1) // 2) + 1,
+                "finish": 1 if horse_number in (1, 2) else horse_number,
+                "surface": "芝", "distance": 1600, "going": "良",
+            })
+
+        self.assertEqual(
+            summarize_frame_track_bias(rows, min_starts=1, min_races=1),
+            [],
+        )
+
 if __name__ == "__main__":
     unittest.main()
 
