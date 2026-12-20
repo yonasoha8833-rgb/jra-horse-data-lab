@@ -44,10 +44,10 @@ def _clean_name(value: str) -> str:
     return "".join(name.split())
 
 
-def parse_registry_text(text: str) -> list[dict[str, Any]]:
-    """Extract unambiguous name/registration pairs from OCR text lines."""
-    candidates: list[dict[str, str]] = []
-    for raw_line in text.splitlines():
+def _parse_registry_candidates(text: str) -> list[dict[str, Any]]:
+    """Extract structurally plausible line-level pairs before uniqueness checks."""
+    candidates: list[dict[str, Any]] = []
+    for line_number, raw_line in enumerate(text.splitlines(), start=1):
         line = " ".join(unicodedata.normalize("NFKC", raw_line).split())
         matches = list(REGISTRATION_RE.finditer(line))
         if len(matches) != 1:
@@ -69,12 +69,38 @@ def parse_registry_text(text: str) -> list[dict[str, Any]]:
             or re.search(r"[0-9０-９|｜()（）\[\]【】]", name)
         ):
             continue
-        candidates.append({"horse_name": name, "horse_registration_number": match.group(1)})
+        candidates.append({
+            "horse_name": name,
+            "horse_registration_number": match.group(1),
+            "line_number": line_number,
+        })
+    return candidates
+
+
+def find_duplicate_registration_candidates(text: str) -> list[dict[str, Any]]:
+    """Expose duplicate number candidates for manual review; never resolve them."""
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for row in _parse_registry_candidates(text):
+        grouped.setdefault(row["horse_registration_number"], []).append(row)
+    return [
+        {"horse_registration_number": number, "candidate_count": len(rows), "candidates": rows}
+        for number, rows in sorted(grouped.items())
+        if len(rows) > 1
+    ]
+
+
+def parse_registry_text(text: str) -> list[dict[str, Any]]:
+    """Extract only unique name/registration pairs from OCR text lines."""
+    candidates = _parse_registry_candidates(text)
     number_counts: dict[str, int] = {}
     for row in candidates:
         number = row["horse_registration_number"]
         number_counts[number] = number_counts.get(number, 0) + 1
-    return [row for row in candidates if number_counts[row["horse_registration_number"]] == 1]
+    return [
+        {key: row[key] for key in ("horse_name", "horse_registration_number")}
+        for row in candidates
+        if number_counts[row["horse_registration_number"]] == 1
+    ]
 
 
 

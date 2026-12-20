@@ -8,6 +8,15 @@ class JraRegistryExtractionAuditTests(unittest.TestCase):
         self.assertEqual(section["unique_name_count"], 2)
         self.assertEqual(section["ambiguous_ocr_line_count"], 1)
 
+    def test_audit_reports_duplicate_registration_candidates_before_filtering(self):
+        section = audit_text("馬A 2026-00001\n馬B 2026-00001")
+        self.assertEqual(section["parsed_pair_count"], 0)
+        self.assertEqual(section["duplicate_registration_number_count"], 1)
+        self.assertEqual(
+            section["duplicate_registration_candidates"][0]["candidate_count"],
+            2,
+        )
+
     def test_report_compares_ocr_and_pdf_text_and_is_review_only(self):
         report = build_report(
             "馬A 2026-00001",

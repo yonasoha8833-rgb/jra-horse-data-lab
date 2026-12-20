@@ -3,6 +3,7 @@ import unittest
 from jra_registry_parser import (
     build_unique_name_index,
     find_ambiguous_registration_lines,
+    find_duplicate_registration_candidates,
     parse_registry_text,
 )
 
@@ -60,6 +61,23 @@ class JraRegistryParserTests(unittest.TestCase):
     def test_duplicate_registration_number_is_rejected_for_all_names(self):
         rows = parse_registry_text("馬A 2023-01631\n馬B 2023-01631")
         self.assertEqual(rows, [])
+
+    def test_duplicate_registration_candidates_remain_visible_for_manual_review(self):
+        duplicates = find_duplicate_registration_candidates(
+            "馬A 2023-01631\n馬B 2023-01631"
+        )
+        self.assertEqual(len(duplicates), 1)
+        self.assertEqual(duplicates[0]["horse_registration_number"], "2023-01631")
+        self.assertEqual(duplicates[0]["candidate_count"], 2)
+        self.assertEqual(
+            [row["line_number"] for row in duplicates[0]["candidates"]],
+            [1, 2],
+        )
+        # Production extraction remains conservative and rejects both.
+        self.assertEqual(
+            parse_registry_text("馬A 2023-01631\n馬B 2023-01631"),
+            [],
+        )
 
     def test_normalizes_fullwidth_digits_and_hyphen(self):
         rows = parse_registry_text("テストホース ２０２３－０１６３１")
