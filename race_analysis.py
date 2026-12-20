@@ -1951,7 +1951,6 @@ def summarize_frame_track_bias(
             continue
 
         by_horse_number: dict[int, dict[str, Any]] = {}
-        finish_positions: set[int] = set()
         valid_race = True
         for row in rows:
             horse_number = _number(row.get("horse_number"))
@@ -1965,17 +1964,11 @@ def summarize_frame_track_bias(
                 or not 1 <= frame_number <= 8
                 or finish is None or not finish.is_integer()
                 or not 1 <= finish <= field_size
-                or int(finish) in finish_positions
             ):
                 valid_race = False
                 break
             by_horse_number[int(horse_number)] = row
-            finish_positions.add(int(finish))
-        if (
-            not valid_race
-            or set(by_horse_number) != set(range(1, field_size + 1))
-            or finish_positions != set(range(1, field_size + 1))
-        ):
+        if not valid_race or set(by_horse_number) != set(range(1, field_size + 1)):
             continue
 
         metadata = rows[0]
