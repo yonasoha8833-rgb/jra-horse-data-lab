@@ -1,9 +1,9 @@
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from ocr_jra_registry import MAX_PDF_BYTES, download_pdf, extract_pdf_bbox_layout, extract_pdf_text, ocr_pdf_pages
+from ocr_jra_registry import MAX_PDF_BYTES, download_pdf, extract_pdf_bbox_layout, extract_pdf_text, ocr_pdf_pages, ocr_pdf_pages_hocr
 
 
 class FakeResponse:
@@ -98,6 +98,39 @@ class RegistryOcrToolTests(unittest.TestCase):
         mocked_run.return_value.stdout = '<html><word ' + ("x" * (8 * 1024 * 1024))
         with self.assertRaisesRegex(ValueError, "8 MiB"):
             extract_pdf_bbox_layout(Path("sample.pdf"), 1, 1)
+
+    @patch("ocr_jra_registry.subprocess.run")
+    @patch("ocr_jra_registry.Path.glob", return_value=[Path("page-1.png")])
+    def test_hocr_extraction_preserves_word_boxes(self, _glob, mocked_run):
+        mocked_run.side_effect = [
+            Mock(stdout=""),
+            Mock(stdout='<html><span class="ocrx_word" title="bbox 10 20 30 40">馬名</span></html>'),
+        ]
+        result = ocr_pdf_pages_hocr(Path("sample.pdf"), 1, 1)
+        self.assertIn("ocrx_word", result)
+        self.assertIn("bbox 10 20 30 40", result)
+        self.assertEqual(mocked_run.call_args.args[0][-1], "hocr")
+
+    @patch("ocr_jra_registry.subprocess.run")
+    @patch("ocr_jra_registry.Path.glob", return_value=[Path("page-1.png")])
+    def test_hocr_extraction_rejects_invalid_output(self, _glob, mocked_run):
+        mocked_run.side_effect = [Mock(stdout=""), Mock(stdout="<html>no word boxes</html>")]
+        with self.assertRaisesRegex(ValueError, "valid hOCR word boxes"):
+            ocr_pdf_pages_hocr(Path("sample.pdf"), 1, 1)
+
+    @patch("ocr_jra_registry.subprocess.run")
+    @patch("ocr_jra_registry.Path.glob", return_value=[Path("page-1.png")])
+    def test_hocr_extraction_rejects_excessive_output(self, _glob, mocked_run):
+        mocked_run.side_effect = [
+            Mock(stdout=""),
+            Mock(stdout='<html><span class="ocrx_word">' + ("x" * (8 * 1024 * 1024)) + "</span></html>"),
+        ]
+        with self.assertRaisesRegex(ValueError, "8 MiB"):
+            ocr_pdf_pages_hocr(Path("sample.pdf"), 1, 1)
+
+    def test_hocr_rejects_more_than_five_pages(self):
+        with self.assertRaisesRegex(ValueError, "five pages"):
+            ocr_pdf_pages_hocr(Path("unused.pdf"), 1, 6)
 
     def test_ocr_rejects_more_than_five_pages(self):
         with self.assertRaisesRegex(ValueError, "five pages"):
