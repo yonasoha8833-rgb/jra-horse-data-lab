@@ -1150,6 +1150,49 @@ def _pair_identifier_columns(
     return paired
 
 
+
+def _pair_identifier_column_slots(
+    frame_slots: list[tuple[float, int | None]],
+    horse_slots: list[tuple[float, int | None]],
+) -> list[tuple[float, tuple[int, int]]]:
+    """Pair complete positional OCR slots only when both columns agree row by row.
+
+    Unlike the ordinary TSV token pass, this preserves the row slots emitted by
+    each column. It is deliberately all-or-nothing: no missing value, extra
+    detection, ambiguous alignment, or inferred identifier is accepted.
+    """
+    if not 2 <= len(frame_slots) <= 18 or len(frame_slots) != len(horse_slots):
+        return []
+    if any(value is None for _, value in frame_slots + horse_slots):
+        return []
+    frame_gaps = [
+        later[0] - earlier[0]
+        for earlier, later in zip(frame_slots, frame_slots[1:])
+        if later[0] > earlier[0]
+    ]
+    horse_gaps = [
+        later[0] - earlier[0]
+        for earlier, later in zip(horse_slots, horse_slots[1:])
+        if later[0] > earlier[0]
+    ]
+    if len(frame_gaps) != len(frame_slots) - 1 or len(horse_gaps) != len(horse_slots) - 1:
+        return []
+    frame_pitch = sorted(frame_gaps)[len(frame_gaps) // 2]
+    horse_pitch = sorted(horse_gaps)[len(horse_gaps) // 2]
+    tolerance = min(frame_pitch, horse_pitch) * 0.35
+    if tolerance <= 0:
+        return []
+    paired = []
+    for (frame_y, frame), (horse_y, horse) in zip(frame_slots, horse_slots):
+        if abs(frame_y - horse_y) > tolerance:
+            return []
+        if frame is None or horse is None:
+            return []
+        if not 1 <= frame <= 8 or not 1 <= horse <= 18:
+            return []
+        paired.append(((frame_y + horse_y) / 2, (frame, horse)))
+    return paired
+
 def _remove_horizontal_identifier_rules(image):
     """Remove full-width table rules without drawing through identifier glyphs."""
     from PIL import ImageDraw, ImageOps
@@ -2326,6 +2369,15 @@ def _ocr_pdf_text(
                 ])
                 # Preserve the ordinary aligned-column result when no inference is needed.
                 identifier_rows = _pair_identifier_columns(frame_rows, horse_rows)
+                # The token-level TSV pass can merge adjacent row groups and
+                # discard otherwise legible rows. If both positional slot passes
+                # independently preserve the same complete row sequence, use that
+                # stricter one-to-one alignment as a fallback.
+                slot_aligned_rows = _pair_identifier_column_slots(
+                    frame_slot_rows, horse_slot_rows
+                )
+                if len(slot_aligned_rows) > len(identifier_rows):
+                    identifier_rows = slot_aligned_rows
                 # If a complete frame column is available, fill unreadable horse
                 # digits only when the remaining numbers and JRA frame allocation
                 # identify every missing row uniquely.
