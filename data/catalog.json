@@ -1,8 +1,38 @@
 {
   "source": "https://www.jra.go.jp/datafile/seiseki/report/2026.html",
-  "checked_at": "2026-12-14T01:48:42.287678+00:00",
+  "checked_at": "2026-12-21T05:30:28.245490+00:00",
   "notice": "公式成績PDFリンク一覧。馬別解析は未実装。",
   "items": [
+    {
+      "label": "5回 中山6日 （PDF：2.6MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama6.pdf",
+      "year": 2026
+    },
+    {
+      "label": "5回 阪神6日 （PDF：2.6MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin6.pdf",
+      "year": 2026
+    },
+    {
+      "label": "4回 中京6日 （PDF：2.7MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4chukyo6.pdf",
+      "year": 2026
+    },
+    {
+      "label": "5回 中山5日 （PDF：2.6MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama5.pdf",
+      "year": 2026
+    },
+    {
+      "label": "5回 阪神5日 （PDF：2.5MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin5.pdf",
+      "year": 2026
+    },
+    {
+      "label": "4回 中京5日 （PDF：2.8MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4chukyo5.pdf",
+      "year": 2026
+    },
     {
       "label": "5回 中山4日 （PDF：2,014KB）",
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama4.pdf",
@@ -29,7 +59,7 @@
       "year": 2026
     },
     {
-      "label": "4回 中京3日 （PDF：1,939KB）",
+      "label": "4回 中京3日 （PDF：1,933KB）",
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4chukyo3.pdf",
       "year": 2026
     },
@@ -64,7 +94,7 @@
       "year": 2026
     },
     {
-      "label": "5回 東京9日 （PDF：750KB）",
+      "label": "5回 東京9日 （PDF：490KB）",
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5tokyo9.pdf",
       "year": 2026
     },
@@ -226,36 +256,6 @@
     {
       "label": "4回 新潟3日 （PDF：685KB）",
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4niigata3.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 東京7日 （PDF：632KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo7.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 京都7日 （PDF：639KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto7.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 新潟2日 （PDF：673KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4niigata2.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 東京6日 （PDF：639KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo6.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 京都6日 （PDF：666KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto6.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 新潟1日 （PDF：686KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4niigata1.pdf",
       "year": 2026
     },
     {
@@ -1096,6 +1096,36 @@
     {
       "label": "第4日 （PDF：656KB）",
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3chukyo4.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第1日 （PDF：674KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4chukyo1.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第2日 （PDF：691KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4chukyo2.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第3日 （PDF：1,933KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4chukyo3.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第4日 （PDF：2,004KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4chukyo4.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第5日 （PDF：2.8MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4chukyo5.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第6日 （PDF：2.7MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4chukyo6.pdf",
       "year": 2026
     },
     {
