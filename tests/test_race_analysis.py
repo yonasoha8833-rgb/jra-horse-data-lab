@@ -797,10 +797,15 @@ class RaceAnalysisTests(unittest.TestCase):
 
     def test_condition_adjusted_score_handles_missing_baseline_and_invalid_options(self):
         self.assertIsNone(condition_adjusted_performance_score([], {"surface": "芝"})["score"])
+        for invalid in (0, -1, True, 1.5, "2"):
+            with self.subTest(min_condition_starts=invalid):
+                with self.assertRaises(ValueError):
+                    condition_adjusted_performance_score([], {}, min_condition_starts=invalid)
         with self.assertRaises(ValueError):
-            condition_adjusted_performance_score([], {}, min_condition_starts=0)
-        with self.assertRaises(ValueError):
-            condition_adjusted_performance_score([], {}, prior_strength=-1)
+            condition_adjusted_performance_score([], {}, min_condition_starts=1, prior_strength=-1)
+        self.assertIsNone(
+            condition_adjusted_performance_score([], {}, min_condition_starts=1)["score"]
+        )
 
 
     def test_relative_last3f_compares_runners_within_same_race(self):
