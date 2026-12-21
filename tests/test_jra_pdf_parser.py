@@ -5,7 +5,7 @@ try:
 except ImportError:
     Image = ImageDraw = None
 
-from jra_pdf_parser import _last_valid_ocr_runner_center, _ocr_runner_row_bounds, _ocr_runner_identity_bounds, _ocr_declared_field_size, HEADCOUNT_LABEL_SCAN_OFFSETS, _consensus_declared_field_size, _consensus_declared_field_size_windows, _propagate_pdf_identity, _track_from_official_pdf_url, _strip_race_heading, _complete_ocr_records, _match_ocr_identifier_rows, _ocr_identifier_pairs, _ocr_tsv_lines, _ocr_identifier_column, _ocr_identifier_column_slots, _pair_identifier_columns, _infer_identifier_pairs_from_complete_horse_column, _infer_identifier_pairs_from_complete_frame_column, _build_ocr_runner_lines, _build_verified_partial_ocr_runner_lines, _ocr_runner_lines_are_complete, _runner, parse_race_text, _ocr_single_horse_number, _verified_horse_retry, _consensus_horse_number, _select_consensus_horse_number, _verified_horse_retry_consensus, _ocr_single_frame_number, _identifier_column_inner_bounds, _identifier_column_retry_bounds, _unmatched_trailing_identifier_slots, _trailing_identifier_slot_center, _internal_identifier_slot_centers, _deduplicate_identifier_slots, _trim_trailing_identifier_outliers, _strict_ocr_finish_time, _ocr_finish_time_bounds, _ocr_finish_time_crop_bounds, _is_ocr_time_repeat_mark, _remove_horizontal_identifier_rules, _ocr_runner_name_bounds, _ocr_runner_name_retry_bounds, _ocr_runner_name_wide_bounds, _ocr_runner_demographics_bounds, _consensus_ocr_horse_name, _strict_consensus_ocr_horse_name, _apply_verified_ocr_identity, _consensus_ocr_sex_age, _attach_verified_isolated_finish_time
+from jra_pdf_parser import _last_valid_ocr_runner_center, _ocr_runner_row_bounds, _ocr_runner_identity_bounds, _ocr_declared_field_size, HEADCOUNT_LABEL_SCAN_OFFSETS, _consensus_declared_field_size, _consensus_declared_field_size_windows, _propagate_pdf_identity, _track_from_official_pdf_url, _strip_race_heading, _complete_ocr_records, _match_ocr_identifier_rows, _ocr_identifier_pairs, _ocr_tsv_lines, _ocr_identifier_column, _ocr_identifier_column_slots, _pair_identifier_columns, _pair_identifier_column_slots, _infer_identifier_pairs_from_complete_horse_column, _infer_identifier_pairs_from_complete_frame_column, _build_ocr_runner_lines, _build_verified_partial_ocr_runner_lines, _ocr_runner_lines_are_complete, _runner, parse_race_text, _ocr_single_horse_number, _verified_horse_retry, _consensus_horse_number, _select_consensus_horse_number, _verified_horse_retry_consensus, _ocr_single_frame_number, _identifier_column_inner_bounds, _identifier_column_retry_bounds, _unmatched_trailing_identifier_slots, _trailing_identifier_slot_center, _internal_identifier_slot_centers, _deduplicate_identifier_slots, _trim_trailing_identifier_outliers, _strict_ocr_finish_time, _ocr_finish_time_bounds, _ocr_finish_time_crop_bounds, _is_ocr_time_repeat_mark, _remove_horizontal_identifier_rules, _ocr_runner_name_bounds, _ocr_runner_name_retry_bounds, _ocr_runner_name_wide_bounds, _ocr_runner_demographics_bounds, _consensus_ocr_horse_name, _strict_consensus_ocr_horse_name, _apply_verified_ocr_identity, _consensus_ocr_sex_age, _attach_verified_isolated_finish_time
 from jra_pdf_parser import _ocr_debug_directory
 
 
@@ -1175,6 +1175,29 @@ class JraPdfParserTests(unittest.TestCase):
         self.assertEqual(paired, [
             (100.5, (1, 1)), (140.5, (5, 5)), (180.5, (3, 3))
         ])
+
+    def test_pairs_complete_positional_identifier_slots_when_tsv_groups_rows(self):
+        frames = [(100.0 + index * 40, value) for index, value in enumerate([2, 8, 8, 4])]
+        horses = [(101.0 + index * 40, value) for index, value in enumerate([3, 15, 16, 8])]
+        self.assertEqual(
+            _pair_identifier_column_slots(frames, horses),
+            [(100.5, (2, 3)), (140.5, (8, 15)), (180.5, (8, 16)), (220.5, (4, 8))],
+        )
+
+    def test_positional_identifier_slot_pairing_rejects_missing_or_misaligned_rows(self):
+        frames = [(100.0, 2), (140.0, 8), (180.0, 4)]
+        self.assertEqual(
+            _pair_identifier_column_slots(frames, [(101.0, 3), (181.0, 8)]),
+            [],
+        )
+        self.assertEqual(
+            _pair_identifier_column_slots(frames, [(101.0, 3), (170.0, 15), (181.0, 8)]),
+            [],
+        )
+        self.assertEqual(
+            _pair_identifier_column_slots(frames, [(101.0, 3), (141.0, None), (181.0, 8)]),
+            [],
+        )
 
     def test_infers_missing_horse_numbers_from_complete_aligned_frame_column(self):
         entries = [
