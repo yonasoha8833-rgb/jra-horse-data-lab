@@ -1646,7 +1646,7 @@ def _render_pdf_pages_for_ocr(
     elif pdftoppm:
         prefix = temp_dir / "ocr-page"
         subprocess.run(
-            [pdftoppm, "-f", "1", "-l", str(max_pages), "-r", "180", "-png",
+            [pdftoppm, "-f", "1", "-l", str(max_pages), "-r", "240", "-png",
              str(pdf_path), str(prefix)],
             check=True,
             timeout=90,
