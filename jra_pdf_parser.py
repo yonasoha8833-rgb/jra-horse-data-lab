@@ -291,7 +291,9 @@ def _is_ocr_time_repeat_mark(image) -> bool:
     components = []
     for start_y in range(height):
         for start_x in range(width):
-            if pixels[start_x, start_y] >= 160 or (start_x, start_y) in visited:
+            # At 240 DPI, threshold 120 isolates the two antialiased strokes.
+            # The existing component geometry checks still reject blanks and digits.
+            if pixels[start_x, start_y] >= 120 or (start_x, start_y) in visited:
                 continue
             stack = [(start_x, start_y)]
             visited.add((start_x, start_y))
