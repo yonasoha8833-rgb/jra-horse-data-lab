@@ -1637,7 +1637,7 @@ def _render_pdf_pages_for_ocr(
     if mutool:
         output_pattern = temp_dir / "ocr-page-%d.png"
         subprocess.run(
-            [mutool, "draw", "-q", "-r", "180", "-o", str(output_pattern), str(pdf_path), f"1-{max_pages}"],
+            [mutool, "draw", "-q", "-r", "240", "-o", str(output_pattern), str(pdf_path), f"1-{max_pages}"],
             check=True,
             timeout=120,
             capture_output=True,
@@ -1646,7 +1646,7 @@ def _render_pdf_pages_for_ocr(
     elif pdftoppm:
         prefix = temp_dir / "ocr-page"
         subprocess.run(
-            [pdftoppm, "-f", "1", "-l", str(max_pages), "-r", "180", "-png",
+            [pdftoppm, "-f", "1", "-l", str(max_pages), "-r", "240", "-png",
              str(pdf_path), str(prefix)],
             check=True,
             timeout=90,
