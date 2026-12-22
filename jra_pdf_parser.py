@@ -291,7 +291,7 @@ def _is_ocr_time_repeat_mark(image) -> bool:
     components = []
     for start_y in range(height):
         for start_x in range(width):
-            if pixels[start_x, start_y] >= 160 or (start_x, start_y) in visited:
+            # At the current 240-DPI render, antialiased repeat-mark strokes\n            # become 8px wide at threshold 160 and fail the narrow glyph bounds.\n            # Threshold 120 isolates the two printed strokes without merging them.\n            if pixels[start_x, start_y] >= 120 or (start_x, start_y) in visited:
                 continue
             stack = [(start_x, start_y)]
             visited.add((start_x, start_y))
