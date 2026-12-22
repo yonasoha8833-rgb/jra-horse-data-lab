@@ -340,6 +340,18 @@ class JraPdfParserTests(unittest.TestCase):
         numeric = Image.new("RGB", (81, 40), "white")
         ImageDraw.Draw(numeric).text((18, 10), "1:23.4", fill="black")
         self.assertFalse(_is_ocr_time_repeat_mark(numeric))
+        
+    @unittest.skipIf(Image is None, "Pillow is optional in the lightweight test environment")
+    def test_detects_antialiased_repeat_mark_at_240_dpi(self):
+        from PIL import ImageFilter
+
+        mark = Image.new("L", (81, 40), 255)
+        draw = ImageDraw.Draw(mark)
+        draw.line((34, 14, 38, 20), fill=80, width=2)
+        draw.line((40, 16, 44, 22), fill=80, width=2)
+        mark = mark.filter(ImageFilter.GaussianBlur(radius=0.65))
+        self.assertTrue(_is_ocr_time_repeat_mark(mark))
+
 
     def test_finish_time_crop_retry_moves_inside_left_cell_rule(self):
         standard, shifted = _ocr_finish_time_crop_bounds(1788)
