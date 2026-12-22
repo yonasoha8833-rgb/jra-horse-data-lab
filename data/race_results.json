@@ -1738,6 +1738,20 @@
       "parser_revision": "2026-12-14-1"
     },
     {
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin3.pdf",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-22T13:47:51.976998+00:00",
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
+    },
+    {
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin4.pdf",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-22T13:13:15.870075+00:00",
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
+    },
+    {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin5.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-12-22T12:47:35.116566+00:00",
@@ -1818,6 +1832,13 @@
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama2.pdf",
       "attempts": 1,
       "last_attempt_utc": "2026-12-07T09:23:58.379174+00:00",
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
+    },
+    {
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama3.pdf",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-22T13:32:45.585478+00:00",
       "error": "No runner rows recognized; source remains eligible for retry",
       "parser_revision": "2026-12-14-1"
     },
