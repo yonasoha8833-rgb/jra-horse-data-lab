@@ -792,22 +792,22 @@
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kokura3.pdf",
-      "attempts": 1,
-      "last_attempt_utc": "2026-11-21T04:33:03.394296+00:00",
+      "attempts": 2,
+      "last_attempt_utc": "2026-12-23T11:40:46.137893+00:00",
       "error": "No runner rows recognized; source remains eligible for retry",
       "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kokura4.pdf",
-      "attempts": 1,
-      "last_attempt_utc": "2026-11-21T04:34:36.328203+00:00",
+      "attempts": 2,
+      "last_attempt_utc": "2026-12-23T11:53:22.808655+00:00",
       "error": "No runner rows recognized; source remains eligible for retry",
       "parser_revision": "2026-12-14-1"
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kokura5.pdf",
-      "attempts": 1,
-      "last_attempt_utc": "2026-11-21T04:43:17.346015+00:00",
+      "attempts": 2,
+      "last_attempt_utc": "2026-12-23T12:10:43.940697+00:00",
       "error": "No runner rows recognized; source remains eligible for retry",
       "parser_revision": "2026-12-14-1"
     },
