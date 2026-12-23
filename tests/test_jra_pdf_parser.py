@@ -394,6 +394,9 @@ class JraPdfParserTests(unittest.TestCase):
             "ビップマリク",
         )
         self.assertIsNone(_consensus_ocr_horse_name(["", "123", ""]))
+        # A one-character OCR fragment must never pass as a complete horse name.
+        self.assertIsNone(_consensus_ocr_horse_name(["ゲ", "| ゲ", "ゲ"]))
+        self.assertIsNone(_strict_consensus_ocr_horse_name(["ゲ"] * 4))
 
     def test_sex_age_ocr_requires_two_matching_valid_reads_without_conflict(self):
         self.assertEqual(
@@ -1706,6 +1709,7 @@ class JraPdfParserTests(unittest.TestCase):
         )
         self.assertFalse(_retry_name_matches_initial_evidence(None, ["サノノファイター"]))
         self.assertFalse(_retry_name_matches_initial_evidence("????", ["????"]))
+        self.assertFalse(_retry_name_matches_initial_evidence("ゲ", ["ゲ", "| ゲ"]))
         # A separately segmented read of the same original name cell may
         # corroborate a retry candidate, but does not participate in the
         # three-layout consensus that establishes a name.
