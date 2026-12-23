@@ -23,6 +23,13 @@ JRA_OCR_HEADCOUNT_VERIFIED=2
 
 
 class JraPdfParserTests(unittest.TestCase):
+    def test_failed_name_review_filename_is_stable_and_safe(self):
+        from jra_pdf_parser import _ocr_failed_name_review_filename
+        self.assertEqual(
+            _ocr_failed_name_review_filename("ocr page/1", "left side", 3),
+            "ocr_page_1-left_side-name-3-review.png",
+        )
+
     def test_ocr_debug_directory_is_unique_per_source_pdf(self):
         first = _ocr_debug_directory("ocr-debug", "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2hanshin8.pdf")
         second = _ocr_debug_directory("ocr-debug", "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3hanshin1.pdf")
