@@ -1224,6 +1224,34 @@ def _remove_horizontal_identifier_rules(image):
     return image
 
 
+
+def _remove_vertical_name_cell_rules(image):
+    """Erase only near-edge vertical table rules from an isolated horse-name crop."""
+    from PIL import ImageDraw, ImageOps
+
+    gray = ImageOps.grayscale(image)
+    width, height = gray.size
+    if width < 12 or height < 8:
+        return image
+    pixels = gray.load()
+    edge_limit = max(1, int(width * 0.04))
+    rule_columns = []
+    for x in list(range(edge_limit)) + list(range(max(edge_limit, width - edge_limit), width)):
+        dark_pixels = sum(1 for y in range(height) if pixels[x, y] < 120)
+        if dark_pixels >= int(height * 0.72):
+            rule_columns.append(x)
+
+    if rule_columns:
+        draw = ImageDraw.Draw(image)
+        columns_to_clear = {
+            column
+            for x in rule_columns
+            for column in range(max(0, x - 1), min(width, x + 2))
+        }
+        for x in columns_to_clear:
+            draw.line((x, 0, x, height - 1), fill="white", width=1)
+    return image
+
 def _identifier_column_inner_bounds(width: int, *, column: str) -> tuple[int, int]:
     """Exclude vertical table rules while keeping the printed identifier glyph."""
     left_ratio = 0.235 if column == "frame" else 0.15
@@ -2875,6 +2903,54 @@ def _ocr_pdf_text(
                                         f"original_evidence_match={spaced_original_evidence_match} "
                                         f"verified={verified_name!r}"
                                     )
+                                vertical_rule_name_diagnostics = []
+                                if verified_name is None:
+                                    # Some JRA name cells retain a vertical table rule at
+                                    # the extreme crop edge. Remove only a near-edge line
+                                    # spanning most of the row, then require four-way OCR
+                                    # agreement and exact corroboration from the original crop.
+                                    vertical_rule_crop = _remove_vertical_name_cell_rules(
+                                        name_crop.copy()
+                                    )
+                                    vertical_rule_image = ImageOps.autocontrast(
+                                        ImageOps.grayscale(vertical_rule_crop)
+                                    )
+                                    vertical_rule_image = vertical_rule_image.resize(
+                                        (vertical_rule_image.width * 5,
+                                         vertical_rule_image.height * 5),
+                                        Image.Resampling.LANCZOS,
+                                    )
+                                    vertical_rule_readings = []
+                                    for variant_index, variant_image in enumerate(
+                                        (vertical_rule_image, ImageOps.invert(vertical_rule_image))
+                                    ):
+                                        vertical_rule_path = temp_dir / (
+                                            f"{page.stem}-{side}-name-{row_index}-vertical-rule-"
+                                            f"{variant_index}.png"
+                                        )
+                                        variant_image.save(vertical_rule_path)
+                                        for vertical_rule_psm in ("7", "11"):
+                                            vertical_rule_readings.append(subprocess.run(
+                                                ["tesseract", str(vertical_rule_path), "stdout",
+                                                 "-l", "jpn", "--psm", vertical_rule_psm],
+                                                check=True, timeout=15, capture_output=True, text=True,
+                                            ).stdout.strip())
+                                    vertical_rule_candidate = _strict_consensus_ocr_horse_name(
+                                        vertical_rule_readings
+                                    )
+                                    vertical_rule_evidence_match = (
+                                        _retry_name_matches_initial_evidence(
+                                            vertical_rule_candidate, original_name_evidence
+                                        )
+                                    )
+                                    if vertical_rule_evidence_match:
+                                        verified_name = vertical_rule_candidate
+                                    vertical_rule_name_diagnostics.append(
+                                        f"reads={vertical_rule_readings!r} "
+                                        f"candidate={vertical_rule_candidate!r} "
+                                        f"original_evidence_match={vertical_rule_evidence_match} "
+                                        f"verified={verified_name!r}"
+                                    )
                                 verified_demographics = _consensus_ocr_sex_age(demographics_readings)
                                 if verified_name:
                                     row_result = _apply_verified_ocr_identity(
@@ -2890,6 +2966,7 @@ def _ocr_pdf_text(
                                     f"expanded_name_retry={expanded_name_diagnostics!r} "
                                     f"wide_name_retry={wide_name_diagnostics!r} "
                                     f"spaced_name_retry={spaced_name_diagnostics!r} "
+                                    f"vertical_rule_name_retry={vertical_rule_name_diagnostics!r} "
                                     f"verified_name={verified_name!r} "
                                     f"original_sparse_name_evidence={name_sparse_evidence!r} "
                                     f"demographic_reads={demographics_readings!r} "
