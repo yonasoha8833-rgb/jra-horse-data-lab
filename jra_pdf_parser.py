@@ -1623,6 +1623,13 @@ def _ocr_runner_lines_are_complete(lines: list[str], expected_count: int) -> boo
 
 
 
+def _ocr_failed_name_review_filename(page_stem: str, side: str, row_index: int) -> str:
+    """Return a stable filename for a failed, row-local horse-name crop."""
+    safe_stem = re.sub(r"[^A-Za-z0-9._-]+", "_", str(page_stem)).strip("._") or "page"
+    safe_side = re.sub(r"[^A-Za-z0-9_-]+", "_", str(side)).strip("_ ") or "side"
+    return f"{safe_stem}-{safe_side}-name-{int(row_index)}-review.png"
+
+
 def _ocr_debug_directory(debug_root: str | Path, source_url: str) -> Path:
     """Return a stable per-source diagnostics directory to prevent PDF overwrites."""
     source_stem = Path(urlparse(source_url).path).stem or "source"
@@ -2413,6 +2420,7 @@ def _ocr_pdf_text(
                             x_right = identity_right
                             row_texts = []
                             time_diagnostics = []
+                            failed_name_review_paths = []
                             for row_index, center in enumerate(centers):
                                 previous = centers[row_index - 1] if row_index else center - typical_gap
                                 following = centers[row_index + 1] if row_index + 1 < len(centers) else center + typical_gap
@@ -2888,6 +2896,14 @@ def _ocr_pdf_text(
                                     f"verified_demographics={verified_demographics!r} "
                                     f"row_parse={'ok' if parsed_row is not None else 'failed'}"
                                 )
+                                if verified_name is None:
+                                    # Preserve only the exact failed horse-name cell for review.
+                                    # This is diagnostic imagery, never an alternate identity source.
+                                    review_name_path = temp_dir / _ocr_failed_name_review_filename(
+                                        page.stem, side, row_index
+                                    )
+                                    name_crop.save(review_name_path)
+                                    failed_name_review_paths.append(review_name_path)
                                 time_reads = []
                                 time_read_details = []
                                 time_repeat_mark = False
@@ -3116,6 +3132,8 @@ def _ocr_pdf_text(
                     destination.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(crop_path, destination / f"{page.stem}-{side}.png")
                     shutil.copyfile(number_path, destination / f"{page.stem}-{side}-numbers.png")
+                    for review_name_path in failed_name_review_paths:
+                        shutil.copyfile(review_name_path, destination / review_name_path.name)
                     (destination / f"{page.stem}-{side}.txt").write_text(
                         result.stdout, encoding="utf-8"
                     )
