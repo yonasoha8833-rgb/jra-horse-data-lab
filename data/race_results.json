@@ -280,6 +280,13 @@
       "parser_revision": "2026-12-14-1"
     },
     {
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura12.pdf",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-23T08:09:04.230050+00:00",
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
+    },
+    {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura2.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-04T08:51:37.886103+00:00",
@@ -766,6 +773,20 @@
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2hanshin8.pdf",
       "attempts": 2,
       "last_attempt_utc": "2026-12-03T12:18:57.532167+00:00",
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
+    },
+    {
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kokura1.pdf",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-23T08:19:42.228443+00:00",
+      "error": "No runner rows recognized; source remains eligible for retry",
+      "parser_revision": "2026-12-14-1"
+    },
+    {
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kokura2.pdf",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-23T08:33:14.193318+00:00",
       "error": "No runner rows recognized; source remains eligible for retry",
       "parser_revision": "2026-12-14-1"
     },
