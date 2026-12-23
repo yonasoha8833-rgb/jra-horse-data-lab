@@ -30,6 +30,29 @@ class JraPdfParserTests(unittest.TestCase):
             "ocr_page_1-left_side-name-3-review.png",
         )
 
+    def test_remove_vertical_name_cell_rules_clears_only_near_edge_full_height_lines(self):
+        from PIL import Image, ImageDraw
+        from jra_pdf_parser import _remove_vertical_name_cell_rules
+
+        image = Image.new("RGB", (100, 30), "white")
+        draw = ImageDraw.Draw(image)
+        draw.line((1, 0, 1, 29), fill="black", width=1)
+        draw.line((98, 0, 98, 29), fill="black", width=1)
+        draw.line((50, 8, 50, 22), fill="black", width=2)
+
+        cleaned = _remove_vertical_name_cell_rules(image)
+        self.assertTrue(all(cleaned.getpixel((x, 15)) == (255, 255, 255) for x in (0, 1, 2, 97, 98, 99)))
+        self.assertEqual(cleaned.getpixel((50, 15)), (0, 0, 0))
+
+    def test_remove_vertical_name_cell_rules_preserves_short_edge_glyphs(self):
+        from PIL import Image, ImageDraw
+        from jra_pdf_parser import _remove_vertical_name_cell_rules
+
+        image = Image.new("RGB", (100, 30), "white")
+        ImageDraw.Draw(image).line((1, 10, 1, 18), fill="black", width=1)
+        cleaned = _remove_vertical_name_cell_rules(image)
+        self.assertEqual(cleaned.getpixel((1, 14)), (0, 0, 0))
+
     def test_ocr_debug_directory_is_unique_per_source_pdf(self):
         first = _ocr_debug_directory("ocr-debug", "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2hanshin8.pdf")
         second = _ocr_debug_directory("ocr-debug", "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3hanshin1.pdf")
