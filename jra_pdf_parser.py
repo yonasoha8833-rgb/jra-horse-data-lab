@@ -2435,6 +2435,8 @@ def _ocr_pdf_text(
                     identifier_rows = inferred_identifier_rows
                 # OCR complete runner rows only after identifier pairs are valid.
                 row_diagnostics = []
+                failed_name_review_paths = []
+                failed_runner_review_paths = []
                 if len(identifier_rows) >= 2:
                     centers = [row[0] for row in identifier_rows]
                     gaps = [b - a for a, b in zip(centers, centers[1:]) if b > a]
@@ -2448,8 +2450,6 @@ def _ocr_pdf_text(
                             x_right = identity_right
                             row_texts = []
                             time_diagnostics = []
-                            failed_name_review_paths = []
-                            failed_runner_review_paths = []
                             for row_index, center in enumerate(centers):
                                 previous = centers[row_index - 1] if row_index else center - typical_gap
                                 following = centers[row_index + 1] if row_index + 1 < len(centers) else center + typical_gap
