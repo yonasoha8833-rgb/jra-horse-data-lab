@@ -315,7 +315,7 @@ def _is_ocr_time_repeat_mark(image) -> bool:
                 continue
             center_x = (left + right) / 2
             center_y = (top + bottom) / 2
-            if width * 0.25 <= center_x <= width * 0.90 and height * 0.15 <= center_y <= height * 0.85 and area >= 6:
+            if width * 0.65 <= center_x <= width * 0.90 and height * 0.15 <= center_y <= height * 0.85 and area >= 6:
                 components.append((left, top, right - left + 1, bottom - top + 1, area))
 
     # Numeric times and margin/result text produce additional or larger glyph
