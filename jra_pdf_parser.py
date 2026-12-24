@@ -348,7 +348,7 @@ def _is_ocr_time_repeat_mark(image) -> bool:
     second_center_y = second[1] + (second[3] - 1) / 2
     return (
         4 <= second_center_x - first_center_x <= 11
-        and abs(second_center_y - first_center_y) <= 5
+        and 1 <= second_center_y - first_center_y <= 5
         and 0.55 <= first[4] / second[4] <= 1.80
     )
 
