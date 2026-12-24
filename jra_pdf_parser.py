@@ -327,7 +327,18 @@ def _is_ocr_time_repeat_mark(image) -> bool:
     for component in (first, second):
         _, _, component_width, component_height, area = component
         component_center_x = component[0] + (component_width - 1) / 2
-        if not (8 <= area <= 40 and 4 <= component_height <= 10 and 4 <= component_width <= 7):
+        standard_stroke = 4 <= component_width <= 7
+        right_shifted_wide_stroke = (
+            component_width == 8
+            and component_center_x >= width * 0.75
+            and component_height >= 6
+            and area >= 20
+        )
+        if not (
+            8 <= area <= 40
+            and 4 <= component_height <= 10
+            and (standard_stroke or right_shifted_wide_stroke)
+        ):
             return False
     if abs(first[2] - second[2]) > 2 or abs(first[3] - second[3]) > 3:
         return False
