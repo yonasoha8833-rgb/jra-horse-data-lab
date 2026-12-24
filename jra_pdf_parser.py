@@ -339,7 +339,7 @@ def _is_ocr_time_repeat_mark(image) -> bool:
         )
         if not (
             8 <= area <= 40
-            and 4 <= component_height <= 10
+            and 4 <= component_height <= (11 if slightly_wide_stroke else 10)
             and (standard_stroke or slightly_wide_stroke)
         ):
             return False
