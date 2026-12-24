@@ -372,6 +372,23 @@ class JraPdfParserTests(unittest.TestCase):
         self.assertFalse(_is_ocr_time_repeat_mark(numeric))
         
     @unittest.skipIf(Image is None, "Pillow is optional in the lightweight test environment")
+    def test_detects_right_shifted_repeat_mark_in_jra_result_column(self):
+        # On recent JRA scans the ditto mark sits near the right edge of the
+        # isolated time cell and is slightly wider than the older centered sample.
+        mark = Image.new("RGB", (121, 50), "white")
+        draw = ImageDraw.Draw(mark)
+        draw.line((86, 20, 91, 27), fill="black", width=2)
+        draw.line((93, 23, 99, 29), fill="black", width=2)
+        self.assertTrue(_is_ocr_time_repeat_mark(mark))
+
+        blank = Image.new("RGB", (121, 50), "white")
+        self.assertFalse(_is_ocr_time_repeat_mark(blank))
+
+        numeric = Image.new("RGB", (121, 50), "white")
+        ImageDraw.Draw(numeric).text((18, 12), "1:23.4", fill="black")
+        self.assertFalse(_is_ocr_time_repeat_mark(numeric))
+
+    @unittest.skipIf(Image is None, "Pillow is optional in the lightweight test environment")
     def test_detects_antialiased_repeat_mark_at_240_dpi(self):
         from PIL import ImageFilter
 

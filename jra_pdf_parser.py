@@ -315,7 +315,7 @@ def _is_ocr_time_repeat_mark(image) -> bool:
                 continue
             center_x = (left + right) / 2
             center_y = (top + bottom) / 2
-            if width * 0.25 <= center_x <= width * 0.75 and height * 0.15 <= center_y <= height * 0.85 and area >= 6:
+            if width * 0.25 <= center_x <= width * 0.90 and height * 0.15 <= center_y <= height * 0.85 and area >= 6:
                 components.append((left, top, right - left + 1, bottom - top + 1, area))
 
     # Numeric times and margin/result text produce additional or larger glyph
@@ -326,7 +326,19 @@ def _is_ocr_time_repeat_mark(image) -> bool:
     first, second = sorted(components, key=lambda item: item[0])
     for component in (first, second):
         _, _, component_width, component_height, area = component
-        if not (3 <= component_width <= 7 and 4 <= component_height <= 10 and 8 <= area <= 40):
+        component_center_x = component[0] + (component_width - 1) / 2
+        standard_stroke = 4 <= component_width <= 7
+        right_shifted_wide_stroke = (
+            component_width == 8
+            and component_center_x >= width * 0.75
+            and component_height >= 6
+            and area >= 20
+        )
+        if not (
+            8 <= area <= 40
+            and 4 <= component_height <= 10
+            and (standard_stroke or right_shifted_wide_stroke)
+        ):
             return False
     if abs(first[2] - second[2]) > 2 or abs(first[3] - second[3]) > 3:
         return False
@@ -336,7 +348,7 @@ def _is_ocr_time_repeat_mark(image) -> bool:
     second_center_y = second[1] + (second[3] - 1) / 2
     return (
         4 <= second_center_x - first_center_x <= 11
-        and abs(second_center_y - first_center_y) <= 5
+        and 1 <= second_center_y - first_center_y <= 5
         and 0.55 <= first[4] / second[4] <= 1.80
     )
 
