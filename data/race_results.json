@@ -1130,8 +1130,8 @@
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-3fukushima1.pdf",
-      "attempts": 2,
-      "last_attempt_utc": "2026-11-21T05:22:53.786128+00:00",
+      "attempts": 3,
+      "last_attempt_utc": "2026-12-24T14:19:23.743685+00:00",
       "error": "No runner rows recognized; source remains eligible for retry",
       "parser_revision": "2026-12-14-1"
     },
@@ -1790,8 +1790,8 @@
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto1.pdf",
-      "attempts": 2,
-      "last_attempt_utc": "2026-11-21T05:18:31.868799+00:00",
+      "attempts": 4,
+      "last_attempt_utc": "2026-12-24T14:07:33.722371+00:00",
       "error": "No runner rows recognized; source remains eligible for retry",
       "parser_revision": "2026-12-14-1"
     },
