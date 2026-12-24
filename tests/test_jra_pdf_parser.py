@@ -394,8 +394,8 @@ class JraPdfParserTests(unittest.TestCase):
         # two diagonal strokes, 7x11 and 8x11 px, in a 107x57 px time cell.
         mark = Image.new("RGB", (107, 57), "white")
         draw = ImageDraw.Draw(mark)
-        draw.line((44, 23, 50, 33), fill="black", width=2)
-        draw.line((51, 26, 58, 36), fill="black", width=2)
+        draw.line((44, 23, 49, 32), fill="black", width=2)
+        draw.line((51, 26, 57, 35), fill="black", width=2)
         self.assertTrue(_is_ocr_time_repeat_mark(mark))
 
         blank = Image.new("RGB", (107, 57), "white")
