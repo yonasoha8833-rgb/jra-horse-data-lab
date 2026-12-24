@@ -2449,6 +2449,7 @@ def _ocr_pdf_text(
                             row_texts = []
                             time_diagnostics = []
                             failed_name_review_paths = []
+                            failed_runner_review_paths = []
                             for row_index, center in enumerate(centers):
                                 previous = centers[row_index - 1] if row_index else center - typical_gap
                                 following = centers[row_index + 1] if row_index + 1 < len(centers) else center + typical_gap
@@ -3068,6 +3069,42 @@ def _ocr_pdf_text(
                                 )
                                 if verified_time_row is not None:
                                     row_result = verified_time_row
+                                final_runner = _runner(
+                                    f"{frame_value}|{horse_value} {row_result}"
+                                )
+                                missing_result = (
+                                    final_runner is not None
+                                    and final_runner.get("finish_time_seconds") is None
+                                    and not final_runner.get("result_status")
+                                    and not final_runner.get("dead_heat")
+                                    and not final_runner.get("time_repeat")
+                                )
+                                if final_runner is None or missing_result:
+                                    # Save the complete printed runner row, including
+                                    # identity, demographics, placing and finish-time
+                                    # columns. This is review-only evidence and is never
+                                    # fed back into OCR acceptance or identity matching.
+                                    review_left = max(0, int(panel_image.width * 0.02))
+                                    review_right = min(
+                                        panel_image.width, int(panel_image.width * 0.99)
+                                    )
+                                    full_row_review = panel_image.crop(
+                                        (review_left, y_top, review_right, y_bottom)
+                                    )
+                                    review_path = temp_dir / (
+                                        f"{page.stem}-{side}-runner-row-{row_index}-review.png"
+                                    )
+                                    full_row_review.save(review_path)
+                                    failed_runner_review_paths.append(review_path)
+                                    failure_reason = (
+                                        "identity_or_row_parse_failed"
+                                        if final_runner is None
+                                        else "finish_result_unreadable"
+                                    )
+                                    time_diagnostics.append(
+                                        f"runner_row_review row={row_index + 1} "
+                                        f"horse={horse_value} reason={failure_reason}"
+                                    )
                                 row_texts.append(row_result)
                             row_lines = _build_ocr_runner_lines(identifier_rows, row_texts)
                             row_diagnostics = [
@@ -3211,6 +3248,8 @@ def _ocr_pdf_text(
                     shutil.copyfile(number_path, destination / f"{page.stem}-{side}-numbers.png")
                     for review_name_path in failed_name_review_paths:
                         shutil.copyfile(review_name_path, destination / review_name_path.name)
+                    for review_runner_path in failed_runner_review_paths:
+                        shutil.copyfile(review_runner_path, destination / review_runner_path.name)
                     (destination / f"{page.stem}-{side}.txt").write_text(
                         result.stdout, encoding="utf-8"
                     )
