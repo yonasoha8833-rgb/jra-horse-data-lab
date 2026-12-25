@@ -389,6 +389,23 @@ class JraPdfParserTests(unittest.TestCase):
         self.assertFalse(_is_ocr_time_repeat_mark(numeric))
 
     @unittest.skipIf(Image is None, "Pillow is optional in the lightweight test environment")
+    def test_detects_centered_mixed_width_repeat_mark_from_2026_jra_report_crop(self):
+        # Measured geometry from the Kyoto 2026 official result PDF:
+        # two diagonal strokes, 7x11 and 8x11 px, in a 107x57 px time cell.
+        mark = Image.new("RGB", (107, 57), "white")
+        draw = ImageDraw.Draw(mark)
+        draw.line((44, 23, 49, 32), fill="black", width=2)
+        draw.line((51, 26, 57, 35), fill="black", width=2)
+        self.assertTrue(_is_ocr_time_repeat_mark(mark))
+
+        blank = Image.new("RGB", (107, 57), "white")
+        self.assertFalse(_is_ocr_time_repeat_mark(blank))
+
+        numeric = Image.new("RGB", (107, 57), "white")
+        ImageDraw.Draw(numeric).text((12, 18), "1:22.0", fill="black")
+        self.assertFalse(_is_ocr_time_repeat_mark(numeric))
+
+    @unittest.skipIf(Image is None, "Pillow is optional in the lightweight test environment")
     def test_detects_antialiased_repeat_mark_at_240_dpi(self):
         from PIL import ImageFilter
 
