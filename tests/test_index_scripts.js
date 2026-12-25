@@ -125,7 +125,7 @@ test('pace-position outcome panel is rendered for flat 1-win and 2-win class sum
   assert.match(html, /id="pacePositionOutcomeResults"/);
   assert.match(html, /function renderPacePositionOutcomes\(records\)/);
   assert.match(html, /summarizePacePositionOutcomes\(records,\{minRaces:3\}\)/);
-  assert.match(html, /renderPacePositionOutcomes\(horseRecords\);/);
+  assert.match(html, /renderPacePositionOutcomes\(verifiedHtmlAnalysisRows\);/);
   assert.match(html, /3レース以上の記述統計/);
 });
 
@@ -151,4 +151,17 @@ test('class data quality reports unknown class coverage by distinct race and off
   assert.match(html, /unknownRaceKeys\.add\(raceKey\)/);
   assert.match(html, /unknownSources\.add\(source\)/);
   assert.match(html, /公式ページ'\+unknownSources\.size\+'件/);
+});
+
+
+test('race-level pace and position panels use only complete validated JRA HTML race fields', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /const verifiedHtmlAnalysisRows=htmlRecords\.filter\(row=>validatedHtmlRaceKeys\.has\(htmlRaceKey\(row\)\)\)/);
+  assert.match(html, /renderLapPaceConditionSummaries\(verifiedHtmlAnalysisRows\)/);
+  assert.match(html, /renderRacePacePositionSummary\(verifiedHtmlAnalysisRows\)/);
+  assert.match(html, /renderClassPaceConditionSummary\(verifiedHtmlAnalysisRows\)/);
+  assert.match(html, /renderIntegratedPaceLast3fOutcomes\(verifiedHtmlAnalysisRows\)/);
+  assert.match(html, /renderPacePositionOutcomes\(verifiedHtmlAnalysisRows\)/);
+  assert.match(html, /renderStylePacePerformance\(verifiedHtmlAnalysisRows\)/);
+  assert.match(html, /partial PDF OCR rows from duplicating runners/);
 });
