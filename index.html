@@ -1568,7 +1568,7 @@ Promise.all([
  renderHorseConditionPersistence(horseRecords);
  renderHorseProfileIdentityAudit(Array.isArray(htmlData.records)?htmlData.records:[]);
  renderFrameTrackBias(pdfBaseRows);
- renderStylePacePerformance(horseRecords);
+ renderStylePacePerformance(verifiedHtmlAnalysisRows);
  renderRaceConditionSummaries(horseRecords);
  document.getElementById('raceConditionDimension').addEventListener('change',()=>renderRaceConditionSummaries(horseRecords));
  [...new Set(horseRecords.map(r=>r.distance).filter(v=>Number.isFinite(Number(v))&&Number(v)>0))].sort((a,b)=>Number(a)-Number(b)).forEach(v=>{const o=document.createElement('option');o.value=String(v);o.textContent=String(v)+'m';horseDistance.append(o);});
