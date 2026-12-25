@@ -801,8 +801,12 @@ class RaceAnalysisTests(unittest.TestCase):
             with self.subTest(min_condition_starts=invalid):
                 with self.assertRaises(ValueError):
                     condition_adjusted_performance_score([], {}, min_condition_starts=invalid)
-        with self.assertRaises(ValueError):
-            condition_adjusted_performance_score([], {}, min_condition_starts=1, prior_strength=-1)
+        for invalid_prior in (-1, True, "2", float("nan"), float("inf"), float("-inf")):
+            with self.subTest(prior_strength=invalid_prior):
+                with self.assertRaises(ValueError):
+                    condition_adjusted_performance_score(
+                        [], {}, min_condition_starts=1, prior_strength=invalid_prior
+                    )
         self.assertIsNone(
             condition_adjusted_performance_score([], {}, min_condition_starts=1)["score"]
         )
