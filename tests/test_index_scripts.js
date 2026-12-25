@@ -33,6 +33,18 @@ test('daily track position bias uses validated flat races and paired group thres
   assert.match(html, /平地競走のみの記述統計/);
 });
 
+test('JRA HTML sidecar rows enter analysis only from complete, warning-free flat races', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /const validFlatTracks=new Set\(\['札幌','函館','福島','新潟','東京','中山','中京','京都','阪神','小倉'\]\)/);
+  assert.match(html, /const validatedHtmlRaceKeys=new Set\(\)/);
+  assert.match(html, /row\.source_type==='jra_official_result_html'/);
+  assert.match(html, /row\.surface!=='障害'&&!String\(row\.race_class\|\|''\)\.includes\('障害'\)/);
+  assert.match(html, /new Set\(numbers\)\.size===size&&numbers\.sort/);
+  assert.match(html, /row\.race_validation_warnings\.length===0/);
+  assert.match(html, /if\(!validatedHtmlRaceKeys\.has\(htmlRaceKey\(htmlRow\)\)\)return/);
+  assert.match(html, /exactMatches\.length===1/);
+});
+
 test('index inline scripts parse without syntax errors', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
