@@ -172,7 +172,9 @@ def _strict_consensus_ocr_horse_name(readings: list[str]) -> str | None:
     for reading in readings:
         value = re.sub(r"\s+", "", str(reading or ""))
         value = re.sub(r"^[^ぁ-んァ-ヶー一-龯]+|[^ぁ-んァ-ヶー一-龯]+$", "", value)
-        if not re.fullmatch(r"[ぁ-んァ-ヶー一-龯]+", value):
+        # Registered JRA horse names contain at least two Japanese characters.
+        # A one-character fragment (e.g. a clipped "ゲ") is not a verified name.
+        if len(value) < 2 or not re.fullmatch(r"[ぁ-んァ-ヶー一-龯]+", value):
             return None
         candidates.append(value)
     return candidates[0] if len(set(candidates)) == 1 else None
@@ -190,12 +192,12 @@ def _retry_name_matches_initial_evidence(candidate: str | None, readings: list[s
     truncated string. A retry may resolve disagreement, but must not introduce
     a Japanese name that the original row crop never read.
     """
-    if not candidate:
+    if not candidate or len(candidate) < 2:
         return False
     for reading in readings:
         value = re.sub(r"\s+", "", str(reading or ""))
         value = re.sub(r"^[^ぁ-んァ-ヶー一-龯]+|[^ぁ-んァ-ヶー一-龯]+$", "", value)
-        if value == candidate and re.fullmatch(r"[ぁ-んァ-ヶー一-龯]+", value):
+        if len(value) >= 2 and value == candidate and re.fullmatch(r"[ぁ-んァ-ヶー一-龯]+", value):
             return True
     return False
 
@@ -206,7 +208,7 @@ def _consensus_ocr_horse_name(readings: list[str]) -> str | None:
     for reading in readings:
         value = re.sub(r"\s+", "", str(reading or ""))
         value = re.sub(r"^[^ぁ-んァ-ヶー一-龯]+|[^ぁ-んァ-ヶー一-龯]+$", "", value)
-        if re.fullmatch(r"[ぁ-んァ-ヶー一-龯]+", value):
+        if len(value) >= 2 and re.fullmatch(r"[ぁ-んァ-ヶー一-龯]+", value):
             candidates.append(value)
     if len(candidates) < 2:
         return None
