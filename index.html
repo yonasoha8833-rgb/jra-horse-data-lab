@@ -1430,19 +1430,50 @@ Promise.all([
   renderClassDataQuality(htmlData);
   renderOfficialClassCoverage(Array.isArray(htmlData.records)?htmlData.records:[]);
  horseRecords=Array.isArray(d.records)?d.records.map(row=>({...row})):[];
- // Add independently validated JRA official HTML rows to the browser analysis dataset.
- // Only exact race + horse number + horse name matches may enrich an existing PDF row.
+ // Add only independently validated, complete flat-race JRA HTML tables.
+ // Runner enrichment still requires exact date + track + race + horse number + horse name.
  const pdfBaseRows=horseRecords.slice();
  const htmlRecords=Array.isArray(htmlData.records)?htmlData.records:[];
  const normalizeHorseIdentity=value=>String(value||'').normalize('NFKC').replace(/\s+/g,'');
  const htmlIdentityKey=row=>[row.date,row.track,row.race_number,row.horse_number,normalizeHorseIdentity(row.horse_name)].join('|');
+ const htmlRaceKey=row=>[row.date||'',row.track||'',String(row.race_number||'')].join('|');
+ const htmlRaceGroups=new Map();
+ htmlRecords.forEach(row=>{
+  const key=htmlRaceKey(row);
+  if(!row.date||!row.track||!row.race_number)return;
+  if(!htmlRaceGroups.has(key))htmlRaceGroups.set(key,[]);
+  htmlRaceGroups.get(key).push(row);
+ });
+ const validFlatTracks=new Set(['札幌','函館','福島','新潟','東京','中山','中京','京都','阪神','小倉']);
+ const validNonFinishStatuses=new Set(['競走中止','失格','中止','取消','除外']);
+ const validatedHtmlRaceKeys=new Set();
+ htmlRaceGroups.forEach((rows,key)=>{
+  const size=rows.length,fieldSizes=rows.map(row=>Number(row.field_size));
+  const numbers=rows.map(row=>Number(row.horse_number));
+  const sourceUrls=new Set(rows.map(row=>String(row.source_url||'')));
+  const valid=rows.every(row=>{
+   const finish=row.finish===null||row.finish===undefined||row.finish===''?null:Number(row.finish);
+   const time=row.finish_time_seconds===null||row.finish_time_seconds===undefined||row.finish_time_seconds===''?null:Number(row.finish_time_seconds);
+   const status=String(row.result_status||'');
+   return row.source_type==='jra_official_result_html'&&
+    /^20\d{2}-\d{2}-\d{2}$/.test(String(row.date||''))&&
+    validFlatTracks.has(row.track)&&Number.isInteger(Number(row.race_number))&&Number(row.race_number)>=1&&Number(row.race_number)<=12&&
+    row.surface!=='障害'&&!String(row.race_class||'').includes('障害')&&
+    Number.isInteger(Number(row.horse_number))&&Number(row.horse_number)>=1&&Number(row.horse_number)<=18&&
+    Boolean(normalizeHorseIdentity(row.horse_name))&&
+    (finish===null?validNonFinishStatuses.has(status):Number.isInteger(finish)&&finish>=1&&finish<=18&&
+     Number.isFinite(time)&&time>0&&time<=900)&&
+    (!Array.isArray(row.race_validation_warnings)||row.race_validation_warnings.length===0);
+  });
+  if(valid&&size>=2&&size<=18&&fieldSizes.every(value=>value===size)&&
+     new Set(numbers).size===size&&numbers.sort((a,b)=>a-b).every((value,index)=>value===index+1)&&
+     sourceUrls.size===1&&!sourceUrls.has(''))validatedHtmlRaceKeys.add(key);
+ });
  const existingHtmlKeys=new Set(horseRecords.map(htmlIdentityKey));
  let htmlAdded=0,htmlEnriched=0;
  htmlRecords.forEach(htmlRow=>{
+  if(!validatedHtmlRaceKeys.has(htmlRaceKey(htmlRow)))return;
   const key=htmlIdentityKey(htmlRow);
-  if(!htmlRow.date||!htmlRow.track||!htmlRow.race_number||
-     (!Number.isInteger(Number(htmlRow.horse_number))||Number(htmlRow.horse_number)<1||Number(htmlRow.horse_number)>18)||
-     !normalizeHorseIdentity(htmlRow.horse_name))return;
   const exactMatches=horseRecords.filter(row=>htmlIdentityKey(row)===key);
   if(exactMatches.length===1){
    const target=exactMatches[0];
