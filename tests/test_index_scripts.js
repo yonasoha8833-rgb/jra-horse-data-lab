@@ -125,7 +125,7 @@ test('pace-position outcome panel is rendered for flat 1-win and 2-win class sum
   assert.match(html, /id="pacePositionOutcomeResults"/);
   assert.match(html, /function renderPacePositionOutcomes\(records\)/);
   assert.match(html, /summarizePacePositionOutcomes\(records,\{minRaces:3\}\)/);
-  assert.match(html, /renderPacePositionOutcomes\(horseRecords\);/);
+  assert.match(html, /renderPacePositionOutcomes\(verifiedHtmlAnalysisRows\);/);
   assert.match(html, /3レース以上の記述統計/);
 });
 
