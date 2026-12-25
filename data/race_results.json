@@ -1687,8 +1687,8 @@
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo10.pdf",
-      "attempts": 2,
-      "last_attempt_utc": "2026-11-21T05:39:06.296391+00:00",
+      "attempts": 3,
+      "last_attempt_utc": "2026-12-25T08:46:08.899859+00:00",
       "error": "No runner rows recognized; source remains eligible for retry",
       "parser_revision": "2026-12-14-1"
     },
