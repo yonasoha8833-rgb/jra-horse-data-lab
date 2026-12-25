@@ -589,8 +589,13 @@ def condition_adjusted_performance_score(
         or min_condition_starts < 1
     ):
         raise ValueError("min_condition_starts must be a positive integer")
-    if not isinstance(prior_strength, (int, float)) or prior_strength < 0:
-        raise ValueError("prior_strength must be a non-negative number")
+    if (
+        isinstance(prior_strength, bool)
+        or not isinstance(prior_strength, (int, float))
+        or (isinstance(prior_strength, float) and not isfinite(prior_strength))
+        or prior_strength < 0
+    ):
+        raise ValueError("prior_strength must be a finite non-negative number")
 
     rows = list(records)
     baseline = performance_score(rows)
