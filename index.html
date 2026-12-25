@@ -1437,17 +1437,17 @@ Promise.all([
  const normalizeHorseIdentity=value=>String(value||'').normalize('NFKC').replace(/\s+/g,'');
  const htmlIdentityKey=row=>[row.date,row.track,row.race_number,row.horse_number,normalizeHorseIdentity(row.horse_name)].join('|');
  const htmlRaceKey=row=>[row.date||'',row.track||'',String(row.race_number||'')].join('|');
- const htmlRaceGroups=new Map();
+ const htmlRunnerRaceGroups=new Map();
  htmlRecords.forEach(row=>{
   const key=htmlRaceKey(row);
   if(!row.date||!row.track||!row.race_number)return;
-  if(!htmlRaceGroups.has(key))htmlRaceGroups.set(key,[]);
-  htmlRaceGroups.get(key).push(row);
+  if(!htmlRunnerRaceGroups.has(key))htmlRunnerRaceGroups.set(key,[]);
+  htmlRunnerRaceGroups.get(key).push(row);
  });
  const validFlatTracks=new Set(['札幌','函館','福島','新潟','東京','中山','中京','京都','阪神','小倉']);
  const validNonFinishStatuses=new Set(['競走中止','失格','中止','取消','除外']);
  const validatedHtmlRaceKeys=new Set();
- htmlRaceGroups.forEach((rows,key)=>{
+ htmlRunnerRaceGroups.forEach((rows,key)=>{
   const size=rows.length,fieldSizes=rows.map(row=>Number(row.field_size));
   const numbers=rows.map(row=>Number(row.horse_number));
   const sourceUrls=new Set(rows.map(row=>String(row.source_url||'')));
