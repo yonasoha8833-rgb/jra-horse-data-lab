@@ -1344,3 +1344,36 @@ test("integrated pace and last3F outcomes require complete consistent flat-race 
   assert.deepEqual(summarizeIntegratedPaceLast3fOutcomes(obstacle,{minRaces:1}),[]);
 });
 
+
+
+test("horse pace-position history groups only verified 1-win and 2-win flat-race identities", () => {
+  const rows = [];
+  for (let race = 1; race <= 3; race += 1) {
+    const common = {
+      date: "2026-11-0" + race, track: "東京", race_number: race,
+      race_class: "1勝クラス", surface: "芝", distance: 1600, going: "良",
+      field_size: 3, race_lap_times: [11, 11, 12, 12, 12, 12],
+    };
+    rows.push({ ...common, horse_name: "先行馬", horse_profile_id: "horse/1001",
+      horse_number: 1, finish: 1, corner_positions: "1-1-1-1", corner_3: 1 });
+    rows.push({ ...common, horse_name: "中団馬", horse_profile_id: "horse/1002",
+      horse_number: 2, finish: 2, corner_positions: "2-2-2-2", corner_3: 2 });
+    rows.push({ ...common, horse_name: "識別なし馬",
+      horse_number: 3, finish: 3, corner_positions: "3-3-3-3", corner_3: 3 });
+  }
+  const result = require("../horse_scoring.js").summarizeHorsePacePositionHistory(rows);
+  assert.equal(result.length, 2);
+  const front = result.find(item => item.horse_profile_id === "horse/1001");
+  assert.ok(front);
+  assert.equal(front.race_class, "1勝クラス");
+  assert.equal(front.race_count, 3);
+  assert.equal(front.sample_count, 3);
+  assert.equal(front.top3_rate, 1);
+  assert.equal(front.identity_basis, "official_horse_profile_id");
+  assert.equal(result.some(item => item.horse_name === "識別なし馬"), false);
+});
+
+test("horse pace-position history requires the configured minimum number of starts", () => {
+  assert.throws(() => require("../horse_scoring.js")
+    .summarizeHorsePacePositionHistory([], { minStarts: 0 }), RangeError);
+});

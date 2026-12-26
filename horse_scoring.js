@@ -972,6 +972,73 @@
   }
 
 
+  function summarizeHorsePacePositionHistory(records, options) {
+    const settings = options || {};
+    const minStarts = settings.minStarts === undefined ? 3 : settings.minStarts;
+    if (!Number.isInteger(minStarts) || minStarts < 1) {
+      throw new RangeError("minStarts must be a positive integer");
+    }
+    const source = Array.isArray(records) ? records : [];
+    const paceRows = summarizeRacePacePosition(source);
+    const grouped = new Map();
+    for (const item of paceRows) {
+      const raceClass = String(item.race_class || "").trim();
+      if (!/^(?:1勝クラス|2勝クラス)$/.test(raceClass)) continue;
+      const identity = item.horse_registration_number
+        ? "registration:" + item.horse_registration_number
+        : item.horse_profile_id ? "profile:" + item.horse_profile_id : null;
+      if (!identity) continue;
+      const matches = source.filter(row =>
+        String(row.date || "").trim() === item.date
+        && String(row.track || "").trim() === item.track
+        && String(row.race_number || "").trim() === String(item.race_number)
+        && numeric(row.horse_number) === item.horse_number
+      );
+      if (matches.length !== 1) continue;
+      const row = matches[0];
+      const finishScore = normalizedFinishScore(row);
+      if (finishScore === null) continue;
+      const key = [identity, raceClass, item.track, item.surface || "",
+        item.distance || "", item.going || "", item.pace_pattern,
+        item.position_context].join("|");
+      if (!grouped.has(key)) grouped.set(key, {
+        identity, horse_name: item.horse_name,
+        horse_registration_number: item.horse_registration_number,
+        horse_profile_id: item.horse_profile_id,
+        identity_basis: item.identity_basis, race_class: raceClass,
+        track: item.track, surface: item.surface, distance: item.distance,
+        going: item.going, pace_pattern: item.pace_pattern,
+        position_context: item.position_context, races: new Set(), scores: [], top3: 0
+      });
+      const group = grouped.get(key);
+      if (group.races.has(item.race_key)) continue;
+      group.races.add(item.race_key);
+      group.scores.push(finishScore);
+      const finish = numeric(row.finish);
+      if (finish !== null && Number.isInteger(finish) && finish <= 3) group.top3 += 1;
+    }
+    return Array.from(grouped.values())
+      .filter(group => group.races.size >= minStarts)
+      .map(group => ({
+        horse_name: group.horse_name,
+        horse_registration_number: group.horse_registration_number,
+        horse_profile_id: group.horse_profile_id,
+        identity_basis: group.identity_basis,
+        race_class: group.race_class, track: group.track,
+        surface: group.surface, distance: group.distance, going: group.going,
+        pace_pattern: group.pace_pattern, position_context: group.position_context,
+        race_count: group.races.size, sample_count: group.scores.length,
+        average_finish_score: Number((group.scores.reduce((sum, value) => sum + value, 0)
+          / group.scores.length).toFixed(1)),
+        top3_rate: Number((group.top3 / group.scores.length).toFixed(4)),
+        metric_basis: "verified_identity_complete_flat_race_laps_and_positions",
+        warning: "同一馬の実績を条件別に集計した記述統計です。少数標本や条件差があり、将来の着順を予測するものではありません。"
+      }))
+      .sort((a, b) => b.race_count - a.race_count
+        || b.average_finish_score - a.average_finish_score
+        || a.horse_name.localeCompare(b.horse_name, "ja"));
+  }
+
   function summarizePacePositionOutcomes(records, options) {
     const settings = options || {};
     const minRaces = settings.minRaces === undefined ? 3 : settings.minRaces;
@@ -1359,6 +1426,7 @@
     summarizeRacePacePosition,
     summarizeClassPaceConditions,
     summarizePacePositionOutcomes,
+    summarizeHorsePacePositionHistory,
     summarizeIntegratedPaceLast3fOutcomes,
     summarizeHorseConditionPersistence,
     summarizeHorseProfileIdentityAudit,

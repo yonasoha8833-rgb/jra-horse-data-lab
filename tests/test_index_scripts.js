@@ -174,3 +174,13 @@ test('lap pace condition summary reports fastest and slowest 200m splits from co
   assert.match(html, /最遅200m平均/);
   assert.match(html, /laps\.length!==meta\.distance\/200/);
 });
+
+
+test('horse pace-position history UI uses verified flat-race identities and three-start threshold', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /id="horsePacePositionHistoryResults"/);
+  assert.match(html, /function renderHorsePacePositionHistory\(records\)/);
+  assert.match(html, /summarizeHorsePacePositionHistory\(records,\{minStarts:3\}\)/);
+  assert.match(html, /renderHorsePacePositionHistory\(verifiedHtmlAnalysisRows\)/);
+  assert.match(html, /JRA公式プロフィールIDまたは登録番号/);
+});
