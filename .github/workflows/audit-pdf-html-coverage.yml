@@ -1,0 +1,67 @@
+name: Audit JRA PDF and HTML coverage
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "45 7 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "data/race_results.json"
+      - "data/jra_html_results.json"
+      - "data/jra_html_catalog.json"
+      - "audit_pdf_html_coverage.py"
+      - "tests/test_pdf_html_coverage_audit.py"
+      - ".github/workflows/audit-pdf-html-coverage.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jra-pdf-html-coverage-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run coverage audit tests
+        run: python -m unittest discover -s tests -p 'test_pdf_html_coverage_audit.py' -v
+      - name: Build read-only coverage audit
+        run: python audit_pdf_html_coverage.py
+      - name: Print coverage summary
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("data/pdf_html_coverage_audit.json").read_text(encoding="utf-8"))
+          keys = (
+              "pdf_runner_rows", "pdf_race_count", "html_runner_rows",
+              "html_race_count", "pdf_races_present_in_html",
+              "pdf_races_missing_from_html", "pdf_runner_rows_missing_from_html",
+              "missing_races_already_in_html_catalog",
+              "runner_rows_in_catalog_present_not_imported",
+              "missing_races_absent_from_html_catalog",
+              "runner_rows_absent_from_html_catalog",
+          )
+          print(json.dumps({key: report.get(key) for key in keys}, ensure_ascii=False, indent=2))
+          PY
+      - name: Commit audit report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/pdf_html_coverage_audit.json
+          if git diff --cached --quiet; then
+            echo "Coverage audit report is unchanged"
+          else
+            git commit -m "Update JRA PDF and HTML coverage audit"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
