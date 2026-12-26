@@ -692,15 +692,16 @@ function renderClassDataQuality(data){
  const unknownRaceKeys=new Set(),unknownSources=new Set();
  records.forEach(row=>{
   const raceClass=String(row&&row.race_class||'').trim();
-  if(!raceClass){
+  const classUnknown=!raceClass||raceClass==='(不明)'||raceClass==='不明';
+  if(classUnknown){
    counts.unknown++;
    const raceKey=[row&&row.date,row&&row.track,row&&row.race_number].map(value=>String(value??'')).join('|');
    if(raceKey.replace(/\\|/g,'').trim())unknownRaceKeys.add(raceKey);
    const source=String(row&&row.source_url||'').trim();
    if(source)unknownSources.add(source);
   }
-  if(/1勝クラス/.test(raceClass)&&! /障害/.test(raceClass))counts.oneWin++;
-  if(/2勝クラス/.test(raceClass)&&! /障害/.test(raceClass))counts.twoWin++;
+  if(!classUnknown&&/(?:^|\\D)1勝クラス/.test(raceClass)&&! /障害/.test(raceClass))counts.oneWin++;
+  if(!classUnknown&&/(?:^|\\D)2勝クラス/.test(raceClass)&&! /障害/.test(raceClass))counts.twoWin++;
  });
  const refresh=data&&data.class_refresh&&typeof data.class_refresh==='object'?data.class_refresh:{};
  const failures=Array.isArray(data&&data.import_failures)?data.import_failures:[];
