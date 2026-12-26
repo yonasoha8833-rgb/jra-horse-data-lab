@@ -9,6 +9,7 @@ from jra_html_catalog_discovery import canonical_result_url, discover_result_url
 from jra_html_parser import fetch_result_html
 
 CATALOG = Path("data/jra_html_catalog.json")
+DISCOVERED_LABEL = "JRA official result page discovered via verified sibling links (race metadata not asserted)"
 
 
 def main() -> None:
@@ -53,7 +54,7 @@ def main() -> None:
                     continue
                 known.add(candidate)
                 added.append({
-                    "label": "JRA official result page discovered from catalog seed",
+                    "label": DISCOVERED_LABEL,
                     "url": candidate,
                 })
         except Exception as exc:
