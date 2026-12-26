@@ -4,14 +4,14 @@
   "identity_correction_or_filling": false,
   "pdf_runner_rows": 703,
   "pdf_race_count": 58,
-  "html_runner_rows": 2779,
-  "html_race_count": 197,
-  "html_catalog_items": 220,
-  "html_catalog_race_keys_resolved": 220,
+  "html_runner_rows": 2942,
+  "html_race_count": 209,
+  "html_catalog_items": 245,
+  "html_catalog_race_keys_resolved": 245,
   "catalog_urls_with_unresolved_track_code": 0,
-  "pdf_races_present_in_html": 14,
-  "pdf_races_missing_from_html": 41,
-  "pdf_runner_rows_missing_from_html": 491,
+  "pdf_races_present_in_html": 16,
+  "pdf_races_missing_from_html": 39,
+  "pdf_runner_rows_missing_from_html": 468,
   "pdf_races_excluded_as_obstacles": 3,
   "pdf_runner_rows_excluded_as_obstacles": 32,
   "excluded_obstacle_races": [
@@ -48,8 +48,8 @@
   ],
   "missing_races_already_in_html_catalog": 1,
   "runner_rows_in_catalog_present_not_imported": 7,
-  "missing_races_absent_from_html_catalog": 40,
-  "runner_rows_absent_from_html_catalog": 484,
+  "missing_races_absent_from_html_catalog": 38,
+  "runner_rows_absent_from_html_catalog": 461,
   "track_code_mapping": {
     "0105": "東京",
     "0107": "中京",
@@ -316,28 +316,6 @@
       "status": "not_in_html_catalog",
       "pdf_source_urls": [
         "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4chukyo1.pdf"
-      ],
-      "html_catalog_urls": []
-    },
-    {
-      "date": "2026-12-05",
-      "track": "中山",
-      "race_number": 2,
-      "runner_rows": 11,
-      "status": "not_in_html_catalog",
-      "pdf_source_urls": [
-        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf"
-      ],
-      "html_catalog_urls": []
-    },
-    {
-      "date": "2026-12-05",
-      "track": "中山",
-      "race_number": 6,
-      "runner_rows": 12,
-      "status": "not_in_html_catalog",
-      "pdf_source_urls": [
-        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf"
       ],
       "html_catalog_urls": []
     },
