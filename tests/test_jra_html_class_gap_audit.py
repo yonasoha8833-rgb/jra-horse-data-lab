@@ -29,6 +29,29 @@ class JraHtmlClassGapAuditTests(unittest.TestCase):
         self.assertEqual(race["review_reason"], "catalog_label_points_to_different_race")
         self.assertFalse(report["policy"]["class_inference_performed"])
 
+    def test_reports_class_refresh_403_cooldown_without_inferring_class(self):
+        source = "https://www.jra.go.jp/race/5"
+        report = audit_class_gaps(
+            {"records": [{
+                "date": "2026-12-06", "track": "阪神", "race_number": 5,
+                "race_class": None, "source_url": source, "horse_number": 1,
+                "horse_profile_id": "profile/A", "age": 2,
+            }], "class_refresh": {
+                "attempted": 0, "skipped_recent_403": 1,
+                "updated_races": 0, "updated_rows": 0,
+                "failures": [{
+                    "source_url": source,
+                    "error": "HTTPError: HTTP Error 403: Forbidden",
+                }],
+            }},
+            {"items": []},
+        )
+        race = report["races"][0]
+        self.assertEqual(race["class_refresh_status"], "blocked_http_403_cooldown")
+        self.assertEqual(report["summary"]["class_refresh_blocked_403_races"], 1)
+        self.assertEqual(report["summary"]["class_refresh_skipped_recent_403"], 1)
+        self.assertFalse(report["policy"]["class_inference_performed"])
+
     def test_does_not_use_age_or_horse_name_to_infer_class(self):
         report = audit_class_gaps(
             {"records": [{
