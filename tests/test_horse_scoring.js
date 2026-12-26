@@ -653,9 +653,9 @@ test("does not rank a race when a finisher's individual last-3F is missing", () 
 
 test("ranks all finishers while excluding an explicitly recorded non-finisher", () => {
   const rows = [
-    { horse_name: "完走馬A", date: "2026-11-01", track: "東京", race_number: 1, horse_number: 1, finish: 1, field_size: 4, individual_last3f: 33 },
-    { horse_name: "完走馬B", date: "2026-11-01", track: "東京", race_number: 1, horse_number: 2, finish: 2, field_size: 4, individual_last3f: 34 },
-    { horse_name: "完走馬C", date: "2026-11-01", track: "東京", race_number: 1, horse_number: 3, finish: 3, field_size: 4, individual_last3f: 35 },
+    { horse_name: "完走馬A", horse_profile_id: "finish/A", date: "2026-11-01", track: "東京", race_number: 1, horse_number: 1, finish: 1, field_size: 4, individual_last3f: 33 },
+    { horse_name: "完走馬B", horse_profile_id: "finish/B", date: "2026-11-01", track: "東京", race_number: 1, horse_number: 2, finish: 2, field_size: 4, individual_last3f: 34 },
+    { horse_name: "完走馬C", horse_profile_id: "finish/C", date: "2026-11-01", track: "東京", race_number: 1, horse_number: 3, finish: 3, field_size: 4, individual_last3f: 35 },
     { horse_name: "中止馬", date: "2026-11-01", track: "東京", race_number: 1, horse_number: 4, finish: null, field_size: 4, individual_last3f: null, result_status: "競走中止" }
   ];
   const summaries = summarizeRelativeLast3f(rows, { minConditionStarts: 1 });
@@ -1251,7 +1251,9 @@ test("invalid JRA profile IDs are not treated as verified horse identity", () =>
         horse_number: 3, finish: 3, individual_last3f: 35 }
     );
   }
-  assert.deepEqual(summarizeRelativeLast3f(rows), []);
+  const summaries = summarizeRelativeLast3f(rows);
+  assert.equal(summaries.some(item => item.horse_name === "仮識別馬"), false);
+  assert.equal(summaries.length, 2);
 });
 
 
