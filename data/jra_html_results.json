@@ -175,7 +175,6 @@
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601070720260214%2FE7",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601070920260214%2F51",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071020260214%2F46",
-    "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071120260214%2FFB",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071220260214%2FB0",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601080120260215%2FD9",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601080220260215%2F8E",
@@ -288,6 +287,13 @@
       "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202602011120260328%2FB4",
       "attempts": 1,
       "last_attempt_utc": "2026-12-18T22:39:27.361338+00:00",
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "permanent": false
+    },
+    {
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601071120260214%2FFB",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-26T10:07:59.140342+00:00",
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "permanent": false
     },

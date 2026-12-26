@@ -2495,11 +2495,11 @@
       "race_number": 6
     }
   ],
-  "matched_count": 167,
-  "conflict_count": 13,
+  "matched_count": 180,
+  "conflict_count": 0,
   "field_conflict_count": 0,
-  "compared_field_count": 1336,
-  "missing_field_pair_count": 167,
+  "compared_field_count": 1440,
+  "missing_field_pair_count": 180,
   "html_only_count": 2599,
   "pdf_only_count": 523,
   "matched": [
@@ -2518,6 +2518,14 @@
       "horse_number": 3,
       "html_horse_name": "グレイトソン",
       "pdf_horse_name": "グレイトソン"
+    },
+    {
+      "date": "2026-12-06",
+      "track": "中京",
+      "race_number": 2,
+      "horse_number": 5,
+      "html_horse_name": "タイセイドゥマーニ",
+      "pdf_horse_name": "タイセイドゥマーニ"
     },
     {
       "date": "2026-12-06",
@@ -2643,6 +2651,14 @@
       "date": "2026-12-06",
       "track": "中京",
       "race_number": 6,
+      "horse_number": 6,
+      "html_horse_name": "ハンザキ",
+      "pdf_horse_name": "ハンザキ"
+    },
+    {
+      "date": "2026-12-06",
+      "track": "中京",
+      "race_number": 6,
       "horse_number": 8,
       "html_horse_name": "グディンナ",
       "pdf_horse_name": "グディンナ"
@@ -2654,6 +2670,14 @@
       "horse_number": 5,
       "html_horse_name": "フィデリス",
       "pdf_horse_name": "フィデリス"
+    },
+    {
+      "date": "2026-12-06",
+      "track": "中京",
+      "race_number": 6,
+      "horse_number": 2,
+      "html_horse_name": "ピョイットハレルヤ",
+      "pdf_horse_name": "ピョイットハレルヤ"
     },
     {
       "date": "2026-12-06",
@@ -2774,6 +2798,14 @@
       "horse_number": 10,
       "html_horse_name": "サンライズレガシー",
       "pdf_horse_name": "サンライズレガシー"
+    },
+    {
+      "date": "2026-12-06",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 3,
+      "html_horse_name": "ラッシャー",
+      "pdf_horse_name": "ラッシャー"
     },
     {
       "date": "2026-12-06",
@@ -2974,6 +3006,14 @@
       "horse_number": 5,
       "html_horse_name": "ハイヤーマーク",
       "pdf_horse_name": "ハイヤーマーク"
+    },
+    {
+      "date": "2026-12-05",
+      "track": "中山",
+      "race_number": 12,
+      "horse_number": 9,
+      "html_horse_name": "スターウェーブ",
+      "pdf_horse_name": "スターウェーブ"
     },
     {
       "date": "2026-12-05",
@@ -3211,6 +3251,22 @@
       "date": "2026-01-17",
       "track": "京都",
       "race_number": 8,
+      "horse_number": 8,
+      "html_horse_name": "ロカヒ",
+      "pdf_horse_name": "ロカヒ"
+    },
+    {
+      "date": "2026-01-17",
+      "track": "京都",
+      "race_number": 8,
+      "horse_number": 2,
+      "html_horse_name": "ドラゴン",
+      "pdf_horse_name": "ドラゴン"
+    },
+    {
+      "date": "2026-01-17",
+      "track": "京都",
+      "race_number": 8,
       "horse_number": 5,
       "html_horse_name": "ハギノコラソン",
       "pdf_horse_name": "ハギノコラソン"
@@ -3326,6 +3382,14 @@
       "horse_number": 2,
       "html_horse_name": "イーガービーバー",
       "pdf_horse_name": "イーガービーバー"
+    },
+    {
+      "date": "2026-04-26",
+      "track": "東京",
+      "race_number": 2,
+      "horse_number": 3,
+      "html_horse_name": "スピニンググローブ",
+      "pdf_horse_name": "スピニンググローブ"
     },
     {
       "date": "2026-04-26",
@@ -3507,6 +3571,14 @@
       "date": "2026-02-22",
       "track": "小倉",
       "race_number": 8,
+      "horse_number": 7,
+      "html_horse_name": "デルシエロ",
+      "pdf_horse_name": "デルシエロ"
+    },
+    {
+      "date": "2026-02-22",
+      "track": "小倉",
+      "race_number": 8,
       "horse_number": 9,
       "html_horse_name": "マイネルビスマルク",
       "pdf_horse_name": "マイネルビスマルク"
@@ -3606,6 +3678,22 @@
       "horse_number": 4,
       "html_horse_name": "ナリタヒカリ",
       "pdf_horse_name": "ナリタヒカリ"
+    },
+    {
+      "date": "2026-02-22",
+      "track": "小倉",
+      "race_number": 10,
+      "horse_number": 7,
+      "html_horse_name": "アイファーグローブ",
+      "pdf_horse_name": "アイファーグローブ"
+    },
+    {
+      "date": "2026-02-22",
+      "track": "小倉",
+      "race_number": 10,
+      "horse_number": 3,
+      "html_horse_name": "プレイテシア",
+      "pdf_horse_name": "プレイテシア"
     },
     {
       "date": "2026-02-22",
@@ -3755,6 +3843,14 @@
       "date": "2026-02-14",
       "track": "小倉",
       "race_number": 10,
+      "horse_number": 4,
+      "html_horse_name": "ザウリ",
+      "pdf_horse_name": "ザウリ"
+    },
+    {
+      "date": "2026-02-14",
+      "track": "小倉",
+      "race_number": 10,
       "horse_number": 13,
       "html_horse_name": "ゼンノツキヨミ",
       "pdf_horse_name": "ゼンノツキヨミ"
@@ -3782,6 +3878,14 @@
       "horse_number": 10,
       "html_horse_name": "ストラテージュ",
       "pdf_horse_name": "ストラテージュ"
+    },
+    {
+      "date": "2026-02-14",
+      "track": "小倉",
+      "race_number": 10,
+      "horse_number": 14,
+      "html_horse_name": "キングクー",
+      "pdf_horse_name": "キングクー"
     },
     {
       "date": "2026-02-14",
@@ -3840,125 +3944,7 @@
       "pdf_horse_name": "ラホーヤストーム"
     }
   ],
-  "conflicts": [
-    {
-      "date": "2026-12-06",
-      "track": "中京",
-      "race_number": 2,
-      "horse_number": 5,
-      "html_horse_name": "タイセイドゥマーニ",
-      "pdf_horse_name": "タイセイドウマーニ",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-12-06",
-      "track": "中京",
-      "race_number": 6,
-      "horse_number": 6,
-      "html_horse_name": "ハンザキ",
-      "pdf_horse_name": "ハーンザキ",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-12-06",
-      "track": "中京",
-      "race_number": 6,
-      "horse_number": 2,
-      "html_horse_name": "ピョイットハレルヤ",
-      "pdf_horse_name": "ビョイットハレルヤ",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-12-06",
-      "track": "阪神",
-      "race_number": 6,
-      "horse_number": 3,
-      "html_horse_name": "ラッシャー",
-      "pdf_horse_name": "ラッシャーー",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-12-05",
-      "track": "中山",
-      "race_number": 12,
-      "horse_number": 9,
-      "html_horse_name": "スターウェーブ",
-      "pdf_horse_name": "スターウェープ",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-01-17",
-      "track": "京都",
-      "race_number": 8,
-      "horse_number": 8,
-      "html_horse_name": "ロカヒ",
-      "pdf_horse_name": "=カヒ",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-01-17",
-      "track": "京都",
-      "race_number": 8,
-      "horse_number": 2,
-      "html_horse_name": "ドラゴン",
-      "pdf_horse_name": "ド>ーーゴ。ン",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-04-26",
-      "track": "東京",
-      "race_number": 2,
-      "horse_number": 3,
-      "html_horse_name": "スピニンググローブ",
-      "pdf_horse_name": "スピニンググロープ",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-02-22",
-      "track": "小倉",
-      "race_number": 8,
-      "horse_number": 7,
-      "html_horse_name": "デルシエロ",
-      "pdf_horse_name": "デルシェエロ",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-02-22",
-      "track": "小倉",
-      "race_number": 10,
-      "horse_number": 7,
-      "html_horse_name": "アイファーグローブ",
-      "pdf_horse_name": "アイファーグロープ",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-02-22",
-      "track": "小倉",
-      "race_number": 10,
-      "horse_number": 3,
-      "html_horse_name": "プレイテシア",
-      "pdf_horse_name": "プレイテシプア",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-02-14",
-      "track": "小倉",
-      "race_number": 10,
-      "horse_number": 4,
-      "html_horse_name": "ザウリ",
-      "pdf_horse_name": "ザウリリ",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-02-14",
-      "track": "小倉",
-      "race_number": 10,
-      "horse_number": 14,
-      "html_horse_name": "キングクー",
-      "pdf_horse_name": "キングク一",
-      "reason": "horse_name_mismatch"
-    }
-  ],
+  "conflicts": [],
   "field_conflicts": [],
   "html_only": [
     {
