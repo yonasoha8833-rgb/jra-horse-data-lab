@@ -278,12 +278,12 @@
         if (seen.has(runnerKey)) continue;
         seen.add(runnerKey);
       }
-      const name = String(row.horse_name || "").trim();
       const registration = registrationNumber(row.horse_registration_number);
       const profileId = horseProfileId(row.horse_profile_id);
-      if (!name && !profileId) continue;
-      const identity = registration ? "registration:" + registration
-        : profileId ? "profile:" + profileId : "name:" + name;
+      // Longitudinal horse summaries require an official, verified identity.
+      // Horse names are not unique and must never be used as a fallback key.
+      if (!registration && !profileId) continue;
+      const identity = registration ? "registration:" + registration : "profile:" + profileId;
       if (!horses.has(identity)) horses.set(identity, []);
       horses.get(identity).push(row);
     }
