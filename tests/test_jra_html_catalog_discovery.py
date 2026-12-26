@@ -1,6 +1,7 @@
 import unittest
 
 from jra_html_catalog_discovery import canonical_result_url, discover_result_urls
+from discover_jra_html_catalog import select_seed_items
 
 
 SEED = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=seed%2F01"
@@ -26,7 +27,6 @@ class JraHtmlCatalogDiscoveryTests(unittest.TestCase):
                 "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F03",
             ],
         )
-
 
     def test_strips_fragment_from_seed_and_candidates(self):
         html = '<a href="/JRADB/accessS.html?CNAME=official%2F02#contents">2R</a>'
@@ -65,6 +65,30 @@ class JraHtmlCatalogDiscoveryTests(unittest.TestCase):
             discover_result_urls(html, seed),
             ["https://sp.jra.jp/JRADB/accessS.html?CNAME=mobile"],
         )
+
+    def test_seed_selection_prefers_newest_distinct_dates(self):
+        def item(date, suffix):
+            return {"url": f"https://www.jra.go.jp/JRADB/accessS.html?CNAME=abc{date}%2F{suffix}"}
+        items = [
+            item("20261129", "01"),
+            item("20261206", "01"),
+            item("20261206", "02"),
+            item("20260329", "01"),
+            item("20261004", "01"),
+        ]
+        self.assertEqual(
+            [x["url"] for x in select_seed_items(items, 3)],
+            [items[1]["url"], items[4]["url"], items[0]["url"]],
+        )
+
+    def test_seed_selection_skips_undated_until_dated_seeds_are_exhausted(self):
+        dated = {"url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=abc20261206%2F01"}
+        undated = {"url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=unknown"}
+        self.assertEqual(select_seed_items([undated, dated], 2), [dated, undated])
+
+    def test_seed_selection_never_invents_or_rewrites_urls(self):
+        source = {"url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=abc20261206%2F01"}
+        self.assertEqual(select_seed_items([source], 1), [source])
 
 
 if __name__ == "__main__":
