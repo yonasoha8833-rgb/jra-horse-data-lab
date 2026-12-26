@@ -184,3 +184,11 @@ test('horse pace-position history UI uses verified flat-race identities and thre
   assert.match(html, /renderHorsePacePositionHistory\(verifiedHtmlAnalysisRows\)/);
   assert.match(html, /JRA公式プロフィールIDまたは登録番号/);
 });
+
+
+test('class data quality counts explicit unknown labels as unknown rather than a known class', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /const classUnknown=!raceClass\|\|raceClass==='\(不明\)'\|\|raceClass==='不明'/);
+  assert.match(html, /if\(!classUnknown&&\/\(\?:\^\|\\\\D\)1勝クラス\//);
+  assert.match(html, /if\(!classUnknown&&\/\(\?:\^\|\\\\D\)2勝クラス\//);
+});
