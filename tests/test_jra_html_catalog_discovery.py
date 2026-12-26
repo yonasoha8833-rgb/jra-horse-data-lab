@@ -66,20 +66,21 @@ class JraHtmlCatalogDiscoveryTests(unittest.TestCase):
             ["https://sp.jra.jp/JRADB/accessS.html?CNAME=mobile"],
         )
 
-    def test_seed_selection_prefers_newest_distinct_dates(self):
+    def test_seed_selection_spreads_across_oldest_and_newest_dates(self):
         def item(date, suffix):
             return {"url": f"https://www.jra.go.jp/JRADB/accessS.html?CNAME=abc{date}%2F{suffix}"}
-        items = [
-            item("20261129", "01"),
-            item("20261206", "01"),
-            item("20261206", "02"),
-            item("20260329", "01"),
-            item("20261004", "01"),
-        ]
+        items = [item(f"202601{day:02d}", "01") for day in range(1, 11)]
+        selected = select_seed_items(items, 5)
         self.assertEqual(
-            [x["url"] for x in select_seed_items(items, 3)],
-            [items[1]["url"], items[0]["url"], items[4]["url"]],
+            [x["url"] for x in selected],
+            [items[i]["url"] for i in (0, 2, 5, 7, 9)],
         )
+
+    def test_seed_selection_uses_last_item_for_duplicate_date(self):
+        first = {"url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=abc20260101%2F01"}
+        last = {"url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=abc20260101%2F02"}
+        newer = {"url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=abc20261201%2F01"}
+        self.assertEqual(select_seed_items([first, last, newer], 2), [last, newer])
 
     def test_seed_selection_skips_undated_until_dated_seeds_are_exhausted(self):
         dated = {"url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=abc20261206%2F01"}
