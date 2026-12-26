@@ -273,5 +273,26 @@ class JraHtmlParserTests(unittest.TestCase):
         self.assertTrue(is_obstacle_result_page(html))
 
 
+    def test_ignores_other_race_class_labels_after_current_course_header(self):
+        html = SAMPLE_HTML.replace(
+            "</p>\n<table>",
+            "</p><nav>東京 2勝クラス・阪神 3勝クラス</nav>\n<table>",
+            1,
+        )
+        rows = parse_result_html(html)
+        self.assertEqual(rows[0]["race_class"], "3歳以上1勝クラス")
+
+    def test_does_not_guess_class_from_page_footer_when_course_header_is_missing(self):
+        html = SAMPLE_HTML.replace(
+            "<p>コース：1,600メートル（芝・右 外）</p>",
+            "",
+        ).replace(
+            "</body>",
+            "<footer>次のレース 2勝クラス</footer></body>",
+        )
+        rows = parse_result_html(html)
+        self.assertIsNone(rows[0]["race_class"])
+
+
 if __name__ == "__main__":
     unittest.main()
