@@ -165,3 +165,12 @@ test('race-level pace and position panels use only complete validated JRA HTML r
   assert.match(html, /renderStylePacePerformance\(verifiedHtmlAnalysisRows\)/);
   assert.match(html, /partial PDF OCR rows from duplicating runners/);
 });
+
+test('lap pace condition summary reports fastest and slowest 200m splits from complete official lap vectors', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /fastest200m:Math\.min\(\.\.\.laps\)/);
+  assert.match(html, /slowest200m:Math\.max\(\.\.\.laps\)/);
+  assert.match(html, /最速200m平均/);
+  assert.match(html, /最遅200m平均/);
+  assert.match(html, /laps\.length!==meta\.distance\/200/);
+});

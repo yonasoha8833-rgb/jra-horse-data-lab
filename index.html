@@ -1150,20 +1150,20 @@ function renderLapPaceConditionSummaries(records){
   const band=meta.distance<1400?'短距離':meta.distance<1800?'マイル':meta.distance<2200?'中距離':meta.distance<2800?'中長距離':'長距離';
   const key=[rows[0].track,meta.raceClass,meta.surface,meta.distance,band,meta.going].join('|');
   if(!groups.has(key))groups.set(key,{track:rows[0].track,raceClass:meta.raceClass,surface:meta.surface,distanceBand:band,going:meta.going,samples:[]});
-  groups.get(key).samples.push({first3: laps.slice(0,3).reduce((a,b)=>a+b,0),last3:laps.slice(-3).reduce((a,b)=>a+b,0),first5:laps.length>=5?laps.slice(0,5).reduce((a,b)=>a+b,0):null,last5:laps.length>=5?laps.slice(-5).reduce((a,b)=>a+b,0):null,shape});
+  groups.get(key).samples.push({first3: laps.slice(0,3).reduce((a,b)=>a+b,0),last3:laps.slice(-3).reduce((a,b)=>a+b,0),fastest200m:Math.min(...laps),slowest200m:Math.max(...laps),shape});
   valid++;
  });
  status.textContent='条件照合済みラップレース '+valid+'件 ／ 各条件3レース以上';
  const items=[...groups.values()].filter(g=>g.samples.length>=3).sort((a,b)=>a.track.localeCompare(b.track,'ja')||a.raceClass.localeCompare(b.raceClass,'ja'));
  if(!items.length){const p=document.createElement('p');p.className='muted';p.textContent='表示条件を満たすデータがまだありません。クラス・馬場・距離の情報と公式ラップがそろったレースを蓄積します。';target.append(p);return;}
  const table=document.createElement('table');table.style.width='100%';table.style.borderCollapse='collapse';
- const head=document.createElement('tr');['条件','レース','前半3F平均','後半3F平均','ペース傾向'].forEach(v=>{const th=document.createElement('th');th.textContent=v;th.style.textAlign='left';th.style.padding='5px 3px';head.append(th);});table.append(head);
+ const head=document.createElement('tr');['条件','レース','前半3F平均','後半3F平均','最速200m平均','最遅200m平均','ペース傾向'].forEach(v=>{const th=document.createElement('th');th.textContent=v;th.style.textAlign='left';th.style.padding='5px 3px';head.append(th);});table.append(head);
  items.forEach(g=>{
   const avg=k=>g.samples.reduce((s,x)=>s+x[k],0)/g.samples.length;
   const counts={};g.samples.forEach(s=>counts[s.shape]=(counts[s.shape]||0)+1);
   const shape=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v+'件').join('・');
   const tr=document.createElement('tr');
-  const values=[g.track+' '+g.raceClass+' '+g.surface+' '+g.distance+'m（'+g.distanceBand+'） '+g.going,g.samples.length+'R',avg('first3').toFixed(2)+'秒',avg('last3').toFixed(2)+'秒',shape];
+  const values=[g.track+' '+g.raceClass+' '+g.surface+' '+g.distance+'m（'+g.distanceBand+'） '+g.going,g.samples.length+'R',avg('first3').toFixed(2)+'秒',avg('last3').toFixed(2)+'秒',avg('fastest200m').toFixed(2)+'秒',avg('slowest200m').toFixed(2)+'秒',shape];
   values.forEach(v=>{const td=document.createElement('td');td.textContent=v;td.style.padding='6px 3px';td.style.borderTop='1px solid #40516a';tr.append(td);});table.append(tr);
  });
  target.append(table);
