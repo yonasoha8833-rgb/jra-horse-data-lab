@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -11,6 +12,7 @@ from jra_html_catalog_discovery import canonical_result_url, discover_result_url
 from jra_html_parser import fetch_result_html
 
 CATALOG = Path("data/jra_html_catalog.json")
+AUDIT = Path("data/pdf_html_coverage_audit.json")
 DISCOVERED_LABEL = "JRA official result page discovered via verified sibling links (race metadata not asserted)"
 
 
@@ -24,8 +26,10 @@ def _cname_race_date(item: dict) -> str | None:
     return dates[-1] if dates else None
 
 
-def select_seed_items(items: list[dict], max_seeds: int) -> list[dict]:
-    """Choose dated official seeds spread across the full catalog date range."""
+def select_seed_items(
+    items: list[dict], max_seeds: int, target_dates: list[str] | None = None
+) -> list[dict]:
+    """Prefer existing official seeds near audited missing-race dates, then spread coverage."""
     dated_by_date: dict[str, tuple[int, dict]] = {}
     undated = []
     for index, item in enumerate(items):
@@ -39,22 +43,58 @@ def select_seed_items(items: list[dict], max_seeds: int) -> list[dict]:
             undated.append((index, item))
 
     dates = sorted(dated_by_date)
-    selected = []
-    dated_count = min(max_seeds, len(dates))
-    if dated_count == 1:
-        positions = [len(dates) - 1]
-    elif dated_count > 1:
-        # Evenly sample oldest through newest, with deterministic half-up rounding.
-        positions = [
-            (i * (len(dates) - 1) + (dated_count - 1) // 2) // (dated_count - 1)
-            for i in range(dated_count)
-        ]
-    else:
-        positions = []
+    selected_dates: list[str] = []
+    remaining_targets = set()
+    for value in target_dates or []:
+        try:
+            remaining_targets.add(datetime.strptime(value.replace("-", ""), "%Y%m%d").date())
+        except (TypeError, ValueError):
+            continue
 
-    for position in positions:
-        selected.append(dated_by_date[dates[position]][1])
+    # A seed can expose sibling pages for its meeting. Prioritize dates that
+    # are within seven days of the largest number of still-uncovered audit gaps.
+    while remaining_targets and len(selected_dates) < min(max_seeds, len(dates)):
+        best_date = None
+        best_covered = set()
+        best_distance = None
+        for candidate in dates:
+            if candidate in selected_dates:
+                continue
+            candidate_day = datetime.strptime(candidate, "%Y%m%d").date()
+            covered = {
+                target for target in remaining_targets
+                if abs((target - candidate_day).days) <= 7
+            }
+            distance = sum(abs((target - candidate_day).days) for target in covered)
+            if (
+                covered
+                and (
+                    best_date is None
+                    or len(covered) > len(best_covered)
+                    or (len(covered) == len(best_covered) and distance < best_distance)
+                    or (len(covered) == len(best_covered) and distance == best_distance and candidate < best_date)
+                )
+            ):
+                best_date, best_covered, best_distance = candidate, covered, distance
+        if best_date is None:
+            break
+        selected_dates.append(best_date)
+        remaining_targets -= best_covered
 
+    # Fill unused seed slots with deterministic oldest-to-newest coverage.
+    available_dates = [date for date in dates if date not in selected_dates]
+    slots = min(max_seeds, len(dates)) - len(selected_dates)
+    if slots > 0 and available_dates:
+        if slots == 1:
+            positions = [len(available_dates) - 1]
+        else:
+            positions = [
+                (i * (len(available_dates) - 1) + (slots - 1) // 2) // (slots - 1)
+                for i in range(slots)
+            ]
+        selected_dates.extend(available_dates[position] for position in positions)
+
+    selected = [dated_by_date[date][1] for date in selected_dates]
     for _, item in undated:
         if len(selected) >= max_seeds:
             break
@@ -88,7 +128,19 @@ def main() -> None:
             continue
         known.add(url)
         items.append({**item, "url": url})
-    seeds = select_seed_items(items, args.max_seeds)
+
+    target_dates = []
+    if AUDIT.exists():
+        try:
+            audit = json.loads(AUDIT.read_text(encoding="utf-8"))
+            target_dates = [
+                row.get("date", "")
+                for row in audit.get("missing_races", [])
+                if row.get("status") == "not_in_html_catalog" and row.get("date")
+            ]
+        except (OSError, json.JSONDecodeError):
+            target_dates = []
+    seeds = select_seed_items(items, args.max_seeds, target_dates)
     added = []
     failures = []
     for seed in seeds:
@@ -124,6 +176,7 @@ def main() -> None:
     print(json.dumps({
         "seed_count": len(seeds),
         "seed_dates": [_cname_race_date(item) for item in seeds],
+        "target_gap_dates": len(target_dates),
         "discovered_count": len(added),
         "catalog_count": len(items),
         "catalog_normalized": normalized_catalog,

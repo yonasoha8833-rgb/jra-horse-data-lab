@@ -66,29 +66,47 @@ class JraHtmlCatalogDiscoveryTests(unittest.TestCase):
             ["https://sp.jra.jp/JRADB/accessS.html?CNAME=mobile"],
         )
 
+    @staticmethod
+    def item(date, suffix="01"):
+        return {"url": f"https://www.jra.go.jp/JRADB/accessS.html?CNAME=abc{date}%2F{suffix}"}
+
     def test_seed_selection_spreads_across_oldest_and_newest_dates(self):
-        def item(date, suffix):
-            return {"url": f"https://www.jra.go.jp/JRADB/accessS.html?CNAME=abc{date}%2F{suffix}"}
-        items = [item(f"202601{day:02d}", "01") for day in range(1, 11)]
+        items = [self.item(f"202601{day:02d}") for day in range(1, 11)]
         selected = select_seed_items(items, 5)
         self.assertEqual(
             [x["url"] for x in selected],
             [items[i]["url"] for i in (0, 2, 5, 7, 9)],
         )
 
+    def test_seed_selection_targets_dates_near_missing_races_first(self):
+        items = [
+            self.item("20260101"),
+            self.item("20260110"),
+            self.item("20260120"),
+            self.item("20260220"),
+            self.item("20260320"),
+        ]
+        selected = select_seed_items(
+            items, 2, ["2026-01-12", "2026-01-13", "2026-02-21"]
+        )
+        self.assertEqual(
+            [x["url"] for x in selected],
+            [items[1]["url"], items[3]["url"]],
+        )
+
     def test_seed_selection_uses_last_item_for_duplicate_date(self):
-        first = {"url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=abc20260101%2F01"}
-        last = {"url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=abc20260101%2F02"}
-        newer = {"url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=abc20261201%2F01"}
+        first = self.item("20260101", "01")
+        last = self.item("20260101", "02")
+        newer = self.item("20261201")
         self.assertEqual(select_seed_items([first, last, newer], 2), [last, newer])
 
     def test_seed_selection_skips_undated_until_dated_seeds_are_exhausted(self):
-        dated = {"url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=abc20261206%2F01"}
+        dated = self.item("20261206")
         undated = {"url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=unknown"}
         self.assertEqual(select_seed_items([undated, dated], 2), [dated, undated])
 
     def test_seed_selection_never_invents_or_rewrites_urls(self):
-        source = {"url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=abc20261206%2F01"}
+        source = self.item("20261206")
         self.assertEqual(select_seed_items([source], 1), [source])
 
 
