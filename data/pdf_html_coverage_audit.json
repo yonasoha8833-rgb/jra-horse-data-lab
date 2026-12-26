@@ -4,14 +4,14 @@
   "identity_correction_or_filling": false,
   "pdf_runner_rows": 703,
   "pdf_race_count": 58,
-  "html_runner_rows": 3475,
-  "html_race_count": 244,
-  "html_catalog_items": 278,
-  "html_catalog_race_keys_resolved": 278,
+  "html_runner_rows": 3632,
+  "html_race_count": 255,
+  "html_catalog_items": 321,
+  "html_catalog_race_keys_resolved": 321,
   "catalog_urls_with_unresolved_track_code": 0,
-  "pdf_races_present_in_html": 16,
-  "pdf_races_missing_from_html": 39,
-  "pdf_runner_rows_missing_from_html": 468,
+  "pdf_races_present_in_html": 17,
+  "pdf_races_missing_from_html": 38,
+  "pdf_runner_rows_missing_from_html": 454,
   "pdf_races_excluded_as_obstacles": 3,
   "pdf_runner_rows_excluded_as_obstacles": 32,
   "excluded_obstacle_races": [
@@ -48,8 +48,8 @@
   ],
   "missing_races_already_in_html_catalog": 1,
   "runner_rows_in_catalog_present_not_imported": 7,
-  "missing_races_absent_from_html_catalog": 38,
-  "runner_rows_absent_from_html_catalog": 461,
+  "missing_races_absent_from_html_catalog": 37,
+  "runner_rows_absent_from_html_catalog": 447,
   "track_code_mapping": {
     "0105": "東京",
     "0107": "中京",
@@ -305,17 +305,6 @@
       "status": "not_in_html_catalog",
       "pdf_source_urls": [
         "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo11.pdf"
-      ],
-      "html_catalog_urls": []
-    },
-    {
-      "date": "2026-12-05",
-      "track": "中京",
-      "race_number": 2,
-      "runner_rows": 14,
-      "status": "not_in_html_catalog",
-      "pdf_source_urls": [
-        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4chukyo1.pdf"
       ],
       "html_catalog_urls": []
     },
