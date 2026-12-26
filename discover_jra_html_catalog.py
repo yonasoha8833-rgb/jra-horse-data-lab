@@ -3,13 +3,54 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 from jra_html_catalog_discovery import canonical_result_url, discover_result_urls
 from jra_html_parser import fetch_result_html
 
 CATALOG = Path("data/jra_html_catalog.json")
 DISCOVERED_LABEL = "JRA official result page discovered via verified sibling links (race metadata not asserted)"
+
+
+def _cname_race_date(item: dict) -> str | None:
+    """Read a date token already present in an official CNAME; never construct one."""
+    url = str(item.get("url") or "")
+    cname_values = parse_qs(urlsplit(url).query).get("CNAME", [])
+    if len(cname_values) != 1:
+        return None
+    dates = re.findall(r"20\\d{6}(?=/|$)", cname_values[0])
+    return dates[-1] if dates else None
+
+
+def select_seed_items(items: list[dict], max_seeds: int) -> list[dict]:
+    """Choose newest dated official seeds, spreading requests across race dates."""
+    dated = []
+    undated = []
+    for index, item in enumerate(items):
+        if not item.get("url"):
+            continue
+        race_date = _cname_race_date(item)
+        if race_date:
+            dated.append((race_date, index, item))
+        else:
+            undated.append((index, item))
+
+    selected = []
+    seen_dates = set()
+    for race_date, _, item in sorted(dated, key=lambda value: (value[0], -value[1]), reverse=True):
+        if race_date in seen_dates:
+            continue
+        selected.append(item)
+        seen_dates.add(race_date)
+        if len(selected) >= max_seeds:
+            return selected
+    for _, item in undated:
+        selected.append(item)
+        if len(selected) >= max_seeds:
+            break
+    return selected
 
 
 def main() -> None:
@@ -38,7 +79,7 @@ def main() -> None:
             continue
         known.add(url)
         items.append({**item, "url": url})
-    seeds = [item for item in items if item.get("url")][:args.max_seeds]
+    seeds = select_seed_items(items, args.max_seeds)
     added = []
     failures = []
     for seed in seeds:
@@ -68,11 +109,12 @@ def main() -> None:
     if added or normalized_catalog:
         catalog["items"] = items
         CATALOG.write_text(
-            json.dumps(catalog, ensure_ascii=False, indent=2) + "\n",
+            json.dumps(catalog, ensure_ascii=False, indent=2) + "\\n",
             encoding="utf-8",
         )
     print(json.dumps({
         "seed_count": len(seeds),
+        "seed_dates": [_cname_race_date(item) for item in seeds],
         "discovered_count": len(added),
         "catalog_count": len(items),
         "catalog_normalized": normalized_catalog,
