@@ -1251,11 +1251,7 @@ test("invalid JRA profile IDs are not treated as verified horse identity", () =>
         horse_number: 3, finish: 3, individual_last3f: 35 }
     );
   }
-  const summaries = summarizeRelativeLast3f(rows);
-  const target = summaries.find(item => item.horse_name === "仮識別馬");
-  assert.ok(target);
-  assert.equal(target.identity_basis, "horse_name_only");
-  assert.equal(target.identity_verified, false);
+  assert.deepEqual(summarizeRelativeLast3f(rows), []);
 });
 
 
