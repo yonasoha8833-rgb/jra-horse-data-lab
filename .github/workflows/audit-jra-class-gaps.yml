@@ -1,0 +1,25 @@
+name: Audit missing JRA race classes
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Generate read-only class-gap audit
+        run: python audit_jra_html_class_gaps.py
+      - name: Upload class-gap audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: jra-html-class-gap-audit
+          path: data/jra_html_class_gap_audit.json
+          if-no-files-found: error
+          retention-days: 7
