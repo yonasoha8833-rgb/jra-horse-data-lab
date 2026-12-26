@@ -1284,6 +1284,30 @@
     {
       "label": "JRA official result page discovered via verified sibling links (race metadata not asserted)",
       "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604011020261205%2F7F"
+    },
+    {
+      "label": "2026-01-12 京都 6R（JRA公式結果検索で照合済み）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202601050620260112%2F7E"
+    },
+    {
+      "label": "2026-02-15 京都 4R（JRA公式結果検索で照合済み）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202602060420260215%2F6A"
+    },
+    {
+      "label": "2026-03-01 小倉 12R（JRA公式結果検索で照合済み）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601121220260301%2F6B"
+    },
+    {
+      "label": "2026-03-01 阪神 6R（JRA公式結果検索で照合済み）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202601040620260301%2F34"
+    },
+    {
+      "label": "2026-03-14 中山 2R（JRA公式結果検索で照合済み）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202602050220260314%2FB7"
+    },
+    {
+      "label": "2026-03-14 阪神 12R（JRA公式結果検索で照合済み）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202601071220260314%2FBD"
     }
   ]
 }
