@@ -1349,7 +1349,7 @@ test("horse pace-position history groups only verified 1-win and 2-win flat-race
   for (let race = 1; race <= 3; race += 1) {
     const common = {
       date: "2026-11-0" + race, track: "東京", race_number: race,
-      race_class: "1勝クラス", surface: "芝", distance: 1600, going: "良",
+      race_class: "3歳以上1勝クラス", surface: "芝", distance: 1600, going: "良",
       field_size: 3, race_lap_times: [11, 11, 12, 12, 12, 12],
     };
     rows.push({ ...common, horse_name: "先行馬", horse_profile_id: "horse/1001",
