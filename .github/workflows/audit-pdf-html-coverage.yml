@@ -4,6 +4,11 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "45 7 * * *"
+  workflow_run:
+    workflows:
+      - Import JRA official HTML results
+      - Import JRA race results
+    types: [completed]
   push:
     branches: [main]
     paths:
@@ -23,6 +28,7 @@ concurrency:
 
 jobs:
   audit:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
