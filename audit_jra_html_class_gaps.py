@@ -69,9 +69,24 @@ def audit_class_gaps(results: dict[str, Any], catalog: dict[str, Any]) -> dict[s
         if age is not None and str(age) not in group["ages"]:
             group["ages"].append(str(age))
 
+    class_refresh = results.get("class_refresh", {})
+    refresh_failures = {
+        str(item.get("source_url") or ""): item
+        for item in class_refresh.get("failures", [])
+        if isinstance(item, dict) and item.get("source_url")
+    }
+
     races = []
     for key, group in sorted(grouped.items()):
         labels = catalog_by_url.get(group["source_url"], [])
+        refresh_failure = refresh_failures.get(group["source_url"])
+        refresh_error = str(refresh_failure.get("error") or "") if refresh_failure else ""
+        if "HTTP Error 403" in refresh_error:
+            refresh_status = "blocked_http_403_cooldown"
+        elif refresh_failure:
+            refresh_status = "refresh_failed"
+        else:
+            refresh_status = "not_attempted_or_no_failure_recorded"
         expected_prefix = " ".join(
             part for part in (group["date"], group["track"],
                               f'{group["race_number"]}R' if group["race_number"] else "")
@@ -93,6 +108,8 @@ def audit_class_gaps(results: dict[str, Any], catalog: dict[str, Any]) -> dict[s
             "catalog_labels": labels,
             "catalog_url_match": bool(labels),
             "catalog_label_matches_this_race": label_mentions_race,
+            "class_refresh_status": refresh_status,
+            "class_refresh_error": refresh_error or None,
             "review_reason": (
                 "catalog_label_points_to_different_race"
                 if labels and not label_mentions_race
@@ -122,6 +139,14 @@ def audit_class_gaps(results: dict[str, Any], catalog: dict[str, Any]) -> dict[s
             "age_counts": dict(sorted(Counter(
                 age for race in races for age in race["ages"]
             ).items())),
+            "class_refresh_attempted": int(class_refresh.get("attempted", 0) or 0),
+            "class_refresh_skipped_recent_403": int(class_refresh.get("skipped_recent_403", 0) or 0),
+            "class_refresh_updated_races": int(class_refresh.get("updated_races", 0) or 0),
+            "class_refresh_updated_rows": int(class_refresh.get("updated_rows", 0) or 0),
+            "class_refresh_blocked_403_races": sum(
+                race["class_refresh_status"] == "blocked_http_403_cooldown"
+                for race in races
+            ),
         },
         "races": races,
     }
