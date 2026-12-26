@@ -1,17 +1,17 @@
 {
   "source": "JRA official result PDFs listed in data/catalog.json",
   "html_enrichment_report": {
-    "html_runner_rows": 2779,
-    "pdf_rows_exact_runner_identity_matches": 180,
-    "pdf_rows_matched_and_enriched": 0,
-    "pdf_rows_unmatched": 523,
-    "pdf_rows_without_html_runner_candidate": 523,
+    "html_runner_rows": 2942,
+    "pdf_rows_exact_runner_identity_matches": 203,
+    "pdf_rows_matched_and_enriched": 23,
+    "pdf_rows_unmatched": 500,
+    "pdf_rows_without_html_runner_candidate": 500,
     "pdf_rows_with_horse_name_conflict": 0,
     "pdf_rows_with_horse_name_corrected_from_exact_official_html": 13,
     "pdf_rows_with_ambiguous_html_runner_key": 0,
     "pdf_rows_missing_runner_identity_key": 0,
     "pdf_rows_with_conflicts": 27,
-    "pdf_rows_with_race_class_filled_by_exact_race_key": 0,
+    "pdf_rows_with_race_class_filled_by_exact_race_key": 23,
     "pdf_rows_with_race_class_conflicts": 0,
     "pdf_rows_with_ambiguous_race_class": 0,
     "ambiguous_official_html_race_class_key_count": 0
@@ -1929,12 +1929,12 @@
     "field_size_mismatch_race_count": 0,
     "records_missing_date": 0,
     "records_missing_track": 0,
-    "records_missing_distance": 290,
-    "records_missing_going": 438,
+    "records_missing_distance": 278,
+    "records_missing_going": 415,
     "records_missing_finish_time": 0,
     "records_with_invalid_finish_time": 0,
-    "records_with_individual_last3f": 180,
-    "records_missing_individual_last3f": 523,
+    "records_with_individual_last3f": 203,
+    "records_missing_individual_last3f": 500,
     "records_with_horse_registration_number": 0,
     "records_missing_horse_registration_number": 703
   },
@@ -17877,7 +17877,7 @@
       "race_name": "",
       "surface": "ダート",
       "distance": 1800,
-      "going": null,
+      "going": "良",
       "finish": 1,
       "field_size": 11,
       "declared_field_size": 11,
@@ -17896,9 +17896,43 @@
         12.9,
         13.1
       ],
-      "individual_last3f": null,
+      "individual_last3f": 39.1,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "corner_positions": "1-1-1-2",
+      "corner_3": 1,
+      "corner_4": 1,
+      "horse_profile_id": "pw01dud102024100759/87",
+      "jockey": "菊沢 一樹",
+      "weight_carried": 55.0,
+      "body_weight": 472,
+      "body_weight_change": 0,
+      "trainer": "伊藤 大士",
+      "popularity": 7,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 7,
@@ -17918,7 +17952,7 @@
       "race_name": "",
       "surface": "ダート",
       "distance": 1800,
-      "going": null,
+      "going": "良",
       "finish": 2,
       "field_size": 11,
       "declared_field_size": 11,
@@ -17937,9 +17971,43 @@
         12.9,
         13.1
       ],
-      "individual_last3f": null,
+      "individual_last3f": 39.0,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "corner_positions": "2-2-2-1",
+      "corner_3": 2,
+      "corner_4": 2,
+      "horse_profile_id": "pw01dud102024102132/FA",
+      "jockey": "横山 和生",
+      "weight_carried": 55.0,
+      "body_weight": 462,
+      "body_weight_change": 0,
+      "trainer": "手塚 貴徳",
+      "popularity": 1,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 4,
@@ -17959,7 +18027,7 @@
       "race_name": "",
       "surface": "ダート",
       "distance": 1800,
-      "going": null,
+      "going": "良",
       "finish": 3,
       "field_size": 11,
       "declared_field_size": 11,
@@ -17978,9 +18046,43 @@
         12.9,
         13.1
       ],
-      "individual_last3f": null,
+      "individual_last3f": 39.3,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "corner_positions": "4-4-5-5",
+      "corner_3": 4,
+      "corner_4": 4,
+      "horse_profile_id": "pw01dud102024106415/82",
+      "jockey": "戸崎 圭太",
+      "weight_carried": 55.0,
+      "body_weight": 460,
+      "body_weight_change": -8,
+      "trainer": "古賀 慎明",
+      "popularity": 6,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 5,
@@ -18000,7 +18102,7 @@
       "race_name": "",
       "surface": "ダート",
       "distance": 1800,
-      "going": null,
+      "going": "良",
       "finish": 4,
       "field_size": 11,
       "declared_field_size": 11,
@@ -18019,9 +18121,43 @@
         12.9,
         13.1
       ],
-      "individual_last3f": null,
+      "individual_last3f": 39.1,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "corner_positions": "9-9-8-7",
+      "corner_3": 9,
+      "corner_4": 9,
+      "horse_profile_id": "pw01dud102024106408/CB",
+      "jockey": "武藤 雅",
+      "weight_carried": 55.0,
+      "body_weight": 418,
+      "body_weight_change": -2,
+      "trainer": "林 徹",
+      "popularity": 3,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 8,
@@ -18041,7 +18177,7 @@
       "race_name": "",
       "surface": "ダート",
       "distance": 1800,
-      "going": null,
+      "going": "良",
       "finish": 5,
       "field_size": 11,
       "declared_field_size": 11,
@@ -18060,9 +18196,43 @@
         12.9,
         13.1
       ],
-      "individual_last3f": null,
+      "individual_last3f": 39.6,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "corner_positions": "4-4-4-4",
+      "corner_3": 4,
+      "corner_4": 4,
+      "horse_profile_id": "pw01dud102024106621/28",
+      "jockey": "C.ルメール",
+      "weight_carried": 55.0,
+      "body_weight": 470,
+      "body_weight_change": -2,
+      "trainer": "森 一誠",
+      "popularity": 2,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 1,
@@ -18082,7 +18252,7 @@
       "race_name": "",
       "surface": "ダート",
       "distance": 1800,
-      "going": null,
+      "going": "良",
       "finish": 6,
       "field_size": 11,
       "declared_field_size": 11,
@@ -18101,9 +18271,43 @@
         12.9,
         13.1
       ],
-      "individual_last3f": null,
+      "individual_last3f": 39.3,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "corner_positions": "8-7-8-9",
+      "corner_3": 8,
+      "corner_4": 7,
+      "horse_profile_id": "pw01dud102024106782/2C",
+      "jockey": "木幡 初也",
+      "weight_carried": 55.0,
+      "body_weight": 428,
+      "body_weight_change": 4,
+      "trainer": "深山 雅史",
+      "popularity": 9,
+      "blinkers": true,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 6,
@@ -18123,7 +18327,7 @@
       "race_name": "",
       "surface": "ダート",
       "distance": 1800,
-      "going": null,
+      "going": "良",
       "finish": 7,
       "field_size": 11,
       "declared_field_size": 11,
@@ -18142,9 +18346,43 @@
         12.9,
         13.1
       ],
-      "individual_last3f": null,
+      "individual_last3f": 39.6,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "corner_positions": "7-7-7-5",
+      "corner_3": 7,
+      "corner_4": 7,
+      "horse_profile_id": "pw01dud102024107240/00",
+      "jockey": "A.プーシャン",
+      "weight_carried": 55.0,
+      "body_weight": 488,
+      "body_weight_change": -8,
+      "trainer": "伊藤 圭三",
+      "popularity": 5,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 7,
@@ -18164,7 +18402,7 @@
       "race_name": "",
       "surface": "ダート",
       "distance": 1800,
-      "going": null,
+      "going": "良",
       "finish": 8,
       "field_size": 11,
       "declared_field_size": 11,
@@ -18183,9 +18421,43 @@
         12.9,
         13.1
       ],
-      "individual_last3f": null,
+      "individual_last3f": 40.1,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "corner_positions": "3-3-2-2",
+      "corner_3": 3,
+      "corner_4": 3,
+      "horse_profile_id": "pw01dud102024101272/7C",
+      "jockey": "丹内 祐次",
+      "weight_carried": 55.0,
+      "body_weight": 436,
+      "body_weight_change": -4,
+      "trainer": "菊川 正達",
+      "popularity": 8,
+      "blinkers": true,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 3,
@@ -18205,7 +18477,7 @@
       "race_name": "",
       "surface": "ダート",
       "distance": 1800,
-      "going": null,
+      "going": "良",
       "finish": 9,
       "field_size": 11,
       "declared_field_size": 11,
@@ -18224,9 +18496,43 @@
         12.9,
         13.1
       ],
-      "individual_last3f": null,
+      "individual_last3f": 40.2,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "corner_positions": "4-4-5-7",
+      "corner_3": 4,
+      "corner_4": 4,
+      "horse_profile_id": "pw01dud102024103032/B8",
+      "jockey": "黛 弘人",
+      "weight_carried": 55.0,
+      "body_weight": 442,
+      "body_weight_change": 0,
+      "trainer": "和田 雄二",
+      "popularity": 11,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 8,
@@ -18246,7 +18552,7 @@
       "race_name": "",
       "surface": "ダート",
       "distance": 1800,
-      "going": null,
+      "going": "良",
       "finish": 10,
       "field_size": 11,
       "declared_field_size": 11,
@@ -18265,9 +18571,43 @@
         12.9,
         13.1
       ],
-      "individual_last3f": null,
+      "individual_last3f": 40.3,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "corner_positions": "11-9-8-10",
+      "corner_3": 11,
+      "corner_4": 9,
+      "horse_profile_id": "pw01dud102024101429/B3",
+      "jockey": "荻野 極",
+      "weight_carried": 55.0,
+      "body_weight": 480,
+      "body_weight_change": 8,
+      "trainer": "高橋 文雅",
+      "popularity": 4,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 6,
@@ -18287,7 +18627,7 @@
       "race_name": "",
       "surface": "ダート",
       "distance": 1800,
-      "going": null,
+      "going": "良",
       "finish": 11,
       "field_size": 11,
       "declared_field_size": 11,
@@ -18306,9 +18646,43 @@
         12.9,
         13.1
       ],
-      "individual_last3f": null,
+      "individual_last3f": 40.5,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳未勝利",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "corner_positions": "10-11-11-11",
+      "corner_3": 10,
+      "corner_4": 11,
+      "horse_profile_id": "pw01dud102024104606/69",
+      "jockey": "▲ 佐藤 翔馬",
+      "weight_carried": 52.0,
+      "body_weight": 466,
+      "body_weight_change": 10,
+      "trainer": "相沢 郁",
+      "popularity": 10,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010220261205%2F7E"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "body_weight",
+        "body_weight_change",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 8,
@@ -18327,8 +18701,8 @@
       "race_number": 6,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
-      "going": null,
+      "distance": 1800,
+      "going": "良",
       "finish": 1,
       "field_size": 12,
       "declared_field_size": 12,
@@ -18336,10 +18710,52 @@
       "race_validation_warnings": [],
       "race_last3f": 38.4,
       "race_last4f": 51.2,
-      "race_lap_times": null,
-      "individual_last3f": null,
+      "race_lap_times": [
+        12.8,
+        11.9,
+        13.4,
+        13.5,
+        12.8,
+        12.8,
+        12.8,
+        12.9,
+        12.7
+      ],
+      "individual_last3f": 38.3,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳 新馬",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "corner_positions": "2-2-2-2",
+      "corner_3": 2,
+      "corner_4": 2,
+      "horse_profile_id": "pw01dud102024101553/62",
+      "jockey": "横山 武史",
+      "weight_carried": 56.0,
+      "trainer": "柄崎 将寿",
+      "popularity": 2,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_lap_times",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 7,
@@ -18358,8 +18774,8 @@
       "race_number": 6,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
-      "going": null,
+      "distance": 1800,
+      "going": "良",
       "finish": 2,
       "field_size": 12,
       "declared_field_size": 12,
@@ -18367,10 +18783,52 @@
       "race_validation_warnings": [],
       "race_last3f": 38.4,
       "race_last4f": 51.2,
-      "race_lap_times": null,
-      "individual_last3f": null,
+      "race_lap_times": [
+        12.8,
+        11.9,
+        13.4,
+        13.5,
+        12.8,
+        12.8,
+        12.8,
+        12.9,
+        12.7
+      ],
+      "individual_last3f": 38.4,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳 新馬",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "corner_positions": "6-6-4-4",
+      "corner_3": 6,
+      "corner_4": 6,
+      "horse_profile_id": "pw01dud102024105546/67",
+      "jockey": "大野 拓弥",
+      "weight_carried": 56.0,
+      "trainer": "辻 哲英",
+      "popularity": 5,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_lap_times",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 4,
@@ -18389,8 +18847,8 @@
       "race_number": 6,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
-      "going": null,
+      "distance": 1800,
+      "going": "良",
       "finish": 3,
       "field_size": 12,
       "declared_field_size": 12,
@@ -18398,10 +18856,52 @@
       "race_validation_warnings": [],
       "race_last3f": 38.4,
       "race_last4f": 51.2,
-      "race_lap_times": null,
-      "individual_last3f": null,
+      "race_lap_times": [
+        12.8,
+        11.9,
+        13.4,
+        13.5,
+        12.8,
+        12.8,
+        12.8,
+        12.9,
+        12.7
+      ],
+      "individual_last3f": 38.1,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳 新馬",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "corner_positions": "11-10-7-7",
+      "corner_3": 11,
+      "corner_4": 10,
+      "horse_profile_id": "pw01dud102024105743/70",
+      "jockey": "木幡 巧也",
+      "weight_carried": 55.0,
+      "trainer": "牧 光二",
+      "popularity": 4,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_lap_times",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 5,
@@ -18420,8 +18920,8 @@
       "race_number": 6,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
-      "going": null,
+      "distance": 1800,
+      "going": "良",
       "finish": 4,
       "field_size": 12,
       "declared_field_size": 12,
@@ -18429,10 +18929,52 @@
       "race_validation_warnings": [],
       "race_last3f": 38.4,
       "race_last4f": 51.2,
-      "race_lap_times": null,
-      "individual_last3f": null,
+      "race_lap_times": [
+        12.8,
+        11.9,
+        13.4,
+        13.5,
+        12.8,
+        12.8,
+        12.8,
+        12.9,
+        12.7
+      ],
+      "individual_last3f": 38.7,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳 新馬",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "corner_positions": "3-3-2-2",
+      "corner_3": 3,
+      "corner_4": 3,
+      "horse_profile_id": "pw01dud102024106916/EA",
+      "jockey": "戸崎 圭太",
+      "weight_carried": 56.0,
+      "trainer": "鹿戸 雄一",
+      "popularity": 1,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_lap_times",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 6,
@@ -18451,8 +18993,8 @@
       "race_number": 6,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
-      "going": null,
+      "distance": 1800,
+      "going": "良",
       "finish": 5,
       "field_size": 12,
       "declared_field_size": 12,
@@ -18460,10 +19002,52 @@
       "race_validation_warnings": [],
       "race_last3f": 38.4,
       "race_last4f": 51.2,
-      "race_lap_times": null,
-      "individual_last3f": null,
+      "race_lap_times": [
+        12.8,
+        11.9,
+        13.4,
+        13.5,
+        12.8,
+        12.8,
+        12.8,
+        12.9,
+        12.7
+      ],
+      "individual_last3f": 38.9,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳 新馬",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "corner_positions": "8-8-7-7",
+      "corner_3": 8,
+      "corner_4": 8,
+      "horse_profile_id": "pw01dud102024100220/57",
+      "jockey": "田辺 裕信",
+      "weight_carried": 56.0,
+      "trainer": "中舘 英二",
+      "popularity": 8,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_lap_times",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 8,
@@ -18482,8 +19066,8 @@
       "race_number": 6,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
-      "going": null,
+      "distance": 1800,
+      "going": "良",
       "finish": 6,
       "field_size": 12,
       "declared_field_size": 12,
@@ -18491,10 +19075,52 @@
       "race_validation_warnings": [],
       "race_last3f": 38.4,
       "race_last4f": 51.2,
-      "race_lap_times": null,
-      "individual_last3f": null,
+      "race_lap_times": [
+        12.8,
+        11.9,
+        13.4,
+        13.5,
+        12.8,
+        12.8,
+        12.8,
+        12.9,
+        12.7
+      ],
+      "individual_last3f": 39.8,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳 新馬",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "corner_positions": "1-1-1-1",
+      "corner_3": 1,
+      "corner_4": 1,
+      "horse_profile_id": "pw01dud102024102804/07",
+      "jockey": "横山 和生",
+      "weight_carried": 56.0,
+      "trainer": "嘉藤 貴行",
+      "popularity": 3,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_lap_times",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 3,
@@ -18513,8 +19139,8 @@
       "race_number": 6,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
-      "going": null,
+      "distance": 1800,
+      "going": "良",
       "finish": 7,
       "field_size": 12,
       "declared_field_size": 12,
@@ -18522,10 +19148,52 @@
       "race_validation_warnings": [],
       "race_last3f": 38.4,
       "race_last4f": 51.2,
-      "race_lap_times": null,
-      "individual_last3f": null,
+      "race_lap_times": [
+        12.8,
+        11.9,
+        13.4,
+        13.5,
+        12.8,
+        12.8,
+        12.8,
+        12.9,
+        12.7
+      ],
+      "individual_last3f": 39.8,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳 新馬",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "corner_positions": "3-3-4-4",
+      "corner_3": 3,
+      "corner_4": 3,
+      "horse_profile_id": "pw01dud102024100349/B3",
+      "jockey": "菅原 明良",
+      "weight_carried": 55.0,
+      "trainer": "浅利 英明",
+      "popularity": 6,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_lap_times",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 1,
@@ -18544,8 +19212,8 @@
       "race_number": 6,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
-      "going": null,
+      "distance": 1800,
+      "going": "良",
       "finish": 8,
       "field_size": 12,
       "declared_field_size": 12,
@@ -18553,10 +19221,52 @@
       "race_validation_warnings": [],
       "race_last3f": 38.4,
       "race_last4f": 51.2,
-      "race_lap_times": null,
-      "individual_last3f": null,
+      "race_lap_times": [
+        12.8,
+        11.9,
+        13.4,
+        13.5,
+        12.8,
+        12.8,
+        12.8,
+        12.9,
+        12.7
+      ],
+      "individual_last3f": 39.1,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳 新馬",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "corner_positions": "12-12-10-9",
+      "corner_3": 12,
+      "corner_4": 12,
+      "horse_profile_id": "pw01dud102024100977/23",
+      "jockey": "木幡 育也",
+      "weight_carried": 55.0,
+      "trainer": "勢司 和浩",
+      "popularity": 12,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_lap_times",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 7,
@@ -18575,8 +19285,8 @@
       "race_number": 6,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
-      "going": null,
+      "distance": 1800,
+      "going": "良",
       "finish": 9,
       "field_size": 12,
       "declared_field_size": 12,
@@ -18584,10 +19294,52 @@
       "race_validation_warnings": [],
       "race_last3f": 38.4,
       "race_last4f": 51.2,
-      "race_lap_times": null,
-      "individual_last3f": null,
+      "race_lap_times": [
+        12.8,
+        11.9,
+        13.4,
+        13.5,
+        12.8,
+        12.8,
+        12.8,
+        12.9,
+        12.7
+      ],
+      "individual_last3f": 41.0,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳 新馬",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "corner_positions": "5-5-4-4",
+      "corner_3": 5,
+      "corner_4": 5,
+      "horse_profile_id": "pw01dud102024100401/0C",
+      "jockey": "横山 琉人",
+      "weight_carried": 56.0,
+      "trainer": "中川 公成",
+      "popularity": 10,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_lap_times",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 2,
@@ -18606,8 +19358,8 @@
       "race_number": 6,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
-      "going": null,
+      "distance": 1800,
+      "going": "良",
       "finish": 10,
       "field_size": 12,
       "declared_field_size": 12,
@@ -18615,10 +19367,52 @@
       "race_validation_warnings": [],
       "race_last3f": 38.4,
       "race_last4f": 51.2,
-      "race_lap_times": null,
-      "individual_last3f": null,
+      "race_lap_times": [
+        12.8,
+        11.9,
+        13.4,
+        13.5,
+        12.8,
+        12.8,
+        12.8,
+        12.9,
+        12.7
+      ],
+      "individual_last3f": 40.5,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳 新馬",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "corner_positions": "10-10-11-11",
+      "corner_3": 10,
+      "corner_4": 10,
+      "horse_profile_id": "pw01dud102024101081/B7",
+      "jockey": "黛 弘人",
+      "weight_carried": 56.0,
+      "trainer": "村田 一誠",
+      "popularity": 11,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_lap_times",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 6,
@@ -18637,8 +19431,8 @@
       "race_number": 6,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
-      "going": null,
+      "distance": 1800,
+      "going": "良",
       "finish": 11,
       "field_size": 12,
       "declared_field_size": 12,
@@ -18646,10 +19440,52 @@
       "race_validation_warnings": [],
       "race_last3f": 38.4,
       "race_last4f": 51.2,
-      "race_lap_times": null,
-      "individual_last3f": null,
+      "race_lap_times": [
+        12.8,
+        11.9,
+        13.4,
+        13.5,
+        12.8,
+        12.8,
+        12.8,
+        12.9,
+        12.7
+      ],
+      "individual_last3f": 41.6,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳 新馬",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "corner_positions": "7-6-9-10",
+      "corner_3": 7,
+      "corner_4": 6,
+      "horse_profile_id": "pw01dud102024105801/7B",
+      "jockey": "丹内 祐次",
+      "weight_carried": 56.0,
+      "trainer": "西田 雄一郎",
+      "popularity": 9,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_lap_times",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 5,
@@ -18668,8 +19504,8 @@
       "race_number": 6,
       "race_name": "",
       "surface": "ダート",
-      "distance": null,
-      "going": null,
+      "distance": 1800,
+      "going": "良",
       "finish": 12,
       "field_size": 12,
       "declared_field_size": 12,
@@ -18677,10 +19513,52 @@
       "race_validation_warnings": [],
       "race_last3f": 38.4,
       "race_last4f": 51.2,
-      "race_lap_times": null,
-      "individual_last3f": null,
+      "race_lap_times": [
+        12.8,
+        11.9,
+        13.4,
+        13.5,
+        12.8,
+        12.8,
+        12.8,
+        12.9,
+        12.7
+      ],
+      "individual_last3f": 41.1,
       "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "extraction_status": "ocr_fallback_basic_fields"
+      "extraction_status": "ocr_fallback_basic_fields",
+      "race_class": "2歳 新馬",
+      "race_class_source": "exact_official_html_race_key",
+      "race_class_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "corner_positions": "8-8-11-11",
+      "corner_3": 8,
+      "corner_4": 8,
+      "horse_profile_id": "pw01dud102024102580/28",
+      "jockey": "☆ 長浜 鴻緒",
+      "weight_carried": 54.0,
+      "trainer": "平岩 大典",
+      "popularity": 7,
+      "blinkers": false,
+      "html_enrichment_source_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010620261205%2F52"
+      ],
+      "html_enriched_fields": [
+        "blinkers",
+        "corner_3",
+        "corner_4",
+        "corner_positions",
+        "distance",
+        "going",
+        "horse_profile_id",
+        "individual_last3f",
+        "jockey",
+        "popularity",
+        "race_lap_times",
+        "trainer",
+        "weight_carried"
+      ]
     },
     {
       "frame": 6,
