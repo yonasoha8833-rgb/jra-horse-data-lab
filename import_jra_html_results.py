@@ -594,6 +594,14 @@ def main() -> None:
         "conflicts": comparison["conflict_count"], "html_only": comparison["html_only_count"],
         "pdf_only": comparison["pdf_only_count"],
         "horse_name_ocr_audit": name_audit["category_counts"],
+        "class_refresh": {
+            "attempted": class_refresh["attempted"],
+            "skipped_recent_403": class_refresh["skipped_recent_403"],
+            "updated_races": class_refresh["updated_races"],
+            "updated_rows": class_refresh["updated_rows"],
+            "remaining_sources": class_refresh["remaining_sources"],
+            "failure_count": len(class_refresh["failures"]),
+        },
         "automatic_merge_performed": False,
     }, ensure_ascii=False))
 
