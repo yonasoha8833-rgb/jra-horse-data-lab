@@ -982,8 +982,12 @@
     const paceRows = summarizeRacePacePosition(source);
     const grouped = new Map();
     for (const item of paceRows) {
-      const raceClass = String(item.race_class || "").trim();
-      if (!/^(?:1勝クラス|2勝クラス)$/.test(raceClass)) continue;
+      const sourceRaceClass = String(item.race_class || "").trim();
+      // Official race labels often include age/sex prefixes, e.g. "3歳以上1勝クラス".
+      // Normalize only recognized flat-race class labels; do not infer unknown classes.
+      const raceClass = /2勝クラス/.test(sourceRaceClass) ? "2勝クラス"
+        : /1勝クラス/.test(sourceRaceClass) ? "1勝クラス" : null;
+      if (!raceClass || /障害/.test(sourceRaceClass)) continue;
       const identity = item.horse_registration_number
         ? "registration:" + item.horse_registration_number
         : item.horse_profile_id ? "profile:" + item.horse_profile_id : null;
