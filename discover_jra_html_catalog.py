@@ -20,7 +20,7 @@ def _cname_race_date(item: dict) -> str | None:
     cname_values = parse_qs(urlsplit(url).query).get("CNAME", [])
     if len(cname_values) != 1:
         return None
-    dates = re.findall(r"20\\d{6}(?=/|$)", cname_values[0])
+    dates = re.findall(r"20\d{6}(?=/|$)", cname_values[0])
     return dates[-1] if dates else None
 
 
@@ -109,7 +109,7 @@ def main() -> None:
     if added or normalized_catalog:
         catalog["items"] = items
         CATALOG.write_text(
-            json.dumps(catalog, ensure_ascii=False, indent=2) + "\\n",
+            json.dumps(catalog, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
     print(json.dumps({
