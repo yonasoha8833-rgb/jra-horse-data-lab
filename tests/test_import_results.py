@@ -381,9 +381,9 @@ class ImportResultsTests(unittest.TestCase):
              "horse_number": 1, "horse_name": "重複キー馬"},
         ]
         _, report = import_results.enrich_pdf_records_from_html(pdf_rows, html_rows)
-        self.assertEqual(report["pdf_rows_exact_runner_identity_matches"], 1)
-        self.assertEqual(report["pdf_rows_matched_and_enriched"], 0)
-        self.assertEqual(report["pdf_rows_unmatched"], 4)
+        self.assertEqual(report["pdf_rows_exact_runner_identity_matches"], 2)
+        self.assertEqual(report["pdf_rows_matched_and_enriched"], 1)
+        self.assertEqual(report["pdf_rows_unmatched"], 3)
         self.assertEqual(report["pdf_rows_without_html_runner_candidate"], 1)
         self.assertEqual(report["pdf_rows_with_horse_name_conflict"], 1)
         self.assertEqual(report["pdf_rows_with_ambiguous_html_runner_key"], 1)

@@ -74,10 +74,30 @@ class OfficialHtmlEnrichmentTests(unittest.TestCase):
         self.assertEqual(rows[0]["html_race_class_conflicts"], ["3歳未勝利"])
         self.assertEqual(report["pdf_rows_with_race_class_conflicts"], 1)
 
-    def test_horse_name_mismatch_is_not_enriched(self):
-        wrong = {**self.html, "horse_name": "別の馬"}
-        rows, report = enrich_pdf_records_from_html([self.pdf], [wrong])
+    def test_ocr_horse_name_is_corrected_from_unique_exact_official_runner_key(self):
+        wrong = {**self.pdf, "horse_name": "OCR誤読"}
+        rows, report = enrich_pdf_records_from_html([wrong], [self.html])
+        self.assertEqual(rows[0]["horse_name"], self.html["horse_name"])
+        self.assertEqual(rows[0]["horse_name_original_ocr"], "OCR誤読")
+        self.assertEqual(rows[0]["distance"], 1600)
+        self.assertIn("horse_name", rows[0]["html_enriched_fields"])
+        self.assertEqual(
+            report["pdf_rows_with_horse_name_corrected_from_exact_official_html"], 1
+        )
+        self.assertEqual(report["pdf_rows_unmatched"], 0)
+
+    def test_missing_official_horse_name_is_not_used_for_correction(self):
+        missing = {**self.html, "horse_name": ""}
+        rows, report = enrich_pdf_records_from_html([self.pdf], [missing])
+        self.assertEqual(rows[0]["horse_name"], self.pdf["horse_name"])
         self.assertIsNone(rows[0]["distance"])
+        self.assertEqual(report["pdf_rows_unmatched"], 1)
+
+    def test_duplicate_official_runner_keys_are_not_used_for_name_correction(self):
+        wrong = {**self.pdf, "horse_name": "OCR誤読"}
+        rows, report = enrich_pdf_records_from_html([wrong], [self.html, self.html])
+        self.assertEqual(rows[0]["horse_name"], "OCR誤読")
+        self.assertEqual(report["pdf_rows_with_ambiguous_html_runner_key"], 1)
         self.assertEqual(report["pdf_rows_unmatched"], 1)
 
     def test_existing_conflicting_value_is_never_overwritten(self):

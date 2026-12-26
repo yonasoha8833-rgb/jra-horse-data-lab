@@ -287,19 +287,24 @@ def enrich_pdf_records_from_html(
             unmatched += 1
             output.append(row)
             continue
-        if not normalized_name(row.get("horse_name")):
+        source = candidates[0]
+        official_name = normalized_name(source.get("horse_name"))
+        if not official_name:
             missing_runner_identity_keys += 1
             unmatched += 1
             output.append(row)
             continue
-        source = candidates[0]
-        if normalized_name(row.get("horse_name")) != normalized_name(source.get("horse_name")):
+        current_name = normalized_name(row.get("horse_name"))
+        name_corrected = bool(current_name and current_name != official_name)
+        if name_corrected:
+            row["horse_name"] = source.get("horse_name")
+            row["horse_name_original_ocr"] = row.get("horse_name_original_ocr") or current_name
             name_conflicts += 1
-            unmatched += 1
-            output.append(row)
-            continue
+        elif not current_name:
+            row["horse_name"] = source.get("horse_name")
+            name_corrected = True
         exact_runner_matches += 1
-        changed_fields = []
+        changed_fields = ["horse_name"] if name_corrected else []
         conflict_fields = []
         for field in fields:
             incoming = source.get(field)
@@ -336,6 +341,11 @@ def enrich_pdf_records_from_html(
         "pdf_rows_unmatched": unmatched,
         "pdf_rows_without_html_runner_candidate": runner_keys_without_candidate,
         "pdf_rows_with_horse_name_conflict": name_conflicts,
+        "pdf_rows_with_horse_name_corrected_from_exact_official_html": sum(
+            1 for row in output
+            if row.get("horse_name_original_ocr")
+            and row.get("horse_name") != row.get("horse_name_original_ocr")
+        ),
         "pdf_rows_with_ambiguous_html_runner_key": ambiguous_runner_keys,
         "pdf_rows_missing_runner_identity_key": missing_runner_identity_keys,
         "pdf_rows_with_conflicts": conflicts,
