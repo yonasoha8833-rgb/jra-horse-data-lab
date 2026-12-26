@@ -1,9 +1,9 @@
 {
   "source": "JRA official result PDFs listed in data/catalog.json",
   "html_enrichment_report": {
-    "html_runner_rows": 2942,
+    "html_runner_rows": 3120,
     "pdf_rows_exact_runner_identity_matches": 203,
-    "pdf_rows_matched_and_enriched": 23,
+    "pdf_rows_matched_and_enriched": 0,
     "pdf_rows_unmatched": 500,
     "pdf_rows_without_html_runner_candidate": 500,
     "pdf_rows_with_horse_name_conflict": 0,
@@ -11,7 +11,7 @@
     "pdf_rows_with_ambiguous_html_runner_key": 0,
     "pdf_rows_missing_runner_identity_key": 0,
     "pdf_rows_with_conflicts": 27,
-    "pdf_rows_with_race_class_filled_by_exact_race_key": 23,
+    "pdf_rows_with_race_class_filled_by_exact_race_key": 0,
     "pdf_rows_with_race_class_conflicts": 0,
     "pdf_rows_with_ambiguous_race_class": 0,
     "ambiguous_official_html_race_class_key_count": 0
