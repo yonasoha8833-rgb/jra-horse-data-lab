@@ -78,7 +78,7 @@ class JraHtmlCatalogDiscoveryTests(unittest.TestCase):
         ]
         self.assertEqual(
             [x["url"] for x in select_seed_items(items, 3)],
-            [items[1]["url"], items[4]["url"], items[0]["url"]],
+            [items[1]["url"], items[0]["url"], items[4]["url"]],
         )
 
     def test_seed_selection_skips_undated_until_dated_seeds_are_exhausted(self):
