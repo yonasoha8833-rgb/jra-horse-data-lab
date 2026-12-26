@@ -3,10 +3,10 @@
   "html_enrichment_report": {
     "html_runner_rows": 2779,
     "pdf_rows_exact_runner_identity_matches": 180,
-    "pdf_rows_matched_and_enriched": 13,
+    "pdf_rows_matched_and_enriched": 0,
     "pdf_rows_unmatched": 523,
     "pdf_rows_without_html_runner_candidate": 523,
-    "pdf_rows_with_horse_name_conflict": 13,
+    "pdf_rows_with_horse_name_conflict": 0,
     "pdf_rows_with_horse_name_corrected_from_exact_official_html": 13,
     "pdf_rows_with_ambiguous_html_runner_key": 0,
     "pdf_rows_missing_runner_identity_key": 0,
