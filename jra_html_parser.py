@@ -205,9 +205,14 @@ def _race_metadata(page_text: str) -> dict[str, Any]:
     if going_match:
         result["going"] = going_match.group(1)
 
+    # The class label belongs to the current race header, which ends at
+    # the official course line. Do not scan the remainder of the page: it can
+    # contain links or summaries for other races with different class labels.
+    class_header_end = re.search(r"コース\s*[：:]", race_section)
+    class_header = race_section[:class_header_end.start()] if class_header_end else ""
     class_match = re.search(
         r"((?:(?:2歳|3歳|4歳|3歳以上|4歳以上)\s*)?(?:新馬|未勝利|1勝クラス|2勝クラス|3勝クラス|オープン))",
-        race_section,
+        class_header,
     )
     if class_match:
         result["race_class"] = " ".join(class_match.group(1).split())
