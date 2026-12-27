@@ -1,6 +1,6 @@
 {
   "matching_policy": "exact date + track + race_number + horse_number + horse_name",
-  "html_race_count": 286,
+  "html_race_count": 294,
   "pdf_race_count": 58,
   "shared_race_count": 23,
   "html_races": [
@@ -712,7 +712,42 @@
     {
       "date": "2026-11-21",
       "track": "福島",
+      "race_number": 1
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 10
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 2
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 3
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 6
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
       "race_number": 7
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 8
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 9
     },
     {
       "date": "2026-11-22",
@@ -843,6 +878,11 @@
       "date": "2026-11-28",
       "track": "京都",
       "race_number": 10
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12
     },
     {
       "date": "2026-11-28",
@@ -1844,7 +1884,7 @@
       "race_number": 6
     }
   ],
-  "html_only_race_count": 263,
+  "html_only_race_count": 271,
   "html_only_races": [
     {
       "date": "2026-01-17",
@@ -2494,7 +2534,42 @@
     {
       "date": "2026-11-21",
       "track": "福島",
+      "race_number": 1
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 10
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 2
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 3
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 6
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
       "race_number": 7
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 8
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 9
     },
     {
       "date": "2026-11-22",
@@ -2625,6 +2700,11 @@
       "date": "2026-11-28",
       "track": "京都",
       "race_number": 10
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12
     },
     {
       "date": "2026-11-28",
@@ -3340,12 +3420,12 @@
       "race_number": 6
     }
   ],
-  "matched_count": 274,
-  "conflict_count": 9,
+  "matched_count": 283,
+  "conflict_count": 0,
   "field_conflict_count": 0,
-  "compared_field_count": 1964,
-  "missing_field_pair_count": 502,
-  "html_only_count": 3759,
+  "compared_field_count": 2264,
+  "missing_field_pair_count": 283,
+  "html_only_count": 3886,
   "pdf_only_count": 420,
   "matched": [
     {
@@ -5104,6 +5184,14 @@
       "date": "2026-03-14",
       "track": "中山",
       "race_number": 2,
+      "horse_number": 12,
+      "html_horse_name": "ヴァンデスペランス",
+      "pdf_horse_name": "ヴァンデスペランス"
+    },
+    {
+      "date": "2026-03-14",
+      "track": "中山",
+      "race_number": 2,
       "horse_number": 1,
       "html_horse_name": "ジェネラスキング",
       "pdf_horse_name": "ジェネラスキング"
@@ -5123,6 +5211,14 @@
       "horse_number": 16,
       "html_horse_name": "レイズレガシー",
       "pdf_horse_name": "レイズレガシー"
+    },
+    {
+      "date": "2026-03-14",
+      "track": "中山",
+      "race_number": 2,
+      "horse_number": 7,
+      "html_horse_name": "セブンワンダーズ",
+      "pdf_horse_name": "セブンワンダーズ"
     },
     {
       "date": "2026-03-14",
@@ -5152,6 +5248,14 @@
       "date": "2026-03-14",
       "track": "中山",
       "race_number": 2,
+      "horse_number": 3,
+      "html_horse_name": "ドゥーニ",
+      "pdf_horse_name": "ドゥーニ"
+    },
+    {
+      "date": "2026-03-14",
+      "track": "中山",
+      "race_number": 2,
       "horse_number": 8,
       "html_horse_name": "マイネルスラーヴァ",
       "pdf_horse_name": "マイネルスラーヴァ"
@@ -5163,6 +5267,14 @@
       "horse_number": 4,
       "html_horse_name": "ウィリーズロック",
       "pdf_horse_name": "ウィリーズロック"
+    },
+    {
+      "date": "2026-03-14",
+      "track": "中山",
+      "race_number": 2,
+      "horse_number": 15,
+      "html_horse_name": "ダゴベルト",
+      "pdf_horse_name": "ダゴベルト"
     },
     {
       "date": "2026-03-14",
@@ -5195,6 +5307,14 @@
       "horse_number": 12,
       "html_horse_name": "ポイントネモ",
       "pdf_horse_name": "ポイントネモ"
+    },
+    {
+      "date": "2026-03-01",
+      "track": "小倉",
+      "race_number": 12,
+      "horse_number": 9,
+      "html_horse_name": "ガーデンカメリア",
+      "pdf_horse_name": "ガーデンカメリア"
     },
     {
       "date": "2026-03-01",
@@ -5376,9 +5496,25 @@
       "date": "2026-02-15",
       "track": "京都",
       "race_number": 4,
+      "horse_number": 5,
+      "html_horse_name": "アレンスター",
+      "pdf_horse_name": "アレンスター"
+    },
+    {
+      "date": "2026-02-15",
+      "track": "京都",
+      "race_number": 4,
       "horse_number": 2,
       "html_horse_name": "テイエムゴッホ",
       "pdf_horse_name": "テイエムゴッホ"
+    },
+    {
+      "date": "2026-02-15",
+      "track": "京都",
+      "race_number": 4,
+      "horse_number": 4,
+      "html_horse_name": "アメリカンスタイル",
+      "pdf_horse_name": "アメリカンスタイル"
     },
     {
       "date": "2026-02-15",
@@ -5411,6 +5547,14 @@
       "horse_number": 3,
       "html_horse_name": "オルブライト",
       "pdf_horse_name": "オルブライト"
+    },
+    {
+      "date": "2026-02-15",
+      "track": "京都",
+      "race_number": 4,
+      "horse_number": 9,
+      "html_horse_name": "ホーナー",
+      "pdf_horse_name": "ホーナー"
     },
     {
       "date": "2026-01-12",
@@ -5451,6 +5595,14 @@
       "horse_number": 5,
       "html_horse_name": "アンジュアルディ",
       "pdf_horse_name": "アンジュアルディ"
+    },
+    {
+      "date": "2026-01-12",
+      "track": "京都",
+      "race_number": 6,
+      "horse_number": 1,
+      "html_horse_name": "リノアラ",
+      "pdf_horse_name": "リノアラ"
     },
     {
       "date": "2026-01-12",
@@ -5541,89 +5693,7 @@
       "pdf_horse_name": "サイモンジェセル"
     }
   ],
-  "conflicts": [
-    {
-      "date": "2026-03-14",
-      "track": "中山",
-      "race_number": 2,
-      "horse_number": 12,
-      "html_horse_name": "ヴァンデスペランス",
-      "pdf_horse_name": "ウヴァンデスペランス",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-03-14",
-      "track": "中山",
-      "race_number": 2,
-      "horse_number": 7,
-      "html_horse_name": "セブンワンダーズ",
-      "pdf_horse_name": "セブプンワンダーズ",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-03-14",
-      "track": "中山",
-      "race_number": 2,
-      "horse_number": 3,
-      "html_horse_name": "ドゥーニ",
-      "pdf_horse_name": "ドwy一二",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-03-14",
-      "track": "中山",
-      "race_number": 2,
-      "horse_number": 15,
-      "html_horse_name": "ダゴベルト",
-      "pdf_horse_name": "ダゴベべベルトト",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-03-01",
-      "track": "小倉",
-      "race_number": 12,
-      "horse_number": 9,
-      "html_horse_name": "ガーデンカメリア",
-      "pdf_horse_name": "紅ガーデンカメリア",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-02-15",
-      "track": "京都",
-      "race_number": 4,
-      "horse_number": 5,
-      "html_horse_name": "アレンスター",
-      "pdf_horse_name": "アレンスター有",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-02-15",
-      "track": "京都",
-      "race_number": 4,
-      "horse_number": 4,
-      "html_horse_name": "アメリカンスタイル",
-      "pdf_horse_name": "⑳アメリカンスタイル",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-02-15",
-      "track": "京都",
-      "race_number": 4,
-      "horse_number": 9,
-      "html_horse_name": "ホーナー",
-      "pdf_horse_name": "ホーーーーチー",
-      "reason": "horse_name_mismatch"
-    },
-    {
-      "date": "2026-01-12",
-      "track": "京都",
-      "race_number": 6,
-      "horse_number": 1,
-      "html_horse_name": "リノアラ",
-      "pdf_horse_name": "リメアデラ",
-      "reason": "horse_name_mismatch"
-    }
-  ],
+  "conflicts": [],
   "field_conflicts": [],
   "html_only": [
     {
@@ -31937,6 +32007,895 @@
       "track": "中山",
       "race_number": 12,
       "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12,
+      "horse_number": 16,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12,
+      "horse_number": 18,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12,
+      "horse_number": 17,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 12,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 1,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 1,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 1,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 1,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 1,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 1,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 1,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 1,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 1,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 1,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 1,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 1,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 1,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 1,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 1,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 2,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 2,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 2,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 2,
+      "horse_number": 16,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 2,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 2,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 2,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 2,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 2,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 2,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 2,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 2,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 2,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 2,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 2,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 2,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 3,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 3,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 3,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 3,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 3,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 3,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 3,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 3,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 3,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 3,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 3,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 3,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 3,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 3,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 3,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 6,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 6,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 6,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 6,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 6,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 6,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 6,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 6,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 6,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 6,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 6,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 6,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 6,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 6,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 6,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 8,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 8,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 8,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 8,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 8,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 8,
+      "horse_number": 16,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 8,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 8,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 8,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 8,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 8,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 8,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 8,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 8,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 8,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 8,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 9,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 9,
+      "horse_number": 16,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 9,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 9,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 9,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 9,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 9,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 9,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 9,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 9,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 9,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 9,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 9,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 9,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 9,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 9,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 10,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 10,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 10,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 10,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 10,
+      "horse_number": 16,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 10,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 10,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 10,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 10,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 10,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 10,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 10,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 10,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 10,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 10,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-11-21",
+      "track": "福島",
+      "race_number": 10,
+      "horse_number": 12,
       "reason": "no_exact_pdf_match"
     }
   ],
