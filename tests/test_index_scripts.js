@@ -192,3 +192,15 @@ test('class data quality counts explicit unknown labels as unknown rather than a
   assert.match(html, /if\(!classUnknown&&\/\(\?:\^\|\\\\D\)1勝クラス\//);
   assert.match(html, /if\(!classUnknown&&\/\(\?:\^\|\\\\D\)2勝クラス\//);
 });
+
+
+test('local training analysis accepts only approved, provenance-backed records and exact verified identity joins', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /id="trainingAnalysisFile" type="file" accept="\.json,application\/json"/);
+  assert.match(html, /row\.license_status!=='approved'/);
+  assert.match(html, /trainingIdentityMatches\(workout,race\)/);
+  assert.match(html, /trainingRaceRows=verifiedHtmlAnalysisRows/);
+  assert.match(html, /trainingAnalysisFile\.addEventListener\('change',async\(\)=>/);
+  assert.match(html, /GitHubへの送信は行いません/);
+  assert.match(html, /馬名のみの一致や識別子の種類をまたぐ一致は使いません/);
+});
