@@ -55,6 +55,25 @@ class FakeResponse(io.BytesIO):
 
 
 class JraHtmlParserTests(unittest.TestCase):
+    def test_parses_compact_app_jra_course_header_and_race_number(self):
+        html = SAMPLE_HTML.replace(
+            "2026年11月15日（日曜）5回京都4日 7レース",
+            "2026年11月15日（日曜）5回京都4日 8R",
+        ).replace(
+            "<p>天候小雨 芝重</p>",
+            "<p>天候:曇 芝:稍重</p>",
+        ).replace(
+            "<p>コース：1,600メートル（芝・右 外）</p>",
+            "<p>コース 1200m 芝・右 発走13:50</p>",
+        )
+        rows = parse_result_html(html)
+        self.assertEqual(rows[0]["race_number"], 8)
+        self.assertEqual(rows[0]["surface"], "芝")
+        self.assertEqual(rows[0]["distance"], 1200)
+        self.assertEqual(rows[0]["going"], "稍重")
+        self.assertEqual(rows[0]["race_class"], "3歳以上1勝クラス")
+
+
     def test_extracts_runner_level_last3f_and_race_level_times_separately(self):
         rows = parse_result_html(SAMPLE_HTML, source_url="https://www.jra.go.jp/JRADB/accessS.html?CNAME=test")
         self.assertEqual(len(rows), 3)
