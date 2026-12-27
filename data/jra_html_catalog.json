@@ -4564,6 +4564,10 @@
     {
       "label": "JRA official result page discovered via verified sibling links (race metadata not asserted)",
       "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202603020920260823%2FF2"
+    },
+    {
+      "label": "JRA official result page discovered via verified sibling links (race metadata not asserted)",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw2fsrp1006202602050920260314%2F35"
     }
   ]
 }
