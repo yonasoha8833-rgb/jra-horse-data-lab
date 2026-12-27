@@ -3,55 +3,7 @@
   "classification_only": true,
   "automatic_correction": false,
   "identity_changed": false,
-  "conflict_count": 3,
-  "category_counts": {
-    "single_character_difference": 3
-  },
-  "conflicts": [
-    {
-      "date": "2026-10-25",
-      "track": "京都",
-      "race_number": 8,
-      "horse_number": 12,
-      "reason": "horse_name_mismatch",
-      "html_horse_name": "ベビーズブレス",
-      "pdf_horse_name": "べベビーズブレス",
-      "category": "single_character_difference",
-      "edit_distance": 1,
-      "html_name_normalized": "ベビーズブレス",
-      "pdf_name_normalized": "べベビーズブレス",
-      "automatic_correction": false,
-      "identity_changed": false
-    },
-    {
-      "date": "2026-10-25",
-      "track": "京都",
-      "race_number": 8,
-      "horse_number": 4,
-      "reason": "horse_name_mismatch",
-      "html_horse_name": "ハルオーブ",
-      "pdf_horse_name": "ハルオープ",
-      "category": "single_character_difference",
-      "edit_distance": 1,
-      "html_name_normalized": "ハルオーブ",
-      "pdf_name_normalized": "ハルオープ",
-      "automatic_correction": false,
-      "identity_changed": false
-    },
-    {
-      "date": "2026-06-28",
-      "track": "小倉",
-      "race_number": 10,
-      "horse_number": 14,
-      "reason": "horse_name_mismatch",
-      "html_horse_name": "グレイスオブゴッド",
-      "pdf_horse_name": "グレイスオプゴッド",
-      "category": "single_character_difference",
-      "edit_distance": 1,
-      "html_name_normalized": "グレイスオブゴッド",
-      "pdf_name_normalized": "グレイスオプゴッド",
-      "automatic_correction": false,
-      "identity_changed": false
-    }
-  ]
+  "conflict_count": 0,
+  "category_counts": {},
+  "conflicts": []
 }
