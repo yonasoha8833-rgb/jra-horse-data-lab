@@ -2692,6 +2692,10 @@
     {
       "label": "JRA official result page discovered via verified sibling links (race metadata not asserted)",
       "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605030120261114%2F65"
+    },
+    {
+      "label": "2026-03-14 阪神 12R（4歳以上1勝クラス・JRA公式結果ページ）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202601071220260314%2F9C"
     }
   ]
 }
