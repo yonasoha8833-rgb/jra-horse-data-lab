@@ -11,6 +11,14 @@ from urllib.parse import parse_qs, parse_qsl, urlencode, urljoin, urlparse, urlu
 
 
 JRA_RESULT_HOSTS = {"www.jra.go.jp", "sp.jra.jp", "app.jra.jp"}
+RESULT_CNAME_RE = re.compile(
+    r"^(?:pw|sw)01sde\d{4}\d{8}\d{2}20\d{6}/[A-Za-z0-9]+$"
+)
+
+
+def _is_result_cname_url(url: str) -> bool:
+    values = parse_qs(urlparse(url).query).get("CNAME", [])
+    return len(values) == 1 and bool(RESULT_CNAME_RE.fullmatch(values[0]))
 RESULT_REFERENCE_RE = re.compile(
     r"""https://[^"'<>\s)]+/JRADB/accessS\.html\?[^"'<>\s)]+|(?<![A-Za-z0-9:/])(?:/|\./)?JRADB/accessS\.html\?[^"'<>\s)]+""",
     re.IGNORECASE,
@@ -51,7 +59,7 @@ def discover_result_urls(html: str, source_url: str) -> list[str]:
         source.scheme != "https"
         or source.hostname not in JRA_RESULT_HOSTS
         or source.path != "/JRADB/accessS.html"
-        or not parse_qs(source.query).get("CNAME")
+        or not _is_result_cname_url(source_url)
     ):
         raise ValueError("Seed must be an HTTPS JRA official accessS result URL")
 
@@ -67,7 +75,7 @@ def discover_result_urls(html: str, source_url: str) -> list[str]:
                 parsed.scheme != "https"
                 or parsed.hostname != source.hostname
                 or parsed.path != "/JRADB/accessS.html"
-                or not parse_qs(parsed.query).get("CNAME")
+                or not _is_result_cname_url(candidate)
                 or candidate in seen
             ):
                 continue
