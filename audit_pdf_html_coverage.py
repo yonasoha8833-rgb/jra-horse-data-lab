@@ -19,8 +19,16 @@ HTML_CATALOG = Path("data/jra_html_catalog.json")
 OUTPUT = Path("data/pdf_html_coverage_audit.json")
 
 CNAME_PATTERN = re.compile(
-    r"^(?:pw|sw)01sde(?P<track_code>\d{4})\d{8}(?P<race>\d{2})(?P<date>20\d{6})/[A-Za-z0-9]+"
+    r"^(?:pw|sw)01sde(?P<track_code>\\d{4})\\d{8}(?P<race>\\d{2})(?P<date>20\\d{6})/[A-Za-z0-9]+"
 )
+
+# Official JRA CNAME venue codes can occur in the catalog before a matching
+# HTML result has been imported. Keep these two stable codes resolvable without
+# relying on an already-imported row to teach the audit their track names.
+KNOWN_TRACK_CODE_NAMES = {
+    "1001": "札幌",
+    "1002": "函館",
+}
 
 
 def _race_key(row: dict[str, Any]) -> tuple[str, str, int] | None:
@@ -64,11 +72,14 @@ def build_coverage_audit(
         if parts and track:
             track_names_by_code[parts[0]].add(track)
 
-    track_code_mapping = {
-        code: next(iter(names))
-        for code, names in track_names_by_code.items()
-        if len(names) == 1
-    }
+    track_code_mapping = dict(KNOWN_TRACK_CODE_NAMES)
+    for code, names in track_names_by_code.items():
+        if len(names) == 1:
+            # Prefer observed official result metadata over the fallback map.
+            track_code_mapping[code] = next(iter(names))
+        else:
+            # Conflicting observed names must remain unresolved.
+            track_code_mapping.pop(code, None)
 
     html_race_keys = {
         key for row in html_records if (key := _race_key(row)) is not None
@@ -186,7 +197,7 @@ def main() -> None:
         html.get("skipped_obstacle_sources", []),
     )
     OUTPUT.write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+        json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
         encoding="utf-8",
     )
     print(json.dumps({key: value for key, value in report.items()
