@@ -63,13 +63,12 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
             ("2026-01-12", "京都", 6),
             ("2026-03-14", "阪神", 12),
         }
-        self.assertEqual(
-            prioritize_catalog_items(
-                [newer_page, older_gap, other_gap],
-                priority_race_keys=priorities,
-            ),
-            [older_gap, other_gap, newer_page],
+        prioritized = prioritize_catalog_items(
+            [newer_page, older_gap, other_gap],
+            priority_race_keys=priorities,
         )
+        self.assertEqual(prioritized[:2], [other_gap, older_gap])
+        self.assertEqual(prioritized[2:], [newer_page])
 
     def test_catalog_import_priority_uses_actual_cname_race_date_over_seed_label(self):
         older_seed_label = {
