@@ -43,6 +43,37 @@ def _race_key(row: dict[str, Any]) -> tuple[str, str, int] | None:
     return date, track, race_number
 
 
+# Verified against JRA's official 2026 meeting calendar:
+# 1回京都6日 = 2026-01-17; 2回小倉7日 = 2026-07-18.
+# This mapping affects audit matching only; it does not rewrite runner records.
+VERIFIED_PDF_MEETING_DATES = {
+    "2026-1kyoto6.pdf": "2026-01-17",
+    "2026-2kokura7.pdf": "2026-07-18",
+}
+# JRA's official 2026-07-18 program identifies 2回小倉7日 4R as a 3,390m steeplechase.
+VERIFIED_PDF_OBSTACLE_RACES = {("2026-2kokura7.pdf", 4)}
+
+
+def _pdf_source_name(row: dict[str, Any]) -> str:
+    return urlparse(str(row.get("source_url") or "")).path.rsplit("/", 1)[-1]
+
+
+def _pdf_race_key(row: dict[str, Any]) -> tuple[str, str, int] | None:
+    key = _race_key(row)
+    if key is None:
+        return None
+    verified_date = VERIFIED_PDF_MEETING_DATES.get(_pdf_source_name(row))
+    return (verified_date, key[1], key[2]) if verified_date else key
+
+
+def _is_verified_pdf_obstacle(row: dict[str, Any]) -> bool:
+    try:
+        race_number = int(row.get("race_number"))
+    except (TypeError, ValueError):
+        return False
+    return (_pdf_source_name(row), race_number) in VERIFIED_PDF_OBSTACLE_RACES
+
+
 def _cname_parts(url: str) -> tuple[str, str, int] | None:
     try:
         values = parse_qs(urlparse(url).query).get("CNAME", [])
@@ -85,8 +116,9 @@ def build_coverage_audit(
         key for row in html_records if (key := _race_key(row)) is not None
     }
     pdf_races: dict[tuple[str, str, int], dict[str, Any]] = {}
+    verified_pdf_obstacle_rows = [row for row in pdf_records if _is_verified_pdf_obstacle(row)]
     for row in pdf_records:
-        key = _race_key(row)
+        key = _pdf_race_key(row)
         if key is None:
             continue
         item = pdf_races.setdefault(
@@ -113,19 +145,24 @@ def build_coverage_audit(
         catalog_keys[key].add(url)
 
     skipped_obstacle_set = set(skipped_obstacle_urls or [])
+    verified_obstacle_keys = {
+        key for row in verified_pdf_obstacle_rows
+        if (key := _pdf_race_key(row)) is not None
+    }
     missing_races = []
     excluded_obstacle_races = []
     for key, item in pdf_races.items():
         if key in html_race_keys:
             continue
         urls = sorted(catalog_keys.get(key, set()))
-        if urls and all(url in skipped_obstacle_set for url in urls):
+        if key in verified_obstacle_keys or (urls and all(url in skipped_obstacle_set for url in urls)):
             excluded_obstacle_races.append({
                 "date": item["date"], "track": item["track"],
                 "race_number": item["race_number"],
                 "runner_rows": item["runner_rows"],
                 "status": "excluded_obstacle_race",
                 "html_catalog_urls": urls,
+                "verification": "official_jra_2026_meeting_program" if key in verified_obstacle_keys else "importer_obstacle_detection",
             })
             continue
         missing_races.append({
@@ -153,6 +190,7 @@ def build_coverage_audit(
         "scope": "flat_races_only",
         "matching_rule": "exact_date_track_race_number",
         "identity_correction_or_filling": False,
+        "pdf_audit_date_corrections_only": dict(VERIFIED_PDF_MEETING_DATES),
         "pdf_runner_rows": len(pdf_records),
         "pdf_race_count": len(pdf_races),
         "html_runner_rows": len(html_records),
