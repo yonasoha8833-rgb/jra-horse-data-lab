@@ -492,7 +492,7 @@ def refresh_malformed_compact_runner_sources(
     malformed = {
         source: rows for source, rows in grouped.items()
         if any(
-            re.search(r"\\d+番人気|\\d{3}kg|\\d{1,2}:\\d{2}", str(row.get("horse_name") or ""))
+            re.search(r"\d+番人気|\d{3}kg|\d{1,2}:\d{2}", str(row.get("horse_name") or ""))
             for row in rows
         )
     }
