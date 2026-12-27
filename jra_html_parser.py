@@ -146,15 +146,15 @@ def _compact_runner_details(value: str) -> dict[str, Any] | None:
     """Parse explicit runner details combined into one official JRA table cell."""
     text = " ".join((value or "").split())
     pattern = re.compile(
-        r"^(?P<name>.+?)\\s+(?P<popularity>\\d+)番人気\\s*"
-        r"(?P<sex>牡|牝|せん|セ)(?P<age>\\d+)\\s*/\\s*"
-        r"(?P<body_weight>\\d{3})kg\\s*"
-        r"\\((?P<body_change>[+＋−-]?\\d+)\\)\\s*"
-        r"(?P<jockey>.+?)\\s*\\((?P<carried>\\d{2,3}(?:[.．]\\d)?)\\)\\s*"
-        r"(?P<trainer>.+?)\\s*\\((?P<region>栗東|美浦)\\)\\s*"
-        r"(?P<time>\\d{1,2}:\\d{2}[.．]\\d)"
-        r"(?:\\s*\\((?P<margin>[^)]*)\\))?\\s*/\\s*"
-        r"(?P<last3f>\\d{2}[.．]\\d)$"
+        r"^(?P<name>.+?)\s+(?P<popularity>\d+)番人気\s*"
+        r"(?P<sex>牡|牝|せん|セ)(?P<age>\d+)\s*/\s*"
+        r"(?P<body_weight>\d{3})kg\s*"
+        r"\((?P<body_change>[+＋−-]?\d+)\)\s*"
+        r"(?P<jockey>.+?)\s*\((?P<carried>\d{2,3}(?:[.．]\d)?)\)\s*"
+        r"(?P<trainer>.+?)\s*\((?P<region>栗東|美浦)\)\s*"
+        r"(?P<time>\d{1,2}:\d{2}[.．]\d)"
+        r"(?:\s*\((?P<margin>[^)]*)\))?\s*/\s*"
+        r"(?P<last3f>\d{2}[.．]\d)$"
     )
     match = pattern.search(text)
     if not match:
