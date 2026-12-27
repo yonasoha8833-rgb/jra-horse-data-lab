@@ -250,6 +250,9 @@ def _race_metadata(page_text: str) -> dict[str, Any]:
     # contain links or summaries for other races with different class labels.
     class_header_end = re.search(r"コース(?:\s*[：:]|\s+)", race_section)
     class_header = race_section[:class_header_end.start()] if class_header_end else ""
+    # Current official pages may render class/age numerals as full-width digits.
+    # Normalize only the explicit heading text before applying the class pattern.
+    class_header = _ascii_digits(class_header)
     class_match = re.search(
         r"((?:(?:2歳|3歳|4歳|3歳以上|4歳以上)\s*)?(?:新馬|未勝利|1勝クラス|2勝クラス|3勝クラス|オープン))",
         class_header,

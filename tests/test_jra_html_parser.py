@@ -161,6 +161,22 @@ class JraHtmlParserTests(unittest.TestCase):
         rows = parse_result_html(html)
         self.assertEqual(rows[0]["race_class"], "2歳 新馬")
 
+    def test_normalizes_full_width_digits_in_explicit_race_class_heading(self):
+        html = SAMPLE_HTML.replace(
+            "3歳以上1勝クラス",
+            "３歳以上１勝クラス",
+        )
+        rows = parse_result_html(html)
+        self.assertEqual(rows[0]["race_class"], "3歳以上1勝クラス")
+
+    def test_normalizes_full_width_digits_in_two_year_old_maiden_heading(self):
+        html = SAMPLE_HTML.replace(
+            "<h2>3歳以上1勝クラス</h2>",
+            "<h2>２歳 未勝利</h2>",
+        )
+        rows = parse_result_html(html)
+        self.assertEqual(rows[0]["race_class"], "2歳 未勝利")
+
     def test_extracts_three_win_class_from_current_race_section(self):
         html = SAMPLE_HTML.replace(
             "<h2>3歳以上1勝クラス</h2>",
