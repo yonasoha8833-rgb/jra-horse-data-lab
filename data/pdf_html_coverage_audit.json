@@ -4,10 +4,10 @@
   "identity_correction_or_filling": false,
   "pdf_runner_rows": 703,
   "pdf_race_count": 58,
-  "html_runner_rows": 6960,
-  "html_race_count": 500,
-  "html_catalog_items": 1141,
-  "html_catalog_race_keys_resolved": 1141,
+  "html_runner_rows": 7123,
+  "html_race_count": 512,
+  "html_catalog_items": 1894,
+  "html_catalog_race_keys_resolved": 1894,
   "catalog_urls_with_unresolved_track_code": 0,
   "pdf_races_present_in_html": 41,
   "pdf_races_missing_from_html": 12,
@@ -66,10 +66,10 @@
       ]
     }
   ],
-  "missing_races_already_in_html_catalog": 0,
-  "runner_rows_in_catalog_present_not_imported": 0,
-  "missing_races_absent_from_html_catalog": 12,
-  "runner_rows_absent_from_html_catalog": 149,
+  "missing_races_already_in_html_catalog": 3,
+  "runner_rows_in_catalog_present_not_imported": 41,
+  "missing_races_absent_from_html_catalog": 9,
+  "runner_rows_absent_from_html_catalog": 108,
   "track_code_mapping": {
     "0105": "東京",
     "0107": "中京",
@@ -115,33 +115,39 @@
       "track": "京都",
       "race_number": 4,
       "runner_rows": 10,
-      "status": "not_in_html_catalog",
+      "status": "catalog_present_not_imported",
       "pdf_source_urls": [
         "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto10.pdf"
       ],
-      "html_catalog_urls": []
+      "html_catalog_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604100420261031%2F0C"
+      ]
     },
     {
       "date": "2026-10-31",
       "track": "京都",
       "race_number": 6,
       "runner_rows": 16,
-      "status": "not_in_html_catalog",
+      "status": "catalog_present_not_imported",
       "pdf_source_urls": [
         "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto10.pdf"
       ],
-      "html_catalog_urls": []
+      "html_catalog_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604100620261031%2F76"
+      ]
     },
     {
       "date": "2026-11-01",
       "track": "東京",
       "race_number": 1,
       "runner_rows": 15,
-      "status": "not_in_html_catalog",
+      "status": "catalog_present_not_imported",
       "pdf_source_urls": [
         "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo11.pdf"
       ],
-      "html_catalog_urls": []
+      "html_catalog_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604110120261101%2FEF"
+      ]
     },
     {
       "date": "2026-12-19",
