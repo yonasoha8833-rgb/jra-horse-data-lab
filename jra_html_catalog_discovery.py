@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, parse_qsl, urlencode, urljoin, urlparse, urlu
 
 JRA_RESULT_HOSTS = {"www.jra.go.jp", "sp.jra.jp", "app.jra.jp"}
 RESULT_REFERENCE_RE = re.compile(
-    r"""https://[^"'<>\s)]+/JRADB/accessS\.html\?[^"'<>\s)]+|(?:/|\./)?JRADB/accessS\.html\?[^"'<>\s)]+""",
+    r"""https://[^"'<>\s)]+/JRADB/accessS\.html\?[^"'<>\s)]+|(?<![A-Za-z0-9:/])(?:/|\./)?JRADB/accessS\.html\?[^"'<>\s)]+""",
     re.IGNORECASE,
 )
 
