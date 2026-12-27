@@ -44,6 +44,14 @@ ul{padding-left:22px}
 <section class="panel">
 <h2>馬名検索・過去成績</h2>
 <p id="horseStatus" class="muted">馬別成績データを読み込んでいます…</p>
+<div class="panel" style="margin:12px 0;padding:12px">
+ <h3>許諾済み調教データの端末内照合</h3>
+ <p class="muted small">training_data_staging.pyで検証済みのJSONを選択します。approvedの記録だけを、JRAプロフィールID・登録番号・血統登録番号の一致で平地レースへ照合します。馬名だけの照合は行いません。ファイルは端末内で処理し、送信・保存しません。</p>
+ <label class="small" for="trainingStagingFile">調教ステージングJSON</label>
+ <input id="trainingStagingFile" type="file" accept=".json,application/json">
+ <p id="trainingStagingStatus" class="muted small" aria-live="polite">検証済みJSONを選択してください。</p>
+ <div id="trainingStagingResults" class="small"></div>
+</div>
 <div class="controls">
 <input id="horseKeyword" type="search" placeholder="馬名を入力（部分一致）" aria-label="馬名で検索">
 <select id="horseTrack" aria-label="競馬場で絞り込み"><option value="">全競馬場</option><option>札幌</option><option>函館</option><option>福島</option><option>新潟</option><option>東京</option><option>中山</option><option>中京</option><option>京都</option><option>阪神</option><option>小倉</option></select>
@@ -176,6 +184,106 @@ const horseResults=document.getElementById('horseResults');
 const horseCompare=document.getElementById('horseCompare');
 let horseRecords=[];
 let relativeLast3fSummaries=[];
+let trainingStagingEligibleRecords=[];
+const trainingStagingFile=document.getElementById('trainingStagingFile');
+const trainingStagingStatus=document.getElementById('trainingStagingStatus');
+const trainingStagingResults=document.getElementById('trainingStagingResults');
+function trainingIdentityValues(row){
+ const values=[];
+ const profile=String(row.horse_profile_id||'').trim();
+ const registration=String(row.horse_registration_number||'').trim();
+ const bloodline=String(row.horse_bloodline_number||'').trim();
+ if(/^[A-Za-z0-9-]+\/[A-Za-z0-9-]+$/.test(profile))values.push(['profile',profile]);
+ if(/^\d{4}-\d{5}$/.test(registration))values.push(['registration',registration]);
+ if(/^\d{10}$/.test(bloodline))values.push(['bloodline',bloodline]);
+ return values;
+}
+function trainingIdentityMatches(workout,race){
+ const left=trainingIdentityValues(workout),right=trainingIdentityValues(race);
+ if(!left.length||!right.length)return false;
+ for(const [kind,value] of left){
+  const other=right.find(item=>item[0]===kind);
+  if(other&&other[1]!==value)return false;
+ }
+ return left.some(([kind,value])=>right.some(item=>item[0]===kind&&item[1]===value));
+}
+function trainingNumber(value){
+ if(value===null||value===undefined||String(value).trim()==='')return null;
+ const number=Number(value);
+ return Number.isFinite(number)?number:null;
+}
+function renderTrainingStaging(){
+ trainingStagingResults.replaceChildren();
+ if(!trainingStagingEligibleRecords.length)return;
+ if(!horseRecords.length){
+  trainingStagingStatus.textContent='調教データは検証済みです。JRAレースデータの読み込み完了後に照合します。';
+  return;
+ }
+ const links=[];
+ let eligible=0,invalid=0;
+ trainingStagingEligibleRecords.forEach(workout=>{
+  if(workout.license_status!=='approved'||!trainingIdentityValues(workout).length||
+     !/^20\d{2}-\d{2}-\d{2}$/.test(String(workout.training_date||''))||
+     !workout.source_url||!/^https:\/\//i.test(String(workout.source_url))){
+   invalid++;return;
+  }
+  eligible++;
+  const workoutDay=Date.parse(String(workout.training_date)+'T00:00:00Z');
+  horseRecords.forEach(race=>{
+   if(!['芝','ダート'].includes(race.surface)||String(race.race_class||'').includes('障害')||
+      !/(?:1勝|2勝)クラス$/.test(String(race.race_class||''))||
+      !trainingIdentityMatches(workout,race)||!/^20\d{2}-\d{2}-\d{2}$/.test(String(race.date||'')))return;
+   const raceDay=Date.parse(String(race.date)+'T00:00:00Z');
+   const days=Math.round((raceDay-workoutDay)/86400000);
+   if(days<0||days>14)return;
+   const a=trainingNumber(workout.lap_3f_to_2f_seconds);
+   const b=trainingNumber(workout.lap_2f_to_1f_seconds);
+   const c=trainingNumber(workout.lap_1f_seconds);
+   const training3f=[a,b,c].every(v=>v!==null&&v>0)?a+b+c:null;
+   links.push({race_class:race.race_class,training3f:training3f,race_last3f:trainingNumber(race.individual_last3f)});
+  });
+ });
+ const summary=['1勝クラス','2勝クラス'].map(raceClass=>{
+  const rows=links.filter(row=>String(row.race_class).includes(raceClass));
+  const mean=values=>values.length?(values.reduce((sum,value)=>sum+value,0)/values.length).toFixed(2)+'秒':'—';
+  const training=rows.map(row=>row.training3f).filter(value=>value!==null);
+  const last3f=rows.map(row=>row.race_last3f).filter(value=>value!==null&&value>0);
+  return {raceClass:raceClass,count:rows.length,training:mean(training),trainingN:training.length,last3f:mean(last3f),last3fN:last3f.length};
+ });
+ const heading=document.createElement('p');
+ heading.textContent='許諾済み・有効な調教記録 '+eligible+'件 ／ 無効・識別子不備 '+invalid+'件 ／ 厳密照合 '+links.length+'組';
+ trainingStagingResults.append(heading);
+ summary.forEach(item=>{
+  const p=document.createElement('p');
+  p.textContent=item.raceClass+'：照合 '+item.count+'組 ／ 調教上がり3F '+item.training+'（'+item.trainingN+'件）／ レース個別上がり3F '+item.last3f+'（'+item.last3fN+'件）';
+  trainingStagingResults.append(p);
+ });
+ const note=document.createElement('p');note.className='muted';
+ note.textContent='照合条件は調教日からレース日まで0〜14日、同一の検証済み識別子、1勝・2勝クラスの芝・ダート平地競走です。各平均の標本数は別々です。調教効果や将来の勝率を示すものではなく、データはこの画面を閉じると保持されません。';
+ trainingStagingResults.append(note);
+ trainingStagingStatus.textContent='端末内で照合しました。サーバー送信・公式成績への書き込みは行っていません。';
+}
+trainingStagingFile.addEventListener('change',async()=>{
+ trainingStagingResults.replaceChildren();
+ trainingStagingEligibleRecords=[];
+ const file=trainingStagingFile.files&&trainingStagingFile.files[0];
+ if(!file){trainingStagingStatus.textContent='検証済みJSONを選択してください。';return;}
+ if(file.size>10*1024*1024){trainingStagingStatus.textContent='ファイルは10MB以下にしてください。';return;}
+ try{
+  const parsed=JSON.parse(await file.text());
+  if(!parsed||parsed.dataset_type!=='external_horse_training_staging'||
+     !Array.isArray(parsed.records)||!Array.isArray(parsed.analysis_eligible_records))
+   throw new Error('training_data_staging.pyで作成したステージングJSONを指定してください。');
+  if(parsed.analysis_eligible_records.some(row=>!row||row.license_status!=='approved'))
+   throw new Error('analysis_eligible_recordsにapproved以外の記録が含まれています。');
+  trainingStagingEligibleRecords=parsed.analysis_eligible_records;
+  trainingStagingStatus.textContent=file.name+' を読み込みました（全'+parsed.records.length+'件、approved '+trainingStagingEligibleRecords.length+'件）。';
+  renderTrainingStaging();
+ }catch(error){
+  trainingStagingEligibleRecords=[];
+  trainingStagingStatus.textContent='読み込みできません：'+error.message;
+ }
+});
 const selectedHorses=new Map();
 let comparisonCondition='all';
 function horseIdentityKey(row){
@@ -1636,6 +1744,7 @@ Promise.all([
  const note=document.createElement('p');note.className='muted';note.textContent='個別上がり3FとJRA公式プロフィールIDは、公式HTML・重賞PDFをPDF基礎データへ厳密照合して統合した出走記録で集計しています。競走馬登録番号は年度別全成績PDFから取得できていないため、プロフィールIDとは別項目として未取得数を表示します。馬名だけで同一馬とは判定しません。';qualityDetails.append(note);
  importMeta.after(qualityDetails);
  renderHorses();
+ renderTrainingStaging();
 }).catch(()=>{horseRecords=[];horseStatus.textContent='馬別データはまだありません。PDF取り込み後にここへ表示されます。';});
 horseKeyword.addEventListener('input',renderHorses);
 horseTrack.addEventListener('change',renderHorses);
