@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, parse_qsl, urlencode, urljoin, urlparse, urlu
 
 JRA_RESULT_HOSTS = {"www.jra.go.jp", "sp.jra.jp", "app.jra.jp"}
 RESULT_CNAME_RE = re.compile(
-    r"^(?:pw|sw)01sde\\d{4}\\d{8}\\d{2}20\\d{6}/[A-Za-z0-9]+$"
+    r"^(?:pw|sw)01sde\d{4}\d{8}\d{2}20\d{6}/[A-Za-z0-9]+$"
 )
 
 
