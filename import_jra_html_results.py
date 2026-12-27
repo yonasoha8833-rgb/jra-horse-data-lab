@@ -471,6 +471,108 @@ def refresh_missing_class_rows(
         "failures": failures,
     }
 
+
+def refresh_malformed_compact_runner_sources(
+    records: list[dict[str, Any]], *, limit: int = 1,
+    fetch_html=fetch_result_html,
+    previous_failures: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Reparse only retained sources whose runner names still contain compact fields.
+
+    A refreshed source replaces old rows only when the official page is complete,
+    the race identity and exact horse-number set are unchanged, and each newly
+    parsed official horse name is an exact prefix of its retained compact name.
+    """
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for row in records:
+        source = row.get("source_url")
+        if source:
+            grouped.setdefault(_canonical_url(str(source)), []).append(row)
+
+    malformed = {
+        source: rows for source, rows in grouped.items()
+        if any(
+            re.search(r"\\d+番人気|\\d{3}kg|\\d{1,2}:\\d{2}", str(row.get("horse_name") or ""))
+            for row in rows
+        )
+    }
+    previous_by_source = {
+        _canonical_url(str(item.get("source_url"))): item
+        for item in (previous_failures or [])
+        if isinstance(item, dict) and item.get("source_url")
+    }
+    attempted = 0
+    refreshed_sources = 0
+    refreshed_rows = 0
+    skipped_cooldown = 0
+    failures: list[dict[str, Any]] = []
+
+    for source, old_rows in sorted(malformed.items()):
+        old_failure = previous_by_source.get(source)
+        if old_failure:
+            last_text = old_failure.get("last_attempt_utc")
+            try:
+                last_attempt = datetime.fromisoformat(str(last_text))
+                if last_attempt.tzinfo is None:
+                    last_attempt = last_attempt.replace(tzinfo=timezone.utc)
+                age = datetime.now(timezone.utc) - last_attempt.astimezone(timezone.utc)
+                cooldown = timedelta(days=30) if "HTTP Error 403" in str(old_failure.get("error") or "") else timedelta(days=1)
+                if timedelta(0) <= age < cooldown:
+                    failures.append(old_failure)
+                    skipped_cooldown += 1
+                    continue
+            except (TypeError, ValueError):
+                pass
+        if attempted >= limit:
+            continue
+        attempted += 1
+        try:
+            html = fetch_html(source)
+            if is_obstacle_result_page(html):
+                raise ValueError("Official source is an obstacle-race page")
+            fresh_rows = parse_result_html(html, source_url=source)
+            if not fresh_rows or is_obstacle_race(fresh_rows):
+                raise ValueError("No flat-race runner rows parsed from official source")
+            accepted, rejected = validate_complete_races(fresh_rows)
+            if rejected or len(accepted) != len(fresh_rows):
+                raise ValueError("Refreshed official table failed complete-field validation")
+
+            old_race_keys = {_race_key(row) for row in old_rows}
+            new_race_keys = {_race_key(row) for row in accepted}
+            old_by_number = {row.get("horse_number"): str(row.get("horse_name") or "") for row in old_rows}
+            new_by_number = {row.get("horse_number"): str(row.get("horse_name") or "") for row in accepted}
+            if (
+                len(old_race_keys) != 1 or old_race_keys != new_race_keys
+                or len(old_by_number) != len(old_rows)
+                or set(old_by_number) != set(new_by_number)
+                or any(not new_by_number[number] or not old_by_number[number].startswith(new_by_number[number])
+                       for number in old_by_number)
+            ):
+                raise ValueError("Refreshed page did not preserve exact race and horse-number identity")
+
+            records[:] = [
+                row for row in records
+                if _canonical_url(str(row.get("source_url") or "")) != source
+            ] + accepted
+            refreshed_sources += 1
+            refreshed_rows += len(accepted)
+        except Exception as exc:
+            failures.append({
+                "source_url": source,
+                "error": f"{type(exc).__name__}: {exc}",
+                "last_attempt_utc": datetime.now(timezone.utc).isoformat(),
+            })
+
+    return {
+        "candidate_sources": len(malformed),
+        "attempted": attempted,
+        "refreshed_sources": refreshed_sources,
+        "refreshed_rows": refreshed_rows,
+        "skipped_cooldown": skipped_cooldown,
+        "failures": failures,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=2)
@@ -582,6 +684,11 @@ def main() -> None:
                 "error": error_text,
                 "permanent": _is_permanent_jra_parameter_error(error_text),
             }
+    compact_runner_refresh = refresh_malformed_compact_runner_sources(
+        records,
+        limit=1,
+        previous_failures=previous.get("compact_runner_refresh", {}).get("failures", []),
+    )
     records = deduplicate_runner_rows(records)
     for row in records:
         if row.get("source_url"):
@@ -605,6 +712,7 @@ def main() -> None:
         "skipped_permanent_failures": skipped_permanent_failures,
         "skipped_recent_403_failures": skipped_recent_403_failures,
         "class_refresh": class_refresh,
+        "compact_runner_refresh": compact_runner_refresh,
         "record_count": len(records),
         "records": records,
         "notes": ["Stored separately from data/race_results.json",
