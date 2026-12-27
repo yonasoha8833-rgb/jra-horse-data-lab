@@ -2,9 +2,10 @@ name: Probe JRA official result link markup
 
 on:
   push:
-    branches: [diagnostics/inspect-jra-result-link-markup]
+    branches: [main]
     paths:
       - "scripts/probe_jra_result_link_markup.py"
+      - ".github/workflows/probe-jra-result-link-markup.yml"
   workflow_dispatch:
 
 permissions:
