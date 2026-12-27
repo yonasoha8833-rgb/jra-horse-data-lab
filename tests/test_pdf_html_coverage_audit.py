@@ -82,6 +82,32 @@ class PdfHtmlCoverageAuditTests(unittest.TestCase):
             "excluded_obstacle_race",
         )
 
+    def test_uses_official_meeting_date_for_ocr_misread_pdf_and_excludes_obstacle(self):
+        html = [{
+            "date": "2026-01-17", "track": "京都", "race_number": 10,
+            "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202601061020260117%2F00",
+        }]
+        pdf = [
+            {"date": "2026-01-07", "track": "京都", "race_number": 10,
+             "horse_number": n, "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kyoto6.pdf"}
+            for n in range(1, 10)
+        ] + [
+            {"date": "2026-07-08", "track": "小倉", "race_number": 4,
+             "horse_number": n, "distance": 3390,
+             "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kokura7.pdf"}
+            for n in range(1, 9)
+        ]
+
+        report = build_coverage_audit(pdf, html, [])
+
+        self.assertEqual(report["pdf_races_present_in_html"], 1)
+        self.assertEqual(report["pdf_races_missing_from_html"], 0)
+        self.assertEqual(report["pdf_runner_rows_missing_from_html"], 0)
+        self.assertEqual(report["pdf_races_excluded_as_obstacles"], 1)
+        self.assertEqual(report["pdf_runner_rows_excluded_as_obstacles"], 8)
+        self.assertEqual(report["excluded_obstacle_races"][0]["date"], "2026-07-18")
+        self.assertEqual(report["pdf_audit_date_corrections_only"]["2026-1kyoto6.pdf"], "2026-01-17")
+
     def test_does_not_resolve_ambiguous_track_codes(self):
         html = [
             {"date": "2026-11-15", "track": "京都",
