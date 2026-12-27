@@ -16,6 +16,18 @@ PDF_INPUT = Path("data/race_results.json")
 COMPARISON_OUTPUT = Path("data/jra_html_pdf_comparison.json")
 AUDIT_INPUT = Path("data/pdf_html_coverage_audit.json")
 
+# Exact official JRA URLs independently confirmed reachable by the read-only
+# host-alias probe on 2026-12-27. Retry these despite an older 403 cooldown;
+# every fetched table still passes the normal complete-field validation.
+LIVE_VERIFIED_RETRY_URLS = {
+    _url for _url in (
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202601060820260329%2F8C",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602021020260628%2F72",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604090220261025%2F59",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604090420261025%2FC3",
+    )
+}
+
 # One-time repair target: this official app.jra.jp race had missed blinker icons.
 PARSER_REFRESH_RACE_KEYS = {("2026-10-25", "京都", 8)}
 
@@ -54,6 +66,11 @@ def _is_recent_http_403_failure(
         current = current.replace(tzinfo=timezone.utc)
     age = current - attempted.astimezone(timezone.utc)
     return timedelta(0) <= age < timedelta(days=cooldown_days)
+
+
+def _should_skip_recent_403(url: str, failure: dict[str, Any]) -> bool:
+    """Skip recent 403s except exact URLs independently confirmed live by probe."""
+    return _canonical_url(url) not in LIVE_VERIFIED_RETRY_URLS and _is_recent_http_403_failure(failure)
 
 
 def _race_key(row: dict[str, Any]) -> tuple:
@@ -681,7 +698,7 @@ def main() -> None:
         if _is_permanent_jra_parameter_error(previous_failure.get("error")):
             skipped_permanent_failures += 1
             continue
-        if _is_recent_http_403_failure(previous_failure):
+        if _should_skip_recent_403(url, previous_failure):
             skipped_recent_403_failures += 1
             continue
         attempted += 1
