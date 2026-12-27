@@ -1,0 +1,24 @@
+name: Probe official JRA result host aliases
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/probe_jra_result_host_aliases.py"
+      - ".github/workflows/probe-jra-result-host-aliases.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe exact audited URLs across official JRA hosts
+        run: python scripts/probe_jra_result_host_aliases.py
