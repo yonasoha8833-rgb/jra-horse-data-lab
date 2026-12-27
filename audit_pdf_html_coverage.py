@@ -1,5 +1,7 @@
 """Audit PDF race coverage against the official HTML sidecar and catalog.
 
+# Re-run the read-only audit after the 2026-12-27 official HTML refresh.
+
 This is a diagnostic only: it never changes runner identities or fills missing data.
 """
 from __future__ import annotations
