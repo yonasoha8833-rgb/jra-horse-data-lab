@@ -4,14 +4,14 @@
   "identity_correction_or_filling": false,
   "pdf_runner_rows": 703,
   "pdf_race_count": 58,
-  "html_runner_rows": 3800,
-  "html_race_count": 266,
+  "html_runner_rows": 3942,
+  "html_race_count": 276,
   "html_catalog_items": 356,
   "html_catalog_race_keys_resolved": 356,
   "catalog_urls_with_unresolved_track_code": 0,
-  "pdf_races_present_in_html": 17,
-  "pdf_races_missing_from_html": 38,
-  "pdf_runner_rows_missing_from_html": 454,
+  "pdf_races_present_in_html": 20,
+  "pdf_races_missing_from_html": 35,
+  "pdf_runner_rows_missing_from_html": 414,
   "pdf_races_excluded_as_obstacles": 3,
   "pdf_runner_rows_excluded_as_obstacles": 32,
   "excluded_obstacle_races": [
@@ -46,8 +46,8 @@
       ]
     }
   ],
-  "missing_races_already_in_html_catalog": 7,
-  "runner_rows_in_catalog_present_not_imported": 73,
+  "missing_races_already_in_html_catalog": 4,
+  "runner_rows_in_catalog_present_not_imported": 33,
   "missing_races_absent_from_html_catalog": 31,
   "runner_rows_absent_from_html_catalog": 381,
   "track_code_mapping": {
@@ -99,45 +99,6 @@
       ],
       "html_catalog_urls": [
         "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202602060420260215%2F6A"
-      ]
-    },
-    {
-      "date": "2026-03-01",
-      "track": "小倉",
-      "race_number": 12,
-      "runner_rows": 16,
-      "status": "catalog_present_not_imported",
-      "pdf_source_urls": [
-        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura12.pdf"
-      ],
-      "html_catalog_urls": [
-        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601121220260301%2F6B"
-      ]
-    },
-    {
-      "date": "2026-03-01",
-      "track": "阪神",
-      "race_number": 6,
-      "runner_rows": 8,
-      "status": "catalog_present_not_imported",
-      "pdf_source_urls": [
-        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hanshin4.pdf"
-      ],
-      "html_catalog_urls": [
-        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202601040620260301%2F34"
-      ]
-    },
-    {
-      "date": "2026-03-14",
-      "track": "中山",
-      "race_number": 2,
-      "runner_rows": 16,
-      "status": "catalog_present_not_imported",
-      "pdf_source_urls": [
-        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2nakayama5.pdf"
-      ],
-      "html_catalog_urls": [
-        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202602050220260314%2FB7"
       ]
     },
     {
