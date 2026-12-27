@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, urljoin, urlparse
 from urllib.request import Request, urlopen
 from typing import Any
 
+# app.jra.jp serves some official result pages with sw01sde CNAME identifiers.
 JRA_RESULT_HOSTS = {"www.jra.go.jp", "sp.jra.jp", "app.jra.jp"}
 MAX_HTML_BYTES = 5 * 1024 * 1024
 TRACKS = ("札幌", "函館", "福島", "新潟", "東京", "中山", "中京", "京都", "阪神", "小倉")

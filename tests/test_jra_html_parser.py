@@ -217,6 +217,19 @@ class JraHtmlParserTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     fetch_result_html(url)
 
+    def test_fetches_and_parses_app_jra_result_host(self):
+        url = "https://app.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202604090820261025%2F02"
+        response = FakeResponse(
+            SAMPLE_HTML.encode("utf-8"),
+            {"Content-Type": "text/html; charset=utf-8", "Content-Length": str(len(SAMPLE_HTML.encode("utf-8")))},
+            url=url,
+        )
+        with patch("jra_html_parser.urlopen", return_value=response):
+            rows = fetch_and_parse_result(url)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0]["source_url"], url)
+        self.assertEqual(rows[0]["source_type"], "jra_official_result_html")
+
     def test_limits_html_download_size(self):
         with self.assertRaisesRegex(ValueError, "size limit"):
             read_limited_html(FakeResponse(b"x" * 11), max_bytes=10)
