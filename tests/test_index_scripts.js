@@ -72,7 +72,7 @@ test('class-gap audit displays unknown race metadata without inferring it', () =
   assert.match(html, /公式クラス情報の未確認/);
   assert.match(html, /クラスは推測していません/);
   assert.match(html, /jra_html_class_gap_audit\.json/);
-  assert.match(html, /https:\\/\\/www\\.jra\\.go\\.jp\\/JRADB\\/accessS\\.html/);
+  assert.ok(html.includes('https://www.jra.go.jp/JRADB/accessS.html'), 'expected validated official JRA result URL');
 });
 
 test('official HTML table distinguishes blinkers true, false, and unknown', () => {
