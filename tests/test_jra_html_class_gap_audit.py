@@ -29,6 +29,24 @@ class JraHtmlClassGapAuditTests(unittest.TestCase):
         self.assertEqual(race["review_reason"], "catalog_label_points_to_different_race")
         self.assertFalse(report["policy"]["class_inference_performed"])
 
+    def test_generic_discovery_label_is_not_misreported_as_a_race_mismatch(self):
+        report = audit_class_gaps(
+            {"records": [{
+                "date": "2026-12-06", "track": "阪神", "race_number": 5,
+                "race_class": None, "source_url": "https://www.jra.go.jp/race/5",
+                "horse_number": 1, "age": 2,
+            }]},
+            {"items": [{
+                "url": "https://www.jra.go.jp/race/5",
+                "label": "JRA official result page discovered via verified sibling links (race metadata not asserted)",
+            }]},
+        )
+        race = report["races"][0]
+        self.assertFalse(race["catalog_label_has_race_claim"])
+        self.assertIsNone(race["catalog_label_matches_this_race"])
+        self.assertEqual(race["review_reason"], "official_race_class_missing")
+        self.assertEqual(report["summary"]["races_with_catalog_label_mismatch"], 0)
+
     def test_reports_class_refresh_403_cooldown_without_inferring_class(self):
         source = "https://www.jra.go.jp/race/5"
         report = audit_class_gaps(
