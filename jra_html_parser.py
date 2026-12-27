@@ -487,7 +487,7 @@ def parse_result_html(html: str, *, source_url: str = "") -> list[dict[str, Any]
                 "body_weight_change": body_weight_change_value,
                 "trainer": trainer_value,
                 "popularity": popularity_value,
-                "blinkers": any("ブリンカー" in alt for alt in _cell_alt(row, columns["horse_name"])),
+                "blinkers": any("ブリンカー" in alt for cell in row for alt in cell.alt),
                 "field_size": None,
                 "source_url": source_url,
                 "source_type": "jra_official_result_html",
