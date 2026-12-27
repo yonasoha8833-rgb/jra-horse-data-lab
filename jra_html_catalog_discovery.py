@@ -9,7 +9,7 @@ from html.parser import HTMLParser
 from urllib.parse import parse_qs, parse_qsl, urlencode, urljoin, urlparse, urlunparse
 
 
-JRA_RESULT_HOSTS = {"www.jra.go.jp", "sp.jra.jp"}
+JRA_RESULT_HOSTS = {"www.jra.go.jp", "sp.jra.jp", "app.jra.jp"}
 
 
 def canonical_result_url(url: str) -> str:

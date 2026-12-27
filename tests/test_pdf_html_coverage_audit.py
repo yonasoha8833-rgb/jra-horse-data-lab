@@ -39,6 +39,26 @@ class PdfHtmlCoverageAuditTests(unittest.TestCase):
         self.assertFalse(report["identity_correction_or_filling"])
 
 
+
+    def test_resolves_sw_cname_from_app_jra_catalog_url(self):
+        html = [{
+            "date": "2026-10-25", "track": "京都", "race_number": 6,
+            "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604090620261025%2F2C",
+        }]
+        sw_url = "https://app.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202604090820261025%2F02"
+        catalog = [{"url": sw_url}]
+        pdf = [{
+            "date": "2026-10-25", "track": "京都", "race_number": 8,
+            "horse_number": n, "source_url": "pdf-kyoto-8r",
+        } for n in range(1, 19)]
+
+        report = build_coverage_audit(pdf, html, catalog)
+
+        self.assertEqual(report["pdf_races_missing_from_html"], 1)
+        self.assertEqual(report["missing_races"][0]["status"], "catalog_present_not_imported")
+        self.assertEqual(report["missing_races"][0]["html_catalog_urls"], [sw_url])
+        self.assertEqual(report["catalog_urls_with_unresolved_track_code"], 0)
+
     def test_excludes_catalogued_obstacle_races_from_flat_coverage_gap(self):
         html = [{
             "date": "2026-11-15", "track": "京都",
