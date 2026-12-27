@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 from jra_html_parser import (
     fetch_and_parse_result,
+    _compact_runner_details,
     fetch_result_html,
     is_obstacle_result_page,
     parse_result_html,
@@ -221,6 +222,37 @@ class JraHtmlParserTests(unittest.TestCase):
         self.assertEqual(len(rows), 3)
         self.assertIsNone(rows[1]["field_size"])
         self.assertIn("incomplete_runner_rows:1", rows[1]["race_validation_warnings"])
+
+
+    def test_parses_compact_runner_details_without_space_before_popularity(self):
+        details = (
+            "ルージュスプリヤ1番人気牝3/444kg(-2)"
+            "C.ルメール(55.0)斉藤崇史(栗東)1:07.3/34.4"
+        )
+        parsed = _compact_runner_details(details)
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed["horse_name"], "ルージュスプリヤ")
+        self.assertEqual(parsed["popularity"], 1)
+        self.assertEqual(parsed["sex"], "牝")
+        self.assertEqual(parsed["age"], 3)
+        self.assertEqual(parsed["body_weight"], 444)
+        self.assertEqual(parsed["body_weight_change"], -2)
+        self.assertEqual(parsed["jockey"], "C.ルメール")
+        self.assertEqual(parsed["weight_carried"], 55.0)
+        self.assertEqual(parsed["trainer"], "斉藤崇史")
+        self.assertEqual(parsed["finish_time"], "1:07.3")
+        self.assertEqual(parsed["individual_last3f"], 34.4)
+
+    def test_parses_compact_runner_details_with_margin_and_no_spacing(self):
+        details = (
+            "マウンテンバローズ4番人気牡3/536kg(0)"
+            "川田将雅(57.0)清水久詞(栗東)1:07.9(３1/2)/34.6"
+        )
+        parsed = _compact_runner_details(details)
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed["horse_name"], "マウンテンバローズ")
+        self.assertEqual(parsed["margin"], "３1/2")
+        self.assertEqual(parsed["individual_last3f"], 34.6)
 
     def test_returns_empty_for_unrecognized_table(self):
         self.assertEqual(parse_result_html("<html><table><tr><td>説明のみ</td></tr></table></html>"), [])
