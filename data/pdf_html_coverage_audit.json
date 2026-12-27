@@ -7,8 +7,8 @@
   "html_runner_rows": 4832,
   "html_race_count": 343,
   "html_catalog_items": 852,
-  "html_catalog_race_keys_resolved": 791,
-  "catalog_urls_with_unresolved_track_code": 61,
+  "html_catalog_race_keys_resolved": 792,
+  "catalog_urls_with_unresolved_track_code": 60,
   "pdf_races_present_in_html": 34,
   "pdf_races_missing_from_html": 21,
   "pdf_runner_rows_missing_from_html": 252,
@@ -46,10 +46,10 @@
       ]
     }
   ],
-  "missing_races_already_in_html_catalog": 1,
-  "runner_rows_in_catalog_present_not_imported": 7,
-  "missing_races_absent_from_html_catalog": 20,
-  "runner_rows_absent_from_html_catalog": 245,
+  "missing_races_already_in_html_catalog": 2,
+  "runner_rows_in_catalog_present_not_imported": 25,
+  "missing_races_absent_from_html_catalog": 19,
+  "runner_rows_absent_from_html_catalog": 227,
   "track_code_mapping": {
     "0105": "東京",
     "0107": "中京",
@@ -64,7 +64,6 @@
     "1010": "小倉"
   },
   "unresolved_html_catalog_urls": [
-    "https://app.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202604090820261025%2F02",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202601050120260808%2F60",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202601050220260808%2F15",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202601050320260808%2FCA",
@@ -178,11 +177,13 @@
       "track": "京都",
       "race_number": 8,
       "runner_rows": 18,
-      "status": "not_in_html_catalog",
+      "status": "catalog_present_not_imported",
       "pdf_source_urls": [
         "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto9.pdf"
       ],
-      "html_catalog_urls": []
+      "html_catalog_urls": [
+        "https://app.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202604090820261025%2F02"
+      ]
     },
     {
       "date": "2026-10-25",
