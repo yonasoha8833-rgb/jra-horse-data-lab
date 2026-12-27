@@ -14,6 +14,7 @@ CATALOG = Path("data/jra_html_catalog.json")
 OUTPUT = Path("data/jra_html_results.json")
 PDF_INPUT = Path("data/race_results.json")
 COMPARISON_OUTPUT = Path("data/jra_html_pdf_comparison.json")
+AUDIT_INPUT = Path("data/pdf_html_coverage_audit.json")
 
 # One-time repair target: this official app.jra.jp race had missed blinker icons.
 PARSER_REFRESH_RACE_KEYS = {("2026-10-25", "京都", 8)}
@@ -71,9 +72,11 @@ def is_obstacle_race(rows: list[dict[str, Any]]) -> bool:
 def prioritize_catalog_items(
     items: list[dict[str, Any]],
     priority_race_keys: set[tuple[str, str, int]] | None = None,
+    priority_urls: set[str] | None = None,
 ) -> list[dict[str, Any]]:
-    """Prioritize catalogued PDF coverage gaps, then newest official race dates."""
+    """Prioritize exact audited source URLs and race keys, then newest official dates."""
     priority_race_keys = priority_race_keys or set()
+    priority_urls = {_canonical_url(url) for url in (priority_urls or set())}
 
     def catalog_race_key(item: dict[str, Any]) -> tuple[str, str, int] | None:
         # Only explicit date/venue/R labels are eligible for gap prioritization.
@@ -102,7 +105,10 @@ def prioritize_catalog_items(
     newest_first = sorted(items, key=date_key, reverse=True)
     return sorted(
         newest_first,
-        key=lambda item: 0 if catalog_race_key(item) in priority_race_keys else 1,
+        key=lambda item: (
+            0 if _canonical_url(str(item.get("url") or "")) in priority_urls else
+            1 if catalog_race_key(item) in priority_race_keys else 2
+        ),
     )
 
 def apply_verified_catalog_class(item: dict[str, Any], rows: list[dict[str, Any]]) -> bool:
@@ -648,11 +654,24 @@ def main() -> None:
         if all(value not in (None, "") for value in _race_key(row))
     }
     missing_pdf_race_keys = pdf_race_keys - existing_html_race_keys
+    priority_source_urls: set[str] = set()
+    if AUDIT_INPUT.exists():
+        try:
+            audit = json.loads(AUDIT_INPUT.read_text(encoding="utf-8"))
+            for gap in audit.get("missing_races", []):
+                if not isinstance(gap, dict):
+                    continue
+                for source_url in gap.get("html_catalog_urls", []):
+                    if isinstance(source_url, str) and source_url:
+                        priority_source_urls.add(_canonical_url(source_url))
+        except (OSError, json.JSONDecodeError):
+            priority_source_urls = set()
     attempted = 0
     skipped_permanent_failures = 0
     skipped_recent_403_failures = 0
     for item in prioritize_catalog_items(
-        catalog.get("items", []), priority_race_keys=missing_pdf_race_keys
+        catalog.get("items", []), priority_race_keys=missing_pdf_race_keys,
+        priority_urls=priority_source_urls,
     ):
         raw_url = item.get("url")
         url = _canonical_url(raw_url) if raw_url else None
