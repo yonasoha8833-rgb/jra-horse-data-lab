@@ -110,7 +110,7 @@ class JraHtmlParserTests(unittest.TestCase):
         self.assertEqual(parsed["sex"], "せん")
         self.assertEqual(parsed["age"], 3)
         self.assertEqual(parsed["body_weight_change"], 4)
-        self.assertEqual(parsed["margin"], "１／２")
+        self.assertEqual(parsed["margin"], "1/2")
         self.assertEqual(parsed["individual_last3f"], 33.6)
 
     def test_identifies_obstacle_result_page_from_course_and_average_1f_header(self):
@@ -251,7 +251,7 @@ class JraHtmlParserTests(unittest.TestCase):
         parsed = _compact_runner_details(details)
         self.assertIsNotNone(parsed)
         self.assertEqual(parsed["horse_name"], "マウンテンバローズ")
-        self.assertEqual(parsed["margin"], "３1/2")
+        self.assertEqual(parsed["margin"], "31/2")
         self.assertEqual(parsed["individual_last3f"], 34.6)
 
 
