@@ -3,11 +3,11 @@
   "classification_only": true,
   "automatic_correction": false,
   "identity_changed": false,
-  "conflict_count": 5,
+  "conflict_count": 9,
   "category_counts": {
-    "multiple_character_difference": 1,
-    "single_character_difference": 3,
-    "unreadable_or_symbol_noise": 1
+    "multiple_character_difference": 3,
+    "single_character_difference": 4,
+    "unreadable_or_symbol_noise": 2
   },
   "conflicts": [
     {
@@ -82,6 +82,66 @@
       "edit_distance": 1,
       "html_name_normalized": "ガーデンカメリア",
       "pdf_name_normalized": "紅ガーデンカメリア",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-02-15",
+      "track": "京都",
+      "race_number": 4,
+      "horse_number": 5,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "アレンスター",
+      "pdf_horse_name": "アレンスター有",
+      "category": "single_character_difference",
+      "edit_distance": 1,
+      "html_name_normalized": "アレンスター",
+      "pdf_name_normalized": "アレンスター有",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-02-15",
+      "track": "京都",
+      "race_number": 4,
+      "horse_number": 4,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "アメリカンスタイル",
+      "pdf_horse_name": "⑳アメリカンスタイル",
+      "category": "unreadable_or_symbol_noise",
+      "edit_distance": 1,
+      "html_name_normalized": "アメリカンスタイル",
+      "pdf_name_normalized": "⑳アメリカンスタイル",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-02-15",
+      "track": "京都",
+      "race_number": 4,
+      "horse_number": 9,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "ホーナー",
+      "pdf_horse_name": "ホーーーーチー",
+      "category": "multiple_character_difference",
+      "edit_distance": 4,
+      "html_name_normalized": "ホーナー",
+      "pdf_name_normalized": "ホーーーーチー",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-01-12",
+      "track": "京都",
+      "race_number": 6,
+      "horse_number": 1,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "リノアラ",
+      "pdf_horse_name": "リメアデラ",
+      "category": "multiple_character_difference",
+      "edit_distance": 2,
+      "html_name_normalized": "リノアラ",
+      "pdf_name_normalized": "リメアデラ",
       "automatic_correction": false,
       "identity_changed": false
     }
