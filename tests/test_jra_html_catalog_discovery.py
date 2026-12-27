@@ -4,63 +4,63 @@ from jra_html_catalog_discovery import canonical_result_url, discover_result_url
 from discover_jra_html_catalog import select_seed_items
 
 
-SEED = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=seed%2F01"
+SEED = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040720261115%2FD3"
 
 
 class JraHtmlCatalogDiscoveryTests(unittest.TestCase):
     def test_discovers_only_same_host_official_result_pages(self):
         html = """
-        <a href="/JRADB/accessS.html?CNAME=official%2F02">2R</a>
-        <a href="https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F03">3R</a>
+        <a href="/JRADB/accessS.html?CNAME=pw01sde1008202605040220261115%2FA2">2R</a>
+        <a href="https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040320261115%2FA3">3R</a>
         <a href="https://example.com/JRADB/accessS.html?CNAME=bad">bad host</a>
         <a href="http://www.jra.go.jp/JRADB/accessS.html?CNAME=bad">bad scheme</a>
         <a href="/JRADB/accessD.html?CNAME=bad">bad path</a>
         <a href="/JRADB/accessS.html">missing CNAME</a>
         <a href="?CNAME=seed%2F01">seed duplicate</a>
-        <a href="/JRADB/accessS.html?CNAME=official%2F02#contents">fragment duplicate</a>
-        <a href="/JRADB/accessS.html?CNAME=official%2F02">duplicate</a>
+        <a href="/JRADB/accessS.html?CNAME=pw01sde1008202605040220261115%2FA2#contents">fragment duplicate</a>
+        <a href="/JRADB/accessS.html?CNAME=pw01sde1008202605040220261115%2FA2">duplicate</a>
         """
         self.assertEqual(
             discover_result_urls(html, SEED),
             [
-                "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F02",
-                "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F03",
+                "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040220261115%2FA2",
+                "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040320261115%2FA3",
             ],
         )
 
     def test_discovers_official_result_urls_inside_onclick_attributes(self):
         html = """
-        <div onclick="location.href='/JRADB/accessS.html?CNAME=official%2F04';">4R</div>
-        <button onclick="openResult('https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F05')">5R</button>
+        <div onclick="location.href='/JRADB/accessS.html?CNAME=pw01sde1008202605040420261115%2FA4';">4R</div>
+        <button onclick="openResult('https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040520261115%2FA5')">5R</button>
         <div onclick="location.href='https://example.com/JRADB/accessS.html?CNAME=bad';">bad host</div>
         <div onclick="location.href='http://www.jra.go.jp/JRADB/accessS.html?CNAME=bad';">bad scheme</div>
         """
         self.assertEqual(
             discover_result_urls(html, SEED),
             [
-                "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F04",
-                "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F05",
+                "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040420261115%2FA4",
+                "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040520261115%2FA5",
             ],
         )
 
     def test_strips_fragment_from_seed_and_candidates(self):
-        html = '<a href="/JRADB/accessS.html?CNAME=official%2F02#contents">2R</a>'
+        html = '<a href="/JRADB/accessS.html?CNAME=pw01sde1008202605040220261115%2FA2#contents">2R</a>'
         self.assertEqual(
             discover_result_urls(html, SEED + "#contents"),
-            ["https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F02"],
+            ["https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040220261115%2FA2"],
         )
 
     def test_normalizes_encoded_and_unencoded_cname_slashes(self):
-        encoded = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F02#contents"
-        unencoded = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official/02"
+        encoded = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040220261115%2FA2#contents"
+        unencoded = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040220261115/A2"
         self.assertEqual(canonical_result_url(encoded), canonical_result_url(unencoded))
         html = """
-        <a href="/JRADB/accessS.html?CNAME=official/02">unencoded</a>
-        <a href="/JRADB/accessS.html?CNAME=official%2F02#contents">encoded fragment</a>
+        <a href="/JRADB/accessS.html?CNAME=pw01sde1008202605040220261115/A2">unencoded</a>
+        <a href="/JRADB/accessS.html?CNAME=pw01sde1008202605040220261115%2FA2#contents">encoded fragment</a>
         """
         self.assertEqual(
             discover_result_urls(html, SEED),
-            ["https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F02"],
+            ["https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040220261115%2FA2"],
         )
 
 
@@ -72,6 +72,10 @@ class JraHtmlCatalogDiscoveryTests(unittest.TestCase):
             ["https://app.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202604090920261025%2F03"],
         )
 
+    def test_rejects_official_non_result_cname_types(self):
+        html = '<a href="/JRADB/accessS.html?CNAME=pw2fsrp1006202602050920260314%2F35">裁決レポート</a>'
+        self.assertEqual(discover_result_urls(html, SEED), [])
+
     def test_rejects_non_jra_seed(self):
         with self.assertRaises(ValueError):
             discover_result_urls(
@@ -80,14 +84,14 @@ class JraHtmlCatalogDiscoveryTests(unittest.TestCase):
             )
 
     def test_supports_mobile_jra_host_without_cross_host_links(self):
-        seed = "https://sp.jra.jp/JRADB/accessS.html?CNAME=seed"
+        seed = "https://sp.jra.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040720261115%2FD3"
         html = """
         <a href="/JRADB/accessS.html?CNAME=mobile">mobile</a>
         <a href="https://www.jra.go.jp/JRADB/accessS.html?CNAME=pc">pc</a>
         """
         self.assertEqual(
             discover_result_urls(html, seed),
-            ["https://sp.jra.jp/JRADB/accessS.html?CNAME=mobile"],
+            ["https://sp.jra.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040220261115%2FA2"],
         )
 
     @staticmethod
