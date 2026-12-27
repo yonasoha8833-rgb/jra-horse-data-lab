@@ -23,7 +23,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: jra-pdf-html-coverage-audit
+  # Serialize audit commits with official data import commits to avoid push races.
+  group: jra-official-data-imports
   cancel-in-progress: false
 
 jobs:
