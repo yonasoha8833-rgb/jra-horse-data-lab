@@ -479,6 +479,7 @@ def refresh_malformed_compact_runner_sources(
 ) -> dict[str, Any]:
     """Reparse only retained sources whose runner names still contain compact fields.
 
+    Recent HTTP 403 failures are held for 30 days; other failures for one day.
     A refreshed source replaces old rows only when the official page is complete,
     the race identity and exact horse-number set are unchanged, and each newly
     parsed official horse name is an exact prefix of its retained compact name.
