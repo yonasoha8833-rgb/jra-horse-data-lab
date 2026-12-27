@@ -97,16 +97,16 @@ def audit_class_gaps(results: dict[str, Any], catalog: dict[str, Any]) -> dict[s
         # mismatches. Only labels that explicitly claim a date, track and race
         # number can be checked against the parsed result page.
         label_has_race_claim = any(
-            re.search(r"20\\d{2}-\\d{2}-\\d{2}", label)
+            re.search(r"20\d{2}-\d{2}-\d{2}", label)
             and any(track in label for track in ("札幌", "函館", "福島", "新潟", "東京", "中山", "中京", "京都", "阪神", "小倉"))
-            and re.search(r"(?<!\\d)\\d{1,2}R", label)
+            and re.search(r"(?<!\d)\d{1,2}R", label)
             for label in labels
         )
         label_mentions_race = any(
             group["date"] in label
             and group["track"] in label
             and (not group["race_number"] or re.search(
-                rf"(?<!\\d){group['race_number']}R", label))
+                rf"(?<!\d){group['race_number']}R", label))
             for label in labels
         )
         races.append({
