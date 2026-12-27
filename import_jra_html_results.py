@@ -15,6 +15,9 @@ OUTPUT = Path("data/jra_html_results.json")
 PDF_INPUT = Path("data/race_results.json")
 COMPARISON_OUTPUT = Path("data/jra_html_pdf_comparison.json")
 
+# One-time repair target: this official app.jra.jp race had missed blinker icons.
+PARSER_REFRESH_RACE_KEYS = {("2026-10-25", "京都", 8)}
+
 
 def _canonical_url(url: str) -> str:
     """Remove fragments because JRA section anchors are not distinct result pages."""
@@ -492,9 +495,16 @@ def refresh_malformed_compact_runner_sources(
 
     malformed = {
         source: rows for source, rows in grouped.items()
-        if any(
-            re.search(r"\d+番人気|\d{3}kg|\d{1,2}:\d{2}", str(row.get("horse_name") or ""))
-            for row in rows
+        if (
+            any(
+                re.search(r"\d+番人気|\d{3}kg|\d{1,2}:\d{2}", str(row.get("horse_name") or ""))
+                for row in rows
+            )
+            or (
+                source.startswith("https://app.jra.jp/")
+                and {_race_key(row) for row in rows} & PARSER_REFRESH_RACE_KEYS
+                and not any(row.get("blinkers") is True for row in rows)
+            )
         )
     }
     previous_by_source = {
