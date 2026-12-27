@@ -1,0 +1,28 @@
+name: Probe JRA official smartphone result host
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/probe_jra_sp_class_source.py"
+      - "jra_html_parser.py"
+      - "import_jra_html_results.py"
+      - ".github/workflows/probe-jra-sp-class-source.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe one exact official JRA flat-race source through sp.jra.jp
+        run: python scripts/probe_jra_sp_class_source.py
