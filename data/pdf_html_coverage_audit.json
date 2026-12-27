@@ -4,14 +4,14 @@
   "identity_correction_or_filling": false,
   "pdf_runner_rows": 703,
   "pdf_race_count": 58,
-  "html_runner_rows": 7293,
-  "html_race_count": 523,
-  "html_catalog_items": 2026,
-  "html_catalog_race_keys_resolved": 2026,
+  "html_runner_rows": 7711,
+  "html_race_count": 552,
+  "html_catalog_items": 2043,
+  "html_catalog_race_keys_resolved": 2043,
   "catalog_urls_with_unresolved_track_code": 0,
-  "pdf_races_present_in_html": 43,
-  "pdf_races_missing_from_html": 9,
-  "pdf_runner_rows_missing_from_html": 108,
+  "pdf_races_present_in_html": 50,
+  "pdf_races_missing_from_html": 2,
+  "pdf_runner_rows_missing_from_html": 17,
   "pdf_races_excluded_as_obstacles": 6,
   "pdf_runner_rows_excluded_as_obstacles": 62,
   "excluded_obstacle_races": [
@@ -76,8 +76,8 @@
       ]
     }
   ],
-  "missing_races_already_in_html_catalog": 7,
-  "runner_rows_in_catalog_present_not_imported": 91,
+  "missing_races_already_in_html_catalog": 0,
+  "runner_rows_in_catalog_present_not_imported": 0,
   "missing_races_absent_from_html_catalog": 2,
   "runner_rows_absent_from_html_catalog": 17,
   "track_code_mapping": {
@@ -119,97 +119,6 @@
         "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kokura7.pdf"
       ],
       "html_catalog_urls": []
-    },
-    {
-      "date": "2026-12-19",
-      "track": "中京",
-      "race_number": 1,
-      "runner_rows": 16,
-      "status": "catalog_present_not_imported",
-      "pdf_source_urls": [
-        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4chukyo5.pdf"
-      ],
-      "html_catalog_urls": [
-        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604050120261219%2FFC"
-      ]
-    },
-    {
-      "date": "2026-12-19",
-      "track": "阪神",
-      "race_number": 8,
-      "runner_rows": 10,
-      "status": "catalog_present_not_imported",
-      "pdf_source_urls": [
-        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin5.pdf"
-      ],
-      "html_catalog_urls": [
-        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605050820261219%2FB4"
-      ]
-    },
-    {
-      "date": "2026-12-19",
-      "track": "阪神",
-      "race_number": 10,
-      "runner_rows": 9,
-      "status": "catalog_present_not_imported",
-      "pdf_source_urls": [
-        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin5.pdf"
-      ],
-      "html_catalog_urls": [
-        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605051020261219%2F5E"
-      ]
-    },
-    {
-      "date": "2026-12-19",
-      "track": "阪神",
-      "race_number": 12,
-      "runner_rows": 16,
-      "status": "catalog_present_not_imported",
-      "pdf_source_urls": [
-        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin5.pdf"
-      ],
-      "html_catalog_urls": [
-        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605051220261219%2FC8"
-      ]
-    },
-    {
-      "date": "2026-12-20",
-      "track": "阪神",
-      "race_number": 4,
-      "runner_rows": 10,
-      "status": "catalog_present_not_imported",
-      "pdf_source_urls": [
-        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin6.pdf"
-      ],
-      "html_catalog_urls": [
-        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605060420261220%2F08"
-      ]
-    },
-    {
-      "date": "2026-12-20",
-      "track": "阪神",
-      "race_number": 6,
-      "runner_rows": 14,
-      "status": "catalog_present_not_imported",
-      "pdf_source_urls": [
-        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin6.pdf"
-      ],
-      "html_catalog_urls": [
-        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605060620261220%2F72"
-      ]
-    },
-    {
-      "date": "2026-12-20",
-      "track": "阪神",
-      "race_number": 10,
-      "runner_rows": 16,
-      "status": "catalog_present_not_imported",
-      "pdf_source_urls": [
-        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin6.pdf"
-      ],
-      "html_catalog_urls": [
-        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605061020261220%2F86"
-      ]
     }
   ]
 }
