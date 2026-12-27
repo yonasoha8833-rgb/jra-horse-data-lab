@@ -146,7 +146,7 @@ def _compact_runner_details(value: str) -> dict[str, Any] | None:
     """Parse explicit runner details combined into one official JRA table cell."""
     text = " ".join((value or "").split())
     pattern = re.compile(
-        r"^(?P<name>.+?)\s+(?P<popularity>\d+)番人気\s*"
+        r"^(?P<name>.+?)\s*(?P<popularity>\d+)番人気\s*"
         r"(?P<sex>牡|牝|せん|セ)(?P<age>\d+)\s*/\s*"
         r"(?P<body_weight>\d{3})kg\s*"
         r"\((?P<body_change>[+＋−-]?\d+)\)\s*"
