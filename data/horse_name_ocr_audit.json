@@ -3,7 +3,87 @@
   "classification_only": true,
   "automatic_correction": false,
   "identity_changed": false,
-  "conflict_count": 0,
-  "category_counts": {},
-  "conflicts": []
+  "conflict_count": 5,
+  "category_counts": {
+    "multiple_character_difference": 1,
+    "single_character_difference": 3,
+    "unreadable_or_symbol_noise": 1
+  },
+  "conflicts": [
+    {
+      "date": "2026-03-14",
+      "track": "中山",
+      "race_number": 2,
+      "horse_number": 12,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "ヴァンデスペランス",
+      "pdf_horse_name": "ウヴァンデスペランス",
+      "category": "single_character_difference",
+      "edit_distance": 1,
+      "html_name_normalized": "ヴァンデスペランス",
+      "pdf_name_normalized": "ウヴァンデスペランス",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-03-14",
+      "track": "中山",
+      "race_number": 2,
+      "horse_number": 7,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "セブンワンダーズ",
+      "pdf_horse_name": "セブプンワンダーズ",
+      "category": "single_character_difference",
+      "edit_distance": 1,
+      "html_name_normalized": "セブンワンダーズ",
+      "pdf_name_normalized": "セブプンワンダーズ",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-03-14",
+      "track": "中山",
+      "race_number": 2,
+      "horse_number": 3,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "ドゥーニ",
+      "pdf_horse_name": "ドwy一二",
+      "category": "unreadable_or_symbol_noise",
+      "edit_distance": 4,
+      "html_name_normalized": "ドゥーニ",
+      "pdf_name_normalized": "ドwy一二",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-03-14",
+      "track": "中山",
+      "race_number": 2,
+      "horse_number": 15,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "ダゴベルト",
+      "pdf_horse_name": "ダゴベべベルトト",
+      "category": "multiple_character_difference",
+      "edit_distance": 3,
+      "html_name_normalized": "ダゴベルト",
+      "pdf_name_normalized": "ダゴベべベルトト",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-03-01",
+      "track": "小倉",
+      "race_number": 12,
+      "horse_number": 9,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "ガーデンカメリア",
+      "pdf_horse_name": "紅ガーデンカメリア",
+      "category": "single_character_difference",
+      "edit_distance": 1,
+      "html_name_normalized": "ガーデンカメリア",
+      "pdf_name_normalized": "紅ガーデンカメリア",
+      "automatic_correction": false,
+      "identity_changed": false
+    }
+  ]
 }
