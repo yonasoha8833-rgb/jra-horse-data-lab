@@ -89,6 +89,19 @@ jobs:
             echo "No HTML sidecar changes to commit"
           else
             git commit -m "Update separate JRA HTML result sidecar"
-            git pull --rebase origin main
-            git push
+            for attempt in 1 2 3; do
+              git fetch origin main
+              if ! git rebase origin/main; then
+                git rebase --abort
+                echo "Sidecar commit conflicts with newer main; refusing to overwrite it"
+                exit 1
+              fi
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "Main advanced during push attempt $attempt; retrying safely"
+              sleep 2
+            done
+            echo "Could not push sidecar after three safe retries"
+            exit 1
           fi
