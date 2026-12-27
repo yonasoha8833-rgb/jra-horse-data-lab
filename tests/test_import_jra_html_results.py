@@ -46,6 +46,30 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
         undated = {"label": "undated", "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=unknown"}
         self.assertEqual(prioritize_catalog_items([older, newer, undated]), [newer, older, undated])
 
+    def test_catalog_import_priority_puts_missing_pdf_races_before_newer_pages(self):
+        older_gap = {
+            "label": "2026-01-12 京都 6R（JRA公式結果検索で照合済み）",
+            "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202601050620260112%2F7E",
+        }
+        newer_page = {
+            "label": "2026-12-20 阪神 10R",
+            "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605091020261220%2F01",
+        }
+        other_gap = {
+            "label": "2026-03-14 阪神 12R（JRA公式結果検索で照合済み）",
+            "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202601071220260314%2FBD",
+        }
+        priorities = {
+            ("2026-01-12", "京都", 6),
+            ("2026-03-14", "阪神", 12),
+        }
+        prioritized = prioritize_catalog_items(
+            [newer_page, older_gap, other_gap],
+            priority_race_keys=priorities,
+        )
+        self.assertEqual(prioritized[:2], [other_gap, older_gap])
+        self.assertEqual(prioritized[2:], [newer_page])
+
     def test_catalog_import_priority_uses_actual_cname_race_date_over_seed_label(self):
         older_seed_label = {
             "label": "JRA official result page discovered from 2026-11-15 京都 7R",

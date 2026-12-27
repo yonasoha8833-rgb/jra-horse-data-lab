@@ -65,23 +65,42 @@ def is_obstacle_race(rows: list[dict[str, Any]]) -> bool:
     )
 
 
-def prioritize_catalog_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Try newest official race dates first; preserve catalog order for ties."""
+def prioritize_catalog_items(
+    items: list[dict[str, Any]],
+    priority_race_keys: set[tuple[str, str, int]] | None = None,
+) -> list[dict[str, Any]]:
+    """Prioritize catalogued PDF coverage gaps, then newest official race dates."""
+    priority_race_keys = priority_race_keys or set()
+
+    def catalog_race_key(item: dict[str, Any]) -> tuple[str, str, int] | None:
+        # Only explicit date/venue/R labels are eligible for gap prioritization.
+        label = str(item.get("label") or "")
+        match = re.search(
+            r"(20\d{2}-\d{2}-\d{2})\s+"
+            r"(札幌|函館|福島|新潟|東京|中山|中京|京都|阪神|小倉)\s+"
+            r"(\d{1,2})R(?:\s|（|\(|$)",
+            label,
+        )
+        if not match:
+            return None
+        return match.group(1), match.group(2), int(match.group(3))
+
     def date_key(item: dict[str, Any]) -> str:
-        # JRA CNAME embeds the actual race date near its end. Labels on
-        # discovered sibling pages may repeat the older seed page's date.
+        # Prefer the actual race date embedded in JRA CNAME over seed labels.
         query = dict(parse_qsl(urlsplit(str(item.get("url") or "")).query))
         cname = query.get("CNAME", "")
         url_dates = re.findall(r"(20\d{6})(?=/|$)", cname)
         if url_dates:
             return url_dates[-1]
-
         label = str(item.get("label") or "")
         match = re.search(r"(20\d{2})[-/]?(\d{2})[-/]?(\d{2})", label)
         return "".join(match.groups()) if match else ""
 
-    return sorted(items, key=date_key, reverse=True)
-
+    newest_first = sorted(items, key=date_key, reverse=True)
+    return sorted(
+        newest_first,
+        key=lambda item: 0 if catalog_race_key(item) in priority_race_keys else 1,
+    )
 
 def apply_verified_catalog_class(item: dict[str, Any], rows: list[dict[str, Any]]) -> bool:
     """Fill a missing class only when the catalog label exactly identifies this race.
@@ -506,10 +525,22 @@ def main() -> None:
     records = [r for r in old_records if _canonical_url(r.get("source_url", "")) in processed
                and str(r.get("surface") or "") != "障害"
                and "障害" not in str(r.get("race_class") or "")]
+    pdf = json.loads(PDF_INPUT.read_text(encoding="utf-8")) if PDF_INPUT.exists() else {}
+    pdf_race_keys = {
+        _race_key(row) for row in pdf.get("records", [])
+        if all(value not in (None, "") for value in _race_key(row))
+    }
+    existing_html_race_keys = {
+        _race_key(row) for row in records
+        if all(value not in (None, "") for value in _race_key(row))
+    }
+    missing_pdf_race_keys = pdf_race_keys - existing_html_race_keys
     attempted = 0
     skipped_permanent_failures = 0
     skipped_recent_403_failures = 0
-    for item in prioritize_catalog_items(catalog.get("items", [])):
+    for item in prioritize_catalog_items(
+        catalog.get("items", []), priority_race_keys=missing_pdf_race_keys
+    ):
         raw_url = item.get("url")
         url = _canonical_url(raw_url) if raw_url else None
         if not url or url in processed or url in skipped_obstacles or attempted >= args.limit:
@@ -562,7 +593,6 @@ def main() -> None:
         records, limit=args.class_refresh_limit,
         previous_failures=previous.get("class_refresh", {}).get("failures", []),
     )
-    pdf = json.loads(PDF_INPUT.read_text(encoding="utf-8")) if PDF_INPUT.exists() else {}
     comparison = compare_sources(records, pdf.get("records", []))
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps({
