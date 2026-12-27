@@ -1,0 +1,1919 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-27T23:02:03.579206+00:00",
+  "policy": {
+    "read_only": true,
+    "class_inference_performed": false,
+    "horse_name_matching_performed": false,
+    "age_or_distance_class_inference_performed": false,
+    "obstacle_races_added": false
+  },
+  "summary": {
+    "missing_class_runner_rows": 693,
+    "missing_class_races": 52,
+    "races_with_catalog_url": 52,
+    "races_with_catalog_label_mismatch": 51,
+    "races_without_catalog_url": 0,
+    "age_counts": {
+      "10": 1,
+      "2": 21,
+      "3": 20,
+      "4": 28,
+      "5": 28,
+      "6": 24,
+      "7": 18,
+      "8": 8,
+      "9": 2
+    },
+    "class_refresh_attempted": 0,
+    "class_refresh_skipped_recent_403": 52,
+    "class_refresh_updated_races": 0,
+    "class_refresh_updated_rows": 0,
+    "class_refresh_blocked_403_races": 52
+  },
+  "races": [
+    {
+      "date": "2026-01-17",
+      "track": "京都",
+      "race_number": 10,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202601061020260117%2FB6",
+      "runner_rows": 9,
+      "horse_profile_ids_present": 9,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "ages": [
+        "3"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-01-17 京都 2R（3歳未勝利）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-01-17",
+      "track": "京都",
+      "race_number": 11,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202601061120260117%2F6B",
+      "runner_rows": 16,
+      "horse_profile_ids_present": 16,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "ages": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-01-17 京都 2R（3歳未勝利）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-01-17",
+      "track": "京都",
+      "race_number": 4,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202601060420260117%2F38",
+      "runner_rows": 16,
+      "horse_profile_ids_present": 16,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "ages": [
+        "3"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-01-17 京都 2R（3歳未勝利）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-01-17",
+      "track": "京都",
+      "race_number": 9,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202601060920260117%2FC1",
+      "runner_rows": 10,
+      "horse_profile_ids_present": 10,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "ages": [
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-01-17 京都 2R（3歳未勝利）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-03-29",
+      "track": "中京",
+      "race_number": 11,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202601061120260329%2FEB",
+      "runner_rows": 18,
+      "horse_profile_ids_present": 18,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "ages": [
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "catalog_labels": [
+        "2026-03-29 中京 11R（高松宮記念・JRA公式結果ページ）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": true,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "official_race_class_missing"
+    },
+    {
+      "date": "2026-04-26",
+      "track": "東京",
+      "race_number": 10,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602021020260426%2F4B",
+      "runner_rows": 16,
+      "horse_profile_ids_present": 16,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "ages": [
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from catalog seed"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-04-26",
+      "track": "東京",
+      "race_number": 11,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602021120260426%2F00",
+      "runner_rows": 13,
+      "horse_profile_ids_present": 13,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "ages": [
+        "3"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from catalog seed"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-04-26",
+      "track": "東京",
+      "race_number": 9,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020920260426%2F56",
+      "runner_rows": 16,
+      "horse_profile_ids_present": 16,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "ages": [
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from catalog seed"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-15",
+      "track": "京都",
+      "race_number": 10,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605041020261115%2F32",
+      "runner_rows": 10,
+      "horse_profile_ids_present": 10,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "ages": [
+        "3",
+        "4",
+        "5",
+        "10"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-15 京都 7R"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-15",
+      "track": "京都",
+      "race_number": 11,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605041120261115%2FE7",
+      "runner_rows": 18,
+      "horse_profile_ids_present": 18,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "ages": [
+        "3",
+        "4",
+        "5"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-15 京都 7R"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-15",
+      "track": "京都",
+      "race_number": 12,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605041220261115%2F9C",
+      "runner_rows": 16,
+      "horse_profile_ids_present": 16,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "ages": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-15 京都 7R"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-15",
+      "track": "京都",
+      "race_number": 4,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040420261115%2FB4",
+      "runner_rows": 16,
+      "horse_profile_ids_present": 16,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-15 京都 7R"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-15",
+      "track": "京都",
+      "race_number": 5,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040520261115%2F69",
+      "runner_rows": 18,
+      "horse_profile_ids_present": 18,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-15 京都 7R"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-15",
+      "track": "京都",
+      "race_number": 9,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040920261115%2F3D",
+      "runner_rows": 9,
+      "horse_profile_ids_present": 9,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-15 京都 7R"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-15",
+      "track": "東京",
+      "race_number": 10,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605041020261115%2F54",
+      "runner_rows": 11,
+      "horse_profile_ids_present": 11,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "ages": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-15 東京 7R"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-15",
+      "track": "東京",
+      "race_number": 11,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605041120261115%2F09",
+      "runner_rows": 18,
+      "horse_profile_ids_present": 18,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "ages": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "9"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-15 東京 7R"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-15",
+      "track": "東京",
+      "race_number": 4,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605040420261115%2FD6",
+      "runner_rows": 12,
+      "horse_profile_ids_present": 12,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-15 東京 7R"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-15",
+      "track": "東京",
+      "race_number": 5,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605040520261115%2F8B",
+      "runner_rows": 10,
+      "horse_profile_ids_present": 10,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-15 東京 7R"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-15",
+      "track": "東京",
+      "race_number": 9,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605040920261115%2F5F",
+      "runner_rows": 16,
+      "horse_profile_ids_present": 16,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "ages": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-15 東京 7R"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-22",
+      "track": "京都",
+      "race_number": 10,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605061020261122%2F3B",
+      "runner_rows": 14,
+      "horse_profile_ids_present": 14,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "ages": [
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-22 京都 7R（1勝クラス）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-22",
+      "track": "京都",
+      "race_number": 11,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605061120261122%2FF0",
+      "runner_rows": 18,
+      "horse_profile_ids_present": 18,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "ages": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-22 京都 7R（1勝クラス）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-22",
+      "track": "京都",
+      "race_number": 12,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605061220261122%2FA5",
+      "runner_rows": 13,
+      "horse_profile_ids_present": 13,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "ages": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-22 京都 7R（1勝クラス）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-22",
+      "track": "京都",
+      "race_number": 4,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605060420261122%2FBD",
+      "runner_rows": 10,
+      "horse_profile_ids_present": 10,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-22 京都 7R（1勝クラス）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-22",
+      "track": "京都",
+      "race_number": 5,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605060520261122%2F72",
+      "runner_rows": 12,
+      "horse_profile_ids_present": 12,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-22 京都 7R（1勝クラス）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-22",
+      "track": "京都",
+      "race_number": 9,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605060920261122%2F46",
+      "runner_rows": 14,
+      "horse_profile_ids_present": 14,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "ages": [
+        "3",
+        "4",
+        "5",
+        "8"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-22 京都 7R（1勝クラス）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "京都",
+      "race_number": 10,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605071020261128%2F1C",
+      "runner_rows": 15,
+      "horse_profile_ids_present": 15,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "ages": [
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-29 東京 10R（3歳以上2勝クラス・ダート1400m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "東京",
+      "race_number": 10,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605071020261128%2F3E",
+      "runner_rows": 16,
+      "horse_profile_ids_present": 16,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "ages": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-29 東京 10R（3歳以上2勝クラス・ダート1400m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-28",
+      "track": "東京",
+      "race_number": 4,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605070420261128%2FC0",
+      "runner_rows": 10,
+      "horse_profile_ids_present": 10,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-29 京都 4R（3歳以上1勝クラス・ダート1400m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-29",
+      "track": "京都",
+      "race_number": 10,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605081020261129%2F4C",
+      "runner_rows": 13,
+      "horse_profile_ids_present": 13,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "ages": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-29 京都 4R（3歳以上1勝クラス・ダート1400m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-29",
+      "track": "京都",
+      "race_number": 11,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605081120261129%2F01",
+      "runner_rows": 12,
+      "horse_profile_ids_present": 12,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "ages": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-29 京都 4R（3歳以上1勝クラス・ダート1400m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-29",
+      "track": "京都",
+      "race_number": 12,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605081220261129%2FB6",
+      "runner_rows": 18,
+      "horse_profile_ids_present": 18,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "ages": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-29 京都 4R（3歳以上1勝クラス・ダート1400m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-29",
+      "track": "京都",
+      "race_number": 3,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605080320261129%2F19",
+      "runner_rows": 13,
+      "horse_profile_ids_present": 13,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-29 京都 4R（3歳以上1勝クラス・ダート1400m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-29",
+      "track": "京都",
+      "race_number": 6,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605080620261129%2F38",
+      "runner_rows": 14,
+      "horse_profile_ids_present": 14,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-29 京都 4R（3歳以上1勝クラス・ダート1400m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-29",
+      "track": "京都",
+      "race_number": 9,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605080920261129%2F57",
+      "runner_rows": 8,
+      "horse_profile_ids_present": 8,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-29 京都 4R（3歳以上1勝クラス・ダート1400m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-29",
+      "track": "東京",
+      "race_number": 11,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605081120261129%2F23",
+      "runner_rows": 13,
+      "horse_profile_ids_present": 13,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "ages": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-29 東京 8R（3歳以上2勝クラス・芝2000m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-29",
+      "track": "東京",
+      "race_number": 12,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605081220261129%2FD8",
+      "runner_rows": 18,
+      "horse_profile_ids_present": 18,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "ages": [
+        "4",
+        "5",
+        "6"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-29 東京 8R（3歳以上2勝クラス・芝2000m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-29",
+      "track": "東京",
+      "race_number": 5,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605080520261129%2FA5",
+      "runner_rows": 11,
+      "horse_profile_ids_present": 11,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-29 東京 8R（3歳以上2勝クラス・芝2000m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-29",
+      "track": "東京",
+      "race_number": 6,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605080620261129%2F5A",
+      "runner_rows": 11,
+      "horse_profile_ids_present": 11,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-29 東京 8R（3歳以上2勝クラス・芝2000m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-29",
+      "track": "東京",
+      "race_number": 9,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605080920261129%2F79",
+      "runner_rows": 16,
+      "horse_profile_ids_present": 16,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-29 東京 8R（3歳以上2勝クラス・芝2000m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-11-30",
+      "track": "東京",
+      "race_number": 10,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605091020261130%2F96",
+      "runner_rows": 15,
+      "horse_profile_ids_present": 15,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "ages": [
+        "3",
+        "4",
+        "5"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-11-29 東京 10R（3歳以上2勝クラス・ダート1400m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-12-05",
+      "track": "中京",
+      "race_number": 9,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604010920261205%2F8A",
+      "runner_rows": 8,
+      "horse_profile_ids_present": 8,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-12-06 阪神 9R（3歳以上2勝クラス・芝1800m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-12-05",
+      "track": "中山",
+      "race_number": 9,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010920261205%2F71",
+      "runner_rows": 9,
+      "horse_profile_ids_present": 9,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-12-06 阪神 9R（3歳以上2勝クラス・芝1800m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-12-05",
+      "track": "阪神",
+      "race_number": 8,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605010820261205%2F9A",
+      "runner_rows": 7,
+      "horse_profile_ids_present": 7,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-12-06 阪神 8R（3歳以上2勝クラス・ダート1800m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-12-06",
+      "track": "中山",
+      "race_number": 10,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605021020261206%2F96",
+      "runner_rows": 16,
+      "horse_profile_ids_present": 16,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "ages": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-12-06 中山 12R（3歳以上1勝クラス・ダート1800m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-12-06",
+      "track": "中山",
+      "race_number": 11,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605021120261206%2F4B",
+      "runner_rows": 16,
+      "horse_profile_ids_present": 16,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "ages": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-12-06 中山 12R（3歳以上1勝クラス・ダート1800m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-12-06",
+      "track": "中山",
+      "race_number": 5,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605020520261206%2FCD",
+      "runner_rows": 12,
+      "horse_profile_ids_present": 12,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-12-06 中山 12R（3歳以上1勝クラス・ダート1800m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-12-06",
+      "track": "中山",
+      "race_number": 6,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605020620261206%2F82",
+      "runner_rows": 10,
+      "horse_profile_ids_present": 10,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-12-06 中山 12R（3歳以上1勝クラス・ダート1800m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-12-06",
+      "track": "中山",
+      "race_number": 9,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605020920261206%2FA1",
+      "runner_rows": 14,
+      "horse_profile_ids_present": 14,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "ages": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-12-06 阪神 9R（3歳以上2勝クラス・芝1800m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-12-06",
+      "track": "阪神",
+      "race_number": 10,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605021020261206%2F74",
+      "runner_rows": 10,
+      "horse_profile_ids_present": 10,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "ages": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-12-06 阪神 8R（3歳以上2勝クラス・ダート1800m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-12-06",
+      "track": "阪神",
+      "race_number": 11,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605021120261206%2F29",
+      "runner_rows": 16,
+      "horse_profile_ids_present": 16,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "ages": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-12-06 阪神 8R（3歳以上2勝クラス・ダート1800m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-12-06",
+      "track": "阪神",
+      "race_number": 5,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020520261206%2FAB",
+      "runner_rows": 11,
+      "horse_profile_ids_present": 11,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-12-06 阪神 8R（3歳以上2勝クラス・ダート1800m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    },
+    {
+      "date": "2026-12-06",
+      "track": "阪神",
+      "race_number": 6,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020620261206%2F60",
+      "runner_rows": 12,
+      "horse_profile_ids_present": 12,
+      "horse_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "ages": [
+        "2"
+      ],
+      "catalog_labels": [
+        "JRA official result page discovered from 2026-12-06 阪神 8R（3歳以上2勝クラス・ダート1800m）"
+      ],
+      "catalog_url_match": true,
+      "catalog_label_matches_this_race": false,
+      "class_refresh_status": "blocked_http_403_cooldown",
+      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
+      "review_reason": "catalog_label_points_to_different_race"
+    }
+  ]
+}
