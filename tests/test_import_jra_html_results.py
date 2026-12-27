@@ -8,6 +8,7 @@ from import_jra_html_results import (
     prioritize_catalog_items,
     _is_permanent_jra_parameter_error,
     _is_recent_http_403_failure,
+    _should_skip_recent_403,
     is_obstacle_race,
     compare_sources,
     deduplicate_runner_rows,
@@ -40,6 +41,18 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
             "error": "ValueError: parameter error",
             "last_attempt_utc": "2026-12-18T22:39:26+00:00",
         }, now=now))
+
+    def test_live_verified_jra_urls_bypass_recent_403_cooldown_only_for_exact_urls(self):
+        failure = {
+            "error": "HTTPError: HTTP Error 403: Forbidden",
+            "last_attempt_utc": __import__("datetime").datetime.now(
+                __import__("datetime").timezone.utc
+            ).isoformat(),
+        }
+        verified = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202601060820260329%2F8C"
+        unverified = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=unverified%2F01"
+        self.assertFalse(_should_skip_recent_403(verified, failure))
+        self.assertTrue(_should_skip_recent_403(unverified, failure))
 
     def test_catalog_import_priority_prefers_newest_race_date(self):
         older = {"label": "2026-11-29 京都 4R", "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=old"}
