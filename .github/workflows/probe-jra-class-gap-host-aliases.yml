@@ -1,0 +1,42 @@
+name: Probe JRA class-gap official host aliases
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Number of audited races to probe (max 6)
+        required: false
+        default: "6"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run focused tests
+        run: python -m unittest tests/test_jra_class_gap_host_probe.py
+      - name: Probe official host aliases without modifying race data
+        run: |
+          limit="${{ inputs.limit }}"
+          case "$limit" in
+            1|2|3|4|5|6) ;;
+            *) echo "limit must be between 1 and 6"; exit 1 ;;
+          esac
+          python probe_jra_class_gap_host_aliases.py --limit "$limit"
+      - name: Upload read-only diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: jra-class-gap-host-probe
+          path: jra-class-gap-host-probe.json
+          if-no-files-found: error
