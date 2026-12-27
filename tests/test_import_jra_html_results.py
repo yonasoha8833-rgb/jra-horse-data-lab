@@ -389,6 +389,25 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
         self.assertEqual(old[0]["horse_number"], 3)
         self.assertIn("exact race and horse-number identity", result["failures"][0]["error"])
 
+    def test_refreshes_known_blinker_marker_source_by_exact_race_identity(self):
+        source = "https://app.jra.jp/JRADB/accessS.html?CNAME=official%2F08"
+        old = [
+            runner(date="2026-10-25", track="京都", race_number=8, horse_number=10,
+                   horse_name="タマモブラウンタイ", source_url=source, field_size=1,
+                   blinkers=False),
+        ]
+        fresh = [
+            runner(date="2026-10-25", track="京都", race_number=8, horse_number=10,
+                   horse_name="タマモブラウンタイ", source_url=source, field_size=1,
+                   blinkers=True),
+        ]
+        with patch("import_jra_html_results.parse_result_html", return_value=fresh):
+            result = refresh_malformed_compact_runner_sources(
+                old, fetch_html=lambda url: "<html>official</html>"
+            )
+        self.assertEqual(result["refreshed_sources"], 1)
+        self.assertTrue(old[0]["blinkers"])
+
     def test_refreshes_missing_class_from_exact_refetched_official_page(self):
         current = [
             runner(horse_number=1, horse_name="馬A", race_class=None,
