@@ -3,9 +3,10 @@
   "classification_only": true,
   "automatic_correction": false,
   "identity_changed": false,
-  "conflict_count": 1,
+  "conflict_count": 4,
   "category_counts": {
-    "single_character_difference": 1
+    "multiple_character_difference": 1,
+    "single_character_difference": 3
   },
   "conflicts": [
     {
@@ -20,6 +21,51 @@
       "edit_distance": 1,
       "html_name_normalized": "クローネンリーベ",
       "pdf_name_normalized": "クローネンリーベベ",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-12-20",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 4,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "アムロ",
+      "pdf_horse_name": "ーーアーームロロ",
+      "category": "multiple_character_difference",
+      "edit_distance": 5,
+      "html_name_normalized": "アムロ",
+      "pdf_name_normalized": "ーーアーームロロ",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-12-20",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 12,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "シンビリーブ",
+      "pdf_horse_name": "シンビリープ",
+      "category": "single_character_difference",
+      "edit_distance": 1,
+      "html_name_normalized": "シンビリーブ",
+      "pdf_name_normalized": "シンビリープ",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-12-20",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 10,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "アピーリングルック",
+      "pdf_horse_name": "アビピーリングルック",
+      "category": "single_character_difference",
+      "edit_distance": 1,
+      "html_name_normalized": "アピーリングルック",
+      "pdf_name_normalized": "アビピーリングルック",
       "automatic_correction": false,
       "identity_changed": false
     }
