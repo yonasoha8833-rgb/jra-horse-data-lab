@@ -48,6 +48,15 @@ class JraHtmlCatalogDiscoveryTests(unittest.TestCase):
             ["https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F02"],
         )
 
+
+    def test_supports_app_jra_host_and_sw_cname(self):
+        seed = "https://app.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202604090820261025%2F02"
+        html = '<a href="/JRADB/accessS.html?CNAME=sw01sde1008202604090920261025%2F03">3R</a>'
+        self.assertEqual(
+            discover_result_urls(html, seed),
+            ["https://app.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202604090920261025%2F03"],
+        )
+
     def test_rejects_non_jra_seed(self):
         with self.assertRaises(ValueError):
             discover_result_urls(
