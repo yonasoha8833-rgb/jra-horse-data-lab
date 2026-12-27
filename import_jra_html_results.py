@@ -15,6 +15,12 @@ OUTPUT = Path("data/jra_html_results.json")
 PDF_INPUT = Path("data/race_results.json")
 COMPARISON_OUTPUT = Path("data/jra_html_pdf_comparison.json")
 
+# One-time re-import after compact-row parsing was corrected. Existing source
+# records are retained unless the refreshed official page passes validation.
+PARSER_REFRESH_SOURCE_URLS = {
+    "https://app.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202604090820261025%2F02",
+}
+
 
 def _canonical_url(url: str) -> str:
     """Remove fragments because JRA section anchors are not distinct result pages."""
@@ -495,6 +501,13 @@ def main() -> None:
                                      str(row.get("horse_profile_id") or "")) for row in rows)
     }
     processed = {_canonical_url(url) for url in previous.get("processed_sources", [])} & profile_complete_sources
+    parser_refresh_completed = {
+        _canonical_url(url) for url in previous.get("parser_refresh_completed_sources", [])
+        if isinstance(url, str)
+    }
+    pending_parser_refresh = {
+        _canonical_url(url) for url in PARSER_REFRESH_SOURCE_URLS
+    } - parser_refresh_completed
     failures = {_canonical_url(x["url"]): {**x, "url": _canonical_url(x["url"])}
                 for x in previous.get("import_failures", [])
                 if isinstance(x, dict) and x.get("url")}
@@ -543,7 +556,7 @@ def main() -> None:
     ):
         raw_url = item.get("url")
         url = _canonical_url(raw_url) if raw_url else None
-        if not url or url in processed or url in skipped_obstacles or attempted >= args.limit:
+        if not url or (url in processed and url not in pending_parser_refresh) or url in skipped_obstacles or attempted >= args.limit:
             continue
         previous_failure = failures.get(url, {})
         if _is_permanent_jra_parameter_error(previous_failure.get("error")):
@@ -570,6 +583,12 @@ def main() -> None:
             accepted, rejected = validate_complete_races(fetched)
             if rejected or len(accepted) != len(fetched):
                 raise ValueError("Official table failed complete-field validation")
+            if url in pending_parser_refresh:
+                # Replace only this source after a successful full-table refresh;
+                # if fetching or validation fails, the previous records survive.
+                records = [row for row in records
+                           if _canonical_url(str(row.get("source_url") or "")) != url]
+                parser_refresh_completed.add(url)
             records.extend(accepted)
             processed.add(url)
             failures.pop(url, None)
@@ -598,6 +617,7 @@ def main() -> None:
     OUTPUT.write_text(json.dumps({
         "source": "JRA official result HTML pages",
         "processed_sources": sorted(processed),
+        "parser_refresh_completed_sources": sorted(parser_refresh_completed),
         "import_failures": sorted(failures.values(), key=lambda x: x["url"]),
         "skipped_obstacle_sources": sorted(skipped_obstacles),
         "obstacle_detection_version": previous.get("obstacle_detection_version", 1),
