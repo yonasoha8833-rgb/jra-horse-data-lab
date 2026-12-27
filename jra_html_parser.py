@@ -428,8 +428,11 @@ def parse_result_html(html: str, *, source_url: str = "") -> list[dict[str, Any]
                 ) if value
             )
             detail_candidates = (
-                split_runner_details,
+                # Prefer the horse-name cell itself: on compact single-cell
+                # layouts every semantic column can point to the same cell.
+                # Repeating that cell would make the trainer capture greedy.
                 name_text,
+                split_runner_details,
                 _cell_text(row, columns["margin"]),
             )
             for detail_candidate in detail_candidates:
