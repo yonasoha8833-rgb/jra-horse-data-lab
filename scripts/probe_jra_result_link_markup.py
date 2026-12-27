@@ -4,9 +4,13 @@ from __future__ import annotations
 import html as html_lib
 import json
 import re
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import parse_qs, urljoin, urlparse
+
+# Make repository-root modules importable when this file is run from scripts/.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from discover_jra_html_catalog import select_seed_items
 from jra_html_parser import fetch_result_html
