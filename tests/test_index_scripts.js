@@ -65,6 +65,16 @@ test('external data audit UI accepts local JSON and reports lap coverage without
   assert.match(html, /本番データへの反映は行いません/);
 });
 
+test('class-gap audit displays unknown race metadata without inferring it', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /id="classGapAuditResults"/);
+  assert.match(html, /function renderClassGapAudit\(audit\)/);
+  assert.match(html, /公式クラス情報の未確認/);
+  assert.match(html, /クラスは推測していません/);
+  assert.match(html, /jra_html_class_gap_audit\.json/);
+  assert.ok(html.includes('https:\\/\\/www\\.jra\\.go\\.jp\\/JRADB\\/accessS\\.html\\?CNAME='), 'expected escaped validated official JRA result URL');
+});
+
 test('official HTML table distinguishes blinkers true, false, and unknown', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.match(html, /row\.blinkers===true\?'着用':row\.blinkers===false\?'非着用':'未取得'/);
