@@ -208,13 +208,17 @@ def _race_metadata(page_text: str) -> dict[str, Any]:
     else:
         result["track"] = None
 
-    race_match = re.search(r"(\d{1,2})\s*レース", race_section)
+    race_match = re.search(r"(\d{1,2})\s*(?:レース|R)", race_section, re.IGNORECASE)
     if race_match and 1 <= int(race_match.group(1)) <= 12:
         result["race_number"] = int(race_match.group(1))
 
+    # Official app.jra.jp pages use a compact form such as
+    # "コース 1200m 芝・右"; older JRA pages use
+    # "コース：1,200メートル（芝・右）".
     course_match = re.search(
-        r"コース\s*[：:]\s*([0-9０-９,，]+)\s*メートル\s*[（(]\s*(芝|ダート|障害|ダ)",
+        r"コース\s*[：:]?\s*([0-9０-９,，]+)\s*(?:メートル|ｍ|m)\s*[（(]?\s*(芝|ダート|障害|ダ)",
         page_text,
+        re.IGNORECASE,
     )
     if not course_match:
         course_match = re.search(
@@ -237,7 +241,7 @@ def _race_metadata(page_text: str) -> dict[str, Any]:
         except ValueError:
             pass
 
-    going_match = re.search(r"(?:芝|ダート|ダ|障害)\s*(良|稍重|重|不良)", page_text)
+    going_match = re.search(r"(?:芝|ダート|ダ|障害)\s*[：:]?\s*(良|稍重|重|不良)", page_text)
     if going_match:
         result["going"] = going_match.group(1)
 
