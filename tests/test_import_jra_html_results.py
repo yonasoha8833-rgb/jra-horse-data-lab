@@ -71,6 +71,21 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
         self.assertEqual(prioritized[:2], [other_gap, older_gap])
         self.assertEqual(prioritized[2:], [newer_page])
 
+    def test_exact_audit_source_urls_take_priority_without_inferred_race_metadata(self):
+        gap = {
+            "label": "JRA official result page discovered via verified sibling links",
+            "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=gap%2F01#result",
+        }
+        newer = {
+            "label": "2026-12-20 阪神 10R",
+            "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=newer",
+        }
+        prioritized = prioritize_catalog_items(
+            [newer, gap],
+            priority_urls={"https://www.jra.go.jp/JRADB/accessS.html?CNAME=gap/01"},
+        )
+        self.assertEqual(prioritized, [gap, newer])
+
     def test_catalog_import_priority_uses_actual_cname_race_date_over_seed_label(self):
         older_seed_label = {
             "label": "JRA official result page discovered from 2026-11-15 京都 7R",
