@@ -228,7 +228,6 @@
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604020720261206%2F50",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604020820261206%2F05",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604020920261206%2FBA",
-    "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604021020261206%2FAF",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604021120261206%2F64",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604030120261212%2FEB",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604030220261212%2FA0",
@@ -441,9 +440,37 @@
       "error": "ValueError: No official runner table recognized; html_chars=53489; title='パラメータエラー JRA'; text_preview='パラメータエラー JRA 本文へ移動する ニュース 企業情報 社会貢献活動 レース情報 ネット馬券 ログイン ビギナーズ 検索 メニュー 閉じる お問い合わせ/FAQ スマッピー UMACAスマート 競馬メニュー 競馬メニュー 競馬メニュー トップ メニューを閉じる 今週の開催情報 開催お知らせ 出馬表 オッズ レース結果 開催日程 払戻金 特別レース登録馬 競走馬検索 馬場情報 今週の注目レース 達成間近な記録 データファイル GⅠレース出走馬決定順 レース成績データ 特別レース名解説 騎手・調教師データ リーディング情報 レーティング レコードタイム表 競走馬登録馬名簿・馬名意味 競走馬登'; page_flags={'scripts': 16, 'forms': 3, 'iframes': 1, 'body_tags': 1}; tables=0; table_previews=[]"
     },
     {
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202604040620261025%2FA4",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-27T13:02:48.702470+00:00",
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "permanent": false
+    },
+    {
       "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202601081120260222%2F97",
       "attempts": 1,
       "last_attempt_utc": "2026-12-18T22:39:27.741403+00:00",
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "permanent": false
+    },
+    {
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604090220261025%2F59",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-27T13:02:48.474968+00:00",
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "permanent": false
+    },
+    {
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604090420261025%2FC3",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-27T13:02:48.505750+00:00",
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "permanent": false
+    },
+    {
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604090620261025%2F2D",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-27T13:02:48.634824+00:00",
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "permanent": false
     },
@@ -504,6 +531,13 @@
       "permanent": false
     },
     {
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604021020261206%2FAF",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-27T13:02:48.600140+00:00",
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "permanent": false
+    },
+    {
       "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604021020261206%2FD0",
       "attempts": 1,
       "last_attempt_utc": "2026-12-12T02:00:46.946703+00:00",
@@ -514,6 +548,48 @@
       "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604021220261206%2F19",
       "attempts": 1,
       "last_attempt_utc": "2026-12-18T22:39:26.548091+00:00",
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "permanent": false
+    },
+    {
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604090120261025%2F82",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-27T13:02:48.735822+00:00",
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "permanent": false
+    },
+    {
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604090220261025%2F37",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-27T13:02:48.778388+00:00",
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "permanent": false
+    },
+    {
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604090320261025%2FEC",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-27T13:02:48.824346+00:00",
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "permanent": false
+    },
+    {
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604090420261025%2FA1",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-27T13:02:48.860769+00:00",
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "permanent": false
+    },
+    {
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604090520261025%2F56",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-27T13:02:48.896305+00:00",
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "permanent": false
+    },
+    {
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604090620261025%2F0B",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-27T13:02:48.669805+00:00",
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "permanent": false
     },
@@ -544,6 +620,13 @@
       "last_attempt_utc": "2026-12-18T22:39:27.550414+00:00",
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "permanent": false
+    },
+    {
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602021020260628%2F72",
+      "attempts": 1,
+      "last_attempt_utc": "2026-12-27T13:02:48.540977+00:00",
+      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "permanent": false
     }
   ],
   "skipped_obstacle_sources": [
@@ -566,12 +649,12 @@
   "obstacle_detection_version": 1,
   "last_import_attempted": 12,
   "skipped_permanent_failures": 1,
-  "skipped_recent_403_failures": 3,
+  "skipped_recent_403_failures": 4,
   "class_refresh": {
-    "attempted": 1,
+    "attempted": 0,
     "skipped_recent_403": 52,
-    "updated_races": 1,
-    "updated_rows": 18,
+    "updated_races": 0,
+    "updated_rows": 0,
     "remaining_sources": 0,
     "failures": [
       {
