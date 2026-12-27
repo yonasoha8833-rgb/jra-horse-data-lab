@@ -89,5 +89,6 @@ jobs:
             echo "No HTML sidecar changes to commit"
           else
             git commit -m "Update separate JRA HTML result sidecar"
+            git pull --rebase origin main
             git push
           fi
