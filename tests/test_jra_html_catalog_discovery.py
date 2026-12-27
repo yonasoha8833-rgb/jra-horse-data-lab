@@ -1,7 +1,7 @@
 import unittest
 
 from jra_html_catalog_discovery import canonical_result_url, discover_result_urls
-from discover_jra_html_catalog import select_seed_items
+from discover_jra_html_catalog import normalize_discovery_label, select_seed_items
 
 
 SEED = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040720261115%2FD3"
@@ -97,6 +97,14 @@ class JraHtmlCatalogDiscoveryTests(unittest.TestCase):
     @staticmethod
     def item(date, suffix="01"):
         return {"url": f"https://www.jra.go.jp/JRADB/accessS.html?CNAME=abc{date}%2F{suffix}"}
+
+    def test_normalizes_seed_race_labels_to_provenance_only(self):
+        old = "JRA official result page discovered from 2026-01-17 京都 2R（3歳未勝利）"
+        self.assertEqual(normalize_discovery_label(old), "JRA official result page discovered via verified sibling links (race metadata not asserted)")
+
+    def test_preserves_explicit_race_labels(self):
+        label = "2026-03-29 中京 11R（高松宮記念・JRA公式結果ページ）"
+        self.assertEqual(normalize_discovery_label(label), label)
 
     def test_seed_selection_spreads_across_oldest_and_newest_dates(self):
         items = [self.item(f"202601{day:02d}") for day in range(1, 11)]
