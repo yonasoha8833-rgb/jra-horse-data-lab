@@ -39,6 +39,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Test monthly JRA catalog discovery
+        run: python -m unittest discover -s tests -p "test_jra_monthly_html_catalog_discovery.py"
       - name: Discover official result URLs through monthly index pages
         if: github.event_name != 'schedule' || github.event.schedule == '17 7 * * *'
         run: python discover_jra_monthly_html_catalog.py --max-day-pages 80
