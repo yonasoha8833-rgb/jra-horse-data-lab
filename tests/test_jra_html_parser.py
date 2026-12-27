@@ -233,7 +233,7 @@ class JraHtmlParserTests(unittest.TestCase):
         <tr><th>着順</th><th>枠</th><th>馬番</th>
         <th>馬名 / 単勝人気 性齢 / 馬体重 騎手(負担重量) / 調教師 タイム(着差) / 推定上り</th></tr>
         <tr><td>1</td><td>2</td><td>3</td>
-        <td>ルージュスプリヤ1番人気牝3/444kg(-2)C.ルメール(55.0)斉藤崇史(栗東)1:07.3/34.4</td></tr>
+        <td><img alt="ブリンカー">ルージュスプリヤ1番人気牝3/444kg(-2)C.ルメール(55.0)斉藤崇史(栗東)1:07.3/34.4</td></tr>
         </table></body></html>
         """
         rows = parse_result_html(html)
@@ -251,6 +251,7 @@ class JraHtmlParserTests(unittest.TestCase):
         self.assertEqual(row["trainer"], "斉藤崇史")
         self.assertEqual(row["finish_time"], "1:07.3")
         self.assertEqual(row["individual_last3f"], 34.4)
+        self.assertTrue(row["blinkers"])
 
     def test_parses_app_jra_split_runner_summary_cells(self):
         html = """
