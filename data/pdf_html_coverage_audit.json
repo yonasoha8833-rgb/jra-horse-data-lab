@@ -4,11 +4,11 @@
   "identity_correction_or_filling": false,
   "pdf_runner_rows": 703,
   "pdf_race_count": 58,
-  "html_runner_rows": 6167,
-  "html_race_count": 441,
-  "html_catalog_items": 1141,
+  "html_runner_rows": 6341,
+  "html_race_count": 453,
+  "html_catalog_items": 1142,
   "html_catalog_race_keys_resolved": 1141,
-  "catalog_urls_with_unresolved_track_code": 0,
+  "catalog_urls_with_unresolved_track_code": 1,
   "pdf_races_present_in_html": 41,
   "pdf_races_missing_from_html": 12,
   "pdf_runner_rows_missing_from_html": 149,
@@ -86,7 +86,9 @@
     "1009": "阪神",
     "1010": "小倉"
   },
-  "unresolved_html_catalog_urls": [],
+  "unresolved_html_catalog_urls": [
+    "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw2fsrp1006202602050920260314%2F35"
+  ],
   "missing_races": [
     {
       "date": "2026-01-07",
