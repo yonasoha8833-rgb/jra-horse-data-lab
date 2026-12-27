@@ -86,7 +86,7 @@ class JraHtmlCatalogDiscoveryTests(unittest.TestCase):
     def test_supports_mobile_jra_host_without_cross_host_links(self):
         seed = "https://sp.jra.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040720261115%2FD3"
         html = """
-        <a href="/JRADB/accessS.html?CNAME=mobile">mobile</a>
+        <a href="/JRADB/accessS.html?CNAME=pw01sde1008202605040220261115%2FA2">mobile</a>
         <a href="https://www.jra.go.jp/JRADB/accessS.html?CNAME=pc">pc</a>
         """
         self.assertEqual(
