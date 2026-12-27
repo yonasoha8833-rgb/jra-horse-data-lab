@@ -224,6 +224,39 @@ class JraHtmlParserTests(unittest.TestCase):
         self.assertIn("incomplete_runner_rows:1", rows[1]["race_validation_warnings"])
 
 
+    def test_parses_app_jra_split_runner_summary_cells(self):
+        html = """
+        <html><body>
+        <h1>レース結果2026年10月25日（日曜）4回京都9日 8レース</h1>
+        <p>3歳以上2勝クラス</p><p>コース：1,200メートル（芝・右）</p>
+        <table>
+        <tr><th>着順</th><th>枠</th><th>馬番</th><th>馬名 / 単勝人気</th>
+        <th>性齢 / 馬体重</th><th>騎手(負担重量) / 調教師</th>
+        <th>タイム(着差) / 推定上り</th></tr>
+        <tr><td>1</td><td>2</td><td>3</td>
+        <td><a>ルージュスプリヤ</a>1番人気</td>
+        <td>牝3 / 444kg(-2)</td>
+        <td><a>C.ルメール</a>(55.0) <a>斉藤崇史</a>(栗東)</td>
+        <td>1:07.3 / 34.4</td></tr>
+        </table></body></html>
+        """
+        rows = parse_result_html(html)
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertEqual(row["horse_number"], 3)
+        self.assertEqual(row["horse_name"], "ルージュスプリヤ")
+        self.assertEqual(row["popularity"], 1)
+        self.assertEqual(row["sex"], "牝")
+        self.assertEqual(row["age"], 3)
+        self.assertEqual(row["body_weight"], 444)
+        self.assertEqual(row["body_weight_change"], -2)
+        self.assertEqual(row["jockey"], "C.ルメール")
+        self.assertEqual(row["weight_carried"], 55.0)
+        self.assertEqual(row["trainer"], "斉藤崇史")
+        self.assertEqual(row["finish_time"], "1:07.3")
+        self.assertEqual(row["individual_last3f"], 34.4)
+        self.assertIsNone(row["margin"])
+
     def test_parses_compact_runner_details_without_space_before_popularity(self):
         details = (
             "ルージュスプリヤ1番人気牝3/444kg(-2)"

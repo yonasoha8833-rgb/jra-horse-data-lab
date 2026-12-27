@@ -343,13 +343,13 @@ def parse_result_html(html: str, *, source_url: str = "") -> list[dict[str, Any]
             "horse_name": _column(headers, "馬名"),
             "sex_age": _column(headers, "性齢"),
             "weight_carried": _column(headers, "負担重量"),
-            "jockey": _column(headers, "騎手名"),
+            "jockey": _column(headers, "騎手名", "騎手"),
             "finish_time": _column(headers, "タイム"),
             "margin": _column(headers, "着差"),
             "corner": _column(headers, "コーナー通過順位", "通過順位"),
             "individual_last3f": _column(headers, "推定上り", "推定上がり", "上り（600", "上り(600", "上り"),
             "body_weight": _column(headers, "馬体重"),
-            "trainer": _column(headers, "調教師名"),
+            "trainer": _column(headers, "調教師名", "調教師"),
             "popularity": _column(headers, "単勝人気", "人気"),
         }
         records: list[dict[str, Any]] = []
@@ -415,7 +415,24 @@ def parse_result_html(html: str, *, source_url: str = "") -> list[dict[str, Any]
 
             # Some official app.jra.jp pages combine all runner details in one cell.
             compact_details = None
-            for detail_candidate in (name_text, _cell_text(row, columns["margin"])):
+            # Some app.jra.jp result tables split one runner summary across
+            # four cells: horse/popularity, sex-age/body weight,
+            # jockey/carried weight/trainer, and time/margin/last 3F.
+            # Reassemble only those official adjacent fields before parsing.
+            split_runner_details = " ".join(
+                value for value in (
+                    name_text,
+                    _cell_text(row, columns["sex_age"]),
+                    _cell_text(row, columns["jockey"]),
+                    _cell_text(row, columns["finish_time"]),
+                ) if value
+            )
+            detail_candidates = (
+                split_runner_details,
+                name_text,
+                _cell_text(row, columns["margin"]),
+            )
+            for detail_candidate in detail_candidates:
                 compact_details = _compact_runner_details(detail_candidate)
                 if compact_details:
                     break
