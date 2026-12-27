@@ -13,6 +13,7 @@ from import_jra_html_results import (
     deduplicate_runner_rows,
     validate_complete_races,
     refresh_missing_class_rows,
+    refresh_malformed_compact_runner_sources,
 )
 
 
@@ -344,6 +345,49 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "finish conflict"):
             deduplicate_runner_rows([first, second])
 
+
+
+    def test_refreshes_malformed_compact_source_only_after_exact_official_identity_match(self):
+        source = "https://app.jra.jp/JRADB/accessS.html?CNAME=official%2F08"
+        old = [
+            runner(date="2026-10-25", track="京都", race_number=8, horse_number=3,
+                   horse_name="ルージュスプリヤ1番人気牝3/444kg(-2)C.ルメール(55.0)斉藤崇史(栗東)1:07.3/34.4",
+                   source_url=source, field_size=1),
+        ]
+        fresh = [
+            runner(date="2026-10-25", track="京都", race_number=8, horse_number=3,
+                   horse_name="ルージュスプリヤ", source_url=source, field_size=1,
+                   sex="牝", age=3, body_weight=444, body_weight_change=-2,
+                   jockey="C.ルメール", weight_carried=55.0, trainer="斉藤崇史",
+                   finish_time="1:07.3", finish_time_seconds=67.3,
+                   individual_last3f=34.4, popularity=1),
+        ]
+        with patch("import_jra_html_results.parse_result_html", return_value=fresh):
+            result = refresh_malformed_compact_runner_sources(
+                old, fetch_html=lambda url: "<html>official</html>"
+            )
+        self.assertEqual(result["refreshed_sources"], 1)
+        self.assertEqual(result["refreshed_rows"], 1)
+        self.assertEqual(old[0]["horse_name"], "ルージュスプリヤ")
+        self.assertEqual(old[0]["body_weight"], 444)
+
+    def test_does_not_replace_malformed_source_when_horse_numbers_change(self):
+        source = "https://app.jra.jp/JRADB/accessS.html?CNAME=official%2F08"
+        old = [
+            runner(date="2026-10-25", track="京都", race_number=8, horse_number=3,
+                   horse_name="ルージュスプリヤ1番人気", source_url=source, field_size=1),
+        ]
+        fresh = [
+            runner(date="2026-10-25", track="京都", race_number=8, horse_number=4,
+                   horse_name="ルージュスプリヤ", source_url=source, field_size=1),
+        ]
+        with patch("import_jra_html_results.parse_result_html", return_value=fresh):
+            result = refresh_malformed_compact_runner_sources(
+                old, fetch_html=lambda url: "<html>official</html>"
+            )
+        self.assertEqual(result["refreshed_sources"], 0)
+        self.assertEqual(old[0]["horse_number"], 3)
+        self.assertIn("exact race and horse-number identity", result["failures"][0]["error"])
 
     def test_refreshes_missing_class_from_exact_refetched_official_page(self):
         current = [
