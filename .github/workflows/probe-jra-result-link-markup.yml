@@ -1,0 +1,26 @@
+name: Probe JRA official result link markup
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/probe_jra_result_link_markup.py"
+      - ".github/workflows/probe-jra-result-link-markup.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Inspect official result page markup
+        run: python scripts/probe_jra_result_link_markup.py
