@@ -4,11 +4,11 @@
   "identity_correction_or_filling": false,
   "pdf_runner_rows": 703,
   "pdf_race_count": 58,
-  "html_runner_rows": 4993,
-  "html_race_count": 355,
-  "html_catalog_items": 961,
-  "html_catalog_race_keys_resolved": 876,
-  "catalog_urls_with_unresolved_track_code": 85,
+  "html_runner_rows": 5144,
+  "html_race_count": 366,
+  "html_catalog_items": 1029,
+  "html_catalog_race_keys_resolved": 929,
+  "catalog_urls_with_unresolved_track_code": 100,
   "pdf_races_present_in_html": 37,
   "pdf_races_missing_from_html": 18,
   "pdf_runner_rows_missing_from_html": 212,
@@ -46,10 +46,10 @@
       ]
     }
   ],
-  "missing_races_already_in_html_catalog": 2,
-  "runner_rows_in_catalog_present_not_imported": 23,
-  "missing_races_absent_from_html_catalog": 16,
-  "runner_rows_absent_from_html_catalog": 189,
+  "missing_races_already_in_html_catalog": 4,
+  "runner_rows_in_catalog_present_not_imported": 41,
+  "missing_races_absent_from_html_catalog": 14,
+  "runner_rows_absent_from_html_catalog": 171,
   "track_code_mapping": {
     "0105": "東京",
     "0107": "中京",
@@ -89,8 +89,21 @@
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202601061120260809%2FE2",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202601061220260809%2F97",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602010820260822%2FFE",
+    "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602011220260822%2F12",
+    "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602020120260823%2F3B",
+    "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602020220260823%2FF0",
+    "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602020320260823%2FA5",
+    "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602020420260823%2F5A",
+    "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602020520260823%2F0F",
+    "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602020620260823%2FC4",
+    "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602020720260823%2F79",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602020820260823%2F2E",
+    "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602020920260823%2FE3",
+    "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602021020260823%2FD8",
+    "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602021120260823%2F8D",
+    "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602021220260823%2F42",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1002202601050620260627%2F34",
+    "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1002202601051120260627%2FFD",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1002202601051220260627%2FB2",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1002202601060120260628%2FDB",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1002202601060220260628%2F90",
@@ -133,7 +146,9 @@
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202602060220260809%2F54",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202602061220260809%2FA6",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202603010820260822%2F0D",
+    "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202603011220260822%2F21",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202603020820260823%2F3D",
+    "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202603021220260823%2F51",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202604030620261024%2F74",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202604031120261024%2F3D",
     "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202604031220261024%2FF2",
@@ -204,22 +219,26 @@
       "track": "東京",
       "race_number": 2,
       "runner_rows": 7,
-      "status": "not_in_html_catalog",
+      "status": "catalog_present_not_imported",
       "pdf_source_urls": [
         "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo9.pdf"
       ],
-      "html_catalog_urls": []
+      "html_catalog_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604090220261025%2F59"
+      ]
     },
     {
       "date": "2026-10-25",
       "track": "東京",
       "race_number": 4,
       "runner_rows": 11,
-      "status": "not_in_html_catalog",
+      "status": "catalog_present_not_imported",
       "pdf_source_urls": [
         "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo9.pdf"
       ],
-      "html_catalog_urls": []
+      "html_catalog_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604090420261025%2FC3"
+      ]
     },
     {
       "date": "2026-10-31",
