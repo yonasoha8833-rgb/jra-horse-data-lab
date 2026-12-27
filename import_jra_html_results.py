@@ -76,9 +76,9 @@ def prioritize_catalog_items(
         # Only explicit date/venue/R labels are eligible for gap prioritization.
         label = str(item.get("label") or "")
         match = re.search(
-            r"(20\\d{2}-\\d{2}-\\d{2})\\s+"
-            r"(札幌|函館|福島|新潟|東京|中山|中京|京都|阪神|小倉)\\s+"
-            r"(\\d{1,2})R(?:\\s|（|\\(|$)",
+            r"(20\d{2}-\d{2}-\d{2})\s+"
+            r"(札幌|函館|福島|新潟|東京|中山|中京|京都|阪神|小倉)\s+"
+            r"(\d{1,2})R(?:\s|（|\(|$)",
             label,
         )
         if not match:
@@ -89,11 +89,11 @@ def prioritize_catalog_items(
         # Prefer the actual race date embedded in JRA CNAME over seed labels.
         query = dict(parse_qsl(urlsplit(str(item.get("url") or "")).query))
         cname = query.get("CNAME", "")
-        url_dates = re.findall(r"(20\\d{6})(?=/|$)", cname)
+        url_dates = re.findall(r"(20\d{6})(?=/|$)", cname)
         if url_dates:
             return url_dates[-1]
         label = str(item.get("label") or "")
-        match = re.search(r"(20\\d{2})[-/]?(\\d{2})[-/]?(\\d{2})", label)
+        match = re.search(r"(20\d{2})[-/]?(\d{2})[-/]?(\d{2})", label)
         return "".join(match.groups()) if match else ""
 
     newest_first = sorted(items, key=date_key, reverse=True)
