@@ -38,8 +38,6 @@ class PdfHtmlCoverageAuditTests(unittest.TestCase):
         )
         self.assertFalse(report["identity_correction_or_filling"])
 
-
-
     def test_resolves_sw_cname_from_app_jra_catalog_url(self):
         html = [{
             "date": "2026-10-25", "track": "京都", "race_number": 6,
@@ -62,7 +60,7 @@ class PdfHtmlCoverageAuditTests(unittest.TestCase):
     def test_excludes_catalogued_obstacle_races_from_flat_coverage_gap(self):
         html = [{
             "date": "2026-11-15", "track": "京都",
-            "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040720261115%2FD3",
+            "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605070420261128%2F9E",
         }]
         obstacle_url = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605070420261128%2F9E"
         catalog = [{"url": obstacle_url}]
@@ -95,6 +93,28 @@ class PdfHtmlCoverageAuditTests(unittest.TestCase):
         report = build_coverage_audit([], html, catalog)
         self.assertEqual(report["catalog_urls_with_unresolved_track_code"], 1)
         self.assertNotIn("1008", report["track_code_mapping"])
+
+    def test_resolves_sapporo_and_hakodate_catalog_codes_without_imported_rows(self):
+        sapporo_url = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202601050120260808%2F60"
+        hakodate_url = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1002202601050120260809%2F90"
+        catalog = [{"url": sapporo_url}, {"url": hakodate_url}]
+        pdf = [
+            {"date": "2026-08-08", "track": "札幌", "race_number": 1,
+             "horse_number": 1, "source_url": "pdf-sapporo"},
+            {"date": "2026-08-09", "track": "函館", "race_number": 1,
+             "horse_number": 1, "source_url": "pdf-hakodate"},
+        ]
+
+        report = build_coverage_audit(pdf, [], catalog)
+
+        self.assertEqual(report["catalog_urls_with_unresolved_track_code"], 0)
+        self.assertEqual(report["track_code_mapping"]["1001"], "札幌")
+        self.assertEqual(report["track_code_mapping"]["1002"], "函館")
+        self.assertEqual(report["missing_races_already_in_html_catalog"], 2)
+        self.assertEqual(
+            {row["status"] for row in report["missing_races"]},
+            {"catalog_present_not_imported"},
+        )
 
 
 if __name__ == "__main__":
