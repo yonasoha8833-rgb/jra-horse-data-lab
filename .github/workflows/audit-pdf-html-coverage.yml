@@ -16,7 +16,6 @@ on:
       - "data/jra_html_results.json"
       - "data/jra_html_catalog.json"
       - "audit_pdf_html_coverage.py"
-      - "tests/test_pdf_html_coverage_audit.py"
       - ".github/workflows/audit-pdf-html-coverage.yml"
 
 permissions:
