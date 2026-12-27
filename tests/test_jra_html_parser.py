@@ -110,7 +110,7 @@ class JraHtmlParserTests(unittest.TestCase):
         self.assertEqual(parsed["sex"], "せん")
         self.assertEqual(parsed["age"], 3)
         self.assertEqual(parsed["body_weight_change"], 4)
-        self.assertEqual(parsed["margin"], "１／２")
+        self.assertEqual(parsed["margin"], "1/2")
         self.assertEqual(parsed["individual_last3f"], 33.6)
 
     def test_identifies_obstacle_result_page_from_course_and_average_1f_header(self):
@@ -251,8 +251,27 @@ class JraHtmlParserTests(unittest.TestCase):
         parsed = _compact_runner_details(details)
         self.assertIsNotNone(parsed)
         self.assertEqual(parsed["horse_name"], "マウンテンバローズ")
-        self.assertEqual(parsed["margin"], "３1/2")
+        self.assertEqual(parsed["margin"], "31/2")
         self.assertEqual(parsed["individual_last3f"], 34.6)
+
+
+    def test_parses_compact_runner_details_with_fullwidth_digits_and_punctuation(self):
+        details = (
+            "ルージュスプリヤ１番人気牝３／４４４kg（−２）"
+            "Ｃ．ルメール（５５．０）斉藤崇史（栗東）１：０７．３／３４．４"
+        )
+        parsed = _compact_runner_details(details)
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed["horse_name"], "ルージュスプリヤ")
+        self.assertEqual(parsed["popularity"], 1)
+        self.assertEqual(parsed["sex"], "牝")
+        self.assertEqual(parsed["age"], 3)
+        self.assertEqual(parsed["body_weight"], 444)
+        self.assertEqual(parsed["body_weight_change"], -2)
+        self.assertEqual(parsed["jockey"], "Ｃ.ルメール")
+        self.assertEqual(parsed["weight_carried"], 55.0)
+        self.assertEqual(parsed["finish_time"], "1:07.3")
+        self.assertEqual(parsed["individual_last3f"], 34.4)
 
     def test_returns_empty_for_unrecognized_table(self):
         self.assertEqual(parse_result_html("<html><table><tr><td>説明のみ</td></tr></table></html>"), [])
