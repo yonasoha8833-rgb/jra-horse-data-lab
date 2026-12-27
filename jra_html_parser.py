@@ -144,7 +144,7 @@ def _cell_alt(row: list[_Cell], index: int | None) -> list[str]:
 
 def _compact_runner_details(value: str) -> dict[str, Any] | None:
     """Parse explicit runner details combined into one official JRA table cell."""
-    text = _ascii_digits(" ".join((value or "").split())).translate(str.maketrans({"／": "/", "（": "(", "）": ")", "．": "."}))
+    text = _ascii_digits(" ".join((value or "").split())).translate(str.maketrans({"／": "/", "（": "(", "）": ")", "．": ".", "：": ":"}))
     pattern = re.compile(
         r"^(?P<name>.+?)\s*(?P<popularity>\d+)番人気\s*"
         r"(?P<sex>牡|牝|せん|セ)(?P<age>\d+)\s*/\s*"
