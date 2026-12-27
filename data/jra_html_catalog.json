@@ -2184,6 +2184,34 @@
     {
       "label": "JRA official result page discovered via verified sibling links (race metadata not asserted)",
       "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605071120261128%2FD1"
+    },
+    {
+      "label": "2026-06-27 小倉 4R（JRA公式結果ページ・検索結果で開催日/競馬場/R確認済み）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602010420260627%2FC4"
+    },
+    {
+      "label": "2026-06-27 小倉 6R（JRA公式結果ページ・検索結果で開催日/競馬場/R確認済み）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602010620260627%2F2E"
+    },
+    {
+      "label": "2026-07-19 小倉 12R（JRA公式結果ページ・検索結果で開催日/競馬場/R確認済み）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602081220260719%2F6C"
+    },
+    {
+      "label": "2026-08-09 中京 2R（JRA公式結果ページ・検索結果で開催日/競馬場/R確認済み）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202602060220260809%2F32"
+    },
+    {
+      "label": "2026-08-22 中京 8R（JRA公式結果ページ・検索結果で開催日/競馬場/R確認済み）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202603010820260822%2FEB"
+    },
+    {
+      "label": "2026-10-25 京都 6R（JRA公式結果ページ・検索結果で開催日/競馬場/R確認済み）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde0108202604090620261025%2F2C"
+    },
+    {
+      "label": "2026-12-12 中山 6R（JRA公式結果ページ・検索結果で開催日/競馬場/R確認済み）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605030620261212%2F5B"
     }
   ]
 }
