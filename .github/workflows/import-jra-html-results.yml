@@ -13,6 +13,7 @@ on:
       - "horse_name_ocr_audit.py"
       - "jra_html_catalog_discovery.py"
       - "discover_jra_html_catalog.py"
+      - "tests/test_jra_html_catalog_discovery.py"
       - "discover_jra_monthly_html_catalog.py"
       - "audit_jra_html_class_gaps.py"
       - "tests/test_jra_html_class_gap_audit.py"
