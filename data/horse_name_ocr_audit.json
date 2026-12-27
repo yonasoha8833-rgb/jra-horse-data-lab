@@ -3,9 +3,9 @@
   "classification_only": true,
   "automatic_correction": false,
   "identity_changed": false,
-  "conflict_count": 8,
+  "conflict_count": 12,
   "category_counts": {
-    "single_character_difference": 7,
+    "single_character_difference": 11,
     "unreadable_or_symbol_noise": 1
   },
   "conflicts": [
@@ -126,6 +126,66 @@
       "edit_distance": 1,
       "html_name_normalized": "ブライトキングダム",
       "pdf_name_normalized": "プライトキングダム",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-12-12",
+      "track": "中山",
+      "race_number": 10,
+      "horse_number": 8,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "ポッドソル",
+      "pdf_horse_name": "人ポッドソル",
+      "category": "single_character_difference",
+      "edit_distance": 1,
+      "html_name_normalized": "ポッドソル",
+      "pdf_name_normalized": "人ポッドソル",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-12-12",
+      "track": "中山",
+      "race_number": 10,
+      "horse_number": 2,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "ワンダラー",
+      "pdf_horse_name": "ワンダラ一",
+      "category": "single_character_difference",
+      "edit_distance": 1,
+      "html_name_normalized": "ワンダラー",
+      "pdf_name_normalized": "ワンダラ一",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-12-12",
+      "track": "中山",
+      "race_number": 10,
+      "horse_number": 14,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "アシャカトベ",
+      "pdf_horse_name": "アシャカトベベ",
+      "category": "single_character_difference",
+      "edit_distance": 1,
+      "html_name_normalized": "アシャカトベ",
+      "pdf_name_normalized": "アシャカトベベ",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-12-12",
+      "track": "中山",
+      "race_number": 12,
+      "horse_number": 9,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "サマースイートピー",
+      "pdf_horse_name": "サマースイートピビー",
+      "category": "single_character_difference",
+      "edit_distance": 1,
+      "html_name_normalized": "サマースイートピー",
+      "pdf_name_normalized": "サマースイートピビー",
       "automatic_correction": false,
       "identity_changed": false
     }
