@@ -6,8 +6,8 @@
   "pdf_race_count": 58,
   "html_runner_rows": 4441,
   "html_race_count": 315,
-  "html_catalog_items": 673,
-  "html_catalog_race_keys_resolved": 663,
+  "html_catalog_items": 674,
+  "html_catalog_race_keys_resolved": 664,
   "catalog_urls_with_unresolved_track_code": 10,
   "pdf_races_present_in_html": 30,
   "pdf_races_missing_from_html": 25,
@@ -97,6 +97,7 @@
         "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1hanshin7.pdf"
       ],
       "html_catalog_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202601071220260314%2F9C",
         "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202601071220260314%2FBD"
       ]
     },
