@@ -2,6 +2,10 @@
   "scope": "flat_races_only",
   "matching_rule": "exact_date_track_race_number",
   "identity_correction_or_filling": false,
+  "pdf_audit_date_corrections_only": {
+    "2026-1kyoto6.pdf": "2026-01-17",
+    "2026-2kokura7.pdf": "2026-07-18"
+  },
   "pdf_runner_rows": 703,
   "pdf_race_count": 58,
   "html_runner_rows": 7711,
@@ -9,11 +13,11 @@
   "html_catalog_items": 2043,
   "html_catalog_race_keys_resolved": 2043,
   "catalog_urls_with_unresolved_track_code": 0,
-  "pdf_races_present_in_html": 50,
-  "pdf_races_missing_from_html": 2,
-  "pdf_runner_rows_missing_from_html": 17,
-  "pdf_races_excluded_as_obstacles": 6,
-  "pdf_runner_rows_excluded_as_obstacles": 62,
+  "pdf_races_present_in_html": 51,
+  "pdf_races_missing_from_html": 0,
+  "pdf_runner_rows_missing_from_html": 0,
+  "pdf_races_excluded_as_obstacles": 7,
+  "pdf_runner_rows_excluded_as_obstacles": 70,
   "excluded_obstacle_races": [
     {
       "date": "2026-11-28",
@@ -23,7 +27,8 @@
       "status": "excluded_obstacle_race",
       "html_catalog_urls": [
         "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605070420261128%2F9E"
-      ]
+      ],
+      "verification": "importer_obstacle_detection"
     },
     {
       "date": "2026-02-14",
@@ -33,7 +38,8 @@
       "status": "excluded_obstacle_race",
       "html_catalog_urls": [
         "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202601070820260214%2F9C"
-      ]
+      ],
+      "verification": "importer_obstacle_detection"
     },
     {
       "date": "2026-12-05",
@@ -43,7 +49,8 @@
       "status": "excluded_obstacle_race",
       "html_catalog_urls": [
         "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010820261205%2FBC"
-      ]
+      ],
+      "verification": "importer_obstacle_detection"
     },
     {
       "date": "2026-12-13",
@@ -53,7 +60,19 @@
       "status": "excluded_obstacle_race",
       "html_catalog_urls": [
         "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605040420261213%2F21"
-      ]
+      ],
+      "verification": "importer_obstacle_detection"
+    },
+    {
+      "date": "2026-07-18",
+      "track": "小倉",
+      "race_number": 4,
+      "runner_rows": 8,
+      "status": "excluded_obstacle_race",
+      "html_catalog_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602070420260718%2F54"
+      ],
+      "verification": "official_jra_2026_meeting_program"
     },
     {
       "date": "2026-10-31",
@@ -63,7 +82,8 @@
       "status": "excluded_obstacle_race",
       "html_catalog_urls": [
         "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604100420261031%2F0C"
-      ]
+      ],
+      "verification": "importer_obstacle_detection"
     },
     {
       "date": "2026-10-25",
@@ -73,13 +93,14 @@
       "status": "excluded_obstacle_race",
       "html_catalog_urls": [
         "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604090420261025%2FC3"
-      ]
+      ],
+      "verification": "importer_obstacle_detection"
     }
   ],
   "missing_races_already_in_html_catalog": 0,
   "runner_rows_in_catalog_present_not_imported": 0,
-  "missing_races_absent_from_html_catalog": 2,
-  "runner_rows_absent_from_html_catalog": 17,
+  "missing_races_absent_from_html_catalog": 0,
+  "runner_rows_absent_from_html_catalog": 0,
   "track_code_mapping": {
     "0105": "東京",
     "0107": "中京",
@@ -97,28 +118,5 @@
     "1010": "小倉"
   },
   "unresolved_html_catalog_urls": [],
-  "missing_races": [
-    {
-      "date": "2026-01-07",
-      "track": "京都",
-      "race_number": 10,
-      "runner_rows": 9,
-      "status": "not_in_html_catalog",
-      "pdf_source_urls": [
-        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kyoto6.pdf"
-      ],
-      "html_catalog_urls": []
-    },
-    {
-      "date": "2026-07-08",
-      "track": "小倉",
-      "race_number": 4,
-      "runner_rows": 8,
-      "status": "not_in_html_catalog",
-      "pdf_source_urls": [
-        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kokura7.pdf"
-      ],
-      "html_catalog_urls": []
-    }
-  ]
+  "missing_races": []
 }
