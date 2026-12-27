@@ -58,7 +58,7 @@ test('index inline scripts parse without syntax errors', () => {
 
 test('external data audit UI accepts local JSON and reports lap coverage without uploading', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  assert.match(html, /id="externalAuditFile" type="file" accept="\.json,application\/json"/);
+  assert.match(html, /id="externalAuditFile" type="file" accept="\.json(?:,\.csv)?,application\/json(?:,text\/csv)?"/);
   assert.match(html, /file\.text\(\)/);
   assert.match(html, /const lapRows=/);
   assert.match(html, /license_status/);
