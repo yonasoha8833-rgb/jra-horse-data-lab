@@ -37,7 +37,7 @@ ul{padding-left:22px}
 <h2>外部データ・ラップ品質チェック</h2>
 <p class="muted small">承認済みまたは利用条件を確認中のJSONデータを端末内で読み込み、項目の充足状況だけを集計します。ファイルは送信・保存されず、公式データにも取り込みません。障害競走は対象外です。</p>
 <label class="small" for="externalAuditFile">外部データJSON（配列、または records を含むJSON）</label>
-<input id="externalAuditFile" type="file" accept=".json,.csv,application/json,text/csv">
+<input id="externalAuditFile" type="file" accept=".json,application/json">
 <p id="externalAuditStatus" class="muted small" aria-live="polite">JSONファイルを選択してください。</p>
 <div id="externalAuditResults" class="small"></div>
 </section>
@@ -47,8 +47,8 @@ ul{padding-left:22px}
 <div class="panel" style="margin:12px 0;padding:12px">
  <h3>許諾済み調教データの端末内照合</h3>
  <p class="muted small">training_data_staging.pyで検証済みのJSONを選択します。approvedの記録だけを、JRAプロフィールID・登録番号・血統登録番号の一致で平地レースへ照合します。馬名だけの照合は行いません。ファイルは端末内で処理し、送信・保存しません。</p>
- <label class="small" for="trainingStagingFile">調教ステージングJSON</label>
- <input id="trainingStagingFile" type="file" accept=".json,application/json">
+ <label class="small" for="trainingStagingFile">調教データCSV／ステージングJSON</label>
+ <input id="trainingStagingFile" type="file" accept=".json,.csv,application/json,text/csv">
  <p id="trainingStagingStatus" class="muted small" aria-live="polite">検証済みJSONを選択してください。</p>
  <div id="trainingStagingResults" class="small"></div>
 </div>
