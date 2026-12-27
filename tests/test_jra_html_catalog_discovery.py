@@ -28,6 +28,21 @@ class JraHtmlCatalogDiscoveryTests(unittest.TestCase):
             ],
         )
 
+    def test_discovers_official_result_urls_inside_onclick_attributes(self):
+        html = """
+        <div onclick="location.href='/JRADB/accessS.html?CNAME=official%2F04';">4R</div>
+        <button onclick="openResult('https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F05')">5R</button>
+        <div onclick="location.href='https://example.com/JRADB/accessS.html?CNAME=bad';">bad host</div>
+        <div onclick="location.href='http://www.jra.go.jp/JRADB/accessS.html?CNAME=bad';">bad scheme</div>
+        """
+        self.assertEqual(
+            discover_result_urls(html, SEED),
+            [
+                "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F04",
+                "https://www.jra.go.jp/JRADB/accessS.html?CNAME=official%2F05",
+            ],
+        )
+
     def test_strips_fragment_from_seed_and_candidates(self):
         html = '<a href="/JRADB/accessS.html?CNAME=official%2F02#contents">2R</a>'
         self.assertEqual(
