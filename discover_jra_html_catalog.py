@@ -16,6 +16,13 @@ AUDIT = Path("data/pdf_html_coverage_audit.json")
 DISCOVERED_LABEL = "JRA official result page discovered via verified sibling links (race metadata not asserted)"
 
 
+def normalize_discovery_label(label: str) -> str:
+    """Remove seed-race wording from sibling links; it is provenance, not race metadata."""
+    if label.startswith("JRA official result page discovered from "):
+        return DISCOVERED_LABEL
+    return label
+
+
 def _cname_race_date(item: dict) -> str | None:
     """Read a date token already present in an official CNAME; never construct one."""
     url = str(item.get("url") or "")
@@ -115,6 +122,7 @@ def main() -> None:
     items = []
     known = set()
     normalized_catalog = False
+    relabeled_items = 0
     for item in raw_items:
         raw_url = item.get("url")
         if not raw_url:
@@ -127,7 +135,11 @@ def main() -> None:
             normalized_catalog = True
             continue
         known.add(url)
-        items.append({**item, "url": url})
+        normalized_label = normalize_discovery_label(str(item.get("label") or ""))
+        if normalized_label != item.get("label"):
+            relabeled_items += 1
+            normalized_catalog = True
+        items.append({**item, "url": url, "label": normalized_label})
 
     target_dates = []
     if AUDIT.exists():
@@ -180,6 +192,7 @@ def main() -> None:
         "discovered_count": len(added),
         "catalog_count": len(items),
         "catalog_normalized": normalized_catalog,
+        "catalog_labels_normalized": relabeled_items,
         "failures": failures,
         "data_records_modified": False,
     }, ensure_ascii=False))
