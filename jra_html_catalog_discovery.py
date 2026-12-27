@@ -5,11 +5,16 @@ The discovery step never parses or changes race data.
 """
 from __future__ import annotations
 
+import re
 from html.parser import HTMLParser
 from urllib.parse import parse_qs, parse_qsl, urlencode, urljoin, urlparse, urlunparse
 
 
 JRA_RESULT_HOSTS = {"www.jra.go.jp", "sp.jra.jp", "app.jra.jp"}
+RESULT_REFERENCE_RE = re.compile(
+    r"""https://[^"'<>\s)]+/JRADB/accessS\.html\?[^"'<>\s)]+|(?<![A-Za-z0-9:/])(?:/|\./)?JRADB/accessS\.html\?[^"'<>\s)]+""",
+    re.IGNORECASE,
+)
 
 
 def canonical_result_url(url: str) -> str:
@@ -19,17 +24,24 @@ def canonical_result_url(url: str) -> str:
     return urlunparse(parsed._replace(query=query, fragment=""))
 
 
-class _AnchorCollector(HTMLParser):
+class _ReferenceCollector(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
-        self.hrefs: list[str] = []
+        self.values: list[str] = []
 
     def handle_starttag(self, tag: str, attrs) -> None:
-        if tag.lower() != "a":
-            return
-        href = dict(attrs).get("href")
-        if isinstance(href, str) and href.strip():
-            self.hrefs.append(href.strip())
+        values = dict(attrs)
+        if tag.lower() == "a" and isinstance(values.get("href"), str):
+            self.values.append(values["href"].strip())
+        onclick = values.get("onclick")
+        if isinstance(onclick, str) and onclick.strip():
+            self.values.append(onclick.strip())
+
+
+def _candidate_references(value: str) -> list[str]:
+    """Extract literal result-page references from href or onclick attributes."""
+    value = value.replace("\\/", "/")
+    return RESULT_REFERENCE_RE.findall(value)
 
 
 def discover_result_urls(html: str, source_url: str) -> list[str]:
@@ -43,21 +55,22 @@ def discover_result_urls(html: str, source_url: str) -> list[str]:
     ):
         raise ValueError("Seed must be an HTTPS JRA official accessS result URL")
 
-    parser = _AnchorCollector()
+    parser = _ReferenceCollector()
     parser.feed(html)
     discovered: list[str] = []
     seen = {canonical_result_url(source_url)}
-    for href in parser.hrefs:
-        candidate = canonical_result_url(urljoin(source_url, href))
-        parsed = urlparse(candidate)
-        if (
-            parsed.scheme != "https"
-            or parsed.hostname != source.hostname
-            or parsed.path != "/JRADB/accessS.html"
-            or not parse_qs(parsed.query).get("CNAME")
-            or candidate in seen
-        ):
-            continue
-        seen.add(candidate)
-        discovered.append(candidate)
+    for value in parser.values:
+        for reference in _candidate_references(value):
+            candidate = canonical_result_url(urljoin(source_url, reference))
+            parsed = urlparse(candidate)
+            if (
+                parsed.scheme != "https"
+                or parsed.hostname != source.hostname
+                or parsed.path != "/JRADB/accessS.html"
+                or not parse_qs(parsed.query).get("CNAME")
+                or candidate in seen
+            ):
+                continue
+            seen.add(candidate)
+            discovered.append(candidate)
     return discovered
