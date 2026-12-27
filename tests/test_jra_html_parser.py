@@ -77,6 +77,41 @@ class JraHtmlParserTests(unittest.TestCase):
         self.assertEqual(rows[0]["field_size"], 3)
 
 
+    def test_parses_compact_app_jra_runner_summary_without_column_shifts(self):
+        from jra_html_parser import _compact_runner_details
+
+        details = (
+            "ルージュスプリヤ 1番人気 牝3 / 444kg(-2) "
+            "C.ルメール (55.0) 斉藤崇史 (栗東) 1:07.3 / 34.4"
+        )
+        parsed = _compact_runner_details(details)
+        self.assertEqual(parsed["horse_name"], "ルージュスプリヤ")
+        self.assertEqual(parsed["popularity"], 1)
+        self.assertEqual(parsed["sex"], "牝")
+        self.assertEqual(parsed["age"], 3)
+        self.assertEqual(parsed["body_weight"], 444)
+        self.assertEqual(parsed["body_weight_change"], -2)
+        self.assertEqual(parsed["jockey"], "C.ルメール")
+        self.assertEqual(parsed["weight_carried"], 55.0)
+        self.assertEqual(parsed["trainer"], "斉藤崇史")
+        self.assertEqual(parsed["finish_time"], "1:07.3")
+        self.assertIsNone(parsed["margin"])
+        self.assertEqual(parsed["individual_last3f"], 34.4)
+
+    def test_parses_compact_runner_summary_with_margin_and_senior_sex(self):
+        from jra_html_parser import _compact_runner_details
+
+        details = (
+            "ストロングボンド 18番人気 せん3 / 442kg(+4) "
+            "藤懸貴志 (57.0) 菊川正達 (美浦) 1:08.7 (１／２) / 33.6"
+        )
+        parsed = _compact_runner_details(details)
+        self.assertEqual(parsed["sex"], "せん")
+        self.assertEqual(parsed["age"], 3)
+        self.assertEqual(parsed["body_weight_change"], 4)
+        self.assertEqual(parsed["margin"], "１／２")
+        self.assertEqual(parsed["individual_last3f"], 33.6)
+
     def test_identifies_obstacle_result_page_from_course_and_average_1f_header(self):
         html = SAMPLE_HTML.replace("芝重", "障害良")
         html = html.replace("芝・右 外", "障害・右")

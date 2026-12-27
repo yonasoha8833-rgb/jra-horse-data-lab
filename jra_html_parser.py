@@ -142,6 +142,41 @@ def _cell_alt(row: list[_Cell], index: int | None) -> list[str]:
     return row[index].alt
 
 
+def _compact_runner_details(value: str) -> dict[str, Any] | None:
+    """Parse explicit runner details combined into one official JRA table cell."""
+    text = " ".join((value or "").split())
+    pattern = re.compile(
+        r"^(?P<name>.+?)\s+(?P<popularity>\d+)番人気\s*"
+        r"(?P<sex>牡|牝|せん|セ)(?P<age>\d+)\s*/\s*"
+        r"(?P<body_weight>\d{3})kg\s*"
+        r"\((?P<body_change>[+＋−-]?\d+)\)\s*"
+        r"(?P<jockey>.+?)\s*\((?P<carried>\d{2,3}(?:[.．]\d)?)\)\s*"
+        r"(?P<trainer>.+?)\s*\((?P<region>栗東|美浦)\)\s*"
+        r"(?P<time>\d{1,2}:\d{2}[.．]\d)"
+        r"(?:\s*\((?P<margin>[^)]*)\))?\s*/\s*"
+        r"(?P<last3f>\d{2}[.．]\d)$"
+    )
+    match = pattern.search(text)
+    if not match:
+        return None
+    data = match.groupdict()
+    change = data["body_change"].translate(str.maketrans({"＋": "+", "−": "-"}))
+    return {
+        "horse_name": data["name"].strip(),
+        "popularity": int(data["popularity"]),
+        "sex": "せん" if data["sex"] == "セ" else data["sex"],
+        "age": int(data["age"]),
+        "body_weight": int(data["body_weight"]),
+        "body_weight_change": int(change),
+        "jockey": data["jockey"].strip(),
+        "weight_carried": float(data["carried"].replace("．", ".")),
+        "trainer": data["trainer"].strip(),
+        "finish_time": data["time"].replace("．", "."),
+        "margin": data["margin"].strip() if data["margin"] else None,
+        "individual_last3f": float(data["last3f"].replace("．", ".")),
+    }
+
+
 def _race_metadata(page_text: str) -> dict[str, Any]:
     # Keep a stable schema even when an official field is absent or invalid.
     result: dict[str, Any] = {
@@ -375,8 +410,39 @@ def parse_result_html(html: str, *, source_url: str = "") -> list[dict[str, Any]
             body_match = re.search(r"([0-9０-９]{3})\s*[（(]\s*([+＋−-]?[0-9０-９]+)\s*[）)]", body_text)
             popularity_text = _cell_text(row, columns["popularity"])
             popularity_match = NUMBER_RE.search(_ascii_digits(popularity_text))
-            horse_name = re.sub(r"\s+", "", name_text)
+            horse_name = re.sub(r"\\s+", "", name_text)
             horse_name = horse_name.replace("ブリンカー着用", "").strip()
+
+            # Some official app.jra.jp pages combine all runner details in one cell.
+            compact_details = None
+            for detail_candidate in (name_text, _cell_text(row, columns["margin"])):
+                compact_details = _compact_runner_details(detail_candidate)
+                if compact_details:
+                    break
+            if compact_details:
+                horse_name = compact_details["horse_name"]
+                popularity_value = compact_details["popularity"]
+                sex_value = compact_details["sex"]
+                age_value = compact_details["age"]
+                body_weight_value = compact_details["body_weight"]
+                body_weight_change_value = compact_details["body_weight_change"]
+                jockey_value = compact_details["jockey"]
+                weight_carried_value = compact_details["weight_carried"]
+                trainer_value = compact_details["trainer"]
+                finish_time = compact_details["finish_time"]
+                finish_seconds = _seconds(finish_time)
+                margin_value = compact_details["margin"]
+                individual_last3f = compact_details["individual_last3f"]
+            else:
+                popularity_value = int(_ascii_digits(popularity_match.group())) if popularity_match else None
+                sex_value = sex_match.group(1) if sex_match else None
+                age_value = int(_ascii_digits(age_match.group())) if age_match else None
+                body_weight_value = int(body_match.group(1)) if body_match else None
+                body_weight_change_value = int(_ascii_digits(body_match.group(2)).replace("＋", "+").replace("−", "-")) if body_match else None
+                jockey_value = _cell_text(row, columns["jockey"]) or None
+                weight_carried_value = float(_ascii_digits(weight_match.group()).replace("．", ".")) if weight_match else None
+                trainer_value = _cell_text(row, columns["trainer"]) or None
+                margin_value = _cell_text(row, columns["margin"]) or None
 
             records.append({
                 **metadata,
@@ -384,23 +450,23 @@ def parse_result_html(html: str, *, source_url: str = "") -> list[dict[str, Any]
                 "horse_number": horse_number,
                 "horse_name": horse_name,
                 "horse_profile_id": _cell_horse_profile_id(row, columns["horse_name"], source_url),
-                "sex": sex_match.group(1) if sex_match else None,
-                "age": int(_ascii_digits(age_match.group())) if age_match else None,
-                "weight_carried": float(_ascii_digits(weight_match.group()).replace("．", ".")) if weight_match else None,
-                "jockey": _cell_text(row, columns["jockey"]) or None,
+                "sex": sex_value,
+                "age": age_value,
+                "weight_carried": weight_carried_value,
+                "jockey": jockey_value,
                 "finish": finish,
                 "result_status": status_match.group(1) if status_match else None,
                 "finish_time": finish_time,
                 "finish_time_seconds": finish_seconds,
-                "margin": _cell_text(row, columns["margin"]) or None,
+                "margin": margin_value,
                 "corner_positions": corner_positions,
                 "corner_3": corner_numbers[0] if len(corner_numbers) >= 1 else None,
                 "corner_4": corner_numbers[1] if len(corner_numbers) >= 2 else None,
                 "individual_last3f": individual_last3f,
-                "body_weight": int(body_match.group(1)) if body_match else None,
-                "body_weight_change": int(_ascii_digits(body_match.group(2)).replace("＋", "+").replace("−", "-")) if body_match else None,
-                "trainer": _cell_text(row, columns["trainer"]) or None,
-                "popularity": int(_ascii_digits(popularity_match.group())) if popularity_match else None,
+                "body_weight": body_weight_value,
+                "body_weight_change": body_weight_change_value,
+                "trainer": trainer_value,
+                "popularity": popularity_value,
                 "blinkers": any("ブリンカー" in alt for alt in _cell_alt(row, columns["horse_name"])),
                 "field_size": None,
                 "source_url": source_url,
