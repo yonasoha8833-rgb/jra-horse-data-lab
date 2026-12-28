@@ -216,6 +216,25 @@ def deduplicate_runner_rows(records: list[dict[str, Any]]) -> list[dict[str, Any
             if field in {"source_url", "source_urls", "race_class_conflicts"} or value in (None, ""):
                 continue
             current = existing.get(field)
+            if field == "horse_profile_id":
+                # A conflicting profile identifier must never be selected for
+                # downstream horse matching. Quarantine only this optional
+                # identifier while retaining the independently validated result.
+                conflicts = existing.get("horse_profile_id_conflicts")
+                candidate = {"value": value, "source_url": row.get("source_url")}
+                if conflicts:
+                    if candidate not in conflicts:
+                        conflicts.append(candidate)
+                    existing[field] = None
+                elif current in (None, ""):
+                    existing[field] = value
+                elif current != value:
+                    existing["horse_profile_id_conflicts"] = [
+                        {"value": current, "source_url": existing.get("source_url")},
+                        candidate,
+                    ]
+                    existing[field] = None
+                continue
             if field == "race_class":
                 # A class disagreement is local metadata ambiguity, not a reason
                 # to discard every otherwise valid page in the import batch.
