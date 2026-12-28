@@ -7,6 +7,12 @@ on:
         description: Number of audited races to probe (max 6)
         required: false
         default: "6"
+  push:
+    branches: [main]
+    paths:
+      - "probe_jra_class_gap_host_aliases.py"
+      - "tests/test_jra_class_gap_host_probe.py"
+      - ".github/workflows/probe-jra-class-gap-host-aliases.yml"
 
 permissions:
   contents: read
@@ -28,7 +34,7 @@ jobs:
         run: python -m unittest tests/test_jra_class_gap_host_probe.py
       - name: Probe official host aliases without modifying race data
         run: |
-          limit="${{ inputs.limit }}"
+          limit="${{ inputs.limit || '6' }}"
           case "$limit" in
             1|2|3|4|5|6) ;;
             *) echo "limit must be between 1 and 6"; exit 1 ;;

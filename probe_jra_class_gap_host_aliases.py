@@ -1,19 +1,38 @@
-"""Read-only host-alias probe for official JRA pages missing race-class metadata.
+"""Read-only probe of official JRA host/CNAME aliases for missing race classes.
 
-The probe never edits race data. A class value is reported only when the fetched
-page parses to the exact date, track, and race number in the existing audit.
+A class is reported only when every parsed runner row matches the exact audited
+(date, venue, race number). The probe never changes production data.
 """
 from __future__ import annotations
 
 import argparse
 import json
 from pathlib import Path
-from urllib.parse import urlsplit, urlunsplit
 from typing import Any, Callable
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from jra_html_parser import fetch_result_html, parse_result_html
 
 OFFICIAL_HOSTS = ("www.jra.go.jp", "app.jra.jp", "sp.jra.jp")
+
+
+def official_host_variant(source_url: str, host: str) -> str:
+    """Build an official host alias, translating the JRA CNAME prefix if needed."""
+    if host not in OFFICIAL_HOSTS:
+        raise ValueError(f"unapproved JRA host: {host}")
+    parsed = urlsplit(source_url)
+    if parsed.scheme != "https" or parsed.hostname not in OFFICIAL_HOSTS:
+        raise ValueError("source must be an HTTPS JRA official result URL")
+    query = parse_qsl(parsed.query, keep_blank_values=True)
+    updated = []
+    for key, value in query:
+        if key == "CNAME":
+            if host == "www.jra.go.jp" and value.startswith("sw01"):
+                value = "pw01" + value[4:]
+            elif host in {"app.jra.jp", "sp.jra.jp"} and value.startswith("pw01"):
+                value = "sw01" + value[4:]
+        updated.append((key, value))
+    return urlunsplit(( "https", host, parsed.path, urlencode(updated), ""))
 
 
 def probe_class_gap_sources(
@@ -26,6 +45,8 @@ def probe_class_gap_sources(
 ) -> dict[str, Any]:
     if limit < 1:
         raise ValueError("limit must be positive")
+    if any(host not in OFFICIAL_HOSTS for host in hosts):
+        raise ValueError("hosts must contain only approved official JRA hosts")
     races = audit.get("races", [])
     if not isinstance(races, list):
         raise ValueError("audit races must be an array")
@@ -42,9 +63,8 @@ def probe_class_gap_sources(
     results: list[dict[str, Any]] = []
     for race in selected:
         source = str(race["source_url"])
-        original = urlsplit(source)
         for host in hosts:
-            probe_url = urlunsplit((original.scheme, host, original.path, original.query, ""))
+            probe_url = official_host_variant(source, host)
             item: dict[str, Any] = {
                 "source_url": source,
                 "probe_url": probe_url,
@@ -68,7 +88,11 @@ def probe_class_gap_sources(
                     != (race["date"], race["track"], race["race_number"])
                     for row in rows
                 ):
-                    item.update({"status": "identity_mismatch_or_no_rows", "parsed_rows": len(rows), "actual_race": actual})
+                    item.update({
+                        "status": "identity_mismatch_or_no_rows",
+                        "parsed_rows": len(rows),
+                        "actual_race": actual,
+                    })
                 else:
                     classes = sorted({
                         str(row.get("race_class")).strip()
@@ -91,7 +115,9 @@ def probe_class_gap_sources(
         "selected_races": len(selected),
         "host_count": len(hosts),
         "results": results,
-        "exact_race_verified_variants": sum(x["status"] == "exact_race_verified" for x in results),
+        "exact_race_verified_variants": sum(
+            item["status"] == "exact_race_verified" for item in results
+        ),
     }
 
 
@@ -103,7 +129,10 @@ def main() -> None:
     args = parser.parse_args()
     audit = json.loads(Path(args.audit).read_text(encoding="utf-8"))
     report = probe_class_gap_sources(audit, limit=args.limit)
-    Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    Path(args.output).write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
     print(json.dumps({
         "selected_races": report["selected_races"],
         "host_count": report["host_count"],
