@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-28T12:29:29.066315+00:00",
+  "generated_at": "2026-12-28T17:19:38.842105+00:00",
   "policy": {
     "read_only": true,
     "class_inference_performed": false,
@@ -9,14 +9,14 @@
     "obstacle_races_added": false
   },
   "summary": {
-    "missing_class_runner_rows": 693,
-    "missing_class_races": 52,
-    "races_with_catalog_url": 52,
+    "missing_class_runner_rows": 671,
+    "missing_class_races": 50,
+    "races_with_catalog_url": 50,
     "races_with_catalog_label_mismatch": 0,
     "races_without_catalog_url": 0,
     "age_counts": {
       "10": 1,
-      "2": 21,
+      "2": 19,
       "3": 20,
       "4": 28,
       "5": 28,
@@ -26,10 +26,10 @@
       "9": 2
     },
     "class_refresh_attempted": 1,
-    "class_refresh_skipped_recent_403": 51,
-    "class_refresh_updated_races": 0,
-    "class_refresh_updated_rows": 0,
-    "class_refresh_blocked_403_races": 52
+    "class_refresh_skipped_recent_403": 50,
+    "class_refresh_updated_races": 1,
+    "class_refresh_updated_rows": 12,
+    "class_refresh_blocked_403_races": 50
   },
   "races": [
     {
@@ -1069,38 +1069,6 @@
       "review_reason": "official_race_class_missing"
     },
     {
-      "date": "2026-11-28",
-      "track": "東京",
-      "race_number": 4,
-      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605070420261128%2FC0",
-      "runner_rows": 10,
-      "horse_profile_ids_present": 10,
-      "horse_numbers": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10
-      ],
-      "ages": [
-        "2"
-      ],
-      "catalog_labels": [
-        "JRA official result page discovered via verified sibling links (race metadata not asserted)"
-      ],
-      "catalog_url_match": true,
-      "catalog_label_matches_this_race": null,
-      "catalog_label_has_race_claim": false,
-      "class_refresh_status": "blocked_http_403_cooldown",
-      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
-      "review_reason": "official_race_class_missing"
-    },
-    {
       "date": "2026-11-29",
       "track": "京都",
       "race_number": 10,
@@ -1919,40 +1887,6 @@
         9,
         10,
         11
-      ],
-      "ages": [
-        "2"
-      ],
-      "catalog_labels": [
-        "JRA official result page discovered via verified sibling links (race metadata not asserted)"
-      ],
-      "catalog_url_match": true,
-      "catalog_label_matches_this_race": null,
-      "catalog_label_has_race_claim": false,
-      "class_refresh_status": "blocked_http_403_cooldown",
-      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
-      "review_reason": "official_race_class_missing"
-    },
-    {
-      "date": "2026-12-06",
-      "track": "阪神",
-      "race_number": 6,
-      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020620261206%2F60",
-      "runner_rows": 12,
-      "horse_profile_ids_present": 12,
-      "horse_numbers": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12
       ],
       "ages": [
         "2"
