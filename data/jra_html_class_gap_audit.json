@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-28T06:25:51.165022+00:00",
+  "generated_at": "2026-12-28T12:29:29.066315+00:00",
   "policy": {
     "read_only": true,
     "class_inference_performed": false,
@@ -25,8 +25,8 @@
       "8": 8,
       "9": 2
     },
-    "class_refresh_attempted": 0,
-    "class_refresh_skipped_recent_403": 52,
+    "class_refresh_attempted": 1,
+    "class_refresh_skipped_recent_403": 51,
     "class_refresh_updated_races": 0,
     "class_refresh_updated_rows": 0,
     "class_refresh_blocked_403_races": 52
