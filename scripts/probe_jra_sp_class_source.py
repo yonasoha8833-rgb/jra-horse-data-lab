@@ -13,7 +13,7 @@ from jra_html_parser import fetch_result_html, parse_result_html  # noqa: E402
 # One known flat race whose www.jra.go.jp source is in a 403 cooldown.
 # The CNAME is copied exactly from the official JRA HTML catalog.
 SOURCE_URL = (
-    "https://sp.jra.jp/JRADB/accessS.html?"
+    "https://www.jra.go.jp/JRADB/accessS.html?"
     "CNAME=pw01sde1009202605020620261206%2F60"
 )
 EXPECTED = {
