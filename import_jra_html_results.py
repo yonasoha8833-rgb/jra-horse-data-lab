@@ -439,7 +439,10 @@ def refresh_missing_class_rows(
                     **old_failure,
                     "last_attempt_utc": datetime.now(timezone.utc).isoformat(),
                 }
-            if _is_recent_http_403_failure(old_failure):
+            if (
+                _is_recent_http_403_failure(old_failure)
+                and source not in LIVE_VERIFIED_RETRY_URLS
+            ):
                 failures.append(old_failure)
                 skipped_recent_403 += 1
                 continue
