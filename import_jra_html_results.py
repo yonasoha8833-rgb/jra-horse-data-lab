@@ -235,6 +235,24 @@ def deduplicate_runner_rows(records: list[dict[str, Any]]) -> list[dict[str, Any
                     ]
                     existing[field] = None
                 continue
+            if field == "trainer":
+                # Conflicting trainer metadata is quarantined with provenance;
+                # it must not discard otherwise validated runner results.
+                conflicts = existing.get("trainer_conflicts")
+                candidate = {"value": value, "source_url": row.get("source_url")}
+                if conflicts:
+                    if candidate not in conflicts:
+                        conflicts.append(candidate)
+                    existing["trainer"] = None
+                elif current in (None, ""):
+                    existing[field] = value
+                elif current != value:
+                    existing["trainer_conflicts"] = [
+                        {"value": current, "source_url": existing.get("source_url")},
+                        candidate,
+                    ]
+                    existing["trainer"] = None
+                continue
             if field == "race_class":
                 # A class disagreement is local metadata ambiguity, not a reason
                 # to discard every otherwise valid page in the import batch.
