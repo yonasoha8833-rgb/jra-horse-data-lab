@@ -400,6 +400,18 @@ class JraHtmlParserTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     fetch_result_html(url)
 
+    def test_accepts_redirect_to_official_jra_jp_result_host(self):
+        url = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=test"
+        response = FakeResponse(
+            SAMPLE_HTML.encode("utf-8"),
+            {"Content-Type": "text/html; charset=utf-8"},
+            url="https://jra.jp/JRADB/accessS.html?CNAME=test",
+        )
+        with patch("jra_html_parser.urlopen", return_value=response):
+            rows = fetch_and_parse_result(url)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0]["source_url"], url)
+
     def test_fetches_and_parses_app_jra_result_host(self):
         url = "https://app.jra.jp/JRADB/accessS.html?CNAME=sw01sde1008202604090820261025%2F02"
         response = FakeResponse(
