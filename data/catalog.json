@@ -1,8 +1,28 @@
 {
   "source": "https://www.jra.go.jp/datafile/seiseki/report/2026.html",
-  "checked_at": "2026-12-21T05:30:28.245490+00:00",
+  "checked_at": "2026-12-28T06:16:47.691419+00:00",
   "notice": "公式成績PDFリンク一覧。馬別解析は未実装。",
   "items": [
+    {
+      "label": "5回 中山8日 （PDF：2.6MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama8.pdf",
+      "year": 2026
+    },
+    {
+      "label": "5回 阪神8日 （PDF：2.5MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin8.pdf",
+      "year": 2026
+    },
+    {
+      "label": "5回 中山7日 （PDF：2.7MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama7.pdf",
+      "year": 2026
+    },
+    {
+      "label": "5回 阪神7日 （PDF：2.5MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin7.pdf",
+      "year": 2026
+    },
     {
       "label": "5回 中山6日 （PDF：2.6MB）",
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama6.pdf",
@@ -226,36 +246,6 @@
     {
       "label": "4回 京都10日 （PDF：688KB）",
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto10.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 東京9日 （PDF：659KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo9.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 京都9日 （PDF：413KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto9.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 新潟4日 （PDF：874KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4niigata4.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 東京8日 （PDF：685KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo8.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 京都8日 （PDF：674KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto8.pdf",
-      "year": 2026
-    },
-    {
-      "label": "4回 新潟3日 （PDF：685KB）",
-      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4niigata3.pdf",
       "year": 2026
     },
     {
@@ -1009,6 +999,46 @@
       "year": 2026
     },
     {
+      "label": "第1日 （PDF：658KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第2日 （PDF：686KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama2.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第3日 （PDF：1,946KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama3.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第4日 （PDF：2,014KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama4.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第5日 （PDF：2.6MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama5.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第6日 （PDF：2.6MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama6.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第7日 （PDF：2.7MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama7.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第8日 （PDF：2.6MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama8.pdf",
+      "year": 2026
+    },
+    {
       "label": "第1日 （PDF：644KB）",
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1chukyo1.pdf",
       "year": 2026
@@ -1521,6 +1551,46 @@
     {
       "label": "第9日 （PDF：676KB）",
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4hanshin9.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第1日 （PDF：657KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin1.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第2日 （PDF：641KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin2.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第3日 （PDF：1,717KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin3.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第4日 （PDF：1,930KB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin4.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第5日 （PDF：2.5MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin5.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第6日 （PDF：2.6MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin6.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第7日 （PDF：2.5MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin7.pdf",
+      "year": 2026
+    },
+    {
+      "label": "第8日 （PDF：2.5MB）",
+      "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin8.pdf",
       "year": 2026
     },
     {
