@@ -25,6 +25,7 @@ LIVE_VERIFIED_RETRY_URLS = {
         "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602021020260628%2F72",
         "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604090220261025%2F59",
         "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604090420261025%2FC3",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020620261206%2F60",
     )
 }
 
@@ -438,7 +439,7 @@ def refresh_missing_class_rows(
                     **old_failure,
                     "last_attempt_utc": datetime.now(timezone.utc).isoformat(),
                 }
-            if _is_recent_http_403_failure(old_failure):
+            if _should_skip_recent_403(source, old_failure):
                 failures.append(old_failure)
                 skipped_recent_403 += 1
                 continue
