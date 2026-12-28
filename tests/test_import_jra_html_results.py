@@ -479,6 +479,36 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
         self.assertEqual(result["skipped_recent_403"], 1)
         self.assertEqual(current[0]["race_class"], None)
 
+    def test_refresh_retries_exact_probe_confirmed_source_after_recent_403(self):
+        source = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020620261206%2F60"
+        current = [
+            runner(date="2026-12-06", track="阪神", race_number=6,
+                   horse_number=1, horse_name="馬A", race_class=None,
+                   source_url=source),
+        ]
+        fresh = [
+            runner(date="2026-12-06", track="阪神", race_number=6,
+                   horse_number=1, horse_name="馬A", race_class="2歳 新馬"),
+        ]
+        with patch("import_jra_html_results.parse_result_html", return_value=fresh):
+            result = refresh_missing_class_rows(
+                current,
+                fetch_html=lambda url: "<html>official</html>",
+                previous_failures=[{
+                    "source_url": source,
+                    "error": "HTTPError: HTTP Error 403: Forbidden",
+                    "last_attempt_utc": __import__("datetime").datetime.now(
+                        __import__("datetime").timezone.utc
+                    ).isoformat(),
+                }],
+            )
+        self.assertEqual(result["attempted"], 1)
+        self.assertEqual(result["skipped_recent_403"], 0)
+        self.assertEqual(result["updated_races"], 1)
+        self.assertEqual(result["updated_rows"], 1)
+        self.assertEqual(current[0]["race_class"], "2歳 新馬")
+        self.assertEqual(current[0]["race_class_source"], "verified_refetched_official_page")
+
     def test_refresh_does_not_fill_when_horse_identity_differs(self):
         current = [
             runner(horse_number=1, horse_name="馬A", race_class=None,
