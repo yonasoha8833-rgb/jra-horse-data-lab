@@ -466,7 +466,10 @@ class JraHtmlParserTests(unittest.TestCase):
         response = FakeResponse(b"<html/>", {"Content-Type": "text/html"},
                                 url="https://example.com/accessS.html?CNAME=test")
         with patch("jra_html_parser.urlopen", return_value=response):
-            with self.assertRaises(ValueError):
+            with self.assertRaisesRegex(
+                ValueError,
+                r"host='example.com'.*path='/accessS.html'.*query_keys=\['CNAME'\]",
+            ):
                 fetch_result_html(url)
 
 
