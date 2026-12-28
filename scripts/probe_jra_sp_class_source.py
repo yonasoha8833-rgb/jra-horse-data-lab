@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from urllib.request import Request, urlopen
+from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -25,6 +27,19 @@ EXPECTED = {
 
 
 def main() -> None:
+    # Log only the redirect destination's scheme, host, and path. This is a
+    # read-only diagnostic; it does not relax the production URL allowlist.
+    request = Request(SOURCE_URL, headers={"User-Agent": "JRA-Horse-Data-Lab/1.0"})
+    with urlopen(request, timeout=30) as response:
+        redirected = urlparse(response.geturl())
+        print(json.dumps({
+            "redirect_diagnostic": {
+                "scheme": redirected.scheme,
+                "host": redirected.hostname,
+                "path": redirected.path,
+                "content_type": response.headers.get("Content-Type", ""),
+            }
+        }, ensure_ascii=False))
     html = fetch_result_html(SOURCE_URL)
     rows = parse_result_html(html, source_url=SOURCE_URL)
     accepted, rejected = validate_complete_races(rows)
