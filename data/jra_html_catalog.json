@@ -310,8 +310,10 @@
       "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202601061220260117%2F20"
     },
     {
-      "label": "JRA official result page discovered via verified sibling links (race metadata not asserted)",
-      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605070420261128%2FC0"
+      "label": "2026-11-28 東京 4R（2歳新馬・外部照合）",
+      "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605070420261128%2FC0",
+      "class_source_name": "netkeiba",
+      "class_source_url": "https://race.netkeiba.com/race/result.html?mode=result&race_id=202605050704"
     },
     {
       "label": "JRA official result page discovered via verified sibling links (race metadata not asserted)",

@@ -115,6 +115,30 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
             [newer_seed_label, older_seed_label],
         )
 
+    def test_fills_missing_class_from_verified_external_catalog_with_provenance(self):
+        rows = [runner(date="2026-11-28", track="東京", race_number=4, race_class=None)]
+        evidence = "https://race.netkeiba.com/race/result.html?mode=result&race_id=202605050704"
+        item = {
+            "label": "2026-11-28 東京 4R（2歳新馬・外部照合）",
+            "class_source_name": "netkeiba",
+            "class_source_url": evidence,
+        }
+        self.assertTrue(apply_verified_catalog_class(item, rows))
+        self.assertEqual(rows[0]["race_class"], "2歳新馬")
+        self.assertEqual(rows[0]["race_class_source"], "verified_external_source")
+        self.assertEqual(rows[0]["race_class_source_name"], "netkeiba")
+        self.assertEqual(rows[0]["race_class_source_url"], evidence)
+
+    def test_rejects_external_class_evidence_from_unapproved_host(self):
+        rows = [runner(date="2026-11-28", track="東京", race_number=4, race_class=None)]
+        item = {
+            "label": "2026-11-28 東京 4R（2歳新馬）",
+            "class_source_name": "netkeiba",
+            "class_source_url": "https://example.com/race",
+        }
+        self.assertFalse(apply_verified_catalog_class(item, rows))
+        self.assertIsNone(rows[0]["race_class"])
+
     def test_fills_missing_class_only_for_exact_catalog_race_identity(self):
         rows = [runner(date="2026-12-06", track="阪神", race_number=9, race_class=None)]
         item = {"label": "2026-12-06 阪神 9R（3歳以上2勝クラス・芝1800m）"}

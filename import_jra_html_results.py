@@ -130,11 +130,11 @@ def prioritize_catalog_items(
     )
 
 def apply_verified_catalog_class(item: dict[str, Any], rows: list[dict[str, Any]]) -> bool:
-    """Fill a missing class only when the catalog label exactly identifies this race.
+    """Fill a missing class from an exact race label with recorded provenance.
 
-    Catalog labels are verified against the official JRA result page.
     The date, venue, and race number must agree with every parsed runner row.
-    Existing parser values are never overwritten.
+    External evidence is accepted only from HTTPS netkeiba URLs and is stored
+    on each updated row. Existing parser values are never overwritten.
     """
     label = str(item.get("label") or "")
     match = re.search(
@@ -155,10 +155,29 @@ def apply_verified_catalog_class(item: dict[str, Any], rows: list[dict[str, Any]
         return False
     if any(row.get("race_class") not in (None, "", race_class) for row in rows):
         return False
+
+    evidence_url = str(item.get("class_source_url") or "").strip()
+    evidence_name = str(item.get("class_source_name") or "").strip()
+    if evidence_url:
+        parsed = urlsplit(evidence_url)
+        host = (parsed.hostname or "").lower()
+        if (
+            parsed.scheme != "https"
+            or not (host == "netkeiba.com" or host.endswith(".netkeiba.com"))
+            or evidence_name != "netkeiba"
+        ):
+            return False
+        source_kind = "verified_external_source"
+    else:
+        source_kind = "verified_catalog_label"
+
     for row in rows:
         if row.get("race_class") in (None, ""):
             row["race_class"] = race_class
-            row["race_class_source"] = "verified_catalog_label"
+            row["race_class_source"] = source_kind
+            if evidence_url:
+                row["race_class_source_url"] = evidence_url
+                row["race_class_source_name"] = evidence_name
     return True
 
 
@@ -183,7 +202,7 @@ def apply_catalog_classes_to_existing_records(
         if item and apply_verified_catalog_class(item, rows):
             updated += sum(
                 1 for row in rows
-                if row.get("race_class_source") == "verified_catalog_label"
+                if row.get("race_class_source") in {"verified_catalog_label", "verified_external_source"}
             )
     return updated
 
