@@ -392,6 +392,23 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
             "https://www.jra.go.jp/first", "https://www.jra.go.jp/second"
         ])
 
+    def test_quarantines_conflicting_trainers_without_dropping_valid_runner(self):
+        first = runner(source_url="https://www.jra.go.jp/first", trainer="調教師A")
+        second = runner(source_url="https://www.jra.go.jp/second", trainer="調教師B")
+        rows = deduplicate_runner_rows([first, second])
+        self.assertEqual(len(rows), 1)
+        self.assertIsNone(rows[0]["trainer"])
+        self.assertEqual(
+            rows[0]["trainer_conflicts"],
+            [
+                {"value": "調教師A", "source_url": "https://www.jra.go.jp/first"},
+                {"value": "調教師B", "source_url": "https://www.jra.go.jp/second"},
+            ],
+        )
+        self.assertEqual(rows[0]["source_urls"], [
+            "https://www.jra.go.jp/first", "https://www.jra.go.jp/second"
+        ])
+
     def test_rejects_conflicting_cross_source_runner_values(self):
         first = runner(source_url="https://www.jra.go.jp/first", finish=1)
         second = runner(source_url="https://www.jra.go.jp/second", finish=2)
