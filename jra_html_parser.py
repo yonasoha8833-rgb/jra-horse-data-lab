@@ -547,7 +547,14 @@ def _validate_result_url(url: str) -> None:
         or parsed.username is not None
         or parsed.password is not None
     ):
-        raise ValueError("Only HTTPS JRA official accessS result-page URLs are allowed")
+        diagnostic = (
+            f"scheme={parsed.scheme!r}, host={parsed.hostname!r}, "
+            f"path={parsed.path!r}, query_keys={sorted(parse_qs(parsed.query))!r}"
+        )
+        raise ValueError(
+            "Only HTTPS JRA official accessS result-page URLs are allowed "
+            f"({diagnostic})"
+        )
 
 
 def fetch_result_html(url: str) -> str:
