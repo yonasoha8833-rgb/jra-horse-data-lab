@@ -52,6 +52,8 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
         verified = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202601060820260329%2F8C"
         unverified = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=unverified%2F01"
         self.assertFalse(_should_skip_recent_403(verified, failure))
+        probed = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020620261206%2F60"
+        self.assertFalse(_should_skip_recent_403(probed, failure))
         self.assertTrue(_should_skip_recent_403(unverified, failure))
 
     def test_catalog_import_priority_prefers_newest_race_date(self):
