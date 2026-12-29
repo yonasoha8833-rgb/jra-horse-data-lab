@@ -40,7 +40,7 @@ def probe_class_gap_sources(
     *,
     fetch_html: Callable[[str], str] = fetch_result_html,
     parse_rows: Callable[..., list[dict[str, Any]]] = parse_result_html,
-    limit: int = 6,
+    limit: int = 44,
     hosts: tuple[str, ...] = OFFICIAL_HOSTS,
 ) -> dict[str, Any]:
     if limit < 1:
@@ -124,7 +124,7 @@ def probe_class_gap_sources(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--audit", default="data/jra_html_class_gap_audit.json")
-    parser.add_argument("--limit", type=int, default=6)
+    parser.add_argument("--limit", type=int, default=44)
     parser.add_argument("--output", default="jra-class-gap-host-probe.json")
     args = parser.parse_args()
     audit = json.loads(Path(args.audit).read_text(encoding="utf-8"))

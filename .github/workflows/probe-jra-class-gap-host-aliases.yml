@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       limit:
-        description: Number of audited races to probe (max 6)
+        description: Number of audited races to probe (max 44)
         required: false
-        default: "6"
+        default: "44"
   push:
     branches: [main]
     paths:
@@ -35,10 +35,10 @@ jobs:
       - name: Probe official host aliases without modifying race data
         run: |
           limit="${{ inputs.limit || '6' }}"
-          case "$limit" in
-            1|2|3|4|5|6) ;;
-            *) echo "limit must be between 1 and 6"; exit 1 ;;
-          esac
+          if ! [[ "$limit" =~ ^[1-9][0-9]*$ ]] || (( limit > 44 )); then
+            echo "limit must be between 1 and 44"
+            exit 1
+          fi
           python probe_jra_class_gap_host_aliases.py --limit "$limit"
       - name: Upload read-only diagnostics
         uses: actions/upload-artifact@v4
