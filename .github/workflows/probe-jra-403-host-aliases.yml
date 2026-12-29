@@ -1,0 +1,48 @@
+name: Probe remaining JRA 403 official host aliases
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Number of exact-identity 403 sources to probe (max 12)
+        required: false
+        default: "12"
+  push:
+    branches: [main]
+    paths:
+      - "probe_jra_403_host_aliases.py"
+      - "tests/test_jra_403_host_aliases.py"
+      - ".github/workflows/probe-jra-403-host-aliases.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run focused tests
+        run: python -m unittest tests/test_jra_403_host_aliases.py
+      - name: Probe official aliases without changing production data
+        run: |
+          limit="${{ inputs.limit || '12' }}"
+          if ! [[ "$limit" =~ ^[1-9][0-9]*$ ]] || (( limit > 12 )); then
+            echo "limit must be between 1 and 12"
+            exit 1
+          fi
+          python probe_jra_403_host_aliases.py --limit "$limit"
+      - name: Upload read-only diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: jra-403-host-probe
+          path: jra-403-host-probe.json
+          if-no-files-found: error
