@@ -521,6 +521,44 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
         self.assertEqual(result["refreshed_sources"], 1)
         self.assertTrue(old[0]["blinkers"])
 
+    def test_refreshes_verified_high_last3f_races_without_changing_runner_identity(self):
+        sources = {
+            "https://www.jra.go.jp/JRADB/accessS.html?CNAME=fukushima%2F08": (
+                "2026-11-08", "福島", 8, 7, "レジェンダリーデイ", 88.3,
+            ),
+            "https://www.jra.go.jp/JRADB/accessS.html?CNAME=sapporo%2F06": (
+                "2026-08-22", "札幌", 6, 4, "ヴィラジョヴィス", 60.2,
+            ),
+        }
+        current = [
+            runner(date=date, track=track, race_number=race, horse_number=number,
+                   horse_name=name, individual_last3f=None, source_url=source,
+                   field_size=1)
+            for source, (date, track, race, number, name, _) in sources.items()
+        ]
+
+        def parse_refetched(_html, *, source_url=""):
+            date, track, race, number, name, last3f = sources[source_url]
+            return [runner(date=date, track=track, race_number=race,
+                           horse_number=number, horse_name=name,
+                           individual_last3f=last3f, source_url=source_url,
+                           field_size=1)]
+
+        with patch("import_jra_html_results.parse_result_html", side_effect=parse_refetched):
+            result = refresh_malformed_compact_runner_sources(
+                current, fetch_html=lambda source: source, limit=3
+            )
+
+        self.assertEqual(result["refreshed_sources"], 2)
+        self.assertEqual(
+            {(row["horse_name"], row["individual_last3f"]) for row in current},
+            {("レジェンダリーデイ", 88.3), ("ヴィラジョヴィス", 60.2)},
+        )
+        self.assertEqual(
+            {(row["horse_number"], row["date"], row["track"], row["race_number"]) for row in current},
+            {(7, "2026-11-08", "福島", 8), (4, "2026-08-22", "札幌", 6)},
+        )
+
     def test_refreshes_missing_class_from_exact_refetched_official_page(self):
         current = [
             runner(horse_number=1, horse_name="馬A", race_class=None,
