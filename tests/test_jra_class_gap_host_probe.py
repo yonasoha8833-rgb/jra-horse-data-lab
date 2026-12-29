@@ -67,6 +67,18 @@ class JraClassGapHostProbeTests(unittest.TestCase):
         self.assertEqual(report["results"][0]["status"], "identity_mismatch_or_no_rows")
         self.assertNotIn("race_class_values", report["results"][0])
 
+    def test_supports_full_audit_batch_of_44_races(self):
+        races = [{
+            "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202601061020260117%2FB6",
+            "date": f"2026-12-{i:02d}", "track": "阪神", "race_number": i,
+        } for i in range(1, 45)]
+        report = probe_class_gap_sources(
+            {"races": races}, fetch_html=lambda _url: "html",
+            parse_rows=lambda *_args, **_kwargs: [],
+            limit=44, hosts=("www.jra.go.jp",),
+        )
+        self.assertEqual(report["selected_races"], 44)
+        self.assertEqual(len(report["results"]), 44)
     def test_limits_number_of_races_and_uses_only_official_host_variants(self):
         races = [{
             "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202601061020260117%2FB6",
