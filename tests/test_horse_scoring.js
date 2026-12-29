@@ -809,6 +809,21 @@ test("uses the first recorded checkpoint without assigning a corner number", () 
   assert.equal(Object.hasOwn(summaries[0], "average_early_position"), false);
 });
 
+test("does not group forward-position history by horse name alone", () => {
+  const rows = [];
+  for (let raceNumber = 1; raceNumber <= 3; raceNumber += 1) {
+    rows.push(
+      { horse_name: "同名馬", date: "2026-11-0" + raceNumber, track: "東京",
+        race_number: raceNumber, horse_number: 1, field_size: 3, corner_positions: "1-1" },
+      { horse_name: "相手馬B", date: "2026-11-0" + raceNumber, track: "東京",
+        race_number: raceNumber, horse_number: 2, field_size: 3, corner_positions: "2-2" },
+      { horse_name: "相手馬C", date: "2026-11-0" + raceNumber, track: "東京",
+        race_number: raceNumber, horse_number: 3, field_size: 3, corner_positions: "3-3" }
+    );
+  }
+  assert.deepEqual(summarizeForwardPosition(rows), []);
+});
+
 test("separates same-named horses by official JRA profile ID and reports early-position rates", () => {
   const rows = [];
   for (let raceNumber = 1; raceNumber <= 2; raceNumber += 1) {
