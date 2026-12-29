@@ -942,12 +942,19 @@ def summarize_class_running_style_pace_performance(
 ) -> list[dict[str, Any]]:
     """Compare running-style outcomes by the exact one-win and two-win classes.
 
-    Class labels are normalized only for whitespace. Races with conflicting
-    class labels are excluded; other classes and unknown labels are ignored.
-    The underlying pace/style summary retains its strict lap and runner checks.
+    Whitespace is normalized and age-prefixed official labels are mapped by
+    their exact class suffix. Conflicting class metadata is excluded.
     """
     if isinstance(min_starts, bool) or not isinstance(min_starts, int) or min_starts < 1:
         raise ValueError("min_starts must be a positive integer")
+
+    def canonical_class(value: Any) -> str | None:
+        normalized = re.sub(r"\\s+", "", str(value or ""))
+        if normalized.endswith("1勝クラス"):
+            return "1勝クラス"
+        if normalized.endswith("2勝クラス"):
+            return "2勝クラス"
+        return None
 
     races: dict[tuple[str, str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for row in records:
@@ -961,7 +968,7 @@ def summarize_class_running_style_pace_performance(
     class_rows: dict[str, list[dict[str, Any]]] = {"1勝クラス": [], "2勝クラス": []}
     for rows in races.values():
         labels = {
-            re.sub(r"\\s+", "", str(row.get("race_class") or row.get("class") or ""))
+            canonical_class(row.get("race_class") or row.get("class"))
             for row in rows
             if row.get("race_class") not in (None, "") or row.get("class") not in (None, "")
         }
@@ -970,12 +977,10 @@ def summarize_class_running_style_pace_performance(
         label = next(iter(labels))
         if label not in class_rows:
             continue
-        # Conflicting aliases on a single runner are not resolved by preference.
         if any(
             row.get("race_class") not in (None, "")
             and row.get("class") not in (None, "")
-            and re.sub(r"\\s+", "", str(row["race_class"]))
-                != re.sub(r"\\s+", "", str(row["class"]))
+            and canonical_class(row["race_class"]) != canonical_class(row["class"])
             for row in rows
         ):
             continue
