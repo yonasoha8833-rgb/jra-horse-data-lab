@@ -49,6 +49,9 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
                 __import__("datetime").timezone.utc
             ).isoformat(),
         }
+        newly_verified = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602021120260426%2F00"
+        self.assertFalse(_should_skip_recent_403(newly_verified, failure))
+        self.assertEqual(len(__import__("import_jra_html_results").LIVE_VERIFIED_RETRY_URLS), 49)
         verified = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202601060820260329%2F8C"
         unverified = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=unverified%2F01"
         self.assertFalse(_should_skip_recent_403(verified, failure))
