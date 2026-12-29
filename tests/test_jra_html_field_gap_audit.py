@@ -54,7 +54,7 @@ class JRAHtmlFieldGapAuditTests(unittest.TestCase):
         audit = build_field_gap_audit(records)
         self.assertEqual(audit["field_counts"]["corner_positions"]["source_layout_no_runner_corner_column"], 1)
         self.assertEqual(audit["summary"]["corner_positions_review_required"], 0)
-        self.assertIn("not assigned", audit["gaps"][0]["classification_reason"])
+        self.assertIn("not mapped", audit["gaps"][0]["classification_reason"])
 
     def test_present_values_are_not_reported_as_gaps(self):
         records = [
