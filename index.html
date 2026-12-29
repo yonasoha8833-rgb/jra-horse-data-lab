@@ -1532,68 +1532,111 @@ function renderStylePacePerformance(records){
  target.replaceChildren();
  const races=new Map();
  records.forEach(row=>{
-  const number=String(row.race_number||'').trim(),source=String(row.source_url||'').trim();if(!number&&!source)return;
+  const number=String(row.race_number||'').trim(),source=String(row.source_url||'').trim();
+  if(!number&&!source)return;
   const key=[source,row.date||'',row.track||'',number||'__source_pdf__'].join('|');
   if(!races.has(key))races.set(key,[]);
   races.get(key).push(row);
  });
+ const canonicalClass=value=>{
+  const normalized=String(value||'').replace(/\s+/g,'');
+  if(normalized.endsWith('1勝クラス'))return '1勝クラス';
+  if(normalized.endsWith('2勝クラス'))return '2勝クラス';
+  return null;
+ };
  const groups=new Map();
- let validRaces=0;
+ let validRaces=0,validClassRaces={'1勝クラス':0,'2勝クラス':0};
  const styles=['逃げ','先行','差し','追込'];
+ const paces=['前半速い','ほぼ均等','後半速い'];
  races.forEach(rows=>{
-  const first=rows[0];
-  const distance=Number(first.distance);
-  const field=Number(first.field_size);
+  const labels=new Set();
+  let classConflict=false;
+  rows.forEach(row=>{
+   const raw=String(row.race_class||row.class||'').trim();
+   if(!raw){classConflict=true;return;}
+   const label=canonicalClass(raw);
+   if(!label){classConflict=true;return;}
+   labels.add(label);
+   if(row.race_class&&row.class
+     &&canonicalClass(row.race_class)!==canonicalClass(row.class))classConflict=true;
+  });
+  if(classConflict||labels.size!==1)return;
+  const raceClass=[...labels][0];
+  const distance=Number(rows[0].distance),field=Number(rows[0].field_size);
   if(!Number.isInteger(distance)||distance<1000||distance>5000||distance%200!==0
-    ||!Number.isInteger(field)||field<2||rows.length!==field)return;
-  const horseNumbers=rows.map(r=>Number(r.horse_number));
+    ||!Number.isInteger(field)||field<2)return;
+  if(rows.some(row=>Number(row.field_size)!==field)||rows.length!==field)return;
+  const horseNumbers=rows.map(row=>Number(row.horse_number));
   if(horseNumbers.some(n=>!Number.isInteger(n)||n<1||n>field)
     ||new Set(horseNumbers).size!==field)return;
-  const lapArrays=rows.map(r=>{
-   const value=r.race_lap_times;
-   return Array.isArray(value)?value.map(Number):typeof value==='string'?value.trim().split(/[\\s,、/|‐-‒–—-]+/).map(Number):null;
+  const lapArrays=rows.map(row=>{
+   const value=row.race_lap_times;
+   return Array.isArray(value)?value.map(Number):typeof value==='string'?value.trim().split(/[\s,、/|‐‑‒–—-]+/).map(Number):null;
   });
   if(lapArrays.some(laps=>!laps||laps.length!==distance/200
     ||laps.some(v=>!Number.isFinite(v)||v<8||v>40)))return;
-  const laps=lapArrays[0];
-  const signature=laps.join(',');
+  const laps=lapArrays[0],signature=laps.join(',');
   if(lapArrays.some(candidate=>candidate.join(',')!==signature))return;
-  const positionsByRunner=rows.map(row=>{
+  const runnerData=rows.map(row=>{
    const value=row.corner_positions;
-   const positions=Array.isArray(value)?value.map(Number):typeof value==='string'?value.trim().split(/[\\s,、/|‐-‒–—-]+/).map(Number):[];
+   const positions=Array.isArray(value)?value.map(Number):typeof value==='string'?value.trim().split(/[\s,、/|‐‑‒–—-]+/).map(Number):[];
    const finish=Number(row.finish);
    if(!positions.length||positions.some(v=>!Number.isInteger(v)||v<1||v>field)
      ||!Number.isInteger(finish)||finish<1||finish>field)return null;
-   return positions;
-  });
-  if(positionsByRunner.some(value=>value===null))return;
-  const half=Math.floor(laps.length/2),firstHalf=laps.slice(0,half),secondHalf=laps.slice(half),balance=secondHalf.reduce((a,b)=>a+b,0)/secondHalf.length-firstHalf.reduce((a,b)=>a+b,0)/firstHalf.length;
-  const pace=balance>=0.3?'前半速い':balance<=-0.3?'後半速い':'ほぼ均等';
-  validRaces++;
-  rows.forEach(row=>{
-   let positions=row.corner_positions;
-   if(typeof positions==='string')positions=positions.trim().split(/[\\s,、/|‐-‒–—-]+/).map(Number);
-   if(!Array.isArray(positions)||!positions.length||positions.some(v=>!Number.isInteger(Number(v))||Number(v)<1||Number(v)>field))return;
-   const avg=positions.reduce((a,b)=>a+Number(b),0)/positions.length;
-   const ratio=avg/field,firstRatio=Number(positions[0])/field;
+   const average=positions.reduce((a,b)=>a+b,0)/positions.length;
+   const ratio=average/field,firstRatio=positions[0]/field;
    const style=firstRatio<=.15&&ratio<=.25?'逃げ':ratio<=.4?'先行':ratio<=.7?'差し':'追込';
-   const finish=Number(row.finish);
-   if(!Number.isInteger(finish)||finish<1||finish>field)return;
-   const key=style+'|'+pace;if(!groups.has(key))groups.set(key,[]);
-   groups.get(key).push({finish,field});
+   return {style,finish,field};
+  });
+  if(runnerData.some(value=>value===null))return;
+  const half=Math.floor(laps.length/2);
+  const firstHalf=laps.slice(0,half),secondHalf=laps.slice(half);
+  const balance=Number((secondHalf.reduce((a,b)=>a+b,0)/secondHalf.length
+    -firstHalf.reduce((a,b)=>a+b,0)/firstHalf.length).toFixed(2));
+  const pace=balance>=.3?'前半速い':balance<=-.3?'後半速い':'ほぼ均等';
+  validRaces++;validClassRaces[raceClass]++;
+  runnerData.forEach(runner=>{
+   const key=[raceClass,runner.style,pace].join('|');
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push({finish:runner.finish,field:runner.field});
   });
  });
- status.textContent='有効ラップ確認レース '+validRaces+'件 ／ 表示条件：各組み合わせ3走以上';
+ status.textContent='有効ラップ・全頭確認レース '+validRaces+'件 ／ 1勝 '+validClassRaces['1勝クラス']+'件・2勝 '+validClassRaces['2勝クラス']+'件 ／ 各組み合わせ3走以上';
  const ordered=[];
- styles.forEach(style=>['前半速い','ほぼ均等','後半速い'].forEach(pace=>{const items=groups.get(style+'|'+pace)||[];if(items.length<3)return;const wins=items.filter(x=>x.finish===1).length,top=items.filter(x=>x.finish<=3).length;const score=items.reduce((sum,x)=>sum+100*(x.field-x.finish)/(x.field-1),0)/items.length;ordered.push({style,pace,starts:items.length,wins,top,score});}));
- if(!ordered.length){const p=document.createElement('p');p.className='muted';p.textContent='条件を満たす集計はまだありません。ラップ・通過順位・着順がそろったデータを追加してください。';target.append(p);return;}
+ ['1勝クラス','2勝クラス'].forEach(raceClass=>{
+  styles.forEach(style=>paces.forEach(pace=>{
+   const items=groups.get([raceClass,style,pace].join('|'))||[];
+   if(items.length<3)return;
+   const wins=items.filter(x=>x.finish===1).length;
+   const top=items.filter(x=>x.finish<=3).length;
+   const score=items.reduce((sum,x)=>sum+100*(x.field-x.finish)/(x.field-1),0)/items.length;
+   ordered.push({raceClass,style,pace,starts:items.length,wins,top,score});
+  }));
+ });
+ if(!ordered.length){
+  const p=document.createElement('p');p.className='muted';
+  p.textContent='1勝・2勝クラスで、ラップ・全頭の通過順位・着順がそろう集計はまだありません。';
+  target.append(p);return;
+ }
  const table=document.createElement('table');table.style.width='100%';table.style.borderCollapse='collapse';
- const head=document.createElement('tr');['脚質','ペース','出走','勝率','複勝率','着順指数'].forEach(label=>{const th=document.createElement('th');th.textContent=label;th.style.textAlign='left';th.style.padding='6px 3px';head.append(th);});table.append(head);
- ordered.forEach(item=>{const tr=document.createElement('tr');[item.style,item.pace,item.starts+'戦',(item.wins/item.starts*100).toFixed(1)+'%',(item.top/item.starts*100).toFixed(1)+'%',item.score.toFixed(1)].forEach(value=>{const td=document.createElement('td');td.textContent=value;td.style.padding='6px 3px';td.style.borderTop='1px solid #40516a';tr.append(td);});table.append(tr);});
+ const head=document.createElement('tr');
+ ['クラス','脚質','ペース','出走','勝率','3着以内率','着順指数'].forEach(label=>{
+  const th=document.createElement('th');th.textContent=label;th.style.textAlign='left';th.style.padding='6px 3px';head.append(th);
+ });
+ table.append(head);
+ ordered.forEach(item=>{
+  const tr=document.createElement('tr');
+  [item.raceClass,item.style,item.pace,item.starts+'戦',(item.wins/item.starts*100).toFixed(1)+'%',
+   (item.top/item.starts*100).toFixed(1)+'%',item.score.toFixed(1)].forEach(value=>{
+    const td=document.createElement('td');td.textContent=value;td.style.padding='6px 3px';td.style.borderTop='1px solid #40516a';tr.append(td);
+   });
+  table.append(tr);
+ });
  target.append(table);
- const note=document.createElement('p');note.className='muted';note.textContent='着順指数は各レースの出走頭数で着順を補正した記述値です。脚質は通過順位からの簡易推定であり、予測確率ではありません。';target.append(note);
+ const note=document.createElement('p');note.className='muted';
+ note.textContent='クラスは公式記録の1勝・2勝表記だけを採用し、クラス不明・競合は除外。脚質は全コーナー通過順位からの簡易推定です。ラップはレース全体の前後半平均200mを比較した記述分類で、将来の予測確率ではありません。';
+ target.append(note);
 }
-
 function renderRaceConditionSummaries(records){
  const target=document.getElementById('raceConditionResults');
  const selector=document.getElementById('raceConditionDimension');
