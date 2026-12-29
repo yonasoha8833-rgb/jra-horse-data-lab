@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T01:23:50.879782+00:00",
+  "generated_at": "2026-12-29T01:52:54.901598+00:00",
   "policy": {
     "read_only": true,
     "class_inference_performed": false,
@@ -15,10 +15,10 @@
     "races_with_catalog_label_mismatch": 0,
     "races_without_catalog_url": 0,
     "age_counts": {},
-    "class_refresh_attempted": 44,
+    "class_refresh_attempted": 0,
     "class_refresh_skipped_recent_403": 0,
-    "class_refresh_updated_races": 44,
-    "class_refresh_updated_rows": 586,
+    "class_refresh_updated_races": 0,
+    "class_refresh_updated_rows": 0,
     "class_refresh_blocked_403_races": 0
   },
   "races": []
