@@ -19,14 +19,59 @@ AUDIT_INPUT = Path("data/pdf_html_coverage_audit.json")
 # Exact official JRA URLs independently confirmed reachable by the read-only
 # host-alias probe on 2026-12-27. Retry these despite an older 403 cooldown;
 # every fetched table still passes the normal complete-field validation.
+# Exact official JRA URLs independently confirmed by the read-only host-alias probe
+# on 2026-12-29. The 44 audited class-gap URLs were all matched on www.jra.go.jp;
+# every fetched table still passes the normal complete-field validation.
 LIVE_VERIFIED_RETRY_URLS = {
-    _url for _url in (
-        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202601060820260329%2F8C",
-        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602021020260628%2F72",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602020920260426%2F56",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602021120260426%2F00",
         "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604090220261025%2F59",
         "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604090420261025%2FC3",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605040420261115%2FD6",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605040520261115%2F8B",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605040920261115%2F5F",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605041020261115%2F54",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605041120261115%2F09",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605071020261128%2F3E",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605080520261129%2FA5",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605080620261129%2F5A",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605080920261129%2F79",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605081120261129%2F23",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605081220261129%2FD8",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605091020261130%2F96",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605010920261205%2F71",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605020520261206%2FCD",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605020620261206%2F82",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605020920261206%2FA1",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605021020261206%2F96",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202605021120261206%2F4B",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202601060820260329%2F8C",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202604010920261205%2F8A",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040420261115%2FB4",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040520261115%2F69",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605040920261115%2F3D",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605041020261115%2F32",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605041120261115%2FE7",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605041220261115%2F9C",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605060420261122%2FBD",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605060520261122%2F72",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605060920261122%2F46",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605061020261122%2F3B",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605061120261122%2FF0",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605061220261122%2FA5",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605071020261128%2F1C",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605080320261129%2F19",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605080620261129%2F38",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605080920261129%2F57",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605081020261129%2F4C",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605081120261129%2F01",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202605081220261129%2FB6",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605010820261205%2F9A",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020520261206%2FAB",
         "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020620261206%2F60",
-    )
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605021020261206%2F74",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605021120261206%2F29",
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602021020260628%2F72",
 }
 
 # One-time repair target: this official app.jra.jp race had missed blinker icons.
