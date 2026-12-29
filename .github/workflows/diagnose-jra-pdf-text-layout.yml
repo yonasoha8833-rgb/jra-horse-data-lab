@@ -25,8 +25,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install PDF text extractor
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: Install PDF text extractor and Japanese CMaps
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils poppler-data
       - name: Run focused tests
         run: python -m unittest tests/test_jra_pdf_text_probe.py
       - name: Compare PDF text extraction modes
