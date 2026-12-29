@@ -1,0 +1,39 @@
+name: Diagnose JRA official PDF text layout
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "probe_jra_pdf_text_layout.py"
+      - "tests/test_jra_pdf_text_probe.py"
+      - ".github/workflows/diagnose-jra-pdf-text-layout.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PDF text extractor
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: Run focused tests
+        run: python -m unittest tests/test_jra_pdf_text_probe.py
+      - name: Compare PDF text extraction modes
+        run: python probe_jra_pdf_text_layout.py
+      - name: Upload read-only diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: jra-official-pdf-text-layout
+          path: jra-pdf-text-probe/
+          if-no-files-found: error
