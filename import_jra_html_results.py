@@ -76,6 +76,10 @@ LIVE_VERIFIED_RETRY_URLS = {
 
 # One-time repair target: this official app.jra.jp race had missed blinker icons.
 PARSER_REFRESH_RACE_KEYS = {("2026-10-25", "京都", 8)}
+PARSER_LAST3F_REFRESH_RACE_KEYS = {
+    ("2026-11-08", "福島", 8),
+    ("2026-08-22", "札幌", 6),
+}
 
 
 def _canonical_url(url: str) -> str:
@@ -633,6 +637,10 @@ def refresh_malformed_compact_runner_sources(
                 and {_race_key(row) for row in rows} & PARSER_REFRESH_RACE_KEYS
                 and not any(row.get("blinkers") is True for row in rows)
             )
+            or (
+                {_race_key(row) for row in rows} & PARSER_LAST3F_REFRESH_RACE_KEYS
+                and any(row.get("individual_last3f") is None for row in rows)
+            )
         )
     }
     previous_by_source = {
@@ -838,7 +846,7 @@ def main() -> None:
             }
     compact_runner_refresh = refresh_malformed_compact_runner_sources(
         records,
-        limit=1,
+        limit=3,
         previous_failures=previous.get("compact_runner_refresh", {}).get("failures", []),
     )
     records = deduplicate_runner_rows(records)
