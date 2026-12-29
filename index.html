@@ -770,7 +770,7 @@ function renderForwardPositionSummary(records){
  const target=document.getElementById('htmlForwardPositionResults');
  if(!target)return;
  target.replaceChildren();
- const summaries=window.JraHorseScoring.summarizeForwardPosition(records);
+ const summaries=window.JraHorseScoring.summarizeForwardPosition(records,{minStarts:3});
  if(!summaries.length){
   const empty=document.createElement('p');empty.className='muted small';
   empty.textContent='前方位置を評価できる完全なレースデータがまだありません。';
@@ -784,7 +784,7 @@ function renderForwardPositionSummary(records){
  table.append(header);
  summaries.forEach(item=>{
   const tr=document.createElement('tr');
-  const identityLabel=item.identity_basis==='official_registration_number'?'登録番号':item.identity_basis==='official_horse_profile_id'?'JRAプロフィールID':'馬名のみ（仮集計）';
+  const identityLabel=item.identity_basis==='official_registration_number'?'登録番号':'JRAプロフィールID';
   const values=[item.horse_name,item.average_forward_position_score.toFixed(1)+' / 100',(item.front_quartile_rate*100).toFixed(1)+'%',(item.leader_rate*100).toFixed(1)+'%',item.average_first_recorded_position.toFixed(2)+'番手',item.position_retention_score===null?'—':item.position_retention_score.toFixed(1)+' / 100',String(item.third_corner_sample_count)+'件',String(item.sample_count)+'走',identityLabel];
   values.forEach(value=>{const td=document.createElement('td');td.textContent=value;td.style.padding='6px';td.style.borderTop='1px solid #40516a';tr.append(td);});
   table.append(tr);
