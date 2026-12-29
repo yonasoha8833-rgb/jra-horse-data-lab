@@ -4,9 +4,10 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-import re
+from collections import defaultdict
 from typing import Any, Callable
 
+from audit_pdf_html_coverage import KNOWN_TRACK_CODE_NAMES, _cname_parts
 from import_jra_html_results import validate_complete_races
 from jra_html_parser import fetch_result_html, parse_result_html
 from probe_jra_class_gap_host_aliases import official_host_variant
@@ -30,24 +31,40 @@ def probe_403_sources(
     """Probe only failed URLs with an exact date/venue/race catalog identity."""
     if not 1 <= limit <= 12:
         raise ValueError("limit must be between 1 and 12")
-    catalog_by_url = {
-        str(item.get("url")): item
+    catalog_urls = {
+        str(item.get("url"))
         for item in catalog.get("items", [])
         if isinstance(item, dict) and item.get("url")
     }
+    # Resolve CNAME venue codes only from existing official runner records;
+    # conflicting code-to-track observations are deliberately left unresolved.
+    track_names_by_code: dict[str, set[str]] = defaultdict(set)
+    for row in results_data.get("records", []):
+        if not isinstance(row, dict):
+            continue
+        parts = _cname_parts(str(row.get("source_url") or ""))
+        track = str(row.get("track") or "").strip()
+        if parts and track:
+            track_names_by_code[parts[0]].add(track)
+    track_names = dict(KNOWN_TRACK_CODE_NAMES)
+    for code, names in track_names_by_code.items():
+        if len(names) == 1:
+            track_names[code] = next(iter(names))
+        elif len(names) > 1:
+            track_names.pop(code, None)
+
     candidates = []
     skipped_unidentified = 0
     for failure in results_data.get("import_failures", []):
         if not isinstance(failure, dict) or "HTTP Error 403" not in str(failure.get("error") or ""):
             continue
         source = str(failure.get("url") or "")
-        item = catalog_by_url.get(source)
-        match = RACE_LABEL_RE.search(str(item.get("label") or "")) if item else None
-        if not match:
+        parts = _cname_parts(source) if source in catalog_urls else None
+        if not parts or parts[0] not in track_names:
             skipped_unidentified += 1
             continue
-        candidates.append((source, tuple([match.group(1), match.group(2), int(match.group(3))])))
-    candidates = candidates[:limit]
+        code, date, race_number = parts
+        candidates.append((source, (date, track_names[code], race_number)))
 
     probed = []
     for source, expected in candidates:
