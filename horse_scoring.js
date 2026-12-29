@@ -672,11 +672,10 @@
         const registration = registrationNumber(row.horse_registration_number);
         const profileId = horseProfileId(row.horse_profile_id);
         const name = String(row.horse_name || "").trim();
-        if (!registration && !profileId && !name) continue;
-        const identity = registration ? "registration:" + registration
-          : profileId ? "profile_id:" + profileId : "name:" + name;
-        const identityBasis = registration ? "official_registration_number"
-          : profileId ? "official_horse_profile_id" : "horse_name_only";
+        // A name alone is not a stable horse identity; do not merge histories by name.
+        if (!registration && !profileId) continue;
+        const identity = registration ? "registration:" + registration : "profile_id:" + profileId;
+        const identityBasis = registration ? "official_registration_number" : "official_horse_profile_id";
         if (!samples.has(identity)) {
           samples.set(identity, { horse_name: name, horse_registration_number: registration,
             horse_profile_id: profileId, identity_basis: identityBasis,
