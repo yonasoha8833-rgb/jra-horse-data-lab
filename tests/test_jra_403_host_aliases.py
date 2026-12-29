@@ -7,9 +7,15 @@ from probe_jra_403_host_aliases import probe_403_sources
 class ProbeJra403HostAliasesTests(unittest.TestCase):
     def test_probes_only_exact_catalog_identity_and_accepts_complete_matching_table(self):
         source = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020620261206%2F60"
-        data = {"import_failures": [{
-            "url": source, "error": "HTTPError: HTTP Error 403: Forbidden"
-        }]}
+        data = {
+            "import_failures": [{
+                "url": source, "error": "HTTPError: HTTP Error 403: Forbidden"
+            }],
+            "records": [{
+                "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020620261205%2F01",
+                "track": "阪神",
+            }],
+        }
         catalog = {"items": [{
             "url": source, "label": "2026-12-06 阪神 6R（2歳新馬）"
         }]}
@@ -50,8 +56,14 @@ class ProbeJra403HostAliasesTests(unittest.TestCase):
 
     def test_rejects_identity_mismatch(self):
         source = "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01"
-        data = {"import_failures": [{"url": source, "error": "HTTP Error 403"}]}
-        catalog = {"items": [{"url": source, "label": "2026-12-06 阪神 6R"}]}
+        data = {
+            "import_failures": [{"url": source, "error": "HTTP Error 403"}],
+            "records": [{
+                "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202605020620261205%2F01",
+                "track": "阪神",
+            }],
+        }
+        catalog = {"items": [{"url": source, "label": "JRA result page"}]}
         rows = [{
             "date": "2026-12-06", "track": "阪神", "race_number": 7,
             "horse_number": 1, "horse_name": "別レース", "field_size": 1,
