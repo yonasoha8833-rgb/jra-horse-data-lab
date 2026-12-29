@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T00:13:08.642053+00:00",
+  "generated_at": "2026-12-29T00:22:37.341577+00:00",
   "policy": {
     "read_only": true,
     "class_inference_performed": false,
@@ -9,147 +9,29 @@
     "obstacle_races_added": false
   },
   "summary": {
-    "missing_class_runner_rows": 629,
-    "missing_class_races": 47,
-    "races_with_catalog_url": 47,
+    "missing_class_runner_rows": 586,
+    "missing_class_races": 44,
+    "races_with_catalog_url": 44,
     "races_with_catalog_label_mismatch": 0,
     "races_without_catalog_url": 0,
     "age_counts": {
       "10": 1,
       "2": 19,
-      "3": 19,
-      "4": 26,
-      "5": 26,
-      "6": 22,
-      "7": 16,
-      "8": 7,
-      "9": 2
+      "3": 18,
+      "4": 24,
+      "5": 24,
+      "6": 20,
+      "7": 14,
+      "8": 5,
+      "9": 1
     },
     "class_refresh_attempted": 0,
-    "class_refresh_skipped_recent_403": 47,
+    "class_refresh_skipped_recent_403": 44,
     "class_refresh_updated_races": 0,
     "class_refresh_updated_rows": 0,
-    "class_refresh_blocked_403_races": 47
+    "class_refresh_blocked_403_races": 44
   },
   "races": [
-    {
-      "date": "2026-01-17",
-      "track": "京都",
-      "race_number": 10,
-      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202601061020260117%2FB6",
-      "runner_rows": 9,
-      "horse_profile_ids_present": 9,
-      "horse_numbers": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9
-      ],
-      "ages": [
-        "3"
-      ],
-      "catalog_labels": [
-        "2026-01-17 京都 10R（3歳 オープン・JRA公式結果ページ）"
-      ],
-      "catalog_url_match": true,
-      "catalog_label_matches_this_race": true,
-      "catalog_label_has_race_claim": true,
-      "class_refresh_status": "blocked_http_403_cooldown",
-      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
-      "review_reason": "official_race_class_missing"
-    },
-    {
-      "date": "2026-03-29",
-      "track": "中京",
-      "race_number": 11,
-      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202601061120260329%2FEB",
-      "runner_rows": 18,
-      "horse_profile_ids_present": 18,
-      "horse_numbers": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18
-      ],
-      "ages": [
-        "4",
-        "5",
-        "6",
-        "7",
-        "8",
-        "9"
-      ],
-      "catalog_labels": [
-        "2026-03-29 中京 11R（4歳以上 オープン・高松宮記念・JRA公式結果ページ）"
-      ],
-      "catalog_url_match": true,
-      "catalog_label_matches_this_race": true,
-      "catalog_label_has_race_claim": true,
-      "class_refresh_status": "blocked_http_403_cooldown",
-      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
-      "review_reason": "official_race_class_missing"
-    },
-    {
-      "date": "2026-04-26",
-      "track": "東京",
-      "race_number": 10,
-      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202602021020260426%2F4B",
-      "runner_rows": 16,
-      "horse_profile_ids_present": 16,
-      "horse_numbers": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16
-      ],
-      "ages": [
-        "4",
-        "5",
-        "6",
-        "7",
-        "8"
-      ],
-      "catalog_labels": [
-        "2026-04-26 東京 10R（4歳以上 オープン・JRA公式結果ページ）"
-      ],
-      "catalog_url_match": true,
-      "catalog_label_matches_this_race": true,
-      "catalog_label_has_race_claim": true,
-      "class_refresh_status": "blocked_http_403_cooldown",
-      "class_refresh_error": "HTTPError: HTTP Error 403: Forbidden",
-      "review_reason": "official_race_class_missing"
-    },
     {
       "date": "2026-04-26",
       "track": "東京",
