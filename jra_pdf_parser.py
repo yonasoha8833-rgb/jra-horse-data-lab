@@ -1808,8 +1808,14 @@ def _ocr_pdf_text(
                 # JRA two-panel result PDFs place the right-hand race table
                 # higher than the left-hand table. Use side-specific vertical
                 # bounds so the first/last runner rows are not clipped.
+                # Include a small safety margin above and below the runner
+                # table. The previous left-panel crop clipped the first and last
+                # frame digits on a verified 14-runner JRA page, leaving only 12
+                # frame slots for otherwise visible horse-number rows. The wider
+                # crop is still confined to the identifier strip; all digits must
+                # continue to pass independent OCR and complete-field validation.
                 number_top, number_bottom = (
-                    (0.292, 0.57) if side == "left" else (0.19, 0.51)
+                    (0.282, 0.58) if side == "left" else (0.19, 0.51)
                 )
                 number_box = (
                     int(panel_width * 0.043), int(panel_height * number_top),
