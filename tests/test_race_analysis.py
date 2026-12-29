@@ -1755,6 +1755,7 @@ class SummaryThresholdValidationTests(unittest.TestCase):
         self.assertEqual(summarize_lap_pace_conditions([], min_races=1), [])
 
 
+# Regression coverage includes age-prefixed JRA class labels.
 class ClassSpecificPaceStyleSummaryTests(unittest.TestCase):
     def test_separates_one_win_and_two_win_classes(self):
         from race_analysis import summarize_class_running_style_pace_performance
