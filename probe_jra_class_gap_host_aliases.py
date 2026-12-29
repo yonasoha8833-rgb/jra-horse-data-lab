@@ -130,7 +130,7 @@ def main() -> None:
     audit = json.loads(Path(args.audit).read_text(encoding="utf-8"))
     report = probe_class_gap_sources(audit, limit=args.limit)
     Path(args.output).write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(json.dumps({

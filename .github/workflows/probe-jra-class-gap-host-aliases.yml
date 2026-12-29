@@ -34,7 +34,7 @@ jobs:
         run: python -m unittest tests/test_jra_class_gap_host_probe.py
       - name: Probe official host aliases without modifying race data
         run: |
-          limit="${{ inputs.limit || '6' }}"
+          limit="${{ inputs.limit || '44' }}"
           if ! [[ "$limit" =~ ^[1-9][0-9]*$ ]] || (( limit > 44 )); then
             echo "limit must be between 1 and 44"
             exit 1
