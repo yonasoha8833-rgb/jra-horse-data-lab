@@ -1753,3 +1753,66 @@ class SummaryThresholdValidationTests(unittest.TestCase):
                     summarize_lap_pace_conditions([], min_races=value)
 
         self.assertEqual(summarize_lap_pace_conditions([], min_races=1), [])
+
+
+# Regression coverage includes age-prefixed JRA class labels.
+class ClassSpecificPaceStyleSummaryTests(unittest.TestCase):
+    def test_separates_one_win_and_two_win_classes(self):
+        from race_analysis import summarize_class_running_style_pace_performance
+
+        rows = []
+        laps = [11.5, 11.6, 11.8, 12.0, 12.2, 12.4, 12.6, 12.8]
+        for race_number, race_class in (
+            (1, "3歳以上1勝クラス"),
+            (2, "3歳以上 1勝クラス"),
+            (3, "3歳以上2勝クラス"),
+        ):
+            for horse_number, (corners, finish) in enumerate(
+                (([1, 1, 1, 1], 1), ([2, 2, 2, 2], 2),
+                 ([3, 3, 3, 3], 3), ([4, 4, 4, 4], 4)),
+                start=1,
+            ):
+                rows.append({
+                    "date": f"2026-11-0{race_number}", "track": "東京",
+                    "race_number": race_number, "race_class": race_class,
+                    "surface": "芝", "distance": 1600, "field_size": 4,
+                    "horse_number": horse_number, "corner_positions": corners,
+                    "finish": finish, "race_lap_times": laps,
+                    "individual_last3f": 34.0 + horse_number / 10,
+                })
+
+        result = summarize_class_running_style_pace_performance(rows, min_starts=1)
+        self.assertEqual({item["race_class"] for item in result}, {"1勝クラス", "2勝クラス"})
+        self.assertEqual(
+            sum(item["starts"] for item in result if item["race_class"] == "1勝クラス"),
+            8,
+        )
+        self.assertEqual(
+            sum(item["starts"] for item in result if item["race_class"] == "2勝クラス"),
+            4,
+        )
+
+    def test_excludes_race_with_conflicting_class_labels(self):
+        from race_analysis import summarize_class_running_style_pace_performance
+
+        rows = []
+        for horse_number in range(1, 5):
+            rows.append({
+                "date": "2026-11-01", "track": "東京", "race_number": 1,
+                "race_class": "1勝クラス" if horse_number < 4 else "2勝クラス",
+                "distance": 1600, "field_size": 4, "horse_number": horse_number,
+                "corner_positions": [horse_number] * 4, "finish": horse_number,
+                "race_lap_times": [12.0] * 8,
+            })
+        self.assertEqual(
+            summarize_class_running_style_pace_performance(rows, min_starts=1),
+            [],
+        )
+
+    def test_rejects_invalid_min_starts(self):
+        from race_analysis import summarize_class_running_style_pace_performance
+
+        for value in (0, -1, True, 1.5, "2"):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    summarize_class_running_style_pace_performance([], min_starts=value)

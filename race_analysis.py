@@ -934,6 +934,66 @@ def summarize_running_style_pace_performance(
         })
     return results
 
+
+def summarize_class_running_style_pace_performance(
+    records: Iterable[dict[str, Any]],
+    *,
+    min_starts: int = 3,
+) -> list[dict[str, Any]]:
+    """Compare running-style outcomes by the exact one-win and two-win classes.
+
+    Whitespace is normalized and age-prefixed official labels are mapped by
+    their exact class suffix. Conflicting class metadata is excluded.
+    """
+    if isinstance(min_starts, bool) or not isinstance(min_starts, int) or min_starts < 1:
+        raise ValueError("min_starts must be a positive integer")
+
+    def canonical_class(value: Any) -> str | None:
+        normalized = re.sub(r"\\s+", "", str(value or ""))
+        if normalized.endswith("1勝クラス"):
+            return "1勝クラス"
+        if normalized.endswith("2勝クラス"):
+            return "2勝クラス"
+        return None
+
+    races: dict[tuple[str, str, str, str], list[dict[str, Any]]] = defaultdict(list)
+    for row in records:
+        date = str(row.get("date") or "").strip()
+        track = str(row.get("track") or "").strip()
+        race_number = str(row.get("race_number") or "").strip()
+        source_url = str(row.get("source_url") or "").strip()
+        if date and track and race_number:
+            races[(source_url, date, track, race_number)].append(row)
+
+    class_rows: dict[str, list[dict[str, Any]]] = {"1勝クラス": [], "2勝クラス": []}
+    for rows in races.values():
+        labels = {
+            canonical_class(row.get("race_class") or row.get("class"))
+            for row in rows
+            if row.get("race_class") not in (None, "") or row.get("class") not in (None, "")
+        }
+        if len(labels) != 1:
+            continue
+        label = next(iter(labels))
+        if label not in class_rows:
+            continue
+        if any(
+            row.get("race_class") not in (None, "")
+            and row.get("class") not in (None, "")
+            and canonical_class(row["race_class"]) != canonical_class(row["class"])
+            for row in rows
+        ):
+            continue
+        class_rows[label].extend(rows)
+
+    results = []
+    for label in ("1勝クラス", "2勝クラス"):
+        for item in summarize_running_style_pace_performance(
+            class_rows[label], min_starts=min_starts
+        ):
+            results.append({"race_class": label, **item})
+    return results
+
 def summarize_races(records: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
     """Aggregate runner rows into race-level summaries without guessing missing data."""
     grouped: dict[tuple[str, str, str, str], list[dict[str, Any]]] = defaultdict(list)
