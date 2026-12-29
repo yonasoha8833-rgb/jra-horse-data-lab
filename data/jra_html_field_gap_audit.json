@@ -9,19 +9,19 @@
     "source_limits_classified_without_position_inference": true
   },
   "summary": {
-    "runner_rows": 15619,
-    "missing_individual_last3f": 85,
+    "runner_rows": 15991,
+    "missing_individual_last3f": 87,
     "missing_corner_positions": 241,
     "individual_last3f_review_required": 0,
     "corner_positions_review_required": 0,
     "corner_positions_straight_course_not_applicable": 154,
     "corner_positions_source_layout_missing": 18,
-    "non_finisher_missing_fields": 154,
+    "non_finisher_missing_fields": 156,
     "review_required_races": 0
   },
   "field_counts": {
     "individual_last3f": {
-      "not_applicable_non_finisher": 85
+      "not_applicable_non_finisher": 87
     },
     "corner_positions": {
       "not_applicable_non_finisher": 69,
@@ -1122,6 +1122,32 @@
       "finish": null,
       "result_status": "中止",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602081120260719%2FB7"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-19",
+      "track": "福島",
+      "race_number": 7,
+      "horse_number": 14,
+      "horse_name": "スルーザゴールド",
+      "finish": null,
+      "result_status": "中止",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1003202602080720260719%2F58"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-18",
+      "track": "小倉",
+      "race_number": 6,
+      "horse_number": 10,
+      "horse_name": "コパノルーカス",
+      "finish": null,
+      "result_status": "中止",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602070620260718%2FBE"
     },
     {
       "field": "individual_last3f",
