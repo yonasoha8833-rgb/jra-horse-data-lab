@@ -16,7 +16,9 @@ on:
       - "tests/test_jra_html_catalog_discovery.py"
       - "discover_jra_monthly_html_catalog.py"
       - "audit_jra_html_class_gaps.py"
+      - "audit_jra_html_field_gaps.py"
       - "tests/test_jra_html_class_gap_audit.py"
+      - "tests/test_jra_html_field_gap_audit.py"
       - "tests/test_jra_monthly_html_catalog_discovery.py"
       - "data/jra_html_catalog.json"
       - ".github/workflows/import-jra-html-results.yml"
@@ -56,6 +58,10 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_jra_html_class_gap_audit.py"
           python audit_jra_html_class_gaps.py
+      - name: Audit missing runner-level fields
+        run: |
+          python -m unittest discover -s tests -p "test_jra_html_field_gap_audit.py"
+          python audit_jra_html_field_gaps.py
       - name: Verify flat-race-only sidecar
         run: |
           python - <<'PY'
@@ -84,7 +90,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/jra_html_catalog.json data/jra_html_results.json data/jra_html_pdf_comparison.json data/horse_name_ocr_audit.json data/jra_html_class_gap_audit.json
+          git add data/jra_html_catalog.json data/jra_html_results.json data/jra_html_pdf_comparison.json data/horse_name_ocr_audit.json data/jra_html_class_gap_audit.json data/jra_html_field_gap_audit.json
           if git diff --cached --quiet; then
             echo "No HTML sidecar changes to commit"
           else
