@@ -22,7 +22,7 @@ class ProbeJra403HostAliasesTests(unittest.TestCase):
              "race_validation_warnings": []},
         ]
         def fetch(url):
-            self.assertIn("app.jra.jp", url)
+            self.assertTrue("app.jra.jp" in url or "sp.jra.jp" in url)
             self.assertIn("CNAME=sw01", url)
             return "mock html"
         report = probe_403_sources(
