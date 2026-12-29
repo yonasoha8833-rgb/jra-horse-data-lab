@@ -97,6 +97,16 @@ class JraHtmlParserTests(unittest.TestCase):
         self.assertEqual(rows[0]["field_size"], 3)
 
 
+    def test_preserves_official_high_individual_last3f_values(self):
+        html = SAMPLE_HTML.replace("34.2", "88.3", 1)
+        rows = parse_result_html(html, source_url="https://www.jra.go.jp/JRADB/accessS.html?CNAME=test")
+        self.assertEqual(rows[0]["individual_last3f"], 88.3)
+
+    def test_preserves_official_individual_last3f_above_sixty_seconds(self):
+        html = SAMPLE_HTML.replace("34.2", "60.2", 1)
+        rows = parse_result_html(html, source_url="https://www.jra.go.jp/JRADB/accessS.html?CNAME=test")
+        self.assertEqual(rows[0]["individual_last3f"], 60.2)
+
     def test_parses_compact_app_jra_runner_summary_without_column_shifts(self):
         from jra_html_parser import _compact_runner_details
 
