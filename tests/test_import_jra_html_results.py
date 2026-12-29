@@ -146,6 +146,22 @@ class ImportJraHtmlResultsTests(unittest.TestCase):
         self.assertEqual(rows[0]["race_class"], "3歳以上2勝クラス")
         self.assertEqual(rows[0]["race_class_source"], "verified_catalog_label")
 
+    def test_fills_missing_open_class_from_exact_catalog_race_identity(self):
+        cases = [
+            ("2026-01-17", "京都", 10, "3歳 オープン"),
+            ("2026-03-29", "中京", 11, "4歳以上 オープン"),
+            ("2026-04-26", "東京", 10, "4歳以上 オープン"),
+        ]
+        for date, track, race_number, race_class in cases:
+            with self.subTest(date=date, track=track, race_number=race_number):
+                rows = [runner(date=date, track=track, race_number=race_number, race_class=None)]
+                item = {
+                    "label": f"{date} {track} {race_number}R（{race_class}・JRA公式結果ページ）"
+                }
+                self.assertTrue(apply_verified_catalog_class(item, rows))
+                self.assertEqual(rows[0]["race_class"], race_class)
+                self.assertEqual(rows[0]["race_class_source"], "verified_catalog_label")
+
     def test_fills_missing_newcomer_class_from_exact_catalog_race_identity(self):
         rows = [runner(date="2026-12-06", track="中山", race_number=5, race_class=None)]
         item = {"label": "2026-12-06 中山 5R（2歳 新馬・芝1200m）"}
