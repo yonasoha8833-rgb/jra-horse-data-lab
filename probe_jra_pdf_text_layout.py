@@ -9,7 +9,7 @@ import tempfile
 from typing import Any
 from urllib.request import Request, urlopen
 
-from jra_pdf_parser import RACE_RE, _runner, parse_race_text
+from jra_pdf_parser import RACE_RE, _runner, parse_race_text, extract_pdf
 
 SOURCE_URL = "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo8.pdf"
 
@@ -61,6 +61,20 @@ def diagnose_pdf(source_url: str, output_dir: Path) -> dict[str, Any]:
             (output_dir / f"{mode[1:]}.txt").write_text(text, encoding="utf-8")
             results["modes"][mode] = summarize_text(text, source_url)
             results["modes"][mode]["stderr"] = completed.stderr[:1000]
+
+        # Run existing production OCR fallback in diagnostic-only mode.
+        # Accepted rows remain in this artifact and never touch production data.
+        ocr_rows = extract_pdf(payload, source_url=source_url)
+        rows_by_race = {}
+        for row in ocr_rows:
+            key = f"{row.get('date')}|{row.get('track')}|{row.get('race_number')}"
+            rows_by_race[key] = rows_by_race.get(key, 0) + 1
+        results["ocr_fallback"] = {
+            "returned_rows": len(ocr_rows),
+            "race_count": len(rows_by_race),
+            "rows_by_race": rows_by_race,
+            "sample": ocr_rows[:8],
+        }
     (output_dir / "diagnostic.json").write_text(
         json.dumps(results, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
