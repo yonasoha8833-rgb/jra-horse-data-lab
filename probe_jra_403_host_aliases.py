@@ -13,9 +13,9 @@ from probe_jra_class_gap_host_aliases import official_host_variant
 
 HOSTS = ("app.jra.jp", "sp.jra.jp")
 RACE_LABEL_RE = re.compile(
-    r"(20\\d{2}-\\d{2}-\\d{2})\\s+"
-    r"(札幌|函館|福島|新潟|東京|中山|中京|京都|阪神|小倉)\\s+"
-    r"(\\d{1,2})R"
+    r"(20\d{2}-\d{2}-\d{2})\s+"
+    r"(札幌|函館|福島|新潟|東京|中山|中京|京都|阪神|小倉)\s+"
+    r"(\d{1,2})R"
 )
 
 
