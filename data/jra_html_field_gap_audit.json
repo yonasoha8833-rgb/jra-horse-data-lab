@@ -9,22 +9,22 @@
     "source_limits_classified_without_position_inference": true
   },
   "summary": {
-    "runner_rows": 15231,
-    "missing_individual_last3f": 82,
-    "missing_corner_positions": 240,
+    "runner_rows": 15619,
+    "missing_individual_last3f": 85,
+    "missing_corner_positions": 241,
     "individual_last3f_review_required": 0,
     "corner_positions_review_required": 0,
     "corner_positions_straight_course_not_applicable": 154,
     "corner_positions_source_layout_missing": 18,
-    "non_finisher_missing_fields": 150,
+    "non_finisher_missing_fields": 154,
     "review_required_races": 0
   },
   "field_counts": {
     "individual_last3f": {
-      "not_applicable_non_finisher": 82
+      "not_applicable_non_finisher": 85
     },
     "corner_positions": {
-      "not_applicable_non_finisher": 68,
+      "not_applicable_non_finisher": 69,
       "source_layout_no_runner_corner_column": 18,
       "not_applicable_straight_course": 154
     }
@@ -1083,6 +1083,45 @@
       "finish": null,
       "result_status": "取消",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202602011020260725%2F20"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-19",
+      "track": "小倉",
+      "race_number": 4,
+      "horse_number": 14,
+      "horse_name": "アイスフォーク",
+      "finish": null,
+      "result_status": "中止",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602080420260719%2F84"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-19",
+      "track": "小倉",
+      "race_number": 7,
+      "horse_number": 8,
+      "horse_name": "タガノアルブラック",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602080720260719%2FA3"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-19",
+      "track": "小倉",
+      "race_number": 11,
+      "horse_number": 5,
+      "horse_name": "エヒト",
+      "finish": null,
+      "result_status": "中止",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602081120260719%2FB7"
     },
     {
       "field": "individual_last3f",
@@ -4203,6 +4242,19 @@
       "finish": null,
       "result_status": "取消",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202602011020260725%2F20"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-19",
+      "track": "小倉",
+      "race_number": 7,
+      "horse_number": 8,
+      "horse_name": "タガノアルブラック",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602080720260719%2FA3"
     },
     {
       "field": "corner_positions",
