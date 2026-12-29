@@ -107,7 +107,7 @@ def main() -> None:
     catalog = json.loads(Path(args.catalog).read_text(encoding="utf-8"))
     report = probe_403_sources(results_data, catalog, limit=args.limit)
     Path(args.output).write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(json.dumps({
