@@ -36,6 +36,8 @@ jobs:
       - name: Run focused tests
         run: python -m unittest tests/test_jra_pdf_text_probe.py
       - name: Compare PDF text extraction modes
+        env:
+          JRA_OCR_DEBUG_DIR: jra-pdf-text-probe/ocr-debug
         run: python probe_jra_pdf_text_layout.py
       - name: Upload read-only diagnostics
         uses: actions/upload-artifact@v4
