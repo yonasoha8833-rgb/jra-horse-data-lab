@@ -400,7 +400,10 @@ def parse_result_html(html: str, *, source_url: str = "") -> list[dict[str, Any]
                 float(_ascii_digits(last3f_match.group()).replace("．", "."))
                 if last3f_match else None
             )
-            if individual_last3f is not None and not 20.0 <= individual_last3f <= 60.0:
+            # JRA may publish unusually high individual times for runners that
+            # finish far behind (e.g. 60.2 or 88.3 after an abnormal gait).
+            # Keep a broad plausibility guard without discarding those official values.
+            if individual_last3f is not None and not 20.0 <= individual_last3f <= 120.0:
                 individual_last3f = None
 
             corner_text = _cell_text(row, columns["corner"])
