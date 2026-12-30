@@ -469,6 +469,16 @@ def _distance(value: str | None) -> int | None:
     return distance if 1000 <= distance <= 5000 else None
 
 
+def _is_jump_race_header(text: str) -> bool:
+    """Return True only when the current race heading identifies an obstacle race."""
+    return bool(
+        re.search(
+            r"第\\s*[0-9０-９]+\\s*競走[\\s\\S]{0,120}?(?:障害|ジャンプ)",
+            text,
+        )
+    )
+
+
 def _track(text: str) -> str | None:
     for track in TRACKS:
         if track in text:
