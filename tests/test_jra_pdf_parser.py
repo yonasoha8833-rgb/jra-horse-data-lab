@@ -72,6 +72,18 @@ class JraPdfParserTests(unittest.TestCase):
 
 
 
+    def test_ocr_header_retry_ignores_distance_in_lap_table(self):
+        from jra_pdf_parser import _has_ocr_header_distance
+
+        text = "第2競走 10月24日 雨 良 1,8004\n4|4|イニシャルポイント牝2\nハロンタイム 13.0-11.5\n200m 400m 600m 800m 1,000m 1,200m 1,400m\n"
+        self.assertFalse(_has_ocr_header_distance(text))
+
+    def test_ocr_header_distance_is_detected_before_runner_rows(self):
+        from jra_pdf_parser import _has_ocr_header_distance
+
+        text = "第2競走 10月24日 雨 良 1,800m (芝・左)\n4|4|イニシャルポイント牝2\nハロンタイム 13.0-11.5\n"
+        self.assertTrue(_has_ocr_header_distance(text))
+
     def test_header_metadata_detector_accepts_distance_without_race_number(self):
         from jra_pdf_parser import _has_race_header_metadata
 
