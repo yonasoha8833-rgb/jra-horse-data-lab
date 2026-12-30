@@ -6,16 +6,16 @@
     "2026-1kyoto6.pdf": "2026-01-17",
     "2026-2kokura7.pdf": "2026-07-18"
   },
-  "pdf_runner_rows": 773,
-  "pdf_race_count": 63,
+  "pdf_runner_rows": 780,
+  "pdf_race_count": 64,
   "html_runner_rows": 15991,
   "html_race_count": 1157,
   "html_catalog_items": 2057,
   "html_catalog_race_keys_resolved": 2057,
   "catalog_urls_with_unresolved_track_code": 0,
   "pdf_races_present_in_html": 56,
-  "pdf_races_missing_from_html": 0,
-  "pdf_runner_rows_missing_from_html": 0,
+  "pdf_races_missing_from_html": 1,
+  "pdf_runner_rows_missing_from_html": 7,
   "pdf_races_excluded_as_obstacles": 7,
   "pdf_runner_rows_excluded_as_obstacles": 70,
   "excluded_obstacle_races": [
@@ -97,8 +97,8 @@
       "verification": "importer_obstacle_detection"
     }
   ],
-  "missing_races_already_in_html_catalog": 0,
-  "runner_rows_in_catalog_present_not_imported": 0,
+  "missing_races_already_in_html_catalog": 1,
+  "runner_rows_in_catalog_present_not_imported": 7,
   "missing_races_absent_from_html_catalog": 0,
   "runner_rows_absent_from_html_catalog": 0,
   "track_code_mapping": {
@@ -118,5 +118,19 @@
     "1010": "小倉"
   },
   "unresolved_html_catalog_urls": [],
-  "missing_races": []
+  "missing_races": [
+    {
+      "date": "2026-10-24",
+      "track": "東京",
+      "race_number": 2,
+      "runner_rows": 7,
+      "status": "catalog_present_not_imported",
+      "pdf_source_urls": [
+        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo8.pdf"
+      ],
+      "html_catalog_urls": [
+        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202604080220261024%2F29"
+      ]
+    }
+  ]
 }
