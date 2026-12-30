@@ -833,6 +833,12 @@ class JraPdfParserTests(unittest.TestCase):
         self.assertEqual(len(rows), 2)
         self.assertEqual(rows[0]["distance"], 1600)
 
+    def test_ocr_meter_fallback_runs_when_an_earlier_distance_match_is_invalid(self):
+        text = SAMPLE.replace("1，600ｍ", "999m 1, 6004")
+        rows = parse_race_text(text)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["distance"], 1600)
+
     def test_parses_ocr_distance_with_cent_sign_before_percent_unit(self):
         text = SAMPLE.replace("1，600ｍ", "1, 600¢%")
         rows = parse_race_text(text)
