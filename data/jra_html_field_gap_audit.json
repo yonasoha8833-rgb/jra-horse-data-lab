@@ -9,22 +9,22 @@
     "source_limits_classified_without_position_inference": true
   },
   "summary": {
-    "runner_rows": 16761,
-    "missing_individual_last3f": 91,
-    "missing_corner_positions": 244,
+    "runner_rows": 17174,
+    "missing_individual_last3f": 96,
+    "missing_corner_positions": 247,
     "individual_last3f_review_required": 0,
     "corner_positions_review_required": 0,
     "corner_positions_straight_course_not_applicable": 154,
     "corner_positions_source_layout_missing": 18,
-    "non_finisher_missing_fields": 163,
+    "non_finisher_missing_fields": 171,
     "review_required_races": 0
   },
   "field_counts": {
     "individual_last3f": {
-      "not_applicable_non_finisher": 91
+      "not_applicable_non_finisher": 96
     },
     "corner_positions": {
-      "not_applicable_non_finisher": 72,
+      "not_applicable_non_finisher": 75,
       "source_layout_no_runner_corner_column": 18,
       "not_applicable_straight_course": 154
     }
@@ -1200,6 +1200,71 @@
       "finish": null,
       "result_status": "中止",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602060720260712%2F92"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-11",
+      "track": "函館",
+      "race_number": 1,
+      "horse_number": 4,
+      "horse_name": "ブルドッグミトス",
+      "finish": null,
+      "result_status": "取消",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1002202601090120260711%2F2A"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-11",
+      "track": "函館",
+      "race_number": 2,
+      "horse_number": 11,
+      "horse_name": "ウォータースパウト",
+      "finish": null,
+      "result_status": "中止",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1002202601090220260711%2FDF"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-11",
+      "track": "函館",
+      "race_number": 6,
+      "horse_number": 5,
+      "horse_name": "ゴールデンダガー",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1002202601090620260711%2FB3"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-05",
+      "track": "福島",
+      "race_number": 2,
+      "horse_number": 16,
+      "horse_name": "メインテーマ",
+      "finish": null,
+      "result_status": "取消",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1003202602040220260705%2FB5"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-05",
+      "track": "福島",
+      "race_number": 5,
+      "horse_number": 9,
+      "horse_name": "ラプユフラット",
+      "finish": null,
+      "result_status": "中止",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1003202602040520260705%2FD4"
     },
     {
       "field": "individual_last3f",
@@ -4372,6 +4437,45 @@
       "finish": null,
       "result_status": "中止",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1003202602061220260712%2F10"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-11",
+      "track": "函館",
+      "race_number": 1,
+      "horse_number": 4,
+      "horse_name": "ブルドッグミトス",
+      "finish": null,
+      "result_status": "取消",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1002202601090120260711%2F2A"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-11",
+      "track": "函館",
+      "race_number": 6,
+      "horse_number": 5,
+      "horse_name": "ゴールデンダガー",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1002202601090620260711%2FB3"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-05",
+      "track": "福島",
+      "race_number": 2,
+      "horse_number": 16,
+      "horse_name": "メインテーマ",
+      "finish": null,
+      "result_status": "取消",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1003202602040220260705%2FB5"
     },
     {
       "field": "corner_positions",
