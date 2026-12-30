@@ -739,6 +739,11 @@ def parse_race_text(text: str, *, source_url: str = "") -> list[dict[str, Any]]:
         race_name_match = re.search(r"第\s*\d+\s*競走\s*(.*?)\s*[0-9０-９]{1,2}(?:[,，][0-9０-９]{3}|[0-9０-９]{2,3})", header_window)
         race_name = race_name_match.group(1).strip() if race_name_match else None
 
+        # Flat-racing analysis excludes obstacle races. Their PDF header can
+        # mention both turf and dirt, so surface detection alone is unsafe.
+        if _is_jump_race_header(header_window):
+            continue
+
         runners = []
         for line in block:
             runner = _runner(line.strip())
