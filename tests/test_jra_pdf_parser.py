@@ -23,6 +23,19 @@ JRA_OCR_HEADCOUNT_VERIFIED=2
 
 
 class JraPdfParserTests(unittest.TestCase):
+    def test_obstacle_race_heading_is_excluded(self):
+        from jra_pdf_parser import _is_jump_race_header
+
+        self.assertTrue(_is_jump_race_header("第4競走 障害3歳以上未勝利 2,910m"))
+        self.assertTrue(_is_jump_race_header("第8競走 イルミネーションジャンプステークス 3,570m"))
+        self.assertFalse(_is_jump_race_header("第10競走 紅梅ステークス 1,400m"))
+
+    def test_jump_word_in_previous_race_text_does_not_exclude_current_heading(self):
+        from jra_pdf_parser import _is_jump_race_header
+
+        text = "前競走 イルミネーションジャンプステークス\\n第9競走 3歳以上2勝クラス 1,800m"
+        self.assertFalse(_is_jump_race_header(text))
+
     def test_identifier_vertical_bounds_include_full_left_runner_column(self):
         self.assertEqual(_ocr_identifier_vertical_bounds("left"), (0.282, 0.58))
 
