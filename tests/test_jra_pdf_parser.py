@@ -129,10 +129,10 @@ class JraPdfParserTests(unittest.TestCase):
         from jra_pdf_parser import _attach_ocr_header_reads
 
         body = (
-            "第2競走\\n"
-            "発走10時35分\\n"
-            "1|1 テストホース 牡3鹿 57 騎手 1:27.0\\n"
-            "追加記事（第4回東京競馬第7日第4競走）\\n"
+            "第2競走\n"
+            "発走10時35分\n"
+            "1|1 テストホース 牡3鹿 57 騎手 1:27.0\n"
+            "追加記事（第4回東京競馬第7日第4競走）\n"
         )
         header = [
             "第2競走 10月24日 雨 良 (2026年東京) 第8日 2歳未勝利 1,800%x",
