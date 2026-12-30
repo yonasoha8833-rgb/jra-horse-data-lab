@@ -83,11 +83,18 @@ def _attach_ocr_header_reads(text: str, header_reads: list[str]) -> str:
     }
 
     if body_headings:
-        if len(body_headings) != 1 or (
-            header_headings and header_headings != body_headings
-        ):
+        # A panel may contain a separate "additional notes" heading for a
+        # different race near the bottom. When the header-band OCR directly
+        # reads one race number, attach its metadata to that exact matching
+        # body heading instead of rejecting the panel because of the note.
+        if len(header_headings) == 1:
+            race_number = next(iter(header_headings))
+            if race_number not in body_headings:
+                return text
+        elif not header_headings and len(body_headings) == 1:
+            race_number = next(iter(body_headings))
+        else:
             return text
-        race_number = next(iter(body_headings))
         metadata_lines = []
         for line in lines:
             cleaned = FIELD_SIZE_RE.sub("", _strip_race_heading(line)).strip()
