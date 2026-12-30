@@ -125,6 +125,33 @@ class JraPdfParserTests(unittest.TestCase):
         header = ["第2競走 3月29日 晴良 1,200ｍ"]
         self.assertEqual(_attach_ocr_header_reads(body, header), body)
 
+    def test_header_ocr_ignores_unrelated_additional_notes_heading(self):
+        from jra_pdf_parser import _attach_ocr_header_reads
+
+        body = (
+            "第2競走\\n"
+            "発走10時35分\\n"
+            "1|4 テストホース 牝2鹿 55 騎手 1:48.4\\n"
+            "追加記事（第4回東京競馬第7日第4競走）\\n"
+        )
+        header = [
+            "第2競走 10月24日 雨 良 (2026年東京) 第8日 2歳未勝利 1,800%x",
+            "(芝・左)",
+        ]
+        merged = _attach_ocr_header_reads(body, header)
+        rows = parse_race_text(
+            merged,
+            source_url="https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo8.pdf",
+        )
+
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["race_number"], 2)
+        self.assertEqual(rows[0]["date"], "2026-10-24")
+        self.assertEqual(rows[0]["distance"], 1800)
+        self.assertEqual(rows[0]["surface"], "芝")
+        self.assertEqual(rows[0]["going"], "良")
+
+
     def test_wide_name_crop_bounds_extend_beyond_clipped_standard_crop(self):
         self.assertEqual(_ocr_runner_name_wide_bounds(1000), (80, 265))
 
