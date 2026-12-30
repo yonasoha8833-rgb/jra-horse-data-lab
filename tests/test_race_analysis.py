@@ -904,7 +904,7 @@ class RaceAnalysisTests(unittest.TestCase):
             for index, value in enumerate(times):
                 rows.append({
                     "horse_name": "対象馬" if index == 0 else f"相手{race_number}-{index}",
-                    "horse_registration_number": f"2020-{10010 + race_number * 10 + index:05d}",
+                    "horse_registration_number": ("2020-12345" if index == 0 else f"2020-{10010 + race_number * 10 + index:05d}"),
                     "date": f"2026-11-0{race_number}", "track": "東京",
                     "race_number": race_number, "surface": "芝", "distance": 1600,
                     "horse_number": index + 1, "finish": index + 1, "field_size": 3,
