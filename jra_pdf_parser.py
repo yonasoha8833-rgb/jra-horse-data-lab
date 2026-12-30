@@ -55,6 +55,15 @@ def _has_race_header_metadata(text: str) -> bool:
         or re.search(r"(?:芝|ダート|障害)", text)
     )
 
+def _has_ocr_header_distance(text: str) -> bool:
+    """Check distance only before the first runner row, not in lap-time tables."""
+    for line in text.splitlines():
+        if _runner(line.strip()):
+            break
+        if DISTANCE_RE.search(line):
+            return True
+    return False
+
 
 def _attach_ocr_header_reads(text: str, header_reads: list[str]) -> str:
     """Place independently OCRed header metadata inside its matching race block.
@@ -1776,7 +1785,7 @@ def _ocr_pdf_text(
                 # the date or distance. Retry the bounded header bands whenever
                 # either key metadata field is missing, not only when the race
                 # number itself was missed.
-                if not DATE_RE.search(result.stdout) or not DISTANCE_RE.search(result.stdout):
+                if not DATE_RE.search(result.stdout) or not _has_ocr_header_distance(result.stdout):
                     header_reads = []
                     with Image.open(crop_path) as panel_image:
                         panel_width, panel_height = panel_image.size
