@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T23:35:41.006118+00:00",
+  "generated_at": "2026-12-30T06:20:49.539989+00:00",
   "policy": {
     "read_only": true,
     "class_inference_performed": false,

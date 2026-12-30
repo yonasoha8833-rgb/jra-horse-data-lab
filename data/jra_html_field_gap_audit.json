@@ -9,22 +9,22 @@
     "source_limits_classified_without_position_inference": true
   },
   "summary": {
-    "runner_rows": 15991,
-    "missing_individual_last3f": 87,
-    "missing_corner_positions": 241,
+    "runner_rows": 16399,
+    "missing_individual_last3f": 90,
+    "missing_corner_positions": 244,
     "individual_last3f_review_required": 0,
     "corner_positions_review_required": 0,
     "corner_positions_straight_course_not_applicable": 154,
     "corner_positions_source_layout_missing": 18,
-    "non_finisher_missing_fields": 156,
+    "non_finisher_missing_fields": 162,
     "review_required_races": 0
   },
   "field_counts": {
     "individual_last3f": {
-      "not_applicable_non_finisher": 87
+      "not_applicable_non_finisher": 90
     },
     "corner_positions": {
-      "not_applicable_non_finisher": 69,
+      "not_applicable_non_finisher": 72,
       "source_layout_no_runner_corner_column": 18,
       "not_applicable_straight_course": 154
     }
@@ -1148,6 +1148,45 @@
       "finish": null,
       "result_status": "中止",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602070620260718%2FBE"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-18",
+      "track": "福島",
+      "race_number": 1,
+      "horse_number": 7,
+      "horse_name": "ピリナカピリナ",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1003202602070120260718%2FEA"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-18",
+      "track": "福島",
+      "race_number": 8,
+      "horse_number": 4,
+      "horse_name": "クリノゴッホ",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1003202602070820260718%2FDD"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-12",
+      "track": "福島",
+      "race_number": 12,
+      "horse_number": 12,
+      "horse_name": "モリノレッドスター",
+      "finish": null,
+      "result_status": "中止",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1003202602061220260712%2F10"
     },
     {
       "field": "individual_last3f",
@@ -4281,6 +4320,45 @@
       "finish": null,
       "result_status": "除外",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1010202602080720260719%2FA3"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-18",
+      "track": "福島",
+      "race_number": 1,
+      "horse_number": 7,
+      "horse_name": "ピリナカピリナ",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1003202602070120260718%2FEA"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-18",
+      "track": "福島",
+      "race_number": 8,
+      "horse_number": 4,
+      "horse_name": "クリノゴッホ",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1003202602070820260718%2FDD"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-07-12",
+      "track": "福島",
+      "race_number": 12,
+      "horse_number": 12,
+      "horse_name": "モリノレッドスター",
+      "finish": null,
+      "result_status": "中止",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1003202602061220260712%2F10"
     },
     {
       "field": "corner_positions",
