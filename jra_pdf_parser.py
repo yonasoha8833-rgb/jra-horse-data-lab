@@ -690,16 +690,18 @@ def parse_race_text(text: str, *, source_url: str = "") -> list[dict[str, Any]]:
                     race_date = None
 
         distance_match = DISTANCE_RE.search(header_window)
-        if distance_match is None:
+        distance = _distance(distance_match.group(1)) if distance_match else None
+        if distance is None:
             # In the official JRA panel OCR, the printed "メートル" suffix
             # can be read as a single trailing "4" (for example, 1,8004).
             # Restrict this fallback to comma-grouped 1,000–3,999 values in
             # the pre-runner header; lap-table distances are never consulted.
-            distance_match = re.search(
+            malformed_meter_match = re.search(
                 r"(?<![0-9０-９])([1-3]\s*[,，]\s*[0-9０-９]{3})4(?=\s|$|[（(])",
                 header_window,
             )
-        distance = _distance(distance_match.group(1)) if distance_match else None
+            if malformed_meter_match:
+                distance = _distance(malformed_meter_match.group(1))
         surface = None
         for line in header_lines:
             if "芝" in line:
