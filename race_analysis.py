@@ -820,7 +820,7 @@ def summarize_running_style_pace_performance(
         )
         races[key].append(row)
 
-    grouped: dict[tuple[str, str], list[tuple[dict[str, Any], int, int, float | None]]] = defaultdict(list)
+    grouped: dict[tuple[str, str], list[tuple[dict[str, Any], int, int, float | None, float | None]]] = defaultdict(list)
     for race_key, rows in races.items():
         raw_laps = [
             parse_lap_times(row.get("race_lap_times"))
@@ -860,6 +860,15 @@ def summarize_running_style_pace_performance(
         ):
             continue
         field_size = int(declared_field_sizes[0])
+        race_last3f_values = [
+            value for row in rows
+            if (value := _number(row.get("race_last3f"))) is not None and value > 0
+        ]
+        race_last3f = (
+            race_last3f_values[0]
+            if race_last3f_values and len(set(race_last3f_values)) == 1
+            else None
+        )
 
         # Prefer the race-local horse number, otherwise an exact official ID.
         # Reconcile all duplicate rows instead of accepting whichever appears
@@ -951,8 +960,14 @@ def summarize_running_style_pace_performance(
             finish = runner["finish"]
             if runner["conflict"] or not style or finish is None:
                 continue
+            individual_last3f = runner["last3f"]
+            relative_last3f = (
+                round(individual_last3f - race_last3f, 2)
+                if individual_last3f is not None and race_last3f is not None
+                else None
+            )
             grouped[(style, pace["pace_shape"])].append((
-                runner["row"], finish, field_size, runner["last3f"]
+                runner["row"], finish, field_size, individual_last3f, relative_last3f
             ))
 
     results = []
@@ -964,12 +979,15 @@ def summarize_running_style_pace_performance(
         starts = len(outcomes)
         if starts < min_starts:
             continue
-        wins = sum(1 for _, finish, _, _ in outcomes if finish == 1)
-        top3 = sum(1 for _, finish, _, _ in outcomes if finish <= 3)
+        wins = sum(1 for _, finish, _, _, _ in outcomes if finish == 1)
+        top3 = sum(1 for _, finish, _, _, _ in outcomes if finish <= 3)
         normalized = [100.0 * (field_size - finish) / (field_size - 1)
-                      for _, finish, field_size, _ in outcomes]
+                      for _, finish, field_size, _, _ in outcomes]
         individual_last3fs = [
-            value for _, _, _, value in outcomes if value is not None and value > 0
+            value for _, _, _, value, _ in outcomes if value is not None and value > 0
+        ]
+        relative_last3f_deltas = [
+            value for _, _, _, _, value in outcomes if value is not None
         ]
         results.append({
             "running_style": style,
@@ -982,6 +1000,10 @@ def summarize_running_style_pace_performance(
             "average_field_normalized_finish_score": round(mean(normalized), 1),
             "individual_last3f_sample_count": len(individual_last3fs),
             "average_individual_last3f": round(mean(individual_last3fs), 2) if individual_last3fs else None,
+            "race_relative_last3f_sample_count": len(relative_last3f_deltas),
+            "average_individual_minus_race_last3f": (
+                round(mean(relative_last3f_deltas), 2) if relative_last3f_deltas else None
+            ),
             "sample_sufficient": starts >= max(min_starts, 10),
             "interpretation": "過去レースの記述統計です。少数標本や条件差があるため、将来の勝率を示すものではありません。",
         })
