@@ -3,7 +3,7 @@
   "html_enrichment_report": {
     "html_runner_rows": 17936,
     "pdf_rows_exact_runner_identity_matches": 963,
-    "pdf_rows_matched_and_enriched": 21,
+    "pdf_rows_matched_and_enriched": 0,
     "pdf_rows_unmatched": 190,
     "pdf_rows_without_html_runner_candidate": 190,
     "pdf_rows_with_horse_name_conflict": 0,
@@ -11,7 +11,7 @@
     "pdf_rows_with_ambiguous_html_runner_key": 0,
     "pdf_rows_missing_runner_identity_key": 0,
     "pdf_rows_with_conflicts": 170,
-    "pdf_rows_with_race_class_filled_by_exact_race_key": 21,
+    "pdf_rows_with_race_class_filled_by_exact_race_key": 0,
     "pdf_rows_with_race_class_conflicts": 0,
     "pdf_rows_with_ambiguous_race_class": 0,
     "ambiguous_official_html_race_class_key_count": 0
@@ -1725,9 +1725,9 @@
     },
     {
       "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
-      "attempts": 1,
-      "last_attempt_utc": "2026-12-13T14:43:08.493073+00:00",
-      "error": "HTTPError: HTTP Error 403: Forbidden",
+      "attempts": 2,
+      "last_attempt_utc": "2026-12-31T09:03:52.267859+00:00",
+      "error": "No runner rows recognized; source remains eligible for retry",
       "parser_revision": "2026-12-14-1"
     },
     {
