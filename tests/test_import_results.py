@@ -56,6 +56,23 @@ class ImportResultsTests(unittest.TestCase):
             [same_source_flat_race, same_race_number_other_source],
         )
 
+    def test_audited_pdf_date_correction_requires_exact_source_race_and_original_date(self):
+        source = "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kyoto6.pdf"
+        rows = [
+            {"source_url": source, "race_number": 10, "date": "2026-01-07", "horse_number": 1, "distance": None},
+            {"source_url": source, "race_number": 8, "date": "2026-01-07", "horse_number": 2, "distance": 1800},
+            {"source_url": source, "race_number": 10, "date": "2026-01-17", "horse_number": 3, "distance": None},
+            {"source_url": "https://example.test/other.pdf", "race_number": 10, "date": "2026-01-07", "horse_number": 4, "distance": None},
+        ]
+        corrected = import_results.apply_audited_pdf_date_corrections(rows)
+        self.assertEqual(corrected[0]["date"], "2026-01-17")
+        self.assertEqual(corrected[0]["date_original_ocr"], "2026-01-07")
+        self.assertEqual(corrected[0]["date_correction_source"], "official_pdf_html_coverage_audit")
+        self.assertIsNone(corrected[0]["distance"])
+        self.assertEqual([row["date"] for row in corrected[1:]], [
+            "2026-01-07", "2026-01-17", "2026-01-07"
+        ])
+
     def test_legacy_ocr_sources_missing_distance_are_requeued(self):
         records = [
             {
