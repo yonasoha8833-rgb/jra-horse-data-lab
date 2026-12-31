@@ -697,8 +697,7 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(len(profiles), 2)
         horse = next(item for item in profiles if item["horse_registration_number"] == "2020-10001")
         self.assertTrue(horse["identity_verified"])
-        self.assertEqual(horse["conditions"]["track"][0]["condition"], "東京")
-        self.assertEqual(horse["conditions"]["track"][0]["starts"], 3)
+        self.assertEqual(horse["conditions"]["track"][0]["condition"], "東京")        self.assertEqual(horse["conditions"]["track"][0]["starts"], 3)
         self.assertEqual(horse["conditions"]["surface"][0]["condition"], "芝")
         self.assertEqual(horse["conditions"]["going"][0]["condition"], "良")
         self.assertEqual(horse["conditions"]["surface_going"], [])
@@ -812,7 +811,7 @@ class RaceAnalysisTests(unittest.TestCase):
         )
 
 
-    def test_relative_last3f_compares_runners_within_same_race(self):
+    def test_relative_last3f_does_not_create_name_only_longitudinal_summaries(self):
         rows = [
             {"horse_name": "最速馬", "date": "2026-11-01", "track": "東京", "race_number": 1,
              "surface": "芝", "distance": 1600, "going": "良", "horse_number": 1,
@@ -824,10 +823,9 @@ class RaceAnalysisTests(unittest.TestCase):
              "surface": "芝", "distance": 1600, "going": "良", "horse_number": 3,
              "finish": 3, "field_size": 3, "last3f": 35.0},
         ]
-        result = summarize_relative_last3f(rows)
-        scores = {item["horse_name"]: item["average_relative_score"] for item in result}
-        self.assertEqual(scores, {"最速馬": 100.0, "中間馬": 50.0, "最遅馬": 0.0})
-        self.assertEqual(result[0]["conditions"]["surface"], [])
+        # Name-only runners remain usable for complete-race validation, but
+        # cannot be returned as longitudinal horse summaries.
+        self.assertEqual(summarize_relative_last3f(rows), [])
 
     def test_relative_last3f_excludes_name_only_horse_histories_but_keeps_race_comparison_complete(self):
         rows = [
@@ -860,15 +858,20 @@ class RaceAnalysisTests(unittest.TestCase):
 
     def test_relative_last3f_excludes_incomplete_races_and_tolerates_ties(self):
         rows = [
-            {"horse_name": "同着A", "date": "2026-11-01", "track": "東京", "race_number": 1,
+            {"horse_name": "同着A", "horse_registration_number": "2020-10001",
+             "date": "2026-11-01", "track": "東京", "race_number": 1,
              "horse_number": 1, "finish": 1, "field_size": 4, "last3f": 33.0},
-            {"horse_name": "同着B", "date": "2026-11-01", "track": "東京", "race_number": 1,
+            {"horse_name": "同着B", "horse_registration_number": "2020-10002",
+             "date": "2026-11-01", "track": "東京", "race_number": 1,
              "horse_number": 2, "finish": 2, "field_size": 4, "last3f": 33.0},
-            {"horse_name": "3番手", "date": "2026-11-01", "track": "東京", "race_number": 1,
+            {"horse_name": "3番手", "horse_registration_number": "2020-10003",
+             "date": "2026-11-01", "track": "東京", "race_number": 1,
              "horse_number": 3, "finish": 3, "field_size": 4, "last3f": 34.0},
-            {"horse_name": "データ不足", "date": "2026-11-02", "track": "東京", "race_number": 2,
+            {"horse_name": "データ不足", "horse_registration_number": "2020-10004",
+             "date": "2026-11-02", "track": "東京", "race_number": 2,
              "horse_number": 1, "finish": 1, "field_size": 3, "last3f": 34.0},
-            {"horse_name": "欠損", "date": "2026-11-01", "track": "東京", "race_number": 1,
+            {"horse_name": "欠損", "horse_registration_number": "2020-10005",
+             "date": "2026-11-01", "track": "東京", "race_number": 1,
              "horse_number": 4, "finish": None, "field_size": 4, "last3f": None,
              "result_status": "競走中止"},
         ]
@@ -904,6 +907,10 @@ class RaceAnalysisTests(unittest.TestCase):
             for index, value in enumerate(times):
                 rows.append({
                     "horse_name": "対象馬" if index == 0 else f"相手{race_number}-{index}",
+                    "horse_registration_number": (
+                        "2020-20001" if index == 0
+                        else f"2021-{race_number * 100 + index:05d}"
+                    ),
                     "date": f"2026-11-0{race_number}", "track": "東京",
                     "race_number": race_number, "surface": "芝", "distance": 1600,
                     "horse_number": index + 1, "finish": index + 1, "field_size": 3,
@@ -1397,7 +1404,6 @@ class RaceAnalysisTests(unittest.TestCase):
                 "field_size": 10,
                 "individual_last3f": 33.0,
             })
-
         race_rows = []
         for target in horse_rows[:3]:
             race_rows.append({**target, "finish": 1, "field_size": 3})
