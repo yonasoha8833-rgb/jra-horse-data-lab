@@ -107,6 +107,12 @@ class JraPdfParserTests(unittest.TestCase):
         text = "第2競走 10月24日 雨 良 1,800m (芝・左)\n4|4|イニシャルポイント牝2\nハロンタイム 13.0-11.5\n"
         self.assertTrue(_has_ocr_header_distance(text))
 
+    def test_header_ocr_bands_include_wide_layout_pass(self):
+        from pathlib import Path
+
+        source = Path("jra_pdf_parser.py").read_text(encoding="utf-8")
+        self.assertIn("(0.04, 0.36, 6)", source)
+
     def test_header_metadata_detector_accepts_distance_without_race_number(self):
         from jra_pdf_parser import _has_race_header_metadata
 
