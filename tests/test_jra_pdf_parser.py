@@ -245,7 +245,7 @@ class JraPdfParserTests(unittest.TestCase):
     def test_parses_jra_gelding_sex_label(self):
         rows = parse_race_text(
             "第1競走\n"
-            "9月12日 晴良 （2026年4阪神） 第1競走 障害3歳以上未勝利 2,970ｍ\n"
+            "9月12日 晴良 （2026年4阪神） 第1競走 3歳未勝利 1,400ｍ\n"
             "8 8 バトラーズワーフ 騸4黒鹿 58 坂口智康 1:23.3\n"
             "(8頭)"
         )
