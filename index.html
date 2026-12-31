@@ -1461,6 +1461,30 @@ function renderRaceSummaries(records){
   const warnings=[...new Set(rows.flatMap(r=>Array.isArray(r.race_validation_warnings)?r.race_validation_warnings:[]).filter(v=>typeof v==='string'))];
   if(warnings.length){const warning=document.createElement('p');warning.className='muted';warning.textContent='要確認：'+warnings.join(' ／ ');details.append(warning);}
   if(first.race_lap_times&&Array.isArray(first.race_lap_times)&&first.race_lap_times.length){const laps=document.createElement('p');laps.className='muted';laps.textContent='レース全体のラップ（秒）：'+first.race_lap_times.join(' - ');details.append(laps);}
+  // Closing-phase comparison is race-level only. Require identical, complete official lap vectors on every runner row.
+  const closingLapVectors=rows.map(row=>{
+   const value=row.race_lap_times;
+   const parsed=Array.isArray(value)?value.map(Number):typeof value==='string'?value.trim().split(/[\s,、/|‐‑‒–—-]+/).map(Number):null;
+   return parsed&&parsed.length&&parsed.every(n=>Number.isFinite(n)&&n>=8&&n<=40)?parsed:null;
+  });
+  const closingDistance=Number(first.distance);
+  const closingSignature=closingLapVectors[0]?closingLapVectors[0].join(','):null;
+  const closingValid=closingSignature!==null&&closingLapVectors.every(v=>v&&v.join(',')===closingSignature)&&
+   Number.isInteger(closingDistance)&&closingDistance>=1000&&closingDistance<=5000&&closingDistance%200===0&&
+   closingLapVectors[0].length===closingDistance/200;
+  const closing=document.createElement('p');closing.className='small';
+  if(closingValid&&closingLapVectors[0].length>=6){
+   const splits=closingLapVectors[0],preceding=splits.slice(-6,-3).reduce((a,b)=>a+b,0),last=splits.slice(-3).reduce((a,b)=>a+b,0),difference=Number((last-preceding).toFixed(2));
+   const phase=difference<=-0.3?'加速':difference>=0.3?'減速':'ほぼ同水準';
+   closing.textContent='終盤ラップ（レース全体）：直前3F '+preceding.toFixed(2)+'秒 ／ 最終3F '+last.toFixed(2)+'秒 ／ 差 '+(difference>0?'+':'')+difference.toFixed(2)+'秒 → '+phase+'（最終3F−直前3F）';
+  }else{
+   closing.className='muted small';
+   closing.textContent='終盤ラップ（レース全体）：データ不足またはラップ・距離の不一致'+(closingValid?'（6区間未満）':'');
+  }
+  details.append(closing);
+  const closingNote=document.createElement('p');closingNote.className='muted small';
+  closingNote.textContent='この比較はレース全体の200mラップです。個別馬の上がり3Fや個体能力を示すものではありません。差がマイナスなら最終3Fが速く、プラスなら遅いことを表します。';
+  details.append(closingNote);
   target.append(details);
  });
 }
@@ -1483,7 +1507,7 @@ function renderLapPaceConditionSummaries(records){
  races.forEach(rows=>{
   const lapValues=rows.filter(r=>r.race_lap_times!==null&&r.race_lap_times!==undefined&&r.race_lap_times!=='').map(r=>{
    const value=r.race_lap_times;
-   return Array.isArray(value)?value.map(Number):typeof value==='string'?value.trim().split(/[\\s,、/|‐-‒–—-]+/).map(Number):null;
+   return Array.isArray(value)?value.map(Number):typeof value==='string'?value.trim().split(/[\s,、/|‐-‒–—-]+/).map(Number):null;
   });
   if(!lapValues.length||lapValues.some(v=>!v||v.some(n=>!Number.isFinite(n)||n<8||n>40)))return;
   const signature=lapValues[0].join(',');
