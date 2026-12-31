@@ -1464,7 +1464,7 @@ function renderRaceSummaries(records){
   // Closing-phase comparison is race-level only. Require identical, complete official lap vectors on every runner row.
   const closingLapVectors=rows.map(row=>{
    const value=row.race_lap_times;
-   const parsed=Array.isArray(value)?value.map(Number):typeof value==='string'?value.trim().split(/[\\s,、/|‐‑‒–—-]+/).map(Number):null;
+   const parsed=Array.isArray(value)?value.map(Number):typeof value==='string'?value.trim().split(/[\s,、/|‐‑‒–—-]+/).map(Number):null;
    return parsed&&parsed.length&&parsed.every(n=>Number.isFinite(n)&&n>=8&&n<=40)?parsed:null;
   });
   const closingDistance=Number(first.distance);
@@ -1507,7 +1507,7 @@ function renderLapPaceConditionSummaries(records){
  races.forEach(rows=>{
   const lapValues=rows.filter(r=>r.race_lap_times!==null&&r.race_lap_times!==undefined&&r.race_lap_times!=='').map(r=>{
    const value=r.race_lap_times;
-   return Array.isArray(value)?value.map(Number):typeof value==='string'?value.trim().split(/[\\s,、/|‐-‒–—-]+/).map(Number):null;
+   return Array.isArray(value)?value.map(Number):typeof value==='string'?value.trim().split(/[\s,、/|‐-‒–—-]+/).map(Number):null;
   });
   if(!lapValues.length||lapValues.some(v=>!v||v.some(n=>!Number.isFinite(n)||n<8||n>40)))return;
   const signature=lapValues[0].join(',');
