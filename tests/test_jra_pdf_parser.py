@@ -33,6 +33,9 @@ class JraPdfParserTests(unittest.TestCase):
         # OCR can place the obstacle label on a separate header line.
         self.assertTrue(_is_jump_race_header("第４競走\\n障害３歳以上未勝利\\n2,910m"))
         self.assertTrue(_is_jump_race_header("第8競走\\nイルミネーションジャンプステークス\\n3,570m"))
+        # OCR can insert long spacing between the race heading and obstacle label.
+        long_gap_header = "第4競走" + (" " * 350) + "障害3歳以上未勝利"
+        self.assertTrue(_is_jump_race_header(long_gap_header))
 
     def test_jump_word_in_previous_race_text_does_not_exclude_current_heading(self):
         from jra_pdf_parser import _is_jump_race_header
