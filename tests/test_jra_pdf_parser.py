@@ -108,10 +108,9 @@ class JraPdfParserTests(unittest.TestCase):
         self.assertTrue(_has_ocr_header_distance(text))
 
     def test_header_ocr_bands_include_wide_layout_pass(self):
-        from pathlib import Path
+        from jra_pdf_parser import HEADER_OCR_BANDS
 
-        source = Path("jra_pdf_parser.py").read_text(encoding="utf-8")
-        self.assertIn("(0.04, 0.36, 6)", source)
+        self.assertIn((0.04, 0.36, 6), HEADER_OCR_BANDS)
 
     def test_header_metadata_detector_accepts_distance_without_race_number(self):
         from jra_pdf_parser import _has_race_header_metadata
