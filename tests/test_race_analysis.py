@@ -106,6 +106,7 @@ class RaceAnalysisTests(unittest.TestCase):
                     "field_size": 16, "corner_positions": [1, 1, 1] if horse_number == 1 else [5, 5, 5],
                     "distance": 1600, "race_lap_times": [12.5] * 4 + [11.5] * 4,
                     "individual_last3f": 34.0 + horse_number / 10,
+                    "race_last3f": 35.0,
                 })
         # A missing field size on the first runner must not override a valid
         # field size supplied by another runner in the same race.
@@ -120,6 +121,27 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(front["top3_rate"], 1.0)
         self.assertEqual(front["individual_last3f_sample_count"], 3)
         self.assertEqual(front["average_individual_last3f"], 34.1)
+        self.assertEqual(front["race_relative_last3f_sample_count"], 3)
+        self.assertEqual(front["average_individual_minus_race_last3f"], -0.9)
+
+    def test_style_pace_performance_omits_relative_last3f_when_race_values_conflict(self):
+        base = {
+            "source_url": "relative-3f.pdf", "date": "2026-11-01", "track": "東京",
+            "race_number": 1, "field_size": 3, "distance": 1600,
+            "race_lap_times": [12.5] * 4 + [11.5] * 4,
+            "race_last3f": 35.0,
+        }
+        rows = [
+            {**base, "horse_number": 1, "finish": 1, "running_style": "逃げ",
+             "individual_last3f": 34.0},
+            {**base, "horse_number": 2, "finish": 2, "running_style": "逃げ",
+             "individual_last3f": 34.5, "race_last3f": 36.0},
+        ]
+        result = summarize_running_style_pace_performance(rows, min_starts=1)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["individual_last3f_sample_count"], 2)
+        self.assertEqual(result[0]["race_relative_last3f_sample_count"], 0)
+        self.assertIsNone(result[0]["average_individual_minus_race_last3f"])
 
     def test_style_pace_performance_never_deduplicates_by_horse_name(self):
         rows = [
