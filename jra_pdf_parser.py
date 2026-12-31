@@ -459,7 +459,7 @@ def _seconds(value: str | None) -> float | None:
 def _distance(value: str | None) -> int | None:
     if not value:
         return None
-    digits = re.sub(r"\s+", "", _ascii_digits(value)).replace(",", "").replace("，", "")
+    digits = re.sub(r"\s+", "", _ascii_digits(value)).replace(",", "").replace("，", "").replace(".", "")
     try:
         distance = int(digits)
     except ValueError:
@@ -701,12 +701,12 @@ def parse_race_text(text: str, *, source_url: str = "") -> list[dict[str, Any]]:
         distance_match = DISTANCE_RE.search(header_window)
         distance = _distance(distance_match.group(1)) if distance_match else None
         if distance is None:
-            # In the official JRA panel OCR, the printed "メートル" suffix
-            # can be read as a single trailing "4" (for example, 1,8004).
-            # Restrict this fallback to comma-grouped 1,000–3,999 values in
-            # the pre-runner header; lap-table distances are never consulted.
+            # OCR can misread the thousands separator as a dot and the
+            # meter suffix as either "4" or "な" (for example, 1.600な).
+            # Keep this fallback bounded to a 1,000–3,999m header value
+            # before runner rows; lap-table distances are never consulted.
             malformed_meter_match = re.search(
-                r"(?<![0-9０-９])([1-3]\s*[,，]\s*[0-9０-９]{3})4(?=\s|$|[（(])",
+                r"(?<![0-9０-９])([1-3]\s*[.,，]\s*[0-9０-９]{3})(?:4|な)(?=\s|$|[（(])",
                 header_window,
             )
             if malformed_meter_match:
