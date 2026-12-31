@@ -1846,7 +1846,7 @@ class ClassSpecificPaceStyleSummaryTests(unittest.TestCase):
                 "date": f"2026-11-0{race_number}", "track": "東京",
                 "race_number": race_number, "distance": 1600,
                 "field_size": 4, "horse_number": 1,
-                "corner_positions": [1, 1, 1, 1], "finish": 1,
+                "running_style": "逃げ", "corner_positions": [1, 1, 1, 1], "finish": 1,
                 "race_lap_times": [12.0] * 8,
                 "individual_last3f": last3f,
             })
