@@ -329,6 +329,54 @@ def analyze_race_scenario(runners: Iterable[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def summarize_identity_coverage(records: Iterable[dict[str, Any]]) -> dict[str, Any]:
+    """Report stable-identity coverage without treating names as horse IDs.
+
+    Counts are runner-record counts, not unique-horse counts. A valid JRA
+    registration number or official profile ID is required for verified
+    longitudinal identity. Missing identifiers are reported, never inferred.
+    """
+    total = 0
+    verified = 0
+    registration_verified = 0
+    profile_verified = 0
+    for row in records:
+        total += 1
+        registration = _registration_number(row.get("horse_registration_number"))
+        profile_id = _horse_profile_id(row.get("horse_profile_id"))
+        if registration or profile_id:
+            verified += 1
+            if registration:
+                registration_verified += 1
+            elif profile_id:
+                profile_verified += 1
+    unverified = total - verified
+    ratio = round(verified / total, 4) if total else 0.0
+    if total == 0:
+        status = "データなし"
+        message = "対象レコードがないため、個体識別の充足率を評価できません。"
+    elif verified == 0:
+        status = "個体識別情報なし"
+        message = "有効な登録番号または公式馬プロフィールIDがありません。長期的な馬別成績は評価できません。"
+    elif unverified:
+        status = "一部未確認"
+        message = "個体識別情報のないレコードがあります。未確認分を別馬として推定・統合せず、確認済みレコードのみで長期集計します。"
+    else:
+        status = "確認済み"
+        message = "すべてのレコードに有効な個体識別情報があります。"
+    return {
+        "record_count": total,
+        "verified_identity_record_count": verified,
+        "registration_number_record_count": registration_verified,
+        "profile_id_record_count": profile_verified,
+        "unverified_identity_record_count": unverified,
+        "verified_identity_ratio": ratio,
+        "status": status,
+        "message": message,
+        "count_unit": "runner_records",
+    }
+
+
 def summarize_horses(records: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
     """Aggregate normalized race rows by horse name.
 
