@@ -3,9 +3,10 @@
   "classification_only": true,
   "automatic_correction": false,
   "identity_changed": false,
-  "conflict_count": 2,
+  "conflict_count": 6,
   "category_counts": {
-    "single_character_difference": 2
+    "multiple_character_difference": 1,
+    "single_character_difference": 5
   },
   "conflicts": [
     {
@@ -35,6 +36,66 @@
       "edit_distance": 1,
       "html_name_normalized": "メイショウハッブル",
       "pdf_name_normalized": "メイショウハップル",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-09-05",
+      "track": "中山",
+      "race_number": 2,
+      "horse_number": 16,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "セルリア",
+      "pdf_horse_name": "セルリプア",
+      "category": "single_character_difference",
+      "edit_distance": 1,
+      "html_name_normalized": "セルリア",
+      "pdf_name_normalized": "セルリプア",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-09-05",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 2,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "ティアラスピリット",
+      "pdf_horse_name": "ティイアラスピリット",
+      "category": "single_character_difference",
+      "edit_distance": 1,
+      "html_name_normalized": "ティアラスピリット",
+      "pdf_name_normalized": "ティイアラスピリット",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-08-15",
+      "track": "中京",
+      "race_number": 2,
+      "horse_number": 15,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "グッデイ",
+      "pdf_horse_name": "ーーグッデイイ",
+      "category": "multiple_character_difference",
+      "edit_distance": 3,
+      "html_name_normalized": "グッデイ",
+      "pdf_name_normalized": "ーーグッデイイ",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-08-15",
+      "track": "中京",
+      "race_number": 2,
+      "horse_number": 5,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "シバノパージャン",
+      "pdf_horse_name": "ンバノパージャン",
+      "category": "single_character_difference",
+      "edit_distance": 1,
+      "html_name_normalized": "シバノパージャン",
+      "pdf_name_normalized": "ンバノパージャン",
       "automatic_correction": false,
       "identity_changed": false
     }

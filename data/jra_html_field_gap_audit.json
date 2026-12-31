@@ -9,27 +9,34 @@
     "source_limits_classified_without_position_inference": true
   },
   "summary": {
-    "runner_rows": 18297,
-    "missing_individual_last3f": 103,
-    "missing_corner_positions": 251,
-    "individual_last3f_review_required": 0,
+    "runner_rows": 18681,
+    "missing_individual_last3f": 105,
+    "missing_corner_positions": 252,
+    "individual_last3f_review_required": 1,
     "corner_positions_review_required": 0,
     "corner_positions_straight_course_not_applicable": 154,
     "corner_positions_source_layout_missing": 18,
-    "non_finisher_missing_fields": 182,
-    "review_required_races": 0
+    "non_finisher_missing_fields": 184,
+    "review_required_races": 1
   },
   "field_counts": {
     "individual_last3f": {
-      "not_applicable_non_finisher": 103
+      "not_applicable_non_finisher": 104,
+      "review_required": 1
     },
     "corner_positions": {
-      "not_applicable_non_finisher": 79,
+      "not_applicable_non_finisher": 80,
       "source_layout_no_runner_corner_column": 18,
       "not_applicable_straight_course": 154
     }
   },
-  "review_required_races": [],
+  "review_required_races": [
+    {
+      "date": "2026-09-26",
+      "track": "中山",
+      "race_number": 12
+    }
+  ],
   "gaps": [
     {
       "field": "individual_last3f",
@@ -1356,6 +1363,32 @@
       "finish": null,
       "result_status": "中止",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604090620260927%2F0A"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "review_required",
+      "classification_reason": null,
+      "date": "2026-09-26",
+      "track": "中山",
+      "race_number": 12,
+      "horse_number": 8,
+      "horse_name": "マサノピンクレディ",
+      "finish": 16,
+      "result_status": null,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604081220260926%2F7A"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-09-26",
+      "track": "阪神",
+      "race_number": 5,
+      "horse_number": 7,
+      "horse_name": "シルクウォード",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604080520260926%2F25"
     },
     {
       "field": "individual_last3f",
@@ -4619,6 +4652,19 @@
       "finish": null,
       "result_status": "中止",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604090620260927%2F0A"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-09-26",
+      "track": "阪神",
+      "race_number": 5,
+      "horse_number": 7,
+      "horse_name": "シルクウォード",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604080520260926%2F25"
     },
     {
       "field": "corner_positions",
