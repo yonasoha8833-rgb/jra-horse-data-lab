@@ -23,6 +23,19 @@ JRA_OCR_HEADCOUNT_VERIFIED=2
 
 
 class JraPdfParserTests(unittest.TestCase):
+    def test_obstacle_race_heading_is_excluded(self):
+        from jra_pdf_parser import _is_jump_race_header
+
+        self.assertTrue(_is_jump_race_header("第4競走 障害3歳以上未勝利 2,910m"))
+        self.assertTrue(_is_jump_race_header("第8競走 イルミネーションジャンプステークス 3,570m"))
+        self.assertFalse(_is_jump_race_header("第10競走 紅梅ステークス 1,400m"))
+
+    def test_jump_word_in_previous_race_text_does_not_exclude_current_heading(self):
+        from jra_pdf_parser import _is_jump_race_header
+
+        text = "前競走 イルミネーションジャンプステークス\\n第9競走 3歳以上2勝クラス 1,800m"
+        self.assertFalse(_is_jump_race_header(text))
+
     def test_identifier_vertical_bounds_include_full_left_runner_column(self):
         self.assertEqual(_ocr_identifier_vertical_bounds("left"), (0.282, 0.58))
 
@@ -232,7 +245,7 @@ class JraPdfParserTests(unittest.TestCase):
     def test_parses_jra_gelding_sex_label(self):
         rows = parse_race_text(
             "第1競走\n"
-            "9月12日 晴良 （2026年4阪神） 第1競走 障害3歳以上未勝利 2,970ｍ\n"
+            "9月12日 晴良 （2026年4阪神） 第1競走 3歳未勝利 1,400ｍ\n"
             "8 8 バトラーズワーフ 騸4黒鹿 58 坂口智康 1:23.3\n"
             "(8頭)"
         )
