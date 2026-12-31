@@ -1180,14 +1180,16 @@ def summarize_relative_last3f(
             if runner_key in seen:
                 continue
             seen.add(runner_key)
-        name = str(row.get("horse_name") or "").strip()
         registration = _registration_number(row.get("horse_registration_number"))
         profile_id = _horse_profile_id(row.get("horse_profile_id"))
-        if not name and not profile_id:
+        # Horse names are not unique. Keep unverified runners in the race
+        # comparison above, but never create a longitudinal horse summary
+        # unless an official registration number or profile ID is available.
+        if not registration and not profile_id:
             continue
         identity = (
             ("registration", registration) if registration else
-            ("profile", profile_id) if profile_id else ("name", name)
+            ("profile", profile_id)
         )
         horses[identity].append(row)
 
