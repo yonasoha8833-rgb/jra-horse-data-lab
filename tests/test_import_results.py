@@ -25,6 +25,37 @@ class ImportResultsTests(unittest.TestCase):
             sanitize.assert_called_once_with([])
             rejected.assert_called_once_with([])
 
+    def test_filter_removes_only_exact_officially_confirmed_obstacle_races(self):
+        confirmed = [
+            {
+                "source_url": url,
+                "race_number": race_number,
+                "distance": 3390,
+                "surface": "芝",
+                "extraction_status": "ocr_fallback_basic_fields",
+            }
+            for url, race_number in import_results.CONFIRMED_OBSTACLE_RACES
+        ]
+        same_source_flat_race = {
+            "source_url": confirmed[0]["source_url"],
+            "race_number": 10,
+            "distance": 1000,
+            "surface": "ダート",
+        }
+        same_race_number_other_source = {
+            "source_url": "https://example.test/other.pdf",
+            "race_number": 4,
+            "distance": 1600,
+            "surface": "芝",
+        }
+        kept = import_results.filter_flat_race_records(
+            [*confirmed, same_source_flat_race, same_race_number_other_source]
+        )
+        self.assertEqual(
+            kept,
+            [same_source_flat_race, same_race_number_other_source],
+        )
+
     def test_legacy_ocr_sources_missing_distance_are_requeued(self):
         records = [
             {
