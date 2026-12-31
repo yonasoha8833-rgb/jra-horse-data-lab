@@ -107,6 +107,36 @@ class ImportResultsTests(unittest.TestCase):
             self.assertEqual(result["records"][0]["distance"], 1600)
             self.assertEqual(result["processed_sources"], [url])
 
+    def test_main_prioritizes_processed_ocr_source_missing_distance(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            catalog = root / "catalog.json"
+            output = root / "race_results.json"
+            ordinary_url = "https://example.test/new-source.pdf"
+            repair_url = "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2tokyo2.pdf"
+            saved_row = {
+                "source_url": repair_url, "date": "2026-04-26", "track": "東京",
+                "race_number": 2, "horse_number": 1, "frame": 1,
+                "finish_time": "1:39.5", "finish_time_seconds": 99.5,
+                "declared_field_size": 1, "headcount_verified": True,
+                "distance": None, "extraction_status": "ocr_fallback_basic_fields",
+            }
+            catalog.write_text(json.dumps({"items": [
+                {"url": ordinary_url}, {"url": repair_url},
+            ]}), encoding="utf-8")
+            output.write_text(json.dumps({
+                "records": [saved_row], "processed_sources": [repair_url],
+            }), encoding="utf-8")
+            fresh_row = {**saved_row, "distance": 1600}
+            with patch.object(import_results, "CATALOG", catalog), \
+                 patch.object(import_results, "OUTPUT", output), \
+                 patch.object(import_results, "download_and_extract", return_value=[fresh_row]) as download, \
+                 patch("sys.argv", ["import_results.py", "--limit", "1"]):
+                import_results.main()
+            download.assert_called_once_with(repair_url)
+            result = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(result["records"][0]["distance"], 1600)
+
     def test_sanitize_existing_records_drops_invalid_legacy_ocr_race(self):
         ordinary = {"source_url": "manual", "horse_number": 1}
         invalid_ocr = [

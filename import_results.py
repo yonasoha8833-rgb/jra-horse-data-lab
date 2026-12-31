@@ -422,7 +422,8 @@ def main() -> None:
     processed.difference_update(rejected_legacy_ocr_sources(saved_records))
     # Older OCR imports may have passed runner validation while losing race distance.
     # Requeue those official PDFs so current parser fixes can replace the saved rows.
-    processed.difference_update(legacy_ocr_sources_missing_distance(saved_records))
+    distance_reimport_sources = legacy_ocr_sources_missing_distance(saved_records)
+    processed.difference_update(distance_reimport_sources)
     failures_by_url = {
         item["url"]: stamp_failure_revision(dict(item))
         for item in old.get("import_failures", [])
@@ -440,7 +441,10 @@ def main() -> None:
             or failure_is_retryable(failures_by_url[item["url"]])
         )
     ]
+    # Repair already-imported OCR sources missing distance before expanding coverage.
+    # This keeps the single-PDF run limit focused on the most important known data gaps.
     catalog_items.sort(key=lambda item: (
+        item["url"] not in distance_reimport_sources,
         item["url"] in failures_by_url,
         failures_by_url.get(item["url"], {}).get("last_attempt_utc", ""),
     ))
