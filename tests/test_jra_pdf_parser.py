@@ -30,6 +30,10 @@ class JraPdfParserTests(unittest.TestCase):
         self.assertTrue(_is_jump_race_header("第8競走 イルミネーションジャンプステークス 3,570m"))
         self.assertFalse(_is_jump_race_header("第10競走 紅梅ステークス 1,400m"))
 
+        # OCR can place the obstacle label on a separate header line.
+        self.assertTrue(_is_jump_race_header("第４競走\\n障害３歳以上未勝利\\n2,910m"))
+        self.assertTrue(_is_jump_race_header("第8競走\\nイルミネーションジャンプステークス\\n3,570m"))
+
     def test_jump_word_in_previous_race_text_does_not_exclude_current_heading(self):
         from jra_pdf_parser import _is_jump_race_header
 
