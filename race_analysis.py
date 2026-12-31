@@ -9,7 +9,7 @@ from collections import defaultdict
 from math import isfinite
 import re
 import unicodedata
-from statistics import mean
+from statistics import mean, median
 from typing import Any, Iterable
 
 
@@ -982,6 +982,7 @@ def summarize_running_style_pace_performance(
             "average_field_normalized_finish_score": round(mean(normalized), 1),
             "individual_last3f_sample_count": len(individual_last3fs),
             "average_individual_last3f": round(mean(individual_last3fs), 2) if individual_last3fs else None,
+            "median_individual_last3f": round(median(individual_last3fs), 2) if individual_last3fs else None,
             "sample_sufficient": starts >= max(min_starts, 10),
             "interpretation": "過去レースの記述統計です。少数標本や条件差があるため、将来の勝率を示すものではありません。",
         })
