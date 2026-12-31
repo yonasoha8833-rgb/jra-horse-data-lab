@@ -74,9 +74,42 @@ def is_obstacle_race_record(row: dict) -> bool:
     )
 
 
+# Exact source/race pairs confirmed as obstacle races in the corresponding
+# JRA official result PDFs. Keep this list narrow: distance alone is never evidence.
+CONFIRMED_OBSTACLE_RACES = {
+    (
+        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kokura7.pdf",
+        8,
+    ),  # 2026-02-14 Kokura Jump Stakes
+    (
+        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2kokura7.pdf",
+        4,
+    ),  # 2026-07-18 Soleil Jump Stakes
+    (
+        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4kyoto10.pdf",
+        4,
+    ),  # 2026-10-31 Kyoto obstacle maiden
+    (
+        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo9.pdf",
+        4,
+    ),  # 2026-10-25 Tokyo obstacle maiden
+}
+
+
+def is_confirmed_obstacle_race_record(row: dict) -> bool:
+    """Match a legacy row only to an officially confirmed PDF source/race pair."""
+    source = str(row.get("source_url") or "").strip()
+    race_number = row.get("race_number")
+    return (source, race_number) in CONFIRMED_OBSTACLE_RACES
+
+
 def filter_flat_race_records(records: list[dict]) -> list[dict]:
-    """Keep only records not explicitly identified as obstacle races."""
-    return [row for row in records if not is_obstacle_race_record(row)]
+    """Keep records unless explicit metadata or an exact official key proves obstacle."""
+    return [
+        row for row in records
+        if not is_obstacle_race_record(row)
+        and not is_confirmed_obstacle_race_record(row)
+    ]
 
 
 def _official_pdf_identity_conflicts(row: dict) -> bool:
