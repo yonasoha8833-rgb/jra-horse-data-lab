@@ -676,7 +676,7 @@ def parse_race_text(text: str, *, source_url: str = "") -> list[dict[str, Any]]:
         # the race heading. Read the complete pre-runner header, with a hard
         # bound, rather than assuming all metadata is within the first 8 lines.
         header_lines = []
-        for line in block[:30]:
+        for line in block:
             if _runner(line.strip()):
                 break
             header_lines.append(line)
