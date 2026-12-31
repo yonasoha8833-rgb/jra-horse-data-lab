@@ -69,7 +69,7 @@ ul{padding-left:22px}
 </div>
 <div id="horseCompare" class="small"></div>
 <div class="panel" style="margin:14px 0;padding:12px"><h3>レース別成績</h3><p id="raceSummaryStatus" class="muted small">レースデータを集計します…</p><div id="raceResults"></div>
-<h4>脚質×ペース別の実績</h4><p class="muted small">公式ラップとコーナー通過順位がそろうレースのみ集計します。各組み合わせ3走以上を表示します。</p><div id="stylePaceStatus" class="muted small"></div><div id="stylePaceResults" class="small"></div><h4>条件別レース傾向</h4><label class="small">集計条件 <select id="raceConditionDimension"><option value="track">競馬場</option><option value="surface">芝・ダート</option><option value="distance_band">距離帯</option><option value="going">馬場状態</option></select></label><div id="raceConditionResults" class="small"></div></div>
+<h4>脚質×ペース別の実績</h4><p class="muted small">公式ラップとコーナー通過順位がそろうレースのみ集計します。各組み合わせ3走以上を表示します。</p><div id="stylePaceStatus" class="muted small"></div><p class="muted small">個別上がり3Fの中央値は、各馬の個別値（20〜60秒）のみで計算します。レース全体の上がり3Fは使用せず、中央値の横に有効件数を表示します。</p><div id="stylePaceResults" class="small"></div><h4>条件別レース傾向</h4><label class="small">集計条件 <select id="raceConditionDimension"><option value="track">競馬場</option><option value="surface">芝・ダート</option><option value="distance_band">距離帯</option><option value="going">馬場状態</option></select></label><div id="raceConditionResults" class="small"></div></div>
 <h4>JRA公式HTML成績（PDFデータとは別管理）</h4><p id="htmlRaceStatus" class="muted small">公式HTML成績を読み込んでいます…</p><div id="htmlRaceResults" class="small"></div>
 <h4>公式HTML成績から見た前方位置スコア</h4><p class="muted small">JRA公式のコーナー通過順位を出走頭数で補正した参考値です。全頭分の馬番と頭数が確認できるレースのみ採用します。</p><div id="htmlForwardPositionResults" class="small"></div>
 <h4>個別上がり3F・馬別推移（同一レース内相対指数）</h4><p class="muted small">同一レース内で3頭以上の個別上がり3Fを比較できた走だけを対象に、競走馬登録番号または形式確認済みのJRA公式プロフィールIDで馬を識別します。条件別の3走以上を表示し、障害競走と馬名のみの仮識別は除外します。</p><div id="relativeLast3fSummaryResults" class="small"></div>
@@ -1586,7 +1586,8 @@ function renderStylePacePerformance(records){
    const average=positions.reduce((a,b)=>a+b,0)/positions.length;
    const ratio=average/field,firstRatio=positions[0]/field;
    const style=firstRatio<=.15&&ratio<=.25?'逃げ':ratio<=.4?'先行':ratio<=.7?'差し':'追込';
-   return {style,finish,field};
+   const individualLast3f=row.individual_last3f===null||row.individual_last3f===undefined||row.individual_last3f===''?null:Number(row.individual_last3f);
+   return {style,finish,field,individualLast3f:Number.isFinite(individualLast3f)&&individualLast3f>=20&&individualLast3f<=60?individualLast3f:null};
   });
   if(runnerData.some(value=>value===null))return;
   const half=Math.floor(laps.length/2);
@@ -1598,7 +1599,7 @@ function renderStylePacePerformance(records){
   runnerData.forEach(runner=>{
    const key=[raceClass,runner.style,pace].join('|');
    if(!groups.has(key))groups.set(key,[]);
-   groups.get(key).push({finish:runner.finish,field:runner.field});
+   groups.get(key).push({finish:runner.finish,field:runner.field,individualLast3f:runner.individualLast3f});
   });
  });
  status.textContent='有効ラップ・全頭確認レース '+validRaces+'件 ／ 1勝 '+validClassRaces['1勝クラス']+'件・2勝 '+validClassRaces['2勝クラス']+'件 ／ 各組み合わせ3走以上';
@@ -1610,7 +1611,10 @@ function renderStylePacePerformance(records){
    const wins=items.filter(x=>x.finish===1).length;
    const top=items.filter(x=>x.finish<=3).length;
    const score=items.reduce((sum,x)=>sum+100*(x.field-x.finish)/(x.field-1),0)/items.length;
-   ordered.push({raceClass,style,pace,starts:items.length,wins,top,score});
+   const individualTimes=items.map(x=>x.individualLast3f).filter(value=>Number.isFinite(value)&&value>=20&&value<=60).sort((a,b)=>a-b);
+   const middle=Math.floor(individualTimes.length/2);
+   const medianLast3f=individualTimes.length?(individualTimes.length%2?individualTimes[middle]:(individualTimes[middle-1]+individualTimes[middle])/2):null;
+   ordered.push({raceClass,style,pace,starts:items.length,wins,top,score,medianLast3f,individualLast3fCount:individualTimes.length});
   }));
  });
  if(!ordered.length){
@@ -1620,21 +1624,21 @@ function renderStylePacePerformance(records){
  }
  const table=document.createElement('table');table.style.width='100%';table.style.borderCollapse='collapse';
  const head=document.createElement('tr');
- ['クラス','脚質','ペース','出走','勝率','3着以内率','着順指数'].forEach(label=>{
+ ['クラス','脚質','ペース','出走','勝率','3着以内率','着順指数','個別上がり中央値','有効件数'].forEach(label=>{
   const th=document.createElement('th');th.textContent=label;th.style.textAlign='left';th.style.padding='6px 3px';head.append(th);
  });
  table.append(head);
  ordered.forEach(item=>{
   const tr=document.createElement('tr');
   [item.raceClass,item.style,item.pace,item.starts+'戦',(item.wins/item.starts*100).toFixed(1)+'%',
-   (item.top/item.starts*100).toFixed(1)+'%',item.score.toFixed(1)].forEach(value=>{
+   (item.top/item.starts*100).toFixed(1)+'%',item.score.toFixed(1),item.medianLast3f===null?'—':item.medianLast3f.toFixed(2)+'秒',item.individualLast3fCount+'件'].forEach(value=>{
     const td=document.createElement('td');td.textContent=value;td.style.padding='6px 3px';td.style.borderTop='1px solid #40516a';tr.append(td);
    });
   table.append(tr);
  });
  target.append(table);
  const note=document.createElement('p');note.className='muted';
- note.textContent='クラスは公式記録の1勝・2勝表記だけを採用し、クラス不明・競合は除外。脚質は全コーナー通過順位からの簡易推定です。ラップはレース全体の前後半平均200mを比較した記述分類で、将来の予測確率ではありません。';
+ note.textContent='クラスは公式記録の1勝・2勝表記だけを採用し、クラス不明・競合は除外。脚質は全コーナー通過順位からの簡易推定です。中央値は有効な個別上がり3Fだけを対象とし、レース全体の上がり3Fで補完しません。有効件数が少ない場合は参考値として扱ってください。ラップ分類・成績は過去の記述統計であり、将来の予測確率ではありません。';
  target.append(note);
 }
 function renderRaceConditionSummaries(records){
