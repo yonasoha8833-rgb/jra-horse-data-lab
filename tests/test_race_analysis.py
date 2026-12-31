@@ -1837,6 +1837,26 @@ class ClassSpecificPaceStyleSummaryTests(unittest.TestCase):
             [],
         )
 
+    def test_reports_median_individual_last3f_without_outlier_dominance(self):
+        from race_analysis import summarize_running_style_pace_performance
+
+        rows = []
+        for race_number, last3f in ((1, 33.0), (2, 34.0), (3, 45.0)):
+            rows.append({
+                "date": f"2026-11-0{race_number}", "track": "東京",
+                "race_number": race_number, "distance": 1600,
+                "field_size": 4, "horse_number": 1,
+                "corner_positions": [1, 1, 1, 1], "finish": 1,
+                "race_lap_times": [12.0] * 8,
+                "individual_last3f": last3f,
+            })
+
+        result = summarize_running_style_pace_performance(rows, min_starts=1)
+        escape = next(item for item in result if item["running_style"] == "逃げ")
+        self.assertEqual(escape["individual_last3f_sample_count"], 3)
+        self.assertEqual(escape["median_individual_last3f"], 34.0)
+        self.assertNotEqual(escape["median_individual_last3f"], escape["average_individual_last3f"])
+
     def test_rejects_invalid_min_starts(self):
         from race_analysis import summarize_class_running_style_pace_performance
 
