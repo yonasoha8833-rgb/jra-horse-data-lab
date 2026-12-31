@@ -3,7 +3,40 @@
   "classification_only": true,
   "automatic_correction": false,
   "identity_changed": false,
-  "conflict_count": 0,
-  "category_counts": {},
-  "conflicts": []
+  "conflict_count": 2,
+  "category_counts": {
+    "single_character_difference": 2
+  },
+  "conflicts": [
+    {
+      "date": "2026-01-25",
+      "track": "京都",
+      "race_number": 6,
+      "horse_number": 16,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "リードプリンシパル",
+      "pdf_horse_name": "リードプリンシバパル",
+      "category": "single_character_difference",
+      "edit_distance": 1,
+      "html_name_normalized": "リードプリンシパル",
+      "pdf_name_normalized": "リードプリンシバパル",
+      "automatic_correction": false,
+      "identity_changed": false
+    },
+    {
+      "date": "2026-01-25",
+      "track": "京都",
+      "race_number": 6,
+      "horse_number": 13,
+      "reason": "horse_name_mismatch",
+      "html_horse_name": "メイショウハッブル",
+      "pdf_horse_name": "メイショウハップル",
+      "category": "single_character_difference",
+      "edit_distance": 1,
+      "html_name_normalized": "メイショウハッブル",
+      "pdf_name_normalized": "メイショウハップル",
+      "automatic_correction": false,
+      "identity_changed": false
+    }
+  ]
 }
