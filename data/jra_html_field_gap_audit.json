@@ -9,23 +9,23 @@
     "source_limits_classified_without_position_inference": true
   },
   "summary": {
-    "runner_rows": 18681,
-    "missing_individual_last3f": 105,
-    "missing_corner_positions": 252,
+    "runner_rows": 19100,
+    "missing_individual_last3f": 108,
+    "missing_corner_positions": 253,
     "individual_last3f_review_required": 1,
     "corner_positions_review_required": 0,
     "corner_positions_straight_course_not_applicable": 154,
     "corner_positions_source_layout_missing": 18,
-    "non_finisher_missing_fields": 184,
+    "non_finisher_missing_fields": 188,
     "review_required_races": 1
   },
   "field_counts": {
     "individual_last3f": {
-      "not_applicable_non_finisher": 104,
+      "not_applicable_non_finisher": 107,
       "review_required": 1
     },
     "corner_positions": {
-      "not_applicable_non_finisher": 80,
+      "not_applicable_non_finisher": 81,
       "source_layout_no_runner_corner_column": 18,
       "not_applicable_straight_course": 154
     }
@@ -1389,6 +1389,45 @@
       "finish": null,
       "result_status": "除外",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604080520260926%2F25"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-09-21",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 7,
+      "horse_name": "テーオーローズ",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604070420260921%2F4C"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-09-21",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 15,
+      "horse_name": "クラッチスラッガー",
+      "finish": null,
+      "result_status": "中止",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604070620260921%2FB6"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-09-20",
+      "track": "中山",
+      "race_number": 3,
+      "horse_number": 1,
+      "horse_name": "オオルリ",
+      "finish": null,
+      "result_status": "中止",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604060320260920%2F89"
     },
     {
       "field": "individual_last3f",
@@ -4665,6 +4704,19 @@
       "finish": null,
       "result_status": "除外",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604080520260926%2F25"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-09-21",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 7,
+      "horse_name": "テーオーローズ",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604070420260921%2F4C"
     },
     {
       "field": "corner_positions",
