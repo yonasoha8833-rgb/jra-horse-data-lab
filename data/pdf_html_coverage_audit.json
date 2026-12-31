@@ -8,14 +8,14 @@
   },
   "pdf_runner_rows": 1300,
   "pdf_race_count": 103,
-  "html_runner_rows": 19100,
-  "html_race_count": 1390,
+  "html_runner_rows": 19446,
+  "html_race_count": 1418,
   "html_catalog_items": 2705,
   "html_catalog_race_keys_resolved": 2705,
   "catalog_urls_with_unresolved_track_code": 0,
-  "pdf_races_present_in_html": 99,
-  "pdf_races_missing_from_html": 3,
-  "pdf_runner_rows_missing_from_html": 34,
+  "pdf_races_present_in_html": 100,
+  "pdf_races_missing_from_html": 2,
+  "pdf_runner_rows_missing_from_html": 22,
   "pdf_races_excluded_as_obstacles": 1,
   "pdf_runner_rows_excluded_as_obstacles": 9,
   "excluded_obstacle_races": [
@@ -31,8 +31,8 @@
       "verification": "importer_obstacle_detection"
     }
   ],
-  "missing_races_already_in_html_catalog": 2,
-  "runner_rows_in_catalog_present_not_imported": 19,
+  "missing_races_already_in_html_catalog": 1,
+  "runner_rows_in_catalog_present_not_imported": 7,
   "missing_races_absent_from_html_catalog": 1,
   "runner_rows_absent_from_html_catalog": 15,
   "track_code_mapping": {
@@ -53,19 +53,6 @@
   },
   "unresolved_html_catalog_urls": [],
   "missing_races": [
-    {
-      "date": "2026-08-16",
-      "track": "中京",
-      "race_number": 2,
-      "runner_rows": 12,
-      "status": "catalog_present_not_imported",
-      "pdf_source_urls": [
-        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-2chukyo8.pdf"
-      ],
-      "html_catalog_urls": [
-        "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1007202602080220260816%2F3B"
-      ]
-    },
     {
       "date": "2026-10-01",
       "track": "東京",
