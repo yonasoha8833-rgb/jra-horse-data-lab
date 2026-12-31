@@ -829,6 +829,22 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(scores, {"最速馬": 100.0, "中間馬": 50.0, "最遅馬": 0.0})
         self.assertEqual(result[0]["conditions"]["surface"], [])
 
+    def test_relative_last3f_excludes_name_only_horse_histories_but_keeps_race_comparison_complete(self):
+        rows = [
+            {"horse_name": "IDあり", "horse_registration_number": "2020-12345",
+             "date": "2026-11-01", "track": "東京", "race_number": 1,
+             "horse_number": 1, "finish": 1, "field_size": 3, "last3f": 33.0},
+            {"horse_name": "同名馬", "date": "2026-11-01", "track": "東京", "race_number": 1,
+             "horse_number": 2, "finish": 2, "field_size": 3, "last3f": 34.0},
+            {"horse_name": "別のIDなし馬", "date": "2026-11-01", "track": "東京", "race_number": 1,
+             "horse_number": 3, "finish": 3, "field_size": 3, "last3f": 35.0},
+        ]
+        result = summarize_relative_last3f(rows, min_condition_starts=1)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["horse_registration_number"], "2020-12345")
+        self.assertTrue(result[0]["identity_verified"])
+        self.assertEqual(result[0]["average_relative_score"], 100.0)
+
     def test_relative_last3f_does_not_rank_using_race_level_legacy_last3f(self):
         rows = [
             {
