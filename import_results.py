@@ -93,7 +93,46 @@ CONFIRMED_OBSTACLE_RACES = {
         "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4tokyo9.pdf",
         4,
     ),  # 2026-10-25 Tokyo obstacle maiden
+    (
+        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto7.pdf",
+        4,
+    ),  # 2026-11-28 Kyoto obstacle race, confirmed by official HTML coverage audit
+    (
+        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama1.pdf",
+        8,
+    ),  # 2026-12-05 Nakayama obstacle race, confirmed by official HTML coverage audit
 }
+
+
+# Exact one-race OCR date correction independently recorded by the official
+# PDF/HTML coverage audit. The race number and original OCR date are part of
+# the key so no neighboring race or same-day source can inherit this change.
+AUDITED_PDF_DATE_CORRECTIONS = {
+    (
+        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-1kyoto6.pdf",
+        10,
+        "2026-01-07",
+    ): "2026-01-17",
+}
+
+
+def apply_audited_pdf_date_corrections(records: list[dict]) -> list[dict]:
+    """Correct only exact PDF/race/date combinations verified by official audit."""
+    corrected = []
+    for original in records:
+        row = dict(original)
+        key = (
+            str(row.get("source_url") or "").strip(),
+            row.get("race_number"),
+            str(row.get("date") or ""),
+        )
+        corrected_date = AUDITED_PDF_DATE_CORRECTIONS.get(key)
+        if corrected_date:
+            row["date_original_ocr"] = row.get("date")
+            row["date"] = corrected_date
+            row["date_correction_source"] = "official_pdf_html_coverage_audit"
+        corrected.append(row)
+    return corrected
 
 
 def is_confirmed_obstacle_race_record(row: dict) -> bool:
@@ -497,8 +536,9 @@ def main() -> None:
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     html_records = load_official_html_records()
+    records_for_enrichment = apply_audited_pdf_date_corrections(list(unique.values()))
     enriched_records, html_enrichment_report = enrich_pdf_records_from_html(
-        list(unique.values()), html_records
+        records_for_enrichment, html_records
     )
     quality_report = build_quality_report(enriched_records)
     OUTPUT.write_text(json.dumps({
