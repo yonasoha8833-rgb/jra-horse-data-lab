@@ -33,6 +33,7 @@ VERIFIED_NAME_ONLY_RE = re.compile(
     r"^\s*([1-8])\s*[|/\\\\{}()\[\].,:;<>_-]*\s*(\d{1,2})\s*[|/\\\\{}()\[\].,:;<>_-]?\s*(.+?)\s+JRA_DEMOGRAPHICS_UNREADABLE(?=\s|$)"
 )
 RACE_RE = re.compile(r"第\s*(\d+)\s*競走")
+HEADER_OCR_BANDS = ((0.04, 0.13, 11), (0.14, 0.25, 11), (0.04, 0.36, 6))
 
 def _strip_race_heading(line: str) -> str:
     """Remove only the synthetic race heading, preserving metadata on the same OCR line."""
@@ -1819,13 +1820,8 @@ def _ocr_pdf_text(
                         # Add one wider layout-preserving pass over the complete
                         # heading area; race-number matching below still gates
                         # whether any metadata can be attached to this panel.
-                        header_bands = (
-                            (0.04, 0.13, 11),
-                            (0.14, 0.25, 11),
-                            (0.04, 0.36, 6),
-                        )
                         for band_index, (top_ratio, bottom_ratio, psm) in enumerate(
-                            header_bands
+                            HEADER_OCR_BANDS
                         ):
                             header_path = temp_dir / (
                                 f"{page.stem}-{side}-header-{band_index}.png"
