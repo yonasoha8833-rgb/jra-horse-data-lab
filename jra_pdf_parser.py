@@ -33,6 +33,7 @@ VERIFIED_NAME_ONLY_RE = re.compile(
     r"^\s*([1-8])\s*[|/\\\\{}()\[\].,:;<>_-]*\s*(\d{1,2})\s*[|/\\\\{}()\[\].,:;<>_-]?\s*(.+?)\s+JRA_DEMOGRAPHICS_UNREADABLE(?=\s|$)"
 )
 RACE_RE = re.compile(r"第\s*(\d+)\s*競走")
+HEADER_OCR_BANDS = ((0.04, 0.13, 11), (0.14, 0.25, 11), (0.04, 0.36, 6))
 
 def _strip_race_heading(line: str) -> str:
     """Remove only the synthetic race heading, preserving metadata on the same OCR line."""
@@ -1814,8 +1815,13 @@ def _ocr_pdf_text(
                     header_reads = []
                     with Image.open(crop_path) as panel_image:
                         panel_width, panel_height = panel_image.size
-                        for band_index, (top_ratio, bottom_ratio) in enumerate(
-                            ((0.04, 0.13), (0.14, 0.25))
+                        # The narrow sparse-text bands can miss distance text
+                        # printed at the far right of a two-panel JRA header.
+                        # Add one wider layout-preserving pass over the complete
+                        # heading area; race-number matching below still gates
+                        # whether any metadata can be attached to this panel.
+                        for band_index, (top_ratio, bottom_ratio, psm) in enumerate(
+                            HEADER_OCR_BANDS
                         ):
                             header_path = temp_dir / (
                                 f"{page.stem}-{side}-header-{band_index}.png"
@@ -1832,7 +1838,7 @@ def _ocr_pdf_text(
                             ).save(header_path)
                             header_result = subprocess.run(
                                 ["tesseract", str(header_path), "stdout",
-                                 "-l", "jpn+eng", "--psm", "11"],
+                                 "-l", "jpn+eng", "--psm", str(psm)],
                                 check=True, timeout=30,
                                 capture_output=True, text=True,
                             )
