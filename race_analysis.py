@@ -772,6 +772,18 @@ def summarize_race_pace(lap_times: Any, distance: Any) -> dict[str, Any] | None:
         "split_count": len(splits),
         "first_3f_seconds": round(sum(splits[:3]), 2) if len(splits) >= 3 else None,
         "last_3f_seconds": round(sum(splits[-3:]), 2) if len(splits) >= 3 else None,
+        "preceding_3f_seconds": (
+            round(sum(splits[-6:-3]), 2) if len(splits) >= 6 else None
+        ),
+        "last_3f_minus_preceding_3f_seconds": (
+            round(sum(splits[-3:]) - sum(splits[-6:-3]), 2)
+            if len(splits) >= 6 else None
+        ),
+        "closing_phase": (
+            "加速" if sum(splits[-3:]) - sum(splits[-6:-3]) <= -0.3
+            else "減速" if sum(splits[-3:]) - sum(splits[-6:-3]) >= 0.3
+            else "ほぼ同水準"
+        ) if len(splits) >= 6 else None,
         "first_5f_seconds": round(sum(splits[:5]), 2) if len(splits) >= 5 else None,
         "last_5f_seconds": round(sum(splits[-5:]), 2) if len(splits) >= 5 else None,
         "fastest_200m_seconds": min(splits),
