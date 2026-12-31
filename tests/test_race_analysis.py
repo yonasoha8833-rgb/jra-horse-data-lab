@@ -586,21 +586,9 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(result["first_3f_seconds"], 35.5)
         self.assertEqual(result["last_3f_seconds"], 37.4)
         self.assertEqual(result["pace_shape"], "前半速い")
-
-        self.assertEqual(result["preceding_3f_seconds"], 36.0)
-        self.assertEqual(result["last_3f_minus_preceding_3f_seconds"], -1.5)
-        self.assertEqual(result["closing_phase"], "加速")
-
-    def test_closing_phase_is_deceleration_or_neutral(self):
-        decelerating = summarize_race_pace([11.5] * 3 + [12.0] * 3, 1200)
-        neutral = summarize_race_pace([12.0] * 6, 1200)
-        short = summarize_race_pace([12.0] * 5, 1000)
-        self.assertEqual(decelerating["closing_phase"], "減速")
-        self.assertEqual(decelerating["last_3f_minus_preceding_3f_seconds"], 1.5)
-        self.assertEqual(neutral["closing_phase"], "ほぼ同水準")
-        self.assertEqual(neutral["last_3f_minus_preceding_3f_seconds"], 0.0)
-        self.assertIsNone(short["closing_phase"])
-        self.assertIsNone(short["preceding_3f_seconds"])
+        self.assertEqual(result["preceding_3f_seconds"], 35.6)
+        self.assertEqual(result["last_3f_minus_preceding_3f_seconds"], 1.8)
+        self.assertEqual(result["closing_phase"], "減速")
         self.assertEqual(result["second_minus_first_seconds_per_200m"], 0.5)
         self.assertEqual(result["fastest_200m_seconds"], 11.7)
         self.assertEqual(result["fastest_200m_segment"], 3)
@@ -610,6 +598,17 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertIsNone(summarize_race_pace(splits, 1800))
         self.assertIsNone(summarize_race_pace(splits, 1600.5))
         self.assertIsNone(summarize_race_pace(None, 1600))
+
+    def test_closing_phase_is_acceleration_or_neutral(self):
+        accelerating = summarize_race_pace([12.0] * 3 + [11.5] * 3, 1200)
+        neutral = summarize_race_pace([12.0] * 6, 1200)
+        short = summarize_race_pace([12.0] * 5, 1000)
+        self.assertEqual(accelerating["closing_phase"], "加速")
+        self.assertEqual(accelerating["last_3f_minus_preceding_3f_seconds"], -1.5)
+        self.assertEqual(neutral["closing_phase"], "ほぼ同水準")
+        self.assertEqual(neutral["last_3f_minus_preceding_3f_seconds"], 0.0)
+        self.assertIsNone(short["closing_phase"])
+        self.assertIsNone(short["preceding_3f_seconds"])
 
     def test_race_pace_classifies_even_and_latter_faster_patterns(self):
         self.assertEqual(
