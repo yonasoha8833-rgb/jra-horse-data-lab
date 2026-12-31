@@ -473,7 +473,7 @@ def _is_jump_race_header(text: str) -> bool:
     """Return True only when the current race heading identifies an obstacle race."""
     return bool(
         re.search(
-            r"第\s*[0-9０-９]+\s*競走[\s\S]{0,300}?(?:障害|ジャンプ)",
+            r"第\s*[0-9０-９]+\s*競走[\s\S]*?(?:障害|ジャンプ)",
             text,
         )
     )
