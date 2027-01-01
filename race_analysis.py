@@ -2279,6 +2279,8 @@ def summarize_lap_pace_conditions(
             "last_5f_seconds": pace["last_5f_seconds"],
             "pace_balance": pace["second_minus_first_seconds_per_200m"],
             "pace_shape": pace["pace_shape"],
+            "closing_difference": pace["last_3f_minus_preceding_3f_seconds"],
+            "closing_phase": pace["closing_phase"],
         })
 
     results = []
@@ -2286,8 +2288,16 @@ def summarize_lap_pace_conditions(
         if len(samples) < min_races:
             continue
         shapes = defaultdict(int)
+        closing_phases = defaultdict(int)
         for sample in samples:
             shapes[sample["pace_shape"]] += 1
+            if sample["closing_phase"] is not None:
+                closing_phases[sample["closing_phase"]] += 1
+        closing_samples = [
+            sample["closing_difference"]
+            for sample in samples
+            if sample["closing_difference"] is not None
+        ]
         results.append({
             "track": track,
             "race_class": race_class,
@@ -2301,6 +2311,11 @@ def summarize_lap_pace_conditions(
             "average_last_5f_seconds": round(mean(s["last_5f_seconds"] for s in samples if s["last_5f_seconds"] is not None), 2) if any(s["last_5f_seconds"] is not None for s in samples) else None,
             "average_pace_balance": round(mean(s["pace_balance"] for s in samples), 2),
             "pace_shape_counts": dict(sorted(shapes.items())),
+            "closing_phase_sample_count": len(closing_samples),
+            "average_last_3f_minus_preceding_3f_seconds": (
+                round(mean(closing_samples), 2) if closing_samples else None
+            ),
+            "closing_phase_counts": dict(sorted(closing_phases.items())),
             "races": samples,
             "interpretation": "同一条件のレース全体ラップ平均。個々の馬の上がり時計・能力を示す値ではありません。",
         })

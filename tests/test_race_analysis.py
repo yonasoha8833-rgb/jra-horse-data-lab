@@ -1690,6 +1690,21 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(result[0]["race_class"], "2勝クラス")
         self.assertEqual(result[0]["average_first_3f_seconds"], 35.3)
         self.assertEqual(result[0]["average_last_3f_seconds"], 37.9)
+        self.assertEqual(result[0]["closing_phase_sample_count"], 3)
+        self.assertEqual(result[0]["average_last_3f_minus_preceding_3f_seconds"], 1.5)
+        self.assertEqual(result[0]["closing_phase_counts"], {"減速": 3})
+
+    def test_lap_condition_closing_phase_is_unavailable_below_six_splits(self):
+        row = {
+            "date": "2026-11-01", "track": "東京", "race_number": 1,
+            "race_class": "1勝クラス", "surface": "芝", "distance": 1000,
+            "going": "良", "race_lap_times": [12.0, 11.5, 11.8, 12.2, 12.4],
+        }
+        result = summarize_lap_pace_conditions([row], min_races=1)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["closing_phase_sample_count"], 0)
+        self.assertIsNone(result[0]["average_last_3f_minus_preceding_3f_seconds"])
+        self.assertEqual(result[0]["closing_phase_counts"], {})
 
     def test_summarize_lap_pace_conditions_excludes_conflicting_laps_and_classes(self):
         base = {
