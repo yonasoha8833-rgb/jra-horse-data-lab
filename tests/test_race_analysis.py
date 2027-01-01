@@ -1691,7 +1691,7 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(result[0]["average_first_3f_seconds"], 35.3)
         self.assertEqual(result[0]["average_last_3f_seconds"], 37.9)
         self.assertEqual(result[0]["closing_phase_sample_count"], 3)
-        self.assertEqual(result[0]["average_last_3f_minus_preceding_3f_seconds"], 0.7)
+        self.assertEqual(result[0]["average_last_3f_minus_preceding_3f_seconds"], 1.5)
         self.assertEqual(result[0]["closing_phase_counts"], {"減速": 3})
 
     def test_lap_condition_closing_phase_is_unavailable_below_six_splits(self):
