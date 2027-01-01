@@ -171,9 +171,11 @@ def summarize_forward_position(
 
         for row in by_number.values():
             position = _number(row.get("corner_3"))
+            position_basis = "explicit_corner_3"
             if position is None:
                 corners = parse_corner_positions(row.get("corner_positions"))
                 position = float(corners[0]) if corners else None
+                position_basis = "first_recorded_corner_checkpoint"
             if position is None or not position.is_integer() or not 1 <= position <= size:
                 continue
             registration = _registration_number(row.get("horse_registration_number"))
@@ -203,6 +205,9 @@ def summarize_forward_position(
                 "position": int(position),
                 "field_size": size,
                 "score": 100 * (size - int(position)) / (size - 1),
+                "position_basis": position_basis,
+                "is_front_quartile": int(position) <= (size + 3) // 4,
+                "is_leader": int(position) == 1,
             })
 
     summaries = []
@@ -210,6 +215,12 @@ def summarize_forward_position(
         ordered = sorted(item["positions"], key=lambda sample: sample["date"], reverse=True)
         if len(ordered) < min_starts:
             continue
+        front_quartile_count = sum(1 for sample in ordered if sample["is_front_quartile"])
+        leader_count = sum(1 for sample in ordered if sample["is_leader"])
+        position_basis_counts: dict[str, int] = defaultdict(int)
+        for sample in ordered:
+            position_basis_counts[sample["position_basis"]] += 1
+        average_position = round(mean(sample["position"] for sample in ordered), 2)
         summaries.append({
             "horse_name": item["horse_name"],
             "horse_registration_number": item["horse_registration_number"],
@@ -217,8 +228,17 @@ def summarize_forward_position(
             "identity_basis": item["identity_basis"],
             "identity_verified": item["identity_verified"],
             "sample_count": len(ordered),
-            "average_early_position": round(mean(sample["position"] for sample in ordered), 2),
+            # Keep the legacy key for compatibility; this is a recorded
+            # checkpoint rank, not a measured gate-to-early-speed value.
+            "average_early_position": average_position,
+            "average_recorded_position": average_position,
             "average_forward_position_score": round(mean(sample["score"] for sample in ordered), 1),
+            "front_quartile_count": front_quartile_count,
+            "front_quartile_rate": round(front_quartile_count / len(ordered), 4),
+            "leader_count": leader_count,
+            "leader_rate": round(leader_count / len(ordered), 4),
+            "position_basis_counts": dict(sorted(position_basis_counts.items())),
+            "metric_note": "通過順位の記録地点における位置指標です。テンの速度やスタート直後の速さを示すものではありません。",
             "recent_samples": ordered,
         })
     return sorted(

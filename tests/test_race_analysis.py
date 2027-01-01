@@ -24,6 +24,15 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(summaries[0]["horse_name"], "先行馬")
         self.assertEqual(summaries[0]["average_early_position"], 1)
         self.assertEqual(summaries[0]["average_forward_position_score"], 100)
+        self.assertEqual(summaries[0]["average_recorded_position"], 1)
+        self.assertEqual(summaries[0]["front_quartile_count"], 2)
+        self.assertEqual(summaries[0]["front_quartile_rate"], 1.0)
+        self.assertEqual(summaries[0]["leader_count"], 2)
+        self.assertEqual(summaries[0]["leader_rate"], 1.0)
+        self.assertEqual(
+            summaries[0]["position_basis_counts"], {"explicit_corner_3": 2}
+        )
+        self.assertIn("テンの速度", summaries[0]["metric_note"])
         self.assertEqual(summaries[2]["average_forward_position_score"], 0)
         self.assertEqual(summaries[0]["identity_basis"], "official_registration_number")
 
