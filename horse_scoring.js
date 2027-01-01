@@ -805,8 +805,12 @@
     for (const [raceKey, rows] of races.entries()) {
       if (rows.some(row => /障害/.test(String(row.race_class || "") + String(row.race_type || "")))) continue;
       const fieldSize = numeric(rows[0] && rows[0].field_size);
+      const distance = numeric(rows[0] && rows[0].distance);
       if (!Number.isInteger(fieldSize) || fieldSize < 3
-          || rows.some(row => numeric(row.field_size) !== fieldSize)) continue;
+          || rows.some(row => numeric(row.field_size) !== fieldSize)
+          || !Number.isInteger(distance) || distance < 1000 || distance > 5000
+          || distance % 200 !== 0
+          || rows.some(row => numeric(row.distance) !== distance)) continue;
       const byNumber = new Map();
       let invalidField = false;
       for (const row of rows) {
@@ -821,7 +825,7 @@
 
       const lapCandidates = rows.map(row => Array.isArray(row.race_lap_times)
         ? row.race_lap_times.map(numeric) : null);
-      if (lapCandidates.some(laps => !laps || laps.length < 6
+      if (lapCandidates.some(laps => !laps || laps.length !== distance / 200
           || laps.some(value => value === null || value < 8 || value > 40))) continue;
       const lapSignature = lapCandidates[0].join(",");
       if (lapCandidates.some(laps => laps.join(",") !== lapSignature)) continue;
