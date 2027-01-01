@@ -340,7 +340,9 @@ def analyze_race_scenario(runners: Iterable[dict[str, Any]]) -> dict[str, Any]:
     return {
         "scenario": label,
         "estimated_pace_shape": pace,
+        "runner_count": len(prepared),
         "known_style_count": known_count,
+        "unknown_style_count": len(prepared) - known_count,
         "leader_count": leaders,
         "front_runner_count": forward,
         "style_coverage": round(known_count / len(prepared), 4) if prepared else 0.0,
