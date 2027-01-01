@@ -778,14 +778,14 @@ function renderForwardPositionSummary(records){
  }
  const table=document.createElement('table');table.style.width='100%';table.style.borderCollapse='collapse';
  const header=document.createElement('tr');
- ['馬名','序盤位置スコア','前方25%以内率','先頭通過率','平均最初の記録地点','序盤→3角持続スコア','3角確認件数','対象レース','識別方法'].forEach(label=>{
+ ['馬名','序盤位置スコア','前方25%以内（回数・率）','先頭通過（回数・率）','平均最初の記録地点','序盤→3角持続スコア','3角確認件数','対象レース','識別方法'].forEach(label=>{
   const th=document.createElement('th');th.textContent=label;th.style.textAlign='left';th.style.padding='6px';th.style.borderBottom='1px solid #40516a';header.append(th);
  });
  table.append(header);
  summaries.forEach(item=>{
   const tr=document.createElement('tr');
   const identityLabel=item.identity_basis==='official_registration_number'?'登録番号':'JRAプロフィールID';
-  const values=[item.horse_name,item.average_forward_position_score.toFixed(1)+' / 100',(item.front_quartile_rate*100).toFixed(1)+'%',(item.leader_rate*100).toFixed(1)+'%',item.average_first_recorded_position.toFixed(2)+'番手',item.position_retention_score===null?'—':item.position_retention_score.toFixed(1)+' / 100',String(item.third_corner_sample_count)+'件',String(item.sample_count)+'走',identityLabel];
+  const values=[item.horse_name,item.average_forward_position_score.toFixed(1)+' / 100',String(item.front_quartile_count)+'回 / '+(item.front_quartile_rate*100).toFixed(1)+'%',String(item.leader_count)+'回 / '+(item.leader_rate*100).toFixed(1)+'%',item.average_first_recorded_position.toFixed(2)+'番手',item.position_retention_score===null?'—':item.position_retention_score.toFixed(1)+' / 100',String(item.third_corner_sample_count)+'件',String(item.sample_count)+'走',identityLabel];
   values.forEach(value=>{const td=document.createElement('td');td.textContent=value;td.style.padding='6px';td.style.borderTop='1px solid #40516a';tr.append(td);});
   table.append(tr);
  });
