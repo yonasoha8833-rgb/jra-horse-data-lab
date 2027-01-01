@@ -9,19 +9,19 @@
     "source_limits_classified_without_position_inference": true
   },
   "summary": {
-    "runner_rows": 20203,
-    "missing_individual_last3f": 115,
+    "runner_rows": 20616,
+    "missing_individual_last3f": 117,
     "missing_corner_positions": 257,
     "individual_last3f_review_required": 1,
     "corner_positions_review_required": 0,
     "corner_positions_straight_course_not_applicable": 154,
     "corner_positions_source_layout_missing": 18,
-    "non_finisher_missing_fields": 199,
+    "non_finisher_missing_fields": 201,
     "review_required_races": 1
   },
   "field_counts": {
     "individual_last3f": {
-      "not_applicable_non_finisher": 114,
+      "not_applicable_non_finisher": 116,
       "review_required": 1
     },
     "corner_positions": {
@@ -1519,6 +1519,32 @@
       "finish": null,
       "result_status": "中止",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604031120260912%2F16"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-09-06",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 9,
+      "horse_name": "ミッキーギャラン",
+      "finish": null,
+      "result_status": "中止",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604020420260906%2F0A"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-09-06",
+      "track": "札幌",
+      "race_number": 5,
+      "horse_number": 10,
+      "horse_name": "ゴコウコイコイ",
+      "finish": null,
+      "result_status": "中止",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602060520260906%2FD9"
     },
     {
       "field": "individual_last3f",
