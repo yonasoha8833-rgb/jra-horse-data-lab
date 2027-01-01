@@ -2022,6 +2022,17 @@ Promise.all([
   ['競馬場が未取得の記録',quality.records_missing_track,'件'],
   ['距離が未取得の記録',quality.records_missing_distance,'件'],
   ['馬場状態が未取得の記録',quality.records_missing_going,'件'],
+  ['レースラップデータがあるレース',quality.races_with_lap_data,'件'],
+  ['距離と区間数が一致した有効ラップのレース',quality.races_with_valid_lap_data,'件'],
+  ['不正なラップデータがあるレース',quality.races_with_invalid_lap_data,'件'],
+  ['同一レース内でラップが食い違うレース',quality.races_with_conflicting_lap_data,'件'],
+  ['距離情報がなく検証できないレース',quality.races_with_lap_data_missing_distance,'件'],
+  ['距離と200m区間数が不一致のレース',quality.races_with_lap_split_distance_mismatch,'件'],
+  ['ラップデータが未取得のレース',quality.races_missing_lap_data,'件'],
+  ['ラップデータがある出走記録',quality.records_with_race_lap_times,'件'],
+  ['ラップデータが未取得の出走記録',quality.records_missing_race_lap_times,'件'],
+  ['クラス情報が未取得の出走記録',quality.records_missing_race_class,'件'],
+  ['コーナー通過順が未取得の出走記録',quality.records_missing_corner_positions,'件'],
   ['走破タイムが未取得の記録',quality.records_missing_finish_time,'件'],
   ['不正な走破タイム',quality.records_with_invalid_finish_time,'件'],
   ['個別上がり3Fを取得できた記録',quality.records_with_individual_last3f,'件'],
@@ -2031,7 +2042,7 @@ Promise.all([
   ['競走馬登録番号が未取得の記録（PDF基礎データ）',quality.records_missing_horse_registration_number,'件']
  ];
  qualityRows.forEach(([label,value,unit])=>{const p=document.createElement('p');p.textContent=label+'：'+(Number.isFinite(Number(value))?Number(value):0)+unit;qualityDetails.append(p);});
- const note=document.createElement('p');note.className='muted';note.textContent='個別上がり3FとJRA公式プロフィールIDは、公式HTML・重賞PDFをPDF基礎データへ厳密照合して統合した出走記録で集計しています。競走馬登録番号は年度別全成績PDFから取得できていないため、プロフィールIDとは別項目として未取得数を表示します。馬名だけで同一馬とは判定しません。';qualityDetails.append(note);
+ const note=document.createElement('p');note.className='muted';note.textContent='ラップ品質はレース単位で検証します。全出走馬のラップ配列が一致し、200m区間数が公式距離と一致した場合のみ有効とします。欠損・矛盾・距離不一致は補完せず、個別馬の上がり3Fにも転用しません。個別上がり3FとJRA公式プロフィールIDは、公式HTML・重賞PDFをPDF基礎データへ厳密照合して統合した出走記録で集計しています。競走馬登録番号は年度別全成績PDFから取得できていないため、プロフィールIDとは別項目として未取得数を表示します。馬名だけで同一馬とは判定しません。';qualityDetails.append(note);
  importMeta.after(qualityDetails);
  renderHorses();
  renderTrainingStaging();
