@@ -214,3 +214,12 @@ test('local training analysis accepts only approved, provenance-backed records a
   assert.match(html, /GitHubへの送信は行いません/);
   assert.match(html, /馬名のみの一致や識別子の種類をまたぐ一致は使いません/);
 });
+
+test('lap condition summary compares final three splits with the preceding three', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /const preceding3=laps\.length>=6\?laps\.slice\(-6,-3\)/);
+  assert.match(html, /const closingDifference=preceding3===null\?null:last3-preceding3/);
+  assert.match(html, /const closingPhase=closingDifference===null\?null:closingDifference<=-\.3\?'加速':closingDifference>=\.3\?'減速':'ほぼ同水準'/);
+  assert.match(html, /最終3F−直前3F平均/);
+  assert.match(html, /6区間未満は終盤差を算出しません/);
+});
