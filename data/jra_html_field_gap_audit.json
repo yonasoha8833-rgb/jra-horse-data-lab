@@ -9,23 +9,23 @@
     "source_limits_classified_without_position_inference": true
   },
   "summary": {
-    "runner_rows": 20616,
-    "missing_individual_last3f": 117,
-    "missing_corner_positions": 257,
+    "runner_rows": 20985,
+    "missing_individual_last3f": 119,
+    "missing_corner_positions": 259,
     "individual_last3f_review_required": 1,
     "corner_positions_review_required": 0,
     "corner_positions_straight_course_not_applicable": 154,
     "corner_positions_source_layout_missing": 18,
-    "non_finisher_missing_fields": 201,
+    "non_finisher_missing_fields": 205,
     "review_required_races": 1
   },
   "field_counts": {
     "individual_last3f": {
-      "not_applicable_non_finisher": 116,
+      "not_applicable_non_finisher": 118,
       "review_required": 1
     },
     "corner_positions": {
-      "not_applicable_non_finisher": 85,
+      "not_applicable_non_finisher": 87,
       "source_layout_no_runner_corner_column": 18,
       "not_applicable_straight_course": 154
     }
@@ -1545,6 +1545,32 @@
       "finish": null,
       "result_status": "中止",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602060520260906%2FD9"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-09-05",
+      "track": "中山",
+      "race_number": 12,
+      "horse_number": 8,
+      "horse_name": "ヴェネチアンキング",
+      "finish": null,
+      "result_status": "取消",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604011220260905%2FE4"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-09-05",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 7,
+      "horse_name": "シャロン",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604010420260905%2FDA"
     },
     {
       "field": "individual_last3f",
@@ -4886,6 +4912,32 @@
       "finish": null,
       "result_status": "除外",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604031120260912%2F38"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-09-05",
+      "track": "中山",
+      "race_number": 12,
+      "horse_number": 8,
+      "horse_name": "ヴェネチアンキング",
+      "finish": null,
+      "result_status": "取消",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604011220260905%2FE4"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-09-05",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 7,
+      "horse_name": "シャロン",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604010420260905%2FDA"
     },
     {
       "field": "corner_positions",
