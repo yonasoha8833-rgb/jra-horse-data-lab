@@ -850,7 +850,9 @@ test("separates same-named horses by official JRA profile ID and reports early-p
   const leader = sameNamed.find(item => item.horse_profile_id === "pw01horseA/AA");
   const midfield = sameNamed.find(item => item.horse_profile_id === "pw01horseB/BB");
   assert.equal(leader.identity_basis, "official_horse_profile_id");
+  assert.equal(leader.front_quartile_count, 2);
   assert.equal(leader.front_quartile_rate, 1);
+  assert.equal(leader.leader_count, 2);
   assert.equal(leader.leader_rate, 1);
   assert.equal(leader.metric_basis, "first_recorded_checkpoint_position");
   assert.equal(midfield.front_quartile_rate, 0);
