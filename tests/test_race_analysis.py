@@ -331,7 +331,9 @@ class RaceAnalysisTests(unittest.TestCase):
              "running_style": "先行"},
         ]
         result = analyze_race_scenario(rows)
+        self.assertEqual(result["runner_count"], 2)
         self.assertEqual(result["known_style_count"], 1)
+        self.assertEqual(result["unknown_style_count"], 1)
         self.assertEqual(result["style_coverage"], 0.5)
         self.assertIsNone(result["horse_scores"][0]["scenario_fit_score"])
 
