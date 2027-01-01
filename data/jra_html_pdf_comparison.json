@@ -1,8 +1,8 @@
 {
   "matching_policy": "exact date + track + race_number + horse_number + horse_name",
-  "html_race_count": 1418,
-  "pdf_race_count": 103,
-  "shared_race_count": 100,
+  "html_race_count": 1447,
+  "pdf_race_count": 106,
+  "shared_race_count": 103,
   "html_races": [
     {
       "date": "2026-01-12",
@@ -2635,6 +2635,111 @@
       "race_number": 4
     },
     {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 10
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 11
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 12
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 2
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 3
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 4
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 5
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 6
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 7
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 8
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 9
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 1
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 10
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 2
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 3
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 5
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 6
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 7
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 8
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 9
+    },
+    {
       "date": "2026-09-19",
       "track": "中山",
       "race_number": 1
@@ -2702,12 +2807,52 @@
     {
       "date": "2026-09-19",
       "track": "阪神",
+      "race_number": 10
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 11
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 12
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
       "race_number": 2
     },
     {
       "date": "2026-09-19",
       "track": "阪神",
       "race_number": 3
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 5
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 6
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 7
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 8
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 9
     },
     {
       "date": "2026-09-20",
@@ -7268,6 +7413,11 @@
     },
     {
       "date": "2026-09-26",
+      "track": "中山",
+      "race_number": 6
+    },
+    {
+      "date": "2026-09-26",
       "track": "阪神",
       "race_number": 1
     },
@@ -7275,6 +7425,16 @@
       "date": "2026-09-26",
       "track": "阪神",
       "race_number": 12
+    },
+    {
+      "date": "2026-09-27",
+      "track": "中山",
+      "race_number": 4
+    },
+    {
+      "date": "2026-09-27",
+      "track": "阪神",
+      "race_number": 4
     },
     {
       "date": "2026-10-01",
@@ -7785,6 +7945,11 @@
     },
     {
       "date": "2026-09-26",
+      "track": "中山",
+      "race_number": 6
+    },
+    {
+      "date": "2026-09-26",
       "track": "阪神",
       "race_number": 1
     },
@@ -7792,6 +7957,16 @@
       "date": "2026-09-26",
       "track": "阪神",
       "race_number": 12
+    },
+    {
+      "date": "2026-09-27",
+      "track": "中山",
+      "race_number": 4
+    },
+    {
+      "date": "2026-09-27",
+      "track": "阪神",
+      "race_number": 4
     },
     {
       "date": "2026-10-03",
@@ -8114,7 +8289,7 @@
       "race_number": 6
     }
   ],
-  "html_only_race_count": 1318,
+  "html_only_race_count": 1344,
   "html_only_races": [
     {
       "date": "2026-01-17",
@@ -10577,6 +10752,111 @@
       "race_number": 9
     },
     {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 10
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 11
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 12
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 2
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 3
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 4
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 5
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 6
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 7
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 8
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 9
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 1
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 10
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 2
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 3
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 5
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 6
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 7
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 8
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 9
+    },
+    {
       "date": "2026-09-19",
       "track": "中山",
       "race_number": 1
@@ -10644,6 +10924,21 @@
     {
       "date": "2026-09-19",
       "track": "阪神",
+      "race_number": 10
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 11
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 12
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
       "race_number": 2
     },
     {
@@ -10652,6 +10947,31 @@
       "race_number": 3
     },
     {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 5
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 6
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 7
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 8
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 9
+    },
+    {
       "date": "2026-09-20",
       "track": "中山",
       "race_number": 1
@@ -10919,11 +11239,6 @@
     {
       "date": "2026-09-26",
       "track": "中山",
-      "race_number": 6
-    },
-    {
-      "date": "2026-09-26",
-      "track": "中山",
       "race_number": 7
     },
     {
@@ -11019,11 +11334,6 @@
     {
       "date": "2026-09-27",
       "track": "中山",
-      "race_number": 4
-    },
-    {
-      "date": "2026-09-27",
-      "track": "中山",
       "race_number": 5
     },
     {
@@ -11070,11 +11380,6 @@
       "date": "2026-09-27",
       "track": "阪神",
       "race_number": 3
-    },
-    {
-      "date": "2026-09-27",
-      "track": "阪神",
-      "race_number": 4
     },
     {
       "date": "2026-09-27",
@@ -14725,12 +15030,12 @@
       "race_number": 4
     }
   ],
-  "matched_count": 1268,
-  "conflict_count": 1,
+  "matched_count": 1298,
+  "conflict_count": 0,
   "field_conflict_count": 18,
-  "compared_field_count": 10111,
-  "missing_field_pair_count": 1301,
-  "html_only_count": 18177,
+  "compared_field_count": 10384,
+  "missing_field_pair_count": 1298,
+  "html_only_count": 18526,
   "pdf_only_count": 31,
   "matched": [
     {
@@ -24030,6 +24335,182 @@
       "pdf_horse_name": "リドルトリガー"
     },
     {
+      "date": "2026-09-27",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 5,
+      "html_horse_name": "ミエノヴィヴィッド",
+      "pdf_horse_name": "ミエノヴィヴィッド"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 14,
+      "html_horse_name": "ユーサイコー",
+      "pdf_horse_name": "ユーサイコー"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 9,
+      "html_horse_name": "ダブルスプリング",
+      "pdf_horse_name": "ダブルスプリング"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 4,
+      "html_horse_name": "ジョワリヴレ",
+      "pdf_horse_name": "ジョワリヴレ"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 10,
+      "html_horse_name": "ブランカバローズ",
+      "pdf_horse_name": "ブランカバローズ"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 13,
+      "html_horse_name": "エコロヴィータ",
+      "pdf_horse_name": "エコロヴィータ"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 15,
+      "html_horse_name": "リオビーチ",
+      "pdf_horse_name": "リオビーチ"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 8,
+      "html_horse_name": "ナムラジョン",
+      "pdf_horse_name": "ナムラジョン"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 11,
+      "html_horse_name": "コックコート",
+      "pdf_horse_name": "コックコート"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 1,
+      "html_horse_name": "リゼスカーレット",
+      "pdf_horse_name": "リゼスカーレット"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 3,
+      "html_horse_name": "マルジョレーヌ",
+      "pdf_horse_name": "マルジョレーヌ"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 7,
+      "html_horse_name": "ピンクダイアモンド",
+      "pdf_horse_name": "ピンクダイアモンド"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 12,
+      "html_horse_name": "フレンチネイル",
+      "pdf_horse_name": "フレンチネイル"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 2,
+      "html_horse_name": "アイファーティアラ",
+      "pdf_horse_name": "アイファーティアラ"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 6,
+      "html_horse_name": "アッパレヤ",
+      "pdf_horse_name": "アッパレヤ"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 4,
+      "html_horse_name": "ガリアルダ",
+      "pdf_horse_name": "ガリアルダ"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 3,
+      "html_horse_name": "エトワールハマー",
+      "pdf_horse_name": "エトワールハマー"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 7,
+      "html_horse_name": "クラリスバローズ",
+      "pdf_horse_name": "クラリスバローズ"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 2,
+      "html_horse_name": "ダイナマイク",
+      "pdf_horse_name": "ダイナマイク"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 1,
+      "html_horse_name": "ロクメイカン",
+      "pdf_horse_name": "ロクメイカン"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 6,
+      "html_horse_name": "パーセンタイル",
+      "pdf_horse_name": "パーセンタイル"
+    },
+    {
+      "date": "2026-09-27",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 5,
+      "html_horse_name": "ヤマニンイハナ",
+      "pdf_horse_name": "ヤマニンイハナ"
+    },
+    {
       "date": "2026-09-26",
       "track": "阪神",
       "race_number": 1,
@@ -24790,6 +25271,62 @@
       "pdf_horse_name": "ターコイズフリンジ"
     },
     {
+      "date": "2026-09-26",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 3,
+      "html_horse_name": "ノーブルクラウド",
+      "pdf_horse_name": "ノーブルクラウド"
+    },
+    {
+      "date": "2026-09-26",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 4,
+      "html_horse_name": "サラサチャチャチャ",
+      "pdf_horse_name": "サラサチャチャチャ"
+    },
+    {
+      "date": "2026-09-26",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 2,
+      "html_horse_name": "ストーリーオブラブ",
+      "pdf_horse_name": "ストーリーオブラブ"
+    },
+    {
+      "date": "2026-09-26",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 5,
+      "html_horse_name": "キューティリップ",
+      "pdf_horse_name": "キューティリップ"
+    },
+    {
+      "date": "2026-09-26",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 7,
+      "html_horse_name": "リュミナーズ",
+      "pdf_horse_name": "リュミナーズ"
+    },
+    {
+      "date": "2026-09-26",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 1,
+      "html_horse_name": "ミアルーチェ",
+      "pdf_horse_name": "ミアルーチェ"
+    },
+    {
+      "date": "2026-09-26",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 6,
+      "html_horse_name": "ベルフィーヌ",
+      "pdf_horse_name": "ベルフィーヌ"
+    },
+    {
       "date": "2026-08-16",
       "track": "中京",
       "race_number": 2,
@@ -24849,6 +25386,14 @@
       "date": "2026-08-16",
       "track": "中京",
       "race_number": 2,
+      "horse_number": 7,
+      "html_horse_name": "ピコジャック",
+      "pdf_horse_name": "ピコジャック"
+    },
+    {
+      "date": "2026-08-16",
+      "track": "中京",
+      "race_number": 2,
       "horse_number": 11,
       "html_horse_name": "マコトブリッツ",
       "pdf_horse_name": "マコトブリッツ"
@@ -24878,17 +25423,7 @@
       "pdf_horse_name": "ソルテヴェローチェ"
     }
   ],
-  "conflicts": [
-    {
-      "date": "2026-08-16",
-      "track": "中京",
-      "race_number": 2,
-      "horse_number": 7,
-      "html_horse_name": "ピコジャック",
-      "pdf_horse_name": "ビピコジャック",
-      "reason": "horse_name_mismatch"
-    }
-  ],
+  "conflicts": [],
   "field_conflicts": [
     {
       "date": "2026-10-18",
@@ -142811,111 +143346,6 @@
     {
       "date": "2026-09-27",
       "track": "中山",
-      "race_number": 4,
-      "horse_number": 5,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "中山",
-      "race_number": 4,
-      "horse_number": 14,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "中山",
-      "race_number": 4,
-      "horse_number": 9,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "中山",
-      "race_number": 4,
-      "horse_number": 4,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "中山",
-      "race_number": 4,
-      "horse_number": 10,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "中山",
-      "race_number": 4,
-      "horse_number": 13,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "中山",
-      "race_number": 4,
-      "horse_number": 15,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "中山",
-      "race_number": 4,
-      "horse_number": 8,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "中山",
-      "race_number": 4,
-      "horse_number": 11,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "中山",
-      "race_number": 4,
-      "horse_number": 1,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "中山",
-      "race_number": 4,
-      "horse_number": 3,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "中山",
-      "race_number": 4,
-      "horse_number": 7,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "中山",
-      "race_number": 4,
-      "horse_number": 12,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "中山",
-      "race_number": 4,
-      "horse_number": 2,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "中山",
-      "race_number": 4,
-      "horse_number": 6,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "中山",
       "race_number": 5,
       "horse_number": 3,
       "reason": "no_exact_pdf_match"
@@ -143833,55 +144263,6 @@
     {
       "date": "2026-09-27",
       "track": "阪神",
-      "race_number": 4,
-      "horse_number": 4,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "阪神",
-      "race_number": 4,
-      "horse_number": 3,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "阪神",
-      "race_number": 4,
-      "horse_number": 7,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "阪神",
-      "race_number": 4,
-      "horse_number": 2,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "阪神",
-      "race_number": 4,
-      "horse_number": 1,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "阪神",
-      "race_number": 4,
-      "horse_number": 6,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "阪神",
-      "race_number": 4,
-      "horse_number": 5,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-27",
-      "track": "阪神",
       "race_number": 5,
       "horse_number": 4,
       "reason": "no_exact_pdf_match"
@@ -144997,55 +145378,6 @@
       "track": "中山",
       "race_number": 5,
       "horse_number": 9,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-26",
-      "track": "中山",
-      "race_number": 6,
-      "horse_number": 3,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-26",
-      "track": "中山",
-      "race_number": 6,
-      "horse_number": 4,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-26",
-      "track": "中山",
-      "race_number": 6,
-      "horse_number": 2,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-26",
-      "track": "中山",
-      "race_number": 6,
-      "horse_number": 5,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-26",
-      "track": "中山",
-      "race_number": 6,
-      "horse_number": 7,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-26",
-      "track": "中山",
-      "race_number": 6,
-      "horse_number": 1,
-      "reason": "no_exact_pdf_match"
-    },
-    {
-      "date": "2026-09-26",
-      "track": "中山",
-      "race_number": 6,
-      "horse_number": 6,
       "reason": "no_exact_pdf_match"
     },
     {
@@ -152193,6 +152525,2652 @@
       "track": "阪神",
       "race_number": 3,
       "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 5,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 5,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 5,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 5,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 5,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 5,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 5,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 5,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 5,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 5,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 8,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 8,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 8,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 8,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 8,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 8,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 11,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 11,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 11,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 11,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 11,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 11,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 11,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 11,
+      "horse_number": 16,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 11,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 11,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 11,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 11,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 11,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 11,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 11,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 11,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 12,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 12,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 12,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 12,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 12,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 12,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 12,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 12,
+      "horse_number": 16,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 12,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 12,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 12,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 12,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 12,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 12,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 12,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-19",
+      "track": "阪神",
+      "race_number": 12,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 2,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 2,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 2,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 2,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 2,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 2,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 2,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 2,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 2,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 2,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 3,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 3,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 3,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 3,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 3,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 3,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 3,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 3,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 3,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 3,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 3,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 3,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 3,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 3,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 3,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 3,
+      "horse_number": 16,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 16,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 4,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 5,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 5,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 5,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 5,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 5,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 5,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 5,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 5,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 5,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 5,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 5,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 16,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 6,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 7,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 7,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 7,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 7,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 7,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 7,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 7,
+      "horse_number": 16,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 7,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 7,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 7,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 7,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 7,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 7,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 7,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 7,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 7,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 8,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 8,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 8,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 8,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 8,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 8,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 8,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 8,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 8,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 8,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 8,
+      "horse_number": 16,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 8,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 8,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 8,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 8,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 8,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 9,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 9,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 9,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 9,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 9,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 9,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 9,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 9,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 9,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 9,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 9,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 10,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 10,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 10,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 10,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 10,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 10,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 10,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 10,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 10,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 10,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 11,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 11,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 11,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 11,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 11,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 11,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 11,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 11,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 11,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 11,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 11,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 11,
+      "horse_number": 16,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 11,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 11,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 11,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 11,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 12,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 12,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 12,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 12,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 12,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 12,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 12,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 12,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 12,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 12,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 12,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 12,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "中山",
+      "race_number": 12,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 1,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 1,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 1,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 1,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 1,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 1,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 1,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 1,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 1,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 1,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 1,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 2,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 2,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 2,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 2,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 2,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 2,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 2,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 3,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 3,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 3,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 3,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 3,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 3,
+      "horse_number": 16,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 3,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 3,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 3,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 3,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 3,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 3,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 3,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 3,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 3,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 3,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 16,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 17,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 18,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 4,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 5,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 5,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 5,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 5,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 5,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 5,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 6,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 16,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 7,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 8,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 8,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 8,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 8,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 8,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 8,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 8,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 8,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 8,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 8,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 8,
+      "horse_number": 12,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 8,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 9,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 8,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 5,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 2,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 4,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 1,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 9,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 6,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 13,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 3,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 7,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 14,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 10,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 15,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 11,
+      "reason": "no_exact_pdf_match"
+    },
+    {
+      "date": "2026-09-13",
+      "track": "阪神",
+      "race_number": 10,
+      "horse_number": 12,
       "reason": "no_exact_pdf_match"
     },
     {

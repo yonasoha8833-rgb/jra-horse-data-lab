@@ -3,25 +3,7 @@
   "classification_only": true,
   "automatic_correction": false,
   "identity_changed": false,
-  "conflict_count": 1,
-  "category_counts": {
-    "single_character_difference": 1
-  },
-  "conflicts": [
-    {
-      "date": "2026-08-16",
-      "track": "中京",
-      "race_number": 2,
-      "horse_number": 7,
-      "reason": "horse_name_mismatch",
-      "html_horse_name": "ピコジャック",
-      "pdf_horse_name": "ビピコジャック",
-      "category": "single_character_difference",
-      "edit_distance": 1,
-      "html_name_normalized": "ピコジャック",
-      "pdf_name_normalized": "ビピコジャック",
-      "automatic_correction": false,
-      "identity_changed": false
-    }
-  ]
+  "conflict_count": 0,
+  "category_counts": {},
+  "conflicts": []
 }
