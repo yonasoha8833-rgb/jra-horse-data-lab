@@ -1065,7 +1065,7 @@ test("joins race-level early/late lap pattern with horse positions only for comp
   const laps = [12, 11, 11, 12, 12, 12, 13, 13];
   const rows = [
     { date: "2026-11-15", track: "京都", race_number: 7, race_class: "3歳以上1勝クラス",
-      horse_number: 1, horse_name: "先行馬", horse_registration_number: "2020-12345",
+      distance: 1600, horse_number: 1, horse_name: "先行馬", horse_registration_number: "2020-12345",
       field_size: 3, corner_positions: "1-1-1-1", corner_3: 2, race_lap_times: laps },
     { date: "2026-11-15", track: "京都", race_number: 7, race_class: "3歳以上1勝クラス",
       horse_number: 2, horse_name: "中団馬", horse_registration_number: "2021-12345",
@@ -1086,7 +1086,7 @@ test("joins race-level early/late lap pattern with horse positions only for comp
 
 test("does not create pace-position scenarios from incomplete fields, inconsistent laps, or obstacle races", () => {
   const base = { date: "2026-11-15", track: "京都", race_number: 7,
-    field_size: 3, race_lap_times: [12, 11, 11, 12, 12, 12, 13, 13] };
+    distance: 1600, field_size: 3, race_lap_times: [12, 11, 11, 12, 12, 12, 13, 13] };
   const incomplete = [
     { ...base, horse_number: 1, horse_name: "A", horse_registration_number: "2020-12345", corner_positions: "1-1" },
     { ...base, horse_number: 2, horse_name: "B", horse_registration_number: "2021-12345", corner_positions: "2-2" }
@@ -1105,6 +1105,22 @@ test("does not create pace-position scenarios from incomplete fields, inconsiste
     race_lap_times: number === 3 ? [12, 11, 11, 12, 12, 12, 13, 12] : base.race_lap_times
   }));
   assert.deepEqual(summarizeRacePacePosition(inconsistent), []);
+  const missingDistance = [1, 2, 3].map(number => ({
+    ...base, distance: null, horse_number: number, horse_name: "馬"+number,
+    horse_registration_number: "2020-1234"+number, corner_positions: number+"-"+number
+  }));
+  assert.deepEqual(summarizeRacePacePosition(missingDistance), []);
+  const splitMismatch = [1, 2, 3].map(number => ({
+    ...base, distance: 1800, horse_number: number, horse_name: "馬"+number,
+    horse_registration_number: "2020-1234"+number, corner_positions: number+"-"+number
+  }));
+  assert.deepEqual(summarizeRacePacePosition(splitMismatch), []);
+  const conflictingDistance = [1, 2, 3].map(number => ({
+    ...base, distance: number === 3 ? 1800 : 1600,
+    horse_number: number, horse_name: "馬"+number,
+    horse_registration_number: "2020-1234"+number, corner_positions: number+"-"+number
+  }));
+  assert.deepEqual(summarizeRacePacePosition(conflictingDistance), []);
 });
 
 
