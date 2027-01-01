@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from race_analysis import parse_lap_times, summarize_race_pace
+
 from jra_pdf_parser import (
     _complete_ocr_records,
     _track_from_official_pdf_url,
@@ -246,8 +248,66 @@ def build_quality_report(records: list[dict]) -> dict:
         if any(warning.startswith("declared_field_size_mismatch:") for warning in warnings):
             field_size_mismatch_races += 1
 
+    # Validate race-level lap vectors once per race, not once per runner.
+    # A race is usable only when every supplied vector agrees and the number
+    # of 200m splits exactly matches the declared distance.
+    races_with_lap_data = 0
+    races_with_valid_lap_data = 0
+    races_with_invalid_lap_data = 0
+    races_with_conflicting_lap_data = 0
+    races_with_lap_data_missing_distance = 0
+    races_with_lap_split_distance_mismatch = 0
+    for rows in races.values():
+        lap_rows = [
+            row for row in rows
+            if row.get("race_lap_times") is not None and row.get("race_lap_times") != ""
+        ]
+        if not lap_rows:
+            continue
+        races_with_lap_data += 1
+        parsed_vectors = [parse_lap_times(row.get("race_lap_times")) for row in lap_rows]
+        if any(vector is None for vector in parsed_vectors):
+            races_with_invalid_lap_data += 1
+            continue
+        unique_vectors = {tuple(vector) for vector in parsed_vectors}
+        if len(unique_vectors) != 1:
+            races_with_conflicting_lap_data += 1
+            races_with_invalid_lap_data += 1
+            continue
+        distances = {
+            row.get("distance") for row in rows
+            if row.get("distance") is not None and row.get("distance") != ""
+        }
+        if not distances:
+            races_with_lap_data_missing_distance += 1
+            continue
+        if len(distances) != 1:
+            races_with_lap_split_distance_mismatch += 1
+            races_with_invalid_lap_data += 1
+            continue
+        if summarize_race_pace(list(next(iter(unique_vectors))), next(iter(distances))) is None:
+            races_with_lap_split_distance_mismatch += 1
+            races_with_invalid_lap_data += 1
+            continue
+        races_with_valid_lap_data += 1
+
     return {
         "race_count": len(races),
+        "races_with_lap_data": races_with_lap_data,
+        "races_with_valid_lap_data": races_with_valid_lap_data,
+        "races_with_invalid_lap_data": races_with_invalid_lap_data,
+        "races_with_conflicting_lap_data": races_with_conflicting_lap_data,
+        "races_with_lap_data_missing_distance": races_with_lap_data_missing_distance,
+        "races_with_lap_split_distance_mismatch": races_with_lap_split_distance_mismatch,
+        "races_missing_lap_data": len(races) - races_with_lap_data,
+        "records_with_race_lap_times": sum(
+            1 for row in records if row.get("race_lap_times") is not None and row.get("race_lap_times") != ""
+        ),
+        "records_missing_race_lap_times": sum(
+            1 for row in records if row.get("race_lap_times") is None or row.get("race_lap_times") == ""
+        ),
+        "records_missing_race_class": sum(1 for row in records if not str(row.get("race_class") or "").strip()),
+        "records_missing_corner_positions": sum(1 for row in records if not row.get("corner_positions")),
         "warning_race_count": warning_races,
         "duplicate_number_race_count": duplicate_number_races,
         "field_size_mismatch_race_count": field_size_mismatch_races,

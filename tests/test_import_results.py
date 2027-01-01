@@ -322,6 +322,35 @@ class ImportResultsTests(unittest.TestCase):
         self.assertEqual(report["records_with_horse_registration_number"], 0)
         self.assertEqual(report["records_missing_horse_registration_number"], 3)
 
+    def test_quality_report_validates_lap_vectors_against_distance_per_race(self):
+        records = [
+            {"source_url": "valid.pdf", "race_number": 1, "date": "2026-11-01",
+             "distance": 1200, "race_lap_times": [12, 12, 12, 12, 12, 12]},
+            {"source_url": "valid.pdf", "race_number": 1, "date": "2026-11-01",
+             "distance": 1200, "race_lap_times": [12, 12, 12, 12, 12, 12]},
+            {"source_url": "conflict.pdf", "race_number": 2, "date": "2026-11-01",
+             "distance": 1200, "race_lap_times": [12, 12, 12, 12, 12, 12]},
+            {"source_url": "conflict.pdf", "race_number": 2, "date": "2026-11-01",
+             "distance": 1200, "race_lap_times": [12, 12, 12, 12, 12, 13]},
+            {"source_url": "mismatch.pdf", "race_number": 3, "date": "2026-11-01",
+             "distance": 1600, "race_lap_times": [12, 12, 12, 12, 12, 12]},
+            {"source_url": "missing-distance.pdf", "race_number": 4, "date": "2026-11-01",
+             "distance": None, "race_lap_times": [12, 12, 12, 12, 12, 12]},
+            {"source_url": "missing.pdf", "race_number": 5, "date": "2026-11-01",
+             "distance": 1200, "race_lap_times": None},
+        ]
+        report = import_results.build_quality_report(records)
+        self.assertEqual(report["race_count"], 5)
+        self.assertEqual(report["races_with_lap_data"], 4)
+        self.assertEqual(report["races_with_valid_lap_data"], 1)
+        self.assertEqual(report["races_with_invalid_lap_data"], 2)
+        self.assertEqual(report["races_with_conflicting_lap_data"], 1)
+        self.assertEqual(report["races_with_lap_data_missing_distance"], 1)
+        self.assertEqual(report["races_with_lap_split_distance_mismatch"], 1)
+        self.assertEqual(report["races_missing_lap_data"], 1)
+        self.assertEqual(report["records_with_race_lap_times"], 6)
+        self.assertEqual(report["records_missing_race_lap_times"], 1)
+
     def test_failed_source_is_recorded_and_remains_retryable(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
