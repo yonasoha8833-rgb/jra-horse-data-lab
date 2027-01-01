@@ -9,23 +9,23 @@
     "source_limits_classified_without_position_inference": true
   },
   "summary": {
-    "runner_rows": 19824,
-    "missing_individual_last3f": 113,
-    "missing_corner_positions": 256,
+    "runner_rows": 20203,
+    "missing_individual_last3f": 115,
+    "missing_corner_positions": 257,
     "individual_last3f_review_required": 1,
     "corner_positions_review_required": 0,
     "corner_positions_straight_course_not_applicable": 154,
     "corner_positions_source_layout_missing": 18,
-    "non_finisher_missing_fields": 196,
+    "non_finisher_missing_fields": 199,
     "review_required_races": 1
   },
   "field_counts": {
     "individual_last3f": {
-      "not_applicable_non_finisher": 112,
+      "not_applicable_non_finisher": 114,
       "review_required": 1
     },
     "corner_positions": {
-      "not_applicable_non_finisher": 84,
+      "not_applicable_non_finisher": 85,
       "source_layout_no_runner_corner_column": 18,
       "not_applicable_straight_course": 154
     }
@@ -1493,6 +1493,32 @@
       "finish": null,
       "result_status": "除外",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604040420260913%2F35"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-09-12",
+      "track": "中山",
+      "race_number": 11,
+      "horse_number": 4,
+      "horse_name": "モンドプリューム",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604031120260912%2F38"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-09-12",
+      "track": "阪神",
+      "race_number": 11,
+      "horse_number": 13,
+      "horse_name": "グランヴィノス",
+      "finish": null,
+      "result_status": "中止",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009202604031120260912%2F16"
     },
     {
       "field": "individual_last3f",
@@ -4821,6 +4847,19 @@
       "finish": null,
       "result_status": "除外",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604040420260913%2F35"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-09-12",
+      "track": "中山",
+      "race_number": 11,
+      "horse_number": 4,
+      "horse_name": "モンドプリューム",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202604031120260912%2F38"
     },
     {
       "field": "corner_positions",
