@@ -19,6 +19,59 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertFalse(
             _matches_horse_summary(item, "2021-12345", None, "同名馬")
         )
+    def test_horse_summaries_exclude_all_records_with_conflicting_official_ids(self):
+        rows = [
+            {"horse_name": "競合馬", "horse_registration_number": "2020-12345",
+             "horse_profile_id": "pw-horseA/AA", "finish": 1},
+            {"horse_name": "競合馬", "horse_registration_number": "2020-12345",
+             "horse_profile_id": "pw-horseB/BB", "finish": 2},
+            {"horse_name": "競合馬", "horse_profile_id": "pw-horseA/AA", "finish": 3},
+            {"horse_name": "正常馬", "horse_registration_number": "2021-12345",
+             "horse_profile_id": "pw-horseC/CC", "finish": 1},
+        ]
+        result = summarize_horses(rows)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["horse_name"], "正常馬")
+        self.assertEqual(result[0]["starts"], 1)
+
+    def test_forward_position_excludes_conflicting_official_ids(self):
+        rows = [
+            {"date": "2026-11-01", "track": "東京", "race_number": 1,
+             "horse_number": 1, "horse_name": "競合馬",
+             "horse_registration_number": "2020-12345", "horse_profile_id": "pw-horseA/AA",
+             "field_size": 3, "corner_3": 1},
+            {"date": "2026-11-01", "track": "東京", "race_number": 1,
+             "horse_number": 2, "horse_name": "正常馬B",
+             "horse_registration_number": "2021-12345", "horse_profile_id": "pw-horseB/BB",
+             "field_size": 3, "corner_3": 2},
+            {"date": "2026-11-01", "track": "東京", "race_number": 1,
+             "horse_number": 3, "horse_name": "正常馬C",
+             "horse_registration_number": "2022-12345", "horse_profile_id": "pw-horseC/CC",
+             "field_size": 3, "corner_3": 3},
+            {"date": "2026-11-08", "track": "東京", "race_number": 2,
+             "horse_number": 1, "horse_name": "競合馬",
+             "horse_registration_number": "2020-12345", "horse_profile_id": "pw-horseD/DD",
+             "field_size": 3, "corner_3": 1},
+        ]
+        result = summarize_forward_position(rows, min_starts=1)
+        self.assertEqual(
+            {item["horse_name"] for item in result},
+            {"正常馬B", "正常馬C"},
+        )
+
+    def test_condition_profiles_exclude_conflicting_official_ids(self):
+        rows = [
+            {"horse_name": "競合馬", "horse_registration_number": "2020-12345",
+             "horse_profile_id": "pw-horseA/AA", "track": "東京", "finish": 1},
+            {"horse_name": "競合馬", "horse_registration_number": "2020-12345",
+             "horse_profile_id": "pw-horseB/BB", "track": "京都", "finish": 2},
+            {"horse_name": "正常馬", "horse_registration_number": "2021-12345",
+             "horse_profile_id": "pw-horseC/CC", "track": "東京", "finish": 1},
+        ]
+        result = summarize_horse_condition_profiles(rows, min_starts=1)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["horse_name"], "正常馬")
+
     def test_summarize_forward_position_uses_complete_fields_and_registration_identity(self):
         rows = []
         for race_number in (1, 2):

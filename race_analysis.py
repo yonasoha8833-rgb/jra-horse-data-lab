@@ -54,6 +54,49 @@ def _horse_profile_id(value: Any) -> str | None:
     return candidate if HORSE_PROFILE_ID_RE.fullmatch(candidate) else None
 
 
+def _conflicted_identity_sets(
+    records: Iterable[dict[str, Any]],
+) -> tuple[set[str], set[str]]:
+    """Return every official identifier participating in a contradictory mapping."""
+    registration_to_profiles: dict[str, set[str]] = defaultdict(set)
+    profile_to_registrations: dict[str, set[str]] = defaultdict(set)
+    for row in records:
+        registration = _registration_number(row.get("horse_registration_number"))
+        profile_id = _horse_profile_id(row.get("horse_profile_id"))
+        if registration and profile_id:
+            registration_to_profiles[registration].add(profile_id)
+            profile_to_registrations[profile_id].add(registration)
+
+    conflicted_registrations = {
+        registration for registration, profiles in registration_to_profiles.items()
+        if len(profiles) > 1
+    }
+    conflicted_profiles = {
+        profile_id for profile_id, registrations in profile_to_registrations.items()
+        if len(registrations) > 1
+    }
+    # Exclude both ends of every connected contradictory mapping, including
+    # records that contain only one side of a conflicted pair.
+    while True:
+        related_profiles = {
+            profile_id
+            for registration in conflicted_registrations
+            for profile_id in registration_to_profiles[registration]
+        }
+        related_registrations = {
+            registration
+            for profile_id in conflicted_profiles
+            for registration in profile_to_registrations[profile_id]
+        }
+        next_profiles = conflicted_profiles | related_profiles
+        next_registrations = conflicted_registrations | related_registrations
+        if next_profiles == conflicted_profiles and next_registrations == conflicted_registrations:
+            break
+        conflicted_profiles = next_profiles
+        conflicted_registrations = next_registrations
+    return conflicted_registrations, conflicted_profiles
+
+
 def _matches_horse_summary(
     item: dict[str, Any],
     registration: str | None,
@@ -133,6 +176,8 @@ def summarize_forward_position(
     if min_starts < 1:
         raise ValueError("min_starts must be at least 1")
 
+    records = list(records)
+    conflicted_registrations, conflicted_profiles = _conflicted_identity_sets(records)
     races: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for row in records:
         date = str(row.get("date") or "").strip()
@@ -178,6 +223,8 @@ def summarize_forward_position(
             registration = _registration_number(row.get("horse_registration_number"))
             profile_id = _horse_profile_id(row.get("horse_profile_id"))
             name = str(row.get("horse_name") or "").strip()
+            if registration in conflicted_registrations or profile_id in conflicted_profiles:
+                continue
             # Never aggregate horse histories by name alone: distinct horses
             # can share a name, and names can be corrected or normalized.
             if not registration and not profile_id:
@@ -405,6 +452,8 @@ def summarize_horses(records: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
     official profile ID are never merged by display name.
     Missing or unparseable values are excluded from numeric averages.
     """
+    records = list(records)
+    conflicted_registrations, conflicted_profiles = _conflicted_identity_sets(records)
     grouped: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     seen_runners: set[tuple[str, str, str, str, str]] = set()
     for record_index, row in enumerate(records):
@@ -423,6 +472,8 @@ def summarize_horses(records: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
         name = str(row.get("horse_name") or "").strip()
         registration_number = _registration_number(row.get("horse_registration_number"))
         profile_id = _horse_profile_id(row.get("horse_profile_id"))
+        if registration_number in conflicted_registrations or profile_id in conflicted_profiles:
+            continue
         if name:
             # Prefer the stable registration number, then the exact official
             # JRA profile ID. Fall back to a provisional name-only identity.
@@ -2027,6 +2078,8 @@ def summarize_horse_condition_profiles(
     """
     if min_starts < 1:
         raise ValueError("min_starts must be at least 1")
+    records = list(records)
+    conflicted_registrations, conflicted_profiles = _conflicted_identity_sets(records)
     grouped: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     seen_runners: set[tuple[str, str, str, str, str]] = set()
     for row in records:
@@ -2047,6 +2100,8 @@ def summarize_horse_condition_profiles(
             continue
         registration = _registration_number(row.get("horse_registration_number"))
         profile_id = _horse_profile_id(row.get("horse_profile_id"))
+        if registration in conflicted_registrations or profile_id in conflicted_profiles:
+            continue
         if registration:
             identity = ("registration", registration)
         elif profile_id:
