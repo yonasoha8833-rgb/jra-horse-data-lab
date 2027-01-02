@@ -397,16 +397,17 @@ def summarize_identity_coverage(records: Iterable[dict[str, Any]]) -> dict[str, 
 
 
 def summarize_horses(records: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Aggregate normalized race rows by horse name.
+    """Aggregate by verified horse identity; keep unidentified rows separate.
 
     Expected optional keys: horse_name, date, track, surface, distance,
     going, class, finish, finish_time_seconds, field_size, last3f,
-    corner_positions, jockey.
+    corner_positions, jockey. Rows without a valid registration number or
+    official profile ID are never merged by display name.
     Missing or unparseable values are excluded from numeric averages.
     """
     grouped: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     seen_runners: set[tuple[str, str, str, str, str]] = set()
-    for row in records:
+    for record_index, row in enumerate(records):
         # When a source and full race/runner identity are available, count that
         # runner only once. Rows lacking any key component remain untouched.
         source = str(row.get("source_url") or "").strip()
@@ -430,7 +431,9 @@ def summarize_horses(records: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
             elif profile_id:
                 identity = ("profile_id", profile_id)
             else:
-                identity = ("name", name)
+                # Preserve this record for display, but never combine it with
+                # another record solely because the horse names are equal.
+                identity = ("unverified_record", str(record_index))
             grouped[identity].append(row)
 
     summaries = []
@@ -451,7 +454,7 @@ def summarize_horses(records: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
             "identity_basis": (
                 "official_registration_number" if registration_number
                 else "official_horse_profile_id" if profile_id
-                else "horse_name_only"
+                else "unverified_record"
             ),
             "identity_verified": bool(registration_number or profile_id),
             "starts": len(rows),
