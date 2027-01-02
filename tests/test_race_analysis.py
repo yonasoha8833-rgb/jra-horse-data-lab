@@ -1026,6 +1026,30 @@ class RaceAnalysisTests(unittest.TestCase):
         ]
         self.assertEqual(summarize_relative_last3f(rows, min_condition_starts=1), [])
 
+    def test_relative_last3f_excludes_conflicted_official_identity_component(self):
+        rows = [
+            {"horse_name": "競合A", "horse_registration_number": "2020-10001",
+             "horse_profile_id": "horse/profile-a", "date": "2026-11-01",
+             "track": "東京", "race_number": 1, "horse_number": 1,
+             "finish": 1, "field_size": 4, "individual_last3f": 33.0},
+            {"horse_name": "競合B", "horse_registration_number": "2020-10001",
+             "horse_profile_id": "horse/profile-b", "date": "2026-11-01",
+             "track": "東京", "race_number": 1, "horse_number": 2,
+             "finish": 2, "field_size": 4, "individual_last3f": 34.0},
+            {"horse_name": "正常C", "horse_registration_number": "2020-10003",
+             "date": "2026-11-01", "track": "東京", "race_number": 1,
+             "horse_number": 3, "finish": 3, "field_size": 4,
+             "individual_last3f": 35.0},
+            {"horse_name": "正常D", "horse_registration_number": "2020-10004",
+             "date": "2026-11-01", "track": "東京", "race_number": 1,
+             "horse_number": 4, "finish": 4, "field_size": 4,
+             "individual_last3f": 36.0},
+        ]
+        self.assertEqual(
+            summarize_relative_last3f(rows, min_condition_starts=1),
+            [],
+        )
+
     def test_relative_last3f_excludes_incomplete_races_and_tolerates_ties(self):
         rows = [
             {"horse_name": "同着A", "horse_registration_number": "2020-10001",
