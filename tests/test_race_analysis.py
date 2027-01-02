@@ -378,9 +378,9 @@ class RaceAnalysisTests(unittest.TestCase):
 
     def test_horse_summary_includes_running_style_distribution(self):
         rows = [
-            {"horse_name": "脚質集計馬", "finish": 1, "field_size": 16, "corner_positions": [1, 1, 2, 2]},
-            {"horse_name": "脚質集計馬", "finish": 2, "field_size": 16, "corner_positions": [3, 4, 5, 4]},
-            {"horse_name": "脚質集計馬", "finish": 4, "field_size": 16, "corner_positions": None},
+            {"horse_name": "脚質集計馬", "horse_profile_id": "sample/styleHorse", "finish": 1, "field_size": 16, "corner_positions": [1, 1, 2, 2]},
+            {"horse_name": "脚質集計馬", "horse_profile_id": "sample/styleHorse", "finish": 2, "field_size": 16, "corner_positions": [3, 4, 5, 4]},
+            {"horse_name": "脚質集計馬", "horse_profile_id": "sample/styleHorse", "finish": 4, "field_size": 16, "corner_positions": None},
         ]
         style = summarize_horses(rows)[0]["running_style"]
         self.assertEqual(style["sample_starts"], 2)
@@ -498,9 +498,9 @@ class RaceAnalysisTests(unittest.TestCase):
 
     def test_official_individual_last3f_is_aggregated(self):
         rows = [
-            {"horse_name": "個別上がり馬", "finish": 1,
+            {"horse_name": "個別上がり馬", "horse_profile_id": "sample/last3fHorse", "finish": 1,
              "race_last3f": 34.8, "individual_last3f": 33.7},
-            {"horse_name": "個別上がり馬", "finish": 2,
+            {"horse_name": "個別上がり馬", "horse_profile_id": "sample/last3fHorse", "finish": 2,
              "race_last3f": 35.2, "individual_last3f": 34.1},
         ]
         horse = summarize_horses(rows)[0]
@@ -509,10 +509,10 @@ class RaceAnalysisTests(unittest.TestCase):
 
     def test_result_statuses_are_counted_without_inventing_finish_places(self):
         rows = [
-            {"horse_name": "状態集計馬", "finish": 1},
-            {"horse_name": "状態集計馬", "finish": None, "result_status": "競走中止"},
-            {"horse_name": "状態集計馬", "finish": None, "result_status": "失格"},
-            {"horse_name": "状態集計馬", "finish": None},
+            {"horse_name": "状態集計馬", "horse_profile_id": "sample/statusHorse", "finish": 1},
+            {"horse_name": "状態集計馬", "horse_profile_id": "sample/statusHorse", "finish": None, "result_status": "競走中止"},
+            {"horse_name": "状態集計馬", "horse_profile_id": "sample/statusHorse", "finish": None, "result_status": "失格"},
+            {"horse_name": "状態集計馬", "horse_profile_id": "sample/statusHorse", "finish": None},
         ]
         horse = summarize_horses(rows)[0]
         self.assertEqual(horse["starts"], 4)
