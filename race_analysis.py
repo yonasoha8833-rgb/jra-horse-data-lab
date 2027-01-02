@@ -888,8 +888,14 @@ def summarize_running_style_pace_performance(
     if min_starts < 1:
         raise ValueError("min_starts must be at least 1")
 
+    records = list(records)
+    conflicted_registrations, conflicted_profiles = _conflicted_identity_sets(records)
     races: dict[tuple[str, str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for row in records:
+        registration = _registration_number(row.get("horse_registration_number"))
+        profile_id = _horse_profile_id(row.get("horse_profile_id"))
+        if registration in conflicted_registrations or profile_id in conflicted_profiles:
+            continue
         source_url = str(row.get("source_url") or "").strip()
         race_number = str(row.get("race_number") or "").strip()
         # Graded-race replay PDFs contain one race per source file. When the
@@ -2412,9 +2418,14 @@ def summarize_first_time_blinkers(
     first use. Horses without a stable profile ID or a known prior status
     are not flagged.
     """
+    records = list(records)
+    conflicted_registrations, conflicted_profiles = _conflicted_identity_sets(records)
     histories: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in records:
+        registration = _registration_number(row.get("horse_registration_number"))
         profile_id = _horse_profile_id(row.get("horse_profile_id"))
+        if registration in conflicted_registrations or profile_id in conflicted_profiles:
+            continue
         date = str(row.get("date") or "").strip()
         if profile_id and date:
             histories[profile_id].append(row)
