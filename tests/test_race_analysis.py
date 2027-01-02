@@ -814,11 +814,16 @@ class RaceAnalysisTests(unittest.TestCase):
             {"horse_name": "仮集計馬", "track": "東京", "finish": 2},
             {"horse_name": "仮集計馬", "track": None, "finish": 3},
         ]
-        profile = summarize_horse_condition_profiles(rows)[0]
-        self.assertFalse(profile["identity_verified"])
-        self.assertEqual(profile["conditions"]["track"], [])
+        self.assertEqual(summarize_horse_condition_profiles(rows), [])
         with self.assertRaises(ValueError):
             summarize_horse_condition_profiles(rows, min_starts=0)
+
+    def test_horse_condition_profiles_do_not_merge_name_only_records(self):
+        rows = [
+            {"horse_name": "同名馬", "track": "東京", "finish": 1},
+            {"horse_name": "同名馬", "track": "東京", "finish": 2},
+        ]
+        self.assertEqual(summarize_horse_condition_profiles(rows), [])
 
 
     def test_condition_adjusted_score_shrinks_small_condition_sample_to_overall(self):
