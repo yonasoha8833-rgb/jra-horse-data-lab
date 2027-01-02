@@ -324,9 +324,14 @@ def analyze_race_scenario(runners: Iterable[dict[str, Any]]) -> dict[str, Any]:
     # If duplicate records disagree on style, retain the runner as unknown
     # rather than choosing one source arbitrarily.
     entries = list(runners)
+    conflicted_registrations, conflicted_profiles = _conflicted_identity_sets(entries)
     prepared_by_identity: dict[str, tuple[dict[str, Any], str | None]] = {}
     prepared_without_identity = []
     for row in entries:
+        registration = _registration_number(row.get("horse_registration_number"))
+        profile_id = _horse_profile_id(row.get("horse_profile_id"))
+        if registration in conflicted_registrations or profile_id in conflicted_profiles:
+            continue
         style = row.get("running_style")
         if style not in {"逃げ", "先行", "差し", "追込"}:
             style = classify_running_style(row.get("corner_positions"), row.get("field_size"))
