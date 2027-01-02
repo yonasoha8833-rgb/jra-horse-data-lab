@@ -107,10 +107,10 @@ class RaceAnalysisTests(unittest.TestCase):
 
     def setUp(self):
         self.rows = [
-            {"horse_name": "サンプルホース", "date": "2026-11-01", "finish": 1,
+            {"horse_name": "サンプルホース", "horse_profile_id": "sample/horseA", "date": "2026-11-01", "finish": 1,
              "time_seconds": 92.4, "last3f": 34.1, "track": "東京",
              "surface": "芝", "distance": 1600},
-            {"horse_name": "サンプルホース", "date": "2026-10-01", "finish": 3,
+            {"horse_name": "サンプルホース", "horse_profile_id": "sample/horseA", "date": "2026-10-01", "finish": 3,
              "time_seconds": 93.0, "last3f": 33.8, "track": "京都",
              "surface": "芝", "distance": 1600},
             {"horse_name": "別の馬", "date": "2026-10-10", "finish": 8,
@@ -439,13 +439,13 @@ class RaceAnalysisTests(unittest.TestCase):
             "finish": 1,
         }])[0]
         self.assertIsNone(horse["horse_registration_number"])
-        self.assertEqual(horse["identity_basis"], "horse_name_only")
+        self.assertEqual(horse["identity_basis"], "unverified_record")
         self.assertFalse(horse["identity_verified"])
 
     def test_name_only_identity_is_marked_unverified(self):
         horse = summarize_horses([{"horse_name": "登録番号なし馬", "finish": 1}])[0]
         self.assertIsNone(horse["horse_registration_number"])
-        self.assertEqual(horse["identity_basis"], "horse_name_only")
+        self.assertEqual(horse["identity_basis"], "unverified_record")
         self.assertFalse(horse["identity_verified"])
 
     def test_horse_summary_does_not_count_duplicate_runner_rows_twice(self):
@@ -462,7 +462,8 @@ class RaceAnalysisTests(unittest.TestCase):
     def test_horse_summary_keeps_rows_without_complete_runner_identity(self):
         row = {"horse_name": "識別情報不足馬", "date": "2026-11-01", "finish": 2}
         result = summarize_horses([row, dict(row)])
-        self.assertEqual(result[0]["starts"], 2)
+        self.assertEqual(sum(item["starts"] for item in result), 2)
+        self.assertEqual(len(result), 2)
 
     def test_horse_summary(self):
         result = summarize_horses(self.rows)
