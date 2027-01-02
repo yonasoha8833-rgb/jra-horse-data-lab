@@ -9,25 +9,25 @@
     "source_limits_classified_without_position_inference": true
   },
   "summary": {
-    "runner_rows": 21774,
-    "missing_individual_last3f": 126,
-    "missing_corner_positions": 284,
+    "runner_rows": 22160,
+    "missing_individual_last3f": 127,
+    "missing_corner_positions": 298,
     "individual_last3f_review_required": 1,
     "corner_positions_review_required": 0,
-    "corner_positions_straight_course_not_applicable": 172,
+    "corner_positions_straight_course_not_applicable": 185,
     "corner_positions_source_layout_missing": 18,
-    "non_finisher_missing_fields": 219,
+    "non_finisher_missing_fields": 221,
     "review_required_races": 1
   },
   "field_counts": {
     "individual_last3f": {
-      "not_applicable_non_finisher": 125,
+      "not_applicable_non_finisher": 126,
       "review_required": 1
     },
     "corner_positions": {
-      "not_applicable_non_finisher": 94,
+      "not_applicable_non_finisher": 95,
       "source_layout_no_runner_corner_column": 18,
-      "not_applicable_straight_course": 172
+      "not_applicable_straight_course": 185
     }
   },
   "review_required_races": [
@@ -1662,6 +1662,19 @@
       "finish": null,
       "result_status": "除外",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202603031220260829%2F32"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-08-29",
+      "track": "札幌",
+      "race_number": 8,
+      "horse_number": 7,
+      "horse_name": "グローリーバローズ",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602030820260829%2F0F"
     },
     {
       "field": "individual_last3f",
@@ -5354,6 +5367,188 @@
       "finish": null,
       "result_status": "除外",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202603031220260829%2F32"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-08-29",
+      "track": "札幌",
+      "race_number": 8,
+      "horse_number": 7,
+      "horse_name": "グローリーバローズ",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602030820260829%2F0F"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_straight_course",
+      "classification_reason": "JRA official page identifies Niigata 1000m turf straight course; no corner passage exists.",
+      "date": "2026-08-16",
+      "track": "新潟",
+      "race_number": 6,
+      "horse_number": 8,
+      "horse_name": "カウスリップ",
+      "finish": 1,
+      "result_status": null,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202602080620260816%2F31"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_straight_course",
+      "classification_reason": "JRA official page identifies Niigata 1000m turf straight course; no corner passage exists.",
+      "date": "2026-08-16",
+      "track": "新潟",
+      "race_number": 6,
+      "horse_number": 9,
+      "horse_name": "メイショウキルギス",
+      "finish": 2,
+      "result_status": null,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202602080620260816%2F31"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_straight_course",
+      "classification_reason": "JRA official page identifies Niigata 1000m turf straight course; no corner passage exists.",
+      "date": "2026-08-16",
+      "track": "新潟",
+      "race_number": 6,
+      "horse_number": 11,
+      "horse_name": "モーデン",
+      "finish": 3,
+      "result_status": null,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202602080620260816%2F31"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_straight_course",
+      "classification_reason": "JRA official page identifies Niigata 1000m turf straight course; no corner passage exists.",
+      "date": "2026-08-16",
+      "track": "新潟",
+      "race_number": 6,
+      "horse_number": 6,
+      "horse_name": "ベイビーキッス",
+      "finish": 4,
+      "result_status": null,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202602080620260816%2F31"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_straight_course",
+      "classification_reason": "JRA official page identifies Niigata 1000m turf straight course; no corner passage exists.",
+      "date": "2026-08-16",
+      "track": "新潟",
+      "race_number": 6,
+      "horse_number": 1,
+      "horse_name": "トーアアイギス",
+      "finish": 5,
+      "result_status": null,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202602080620260816%2F31"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_straight_course",
+      "classification_reason": "JRA official page identifies Niigata 1000m turf straight course; no corner passage exists.",
+      "date": "2026-08-16",
+      "track": "新潟",
+      "race_number": 6,
+      "horse_number": 3,
+      "horse_name": "スコーピオン",
+      "finish": 6,
+      "result_status": null,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202602080620260816%2F31"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_straight_course",
+      "classification_reason": "JRA official page identifies Niigata 1000m turf straight course; no corner passage exists.",
+      "date": "2026-08-16",
+      "track": "新潟",
+      "race_number": 6,
+      "horse_number": 13,
+      "horse_name": "トールキン",
+      "finish": 7,
+      "result_status": null,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202602080620260816%2F31"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_straight_course",
+      "classification_reason": "JRA official page identifies Niigata 1000m turf straight course; no corner passage exists.",
+      "date": "2026-08-16",
+      "track": "新潟",
+      "race_number": 6,
+      "horse_number": 5,
+      "horse_name": "エコロジーク",
+      "finish": 8,
+      "result_status": null,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202602080620260816%2F31"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_straight_course",
+      "classification_reason": "JRA official page identifies Niigata 1000m turf straight course; no corner passage exists.",
+      "date": "2026-08-16",
+      "track": "新潟",
+      "race_number": 6,
+      "horse_number": 10,
+      "horse_name": "クールベイビー",
+      "finish": 9,
+      "result_status": null,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202602080620260816%2F31"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_straight_course",
+      "classification_reason": "JRA official page identifies Niigata 1000m turf straight course; no corner passage exists.",
+      "date": "2026-08-16",
+      "track": "新潟",
+      "race_number": 6,
+      "horse_number": 2,
+      "horse_name": "リュウノタブーク",
+      "finish": 10,
+      "result_status": null,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202602080620260816%2F31"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_straight_course",
+      "classification_reason": "JRA official page identifies Niigata 1000m turf straight course; no corner passage exists.",
+      "date": "2026-08-16",
+      "track": "新潟",
+      "race_number": 6,
+      "horse_number": 7,
+      "horse_name": "クーデール",
+      "finish": 11,
+      "result_status": null,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202602080620260816%2F31"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_straight_course",
+      "classification_reason": "JRA official page identifies Niigata 1000m turf straight course; no corner passage exists.",
+      "date": "2026-08-16",
+      "track": "新潟",
+      "race_number": 6,
+      "horse_number": 4,
+      "horse_name": "ショウナンラスボス",
+      "finish": 12,
+      "result_status": null,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202602080620260816%2F31"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_straight_course",
+      "classification_reason": "JRA official page identifies Niigata 1000m turf straight course; no corner passage exists.",
+      "date": "2026-08-16",
+      "track": "新潟",
+      "race_number": 6,
+      "horse_number": 12,
+      "horse_name": "ポッドソル",
+      "finish": 13,
+      "result_status": null,
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202602080620260816%2F31"
     },
     {
       "field": "corner_positions",
