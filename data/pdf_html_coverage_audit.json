@@ -6,16 +6,16 @@
     "2026-1kyoto6.pdf": "2026-01-17",
     "2026-2kokura7.pdf": "2026-07-18"
   },
-  "pdf_runner_rows": 1354,
-  "pdf_race_count": 108,
+  "pdf_runner_rows": 1407,
+  "pdf_race_count": 113,
   "html_runner_rows": 22574,
   "html_race_count": 1651,
   "html_catalog_items": 2705,
   "html_catalog_race_keys_resolved": 2705,
   "catalog_urls_with_unresolved_track_code": 0,
-  "pdf_races_present_in_html": 105,
-  "pdf_races_missing_from_html": 2,
-  "pdf_runner_rows_missing_from_html": 22,
+  "pdf_races_present_in_html": 109,
+  "pdf_races_missing_from_html": 3,
+  "pdf_runner_rows_missing_from_html": 30,
   "pdf_races_excluded_as_obstacles": 1,
   "pdf_runner_rows_excluded_as_obstacles": 9,
   "excluded_obstacle_races": [
@@ -33,8 +33,8 @@
   ],
   "missing_races_already_in_html_catalog": 1,
   "runner_rows_in_catalog_present_not_imported": 7,
-  "missing_races_absent_from_html_catalog": 1,
-  "runner_rows_absent_from_html_catalog": 15,
+  "missing_races_absent_from_html_catalog": 2,
+  "runner_rows_absent_from_html_catalog": 23,
   "track_code_mapping": {
     "0105": "東京",
     "0107": "中京",
@@ -53,6 +53,17 @@
   },
   "unresolved_html_catalog_urls": [],
   "missing_races": [
+    {
+      "date": "2026-09-09",
+      "track": "阪神",
+      "race_number": 1,
+      "runner_rows": 8,
+      "status": "not_in_html_catalog",
+      "pdf_source_urls": [
+        "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4hanshin5.pdf"
+      ],
+      "html_catalog_urls": []
+    },
     {
       "date": "2026-10-01",
       "track": "東京",
