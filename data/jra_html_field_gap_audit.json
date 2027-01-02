@@ -9,23 +9,23 @@
     "source_limits_classified_without_position_inference": true
   },
   "summary": {
-    "runner_rows": 21369,
-    "missing_individual_last3f": 122,
-    "missing_corner_positions": 280,
+    "runner_rows": 21774,
+    "missing_individual_last3f": 126,
+    "missing_corner_positions": 284,
     "individual_last3f_review_required": 1,
     "corner_positions_review_required": 0,
     "corner_positions_straight_course_not_applicable": 172,
     "corner_positions_source_layout_missing": 18,
-    "non_finisher_missing_fields": 211,
+    "non_finisher_missing_fields": 219,
     "review_required_races": 1
   },
   "field_counts": {
     "individual_last3f": {
-      "not_applicable_non_finisher": 121,
+      "not_applicable_non_finisher": 125,
       "review_required": 1
     },
     "corner_positions": {
-      "not_applicable_non_finisher": 90,
+      "not_applicable_non_finisher": 94,
       "source_layout_no_runner_corner_column": 18,
       "not_applicable_straight_course": 172
     }
@@ -1610,6 +1610,58 @@
       "finish": null,
       "result_status": "除外",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202603041120260830%2FA5"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-08-29",
+      "track": "新潟",
+      "race_number": 3,
+      "horse_number": 1,
+      "horse_name": "マムダッドベル",
+      "finish": null,
+      "result_status": "中止",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202603030320260829%2F95"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-08-29",
+      "track": "新潟",
+      "race_number": 12,
+      "horse_number": 8,
+      "horse_name": "ブライティアロード",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202603031220260829%2F32"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-08-29",
+      "track": "新潟",
+      "race_number": 12,
+      "horse_number": 9,
+      "horse_name": "サンシュノジンギ",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202603031220260829%2F32"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-08-29",
+      "track": "新潟",
+      "race_number": 12,
+      "horse_number": 12,
+      "horse_name": "カフェオドヴィー",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202603031220260829%2F32"
     },
     {
       "field": "individual_last3f",
@@ -5250,6 +5302,58 @@
       "finish": null,
       "result_status": "除外",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202603041120260830%2FA5"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-08-29",
+      "track": "新潟",
+      "race_number": 3,
+      "horse_number": 1,
+      "horse_name": "マムダッドベル",
+      "finish": null,
+      "result_status": "中止",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202603030320260829%2F95"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-08-29",
+      "track": "新潟",
+      "race_number": 12,
+      "horse_number": 8,
+      "horse_name": "ブライティアロード",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202603031220260829%2F32"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-08-29",
+      "track": "新潟",
+      "race_number": 12,
+      "horse_number": 9,
+      "horse_name": "サンシュノジンギ",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202603031220260829%2F32"
+    },
+    {
+      "field": "corner_positions",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-08-29",
+      "track": "新潟",
+      "race_number": 12,
+      "horse_number": 12,
+      "horse_name": "カフェオドヴィー",
+      "finish": null,
+      "result_status": "除外",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202603031220260829%2F32"
     },
     {
       "field": "corner_positions",
