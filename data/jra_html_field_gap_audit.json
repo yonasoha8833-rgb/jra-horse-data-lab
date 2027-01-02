@@ -9,19 +9,19 @@
     "source_limits_classified_without_position_inference": true
   },
   "summary": {
-    "runner_rows": 22160,
-    "missing_individual_last3f": 127,
+    "runner_rows": 22574,
+    "missing_individual_last3f": 129,
     "missing_corner_positions": 298,
     "individual_last3f_review_required": 1,
     "corner_positions_review_required": 0,
     "corner_positions_straight_course_not_applicable": 185,
     "corner_positions_source_layout_missing": 18,
-    "non_finisher_missing_fields": 221,
+    "non_finisher_missing_fields": 223,
     "review_required_races": 1
   },
   "field_counts": {
     "individual_last3f": {
-      "not_applicable_non_finisher": 126,
+      "not_applicable_non_finisher": 128,
       "review_required": 1
     },
     "corner_positions": {
@@ -1675,6 +1675,32 @@
       "finish": null,
       "result_status": "除外",
       "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001202602030820260829%2F0F"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-08-15",
+      "track": "新潟",
+      "race_number": 6,
+      "horse_number": 2,
+      "horse_name": "プリズマジコ",
+      "finish": null,
+      "result_status": "中止",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202602070620260815%2F01"
+    },
+    {
+      "field": "individual_last3f",
+      "classification": "not_applicable_non_finisher",
+      "classification_reason": "Runner is explicitly marked as a non-finisher or withdrawn.",
+      "date": "2026-08-15",
+      "track": "新潟",
+      "race_number": 6,
+      "horse_number": 13,
+      "horse_name": "パッションリッチ",
+      "finish": null,
+      "result_status": "中止",
+      "source_url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1004202602070620260815%2F01"
     },
     {
       "field": "individual_last3f",
