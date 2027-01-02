@@ -2405,3 +2405,62 @@ def summarize_first_time_blinkers(
         ),
         reverse=True,
     )
+
+def summarize_identity_conflicts(records: Iterable[dict[str, Any]]) -> dict[str, Any]:
+    """Detect contradictory mappings between JRA registration and profile IDs.
+
+    Only rows containing both well-formed identifiers participate. A display
+    name is never used to resolve or repair a conflict. Counts refer to input
+    runner records, not unique horses.
+    """
+    registration_to_profiles: dict[str, set[str]] = defaultdict(set)
+    profile_to_registrations: dict[str, set[str]] = defaultdict(set)
+    paired_rows: list[tuple[str, str]] = []
+
+    for row in records:
+        registration = _registration_number(row.get("horse_registration_number"))
+        profile_id = _horse_profile_id(row.get("horse_profile_id"))
+        if not registration or not profile_id:
+            continue
+        paired_rows.append((registration, profile_id))
+        registration_to_profiles[registration].add(profile_id)
+        profile_to_registrations[profile_id].add(registration)
+
+    conflicting_registrations = {
+        registration: sorted(profile_ids)
+        for registration, profile_ids in registration_to_profiles.items()
+        if len(profile_ids) > 1
+    }
+    conflicting_profile_ids = {
+        profile_id: sorted(registrations)
+        for profile_id, registrations in profile_to_registrations.items()
+        if len(registrations) > 1
+    }
+    conflict_record_count = sum(
+        1 for registration, profile_id in paired_rows
+        if registration in conflicting_registrations
+        or profile_id in conflicting_profile_ids
+    )
+    paired_count = len(paired_rows)
+    conflict_free_count = paired_count - conflict_record_count
+
+    if not paired_count:
+        status = "照合対象なし"
+        message = "登録番号と公式プロフィールIDの両方が有効なレコードはありません。"
+    elif conflict_record_count:
+        status = "識別情報に矛盾あり"
+        message = "登録番号と公式プロフィールIDの対応に矛盾があります。該当レコードは自動統合せず、原資料の確認が必要です。"
+    else:
+        status = "矛盾なし"
+        message = "確認対象の登録番号と公式プロフィールIDに対応の矛盾は見つかりませんでした。"
+
+    return {
+        "paired_identity_record_count": paired_count,
+        "conflict_free_record_count": conflict_free_count,
+        "conflict_record_count": conflict_record_count,
+        "conflicting_registration_numbers": conflicting_registrations,
+        "conflicting_profile_ids": conflicting_profile_ids,
+        "status": status,
+        "message": message,
+        "count_unit": "runner_records",
+    }
