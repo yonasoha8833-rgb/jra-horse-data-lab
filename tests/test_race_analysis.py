@@ -4,6 +4,21 @@ from race_analysis import analyze_race_scenario, classify_running_style, parse_c
 
 
 class RaceAnalysisTests(unittest.TestCase):
+    def test_horse_summary_matching_rejects_name_only_identity(self):
+        item = {"horse_name": "同名馬"}
+        self.assertFalse(_matches_horse_summary(item, None, None, "同名馬"))
+
+    def test_horse_summary_matching_accepts_exact_official_identity(self):
+        item = {
+            "horse_name": "同名馬",
+            "horse_registration_number": "2020-12345",
+        }
+        self.assertTrue(
+            _matches_horse_summary(item, "2020-12345", None, "同名馬")
+        )
+        self.assertFalse(
+            _matches_horse_summary(item, "2021-12345", None, "同名馬")
+        )
     def test_summarize_forward_position_uses_complete_fields_and_registration_identity(self):
         rows = []
         for race_number in (1, 2):
