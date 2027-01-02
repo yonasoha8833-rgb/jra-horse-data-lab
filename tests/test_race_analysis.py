@@ -71,6 +71,31 @@ class RaceAnalysisTests(unittest.TestCase):
         result = summarize_horse_condition_profiles(rows, min_starts=1)
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0]["horse_name"], "正常馬")
+ 
+    def test_style_pace_excludes_records_in_conflicted_official_identity_component(self):
+        rows = []
+        laps = [12.5] * 4 + [11.5] * 4
+        for race_number, date in ((1, "2026-11-01"), (2, "2026-11-08")):
+            rows.extend([
+                {"source_url": "pace.pdf", "date": date, "track": "東京",
+                 "race_number": race_number, "horse_number": 1, "field_size": 2,
+                 "distance": 1600, "race_lap_times": laps, "finish": 1,
+                 "running_style": "逃げ", "horse_registration_number": "2020-12345",
+                 "horse_profile_id": "pw-horseA/AA"},
+                {"source_url": "pace.pdf", "date": date, "track": "東京",
+                 "race_number": race_number, "horse_number": 2, "field_size": 2,
+                 "distance": 1600, "race_lap_times": laps, "finish": 2,
+                 "running_style": "先行", "horse_registration_number": "2021-12345",
+                 "horse_profile_id": "pw-horseC/CC"},
+            ])
+        rows.append({
+            "horse_registration_number": "2020-12345",
+            "horse_profile_id": "pw-horseB/BB",
+        })
+        result = summarize_running_style_pace_performance(rows, min_starts=1)
+        self.assertEqual(sum(item["starts"] for item in result), 2)
+        self.assertEqual({item["running_style"] for item in result}, {"先行"})
+
 
     def test_summarize_forward_position_uses_complete_fields_and_registration_identity(self):
         rows = []
@@ -1892,6 +1917,18 @@ class FirstTimeBlinkersTests(unittest.TestCase):
             {"horse_name": "同名馬", "date": "2026-12-01", "blinkers": True},
             {"horse_profile_id": "pw-horse-4/DD", "date": "2026-11-01", "blinkers": None},
             {"horse_profile_id": "pw-horse-4/DD", "date": "2026-12-01", "blinkers": True},
+        ]
+        self.assertEqual(summarize_first_time_blinkers(records), [])
+
+    def test_first_time_blinkers_excludes_conflicted_official_identity_component(self):
+        from race_analysis import summarize_first_time_blinkers
+        records = [
+            {"horse_registration_number": "2020-12345",
+             "horse_profile_id": "pw-horseA/AA", "date": "2026-11-01",
+             "blinkers": False},
+            {"horse_registration_number": "2020-12345",
+             "horse_profile_id": "pw-horseB/BB", "date": "2026-12-01",
+             "blinkers": True},
         ]
         self.assertEqual(summarize_first_time_blinkers(records), [])
 
