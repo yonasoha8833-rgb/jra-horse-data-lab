@@ -414,6 +414,24 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(result["style_coverage"], 1.0)
         self.assertEqual(len(result["horse_scores"]), 4)
 
+    def test_race_scenario_excludes_conflicted_official_identity_component(self):
+        runners = [
+            {"horse_name": "競合馬A", "horse_registration_number": "2020-12345",
+             "horse_profile_id": "pw-horseA/AA", "running_style": "逃げ"},
+            {"horse_name": "競合馬B", "horse_registration_number": "2020-12345",
+             "horse_profile_id": "pw-horseB/BB", "running_style": "先行"},
+            {"horse_name": "正常馬", "horse_registration_number": "2021-12345",
+             "horse_profile_id": "pw-horseC/CC", "running_style": "差し"},
+            {"horse_name": "未確認馬", "running_style": "追込"},
+        ]
+        result = analyze_race_scenario(runners)
+        self.assertEqual(result["runner_count"], 2)
+        self.assertEqual(result["known_style_count"], 2)
+        self.assertEqual(
+            {item["horse_name"] for item in result["horse_scores"]},
+            {"正常馬", "未確認馬"},
+        )
+
     def test_race_scenario_marks_conflicting_duplicate_identity_unknown(self):
         rows = [
             {"horse_name": "同一馬", "horse_profile_id": "pw01horseA/AA",
