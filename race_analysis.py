@@ -1815,8 +1815,17 @@ def integrated_horse_performance_score(
     if placing_weight <= 0:
         raise ValueError("placing_weight must be greater than zero")
 
+    # Exclude every record attached to a contradictory official identity
+    # before deduplicating or calculating the horse-specific baseline.
+    horse_records = list(horse_records)
+    conflicted_registrations, conflicted_profiles = _conflicted_identity_sets(horse_records)
+    safe_horse_records = [
+        row for row in horse_records
+        if _registration_number(row.get("horse_registration_number")) not in conflicted_registrations
+        and _horse_profile_id(row.get("horse_profile_id")) not in conflicted_profiles
+    ]
     # Merge only traceable cross-source duplicates; same-source duplicates are ambiguous.
-    rows = _deduplicate_runner_records(horse_records)
+    rows = _deduplicate_runner_records(safe_horse_records)
 
     valid_rows = [row for row in rows if _normalized_integrated_score(row) is not None]
     baseline = _integrated_performance_score(valid_rows)
