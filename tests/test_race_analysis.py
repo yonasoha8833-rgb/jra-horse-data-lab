@@ -1,9 +1,24 @@
 import unittest
 
-from race_analysis import analyze_race_scenario, classify_running_style, parse_corner_positions, distance_band, filter_records, parse_lap_times, performance_score, condition_adjusted_performance_score, integrated_condition_last3f_score, integrated_horse_performance_score, recent_form_summary, summarize_race_pace, summarize_conditions, summarize_distance_bands, summarize_horses, summarize_races, summarize_race_conditions, summarize_horse_condition_profiles, summarize_relative_last3f, summarize_running_style_pace_performance, summarize_forward_position, summarize_lap_pace_conditions
+from race_analysis import analyze_race_scenario, classify_running_style, parse_corner_positions, distance_band, filter_records, parse_lap_times, performance_score, condition_adjusted_performance_score, integrated_condition_last3f_score, integrated_horse_performance_score, recent_form_summary, summarize_race_pace, summarize_conditions, summarize_distance_bands, summarize_horses, summarize_races, summarize_race_conditions, summarize_horse_condition_profiles, summarize_relative_last3f, summarize_running_style_pace_performance, summarize_forward_position, summarize_lap_pace_conditions, _matches_horse_summary
 
 
 class RaceAnalysisTests(unittest.TestCase):
+    def test_horse_summary_matching_rejects_name_only_identity(self):
+        item = {"horse_name": "同名馬"}
+        self.assertFalse(_matches_horse_summary(item, None, None, "同名馬"))
+
+    def test_horse_summary_matching_accepts_exact_official_identity(self):
+        item = {
+            "horse_name": "同名馬",
+            "horse_registration_number": "2020-12345",
+        }
+        self.assertTrue(
+            _matches_horse_summary(item, "2020-12345", None, "同名馬")
+        )
+        self.assertFalse(
+            _matches_horse_summary(item, "2021-12345", None, "同名馬")
+        )
     def test_summarize_forward_position_uses_complete_fields_and_registration_identity(self):
         rows = []
         for race_number in (1, 2):

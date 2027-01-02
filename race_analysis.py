@@ -72,12 +72,9 @@ def _matches_horse_summary(
             (registration and item_registration == registration)
             or (profile_id and item_profile_id == profile_id)
         )
-    return bool(
-        name
-        and not item_registration
-        and not item_profile_id
-        and item.get("horse_name") == name
-    )
+    # A display name is not a stable identity. Never join longitudinal
+    # summaries when neither side supplies a verified official identifier.
+    return False
 
 
 def parse_corner_positions(value: Any) -> list[int] | None:
