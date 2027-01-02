@@ -1395,6 +1395,50 @@ class RaceAnalysisTests(unittest.TestCase):
         self.assertEqual(result["relative_last3f_sample_count"], 0)
         self.assertNotIn("relative_last3f", result["components_used"])
 
+    def test_integrated_score_excludes_conflicted_identity_from_horse_baseline(self):
+        horse_rows = [
+            {
+                "horse_name": "競合馬A",
+                "horse_registration_number": "2020-12345",
+                "horse_profile_id": "pw-conflict/AA",
+                "source_url": "conflict-a.pdf",
+                "date": "2026-11-01",
+                "track": "京都",
+                "race_number": 1,
+                "horse_number": 1,
+                "surface": "芝",
+                "distance": 1600,
+                "going": "良",
+                "finish": 1,
+                "field_size": 3,
+            },
+            {
+                "horse_name": "競合馬B",
+                "horse_registration_number": "2020-12345",
+                "horse_profile_id": "pw-conflict/BB",
+                "source_url": "conflict-b.pdf",
+                "date": "2026-11-08",
+                "track": "京都",
+                "race_number": 2,
+                "horse_number": 2,
+                "surface": "芝",
+                "distance": 1600,
+                "going": "良",
+                "finish": 2,
+                "field_size": 3,
+            },
+        ]
+        result = integrated_horse_performance_score(
+            horse_rows,
+            [],
+            {"track": "京都", "surface": "芝", "distance": 1600, "going": "良"},
+            horse_registration_number="2020-12345",
+            min_condition_starts=1,
+        )
+        self.assertIsNone(result["score"])
+        self.assertEqual(result["baseline_sample_count"], 0)
+        self.assertEqual(result["components_used"], [])
+
     def test_integrated_score_rejects_split_partial_horse_identity_matches(self):
         horse_rows = []
         race_rows = []
