@@ -1285,6 +1285,14 @@ def summarize_relative_last3f(
     if min_condition_starts < 1:
         raise ValueError("min_condition_starts must be at least 1")
 
+    records = list(records)
+    conflicted_registrations, conflicted_profiles = _conflicted_identity_sets(records)
+    records = [
+        row for row in records
+        if _registration_number(row.get("horse_registration_number")) not in conflicted_registrations
+        and _horse_profile_id(row.get("horse_profile_id")) not in conflicted_profiles
+    ]
+
     races: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for row in records:
         date = str(row.get("date") or "").strip()
