@@ -2052,7 +2052,9 @@ def summarize_horse_condition_profiles(
         elif profile_id:
             identity = ("profile_id", profile_id)
         else:
-            identity = ("name", name)
+            # A display name is not a stable horse identity. Do not create
+            # longitudinal condition profiles without an official identifier.
+            continue
         grouped[identity].append(row)
 
     profiles = []
