@@ -75,12 +75,25 @@ def _conflicted_identity_sets(
         profile_id for profile_id, registrations in profile_to_registrations.items()
         if len(registrations) > 1
     }
-    # Exclude both ends of every contradictory mapping, including records
-    # that contain only one side of a conflicted pair.
-    for registration in tuple(conflicted_registrations):
-        conflicted_profiles.update(registration_to_profiles[registration])
-    for profile_id in tuple(conflicted_profiles):
-        conflicted_registrations.update(profile_to_registrations[profile_id])
+    # Exclude both ends of every connected contradictory mapping, including
+    # records that contain only one side of a conflicted pair.
+    while True:
+        related_profiles = {
+            profile_id
+            for registration in conflicted_registrations
+            for profile_id in registration_to_profiles[registration]
+        }
+        related_registrations = {
+            registration
+            for profile_id in conflicted_profiles
+            for registration in profile_to_registrations[profile_id]
+        }
+        next_profiles = conflicted_profiles | related_profiles
+        next_registrations = conflicted_registrations | related_registrations
+        if next_profiles == conflicted_profiles and next_registrations == conflicted_registrations:
+            break
+        conflicted_profiles = next_profiles
+        conflicted_registrations = next_registrations
     return conflicted_registrations, conflicted_profiles
 
 
